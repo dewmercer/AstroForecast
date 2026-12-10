@@ -1,0 +1,96 @@
+import Testing
+import Foundation
+@testable import AstroForecastKit
+
+extension WeatherHour {
+    /// Levels 1000...500 hPa use `shearProfile` wind speed; 300/250/200 hPa use `jet`.
+    /// All winds share one direction. Heights and temperatures follow a standard atmosphere.
+    static func fixture(jet: Double, shearProfile: Double = 5, gusts: Double = 2,
+                        levels included: Set<PressureLevel> = Set(PressureLevel.allCases),
+                        temperature: Double = 15) -> WeatherHour {
+        let heights: [PressureLevel: Double] = [
+            .hPa1000: 110, .hPa925: 760, .hPa850: 1460, .hPa700: 3010,
+            .hPa500: 5570, .hPa300: 9160, .hPa250: 10360, .hPa200: 11790,
+        ]
+        var levels: [PressureLevel: LevelData] = [:]
+        for (level, height) in heights where included.contains(level) {
+            let upper = level.rawValue <= 300
+            levels[level] = LevelData(
+                windSpeed: upper ? jet : shearProfile, windDirection: 270,
+                temperature: 15 - 6.5 * height / 1000,
+                relativeHumidity: 50, geopotentialHeight: height)
+        }
+        return WeatherHour(time: Date(timeIntervalSince1970: 0), temperature: temperature,
+                           dewPoint: 5, relativeHumidity: 50, windSpeed10m: 2, windGusts10m: gusts,
+                           visibility: nil, cloudCover: 0, cloudCoverLow: 0, cloudCoverMid: 0,
+                           cloudCoverHigh: 0, levels: levels)
+    }
+}
+
+private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previous: nil).rating }
+
+@Test func calmStableIsExcellent() {
+    #expect(rating(.fixture(jet: 10, gusts: 2)) == .excellent)
+}
+
+@Test func strongJetIsPoorOrWorse() {
+    #expect(rating(.fixture(jet: 55)) <= .poor)
+}
+
+@Test func jetMonotonic() {
+    var last = Rating.excellent
+    for jet in stride(from: 10.0, through: 70, by: 5) {
+        let r = rating(.fixture(jet: jet))
+        #expect(r <= last)
+        last = r
+    }
+}
+
+@Test func shearMonotonic() {
+    var last = Rating.excellent
+    for diff in stride(from: 0.0, through: 60, by: 5) {
+        let r = rating(.fixture(jet: 5 + diff, shearProfile: 5))
+        #expect(r <= last)
+        last = r
+    }
+}
+
+@Test func gustsMonotonic() {
+    var last = Rating.excellent
+    for gusts in stride(from: 0.0, through: 20, by: 1) {
+        let r = rating(.fixture(jet: 10, gusts: gusts))
+        #expect(r <= last)
+        last = r
+    }
+}
+
+@Test func missingUpperLevelsCapsAtFair() {
+    let h = WeatherHour.fixture(jet: 10, levels: [.hPa1000, .hPa925, .hPa850])
+    let e = SeeingModel.estimate(h, previous: nil)
+    #expect(e.rating <= .fair)
+    #expect(e.jetStreamSpeed == nil)
+}
+
+@Test func arcsecondsMatchRating() {
+    // gusts 10 -> penalty 1.0 -> score 4.0 -> .good
+    let e = SeeingModel.estimate(.fixture(jet: 10, gusts: 10), previous: nil)
+    #expect(e.rating == .good)
+    #expect(e.arcseconds == 1.0...1.5)
+}
+
+@Test func coolingAddsPenalty() {
+    let now = WeatherHour.fixture(jet: 10, gusts: 7.5, temperature: 10)
+    let prev = WeatherHour.fixture(jet: 10, gusts: 7.5, temperature: 13)
+    #expect(SeeingModel.estimate(now, previous: nil).rating == .excellent)
+    #expect(SeeingModel.estimate(now, previous: prev).rating == .good)
+}
+
+@Test func stableLayerAmplifiesShear() {
+    var h = WeatherHour.fixture(jet: 10)
+    // 850 -> 700 isothermal (lapse < 4 K/km): shear of 3.0 per km is weighted 1.25x.
+    h.levels[.hPa850]!.windSpeed = 5
+    h.levels[.hPa700]!.windSpeed = 5 + 3 * 1.55
+    h.levels[.hPa700]!.temperature = h.levels[.hPa850]!.temperature
+    let e = SeeingModel.estimate(h, previous: nil)
+    #expect(abs(e.maxShear! - 3.75) < 0.01)
+}

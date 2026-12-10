@@ -18,3 +18,9 @@ import Testing
     #expect(Rating.good - 5 == .bad)
     #expect(Rating.good + 3 == .excellent)
 }
+
+@Test func ratingClampingNonFinite() {
+    #expect(Rating(clamping: .nan) == .bad)
+    #expect(Rating(clamping: .infinity) == .bad)
+    #expect(Rating(clamping: -.infinity) == .bad)
+}

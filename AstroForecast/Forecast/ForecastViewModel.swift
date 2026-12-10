@@ -13,8 +13,12 @@ final class ForecastViewModel {
         case failed(OpenMeteoError)
     }
 
-    /// `nil` selects the current location if there is one, else the first saved place.
-    var selectedPlaceID: UUID?
+    /// `nil` selects the current location if there is one, else the first saved place. Saved in the
+    /// settings, so the app reopens on the place last viewed.
+    var selectedPlaceID: UUID? {
+        get { settings.selectedPlaceID }
+        set { settings.selectedPlaceID = newValue }
+    }
     private(set) var state: State = .loading
     /// The night picked in the iPad sidebar. `nil`, or a night no longer selectable, shows the default.
     /// Cleared when another place's nights load.
@@ -29,6 +33,7 @@ final class ForecastViewModel {
 
     @ObservationIgnored private let client: OpenMeteoClient
     @ObservationIgnored private let places: PlaceStore
+    @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let now: () -> Date
     /// The load in flight. A new load cancels it, so an older one finishing late cannot overwrite it.
     @ObservationIgnored private var currentLoad: Task<Void, Never>?
@@ -37,9 +42,10 @@ final class ForecastViewModel {
     /// The forecast and coordinate those nights were built from.
     @ObservationIgnored private var loadedSource: (bundle: ForecastBundle, coordinate: Coordinate)?
 
-    init(client: OpenMeteoClient, places: PlaceStore, now: @escaping () -> Date = Date.init) {
+    init(client: OpenMeteoClient, places: PlaceStore, settings: AppSettings, now: @escaping () -> Date = Date.init) {
         self.client = client
         self.places = places
+        self.settings = settings
         self.now = now
     }
 

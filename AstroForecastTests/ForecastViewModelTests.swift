@@ -5,6 +5,23 @@ import Testing
 
 @MainActor
 struct ForecastViewModelTests {
+    /// The selection is saved in the settings, so a new view model over them reopens on the same place.
+    @Test func selectionIsRememberedAcrossLaunches() throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        #expect(h.viewModel.selectedPlace == h.london)
+        h.viewModel.selectedPlaceID = h.paris.id
+        #expect(h.settings.selectedPlaceID == h.paris.id)
+
+        let relaunched = ForecastViewModel(
+            client: h.client, places: h.places,
+            settings: AppSettings(defaults: h.defaults, notificationCenter: FakeNotificationCenter())
+        )
+        #expect(relaunched.selectedPlaceID == h.paris.id)
+        #expect(relaunched.selectedPlace == h.paris)
+    }
+
     /// A newer load cancels the one in flight; the older one's late result never lands.
     @Test func overlappingLoadsEndInSecondResult() async throws {
         let h = try Harness()

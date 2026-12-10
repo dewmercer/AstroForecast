@@ -25,23 +25,45 @@ final class AppModel {
         forgetMissingAlertPlace()
     }
 
-    /// The app's real dependencies: files in Application Support and Caches, CoreLocation, Open-Meteo,
-    /// and the standard user defaults.
+    /// The app's real dependencies: files and settings in the App Group (shared with the widgets),
+    /// CoreLocation and Open-Meteo.
     convenience init() {
-        let fileManager = FileManager.default
-        let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-
-        let places = PlaceStore(fileURL: support.appendingPathComponent("places.json"))
+        let storage = Self.storage()
+        let places = PlaceStore(fileURL: storage.support.appendingPathComponent(SharedStorageMigration.placesFileName))
         let client = OpenMeteoClient(
             fetcher: URLSessionFetcher(),
-            cache: ForecastCache(directory: caches.appendingPathComponent("forecasts", isDirectory: true))
+            cache: ForecastCache(directory: storage.caches.appendingPathComponent("forecasts", isDirectory: true))
         )
+        let settings = AppSettings(defaults: storage.defaults)
         self.init(
             places: places, location: LocationProvider(),
-            forecast: ForecastViewModel(client: client, places: places), client: client,
-            settings: AppSettings()
+            forecast: ForecastViewModel(client: client, places: places, settings: settings), client: client,
+            settings: settings
         )
+    }
+
+    /// Where places, the forecast cache and settings live. The App Group container, after copying the
+    /// app's own places and settings into it once. Without the group (e.g. an unsigned test host), or
+    /// while that copy has not succeeded, the app's own Application Support, Caches and standard
+    /// defaults, so nothing is lost and the copy is retried on the next launch.
+    private static func storage(
+        fileManager: FileManager = .default
+    ) -> (support: URL, caches: URL, defaults: UserDefaults) {
+        let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let local = (support: support, caches: caches, defaults: UserDefaults.standard)
+        guard let group = AppGroup.containerURL(fileManager: fileManager), let groupDefaults = AppGroup.defaults()
+        else { return local }
+
+        let library = group.appendingPathComponent("Library", isDirectory: true)
+        let groupSupport = library.appendingPathComponent("Application Support", isDirectory: true)
+        let migration = SharedStorageMigration(
+            oldDefaults: .standard, newDefaults: groupDefaults, oldSupport: support, newSupport: groupSupport,
+            fileManager: fileManager
+        )
+        migration.runIfNeeded()
+        guard migration.hasRun else { return local }
+        return (groupSupport, library.appendingPathComponent("Caches", isDirectory: true), groupDefaults)
     }
 
     /// Deletes a saved place. An evening alert set for it falls back to the current location.

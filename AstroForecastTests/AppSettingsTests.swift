@@ -43,6 +43,16 @@ struct AppSettingsTests {
         #expect(reloaded.timeDisplay == .utc)
     }
 
+    @Test func selectedPlacePersists() {
+        let id = UUID()
+        let settings = makeSettings()
+        #expect(settings.selectedPlaceID == nil)
+        settings.selectedPlaceID = id
+        #expect(makeSettings().selectedPlaceID == id)
+        settings.selectedPlaceID = nil
+        #expect(makeSettings().selectedPlaceID == nil)
+    }
+
     @Test func sentNightKeysKeepTheLatestFourteen() {
         let settings = makeSettings()
         for day in 1...20 { settings.recordSent("key-\(day)") }

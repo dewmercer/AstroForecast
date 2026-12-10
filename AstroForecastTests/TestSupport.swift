@@ -87,6 +87,9 @@ struct Harness {
     let places: PlaceStore
     let cache: ForecastCache
     let client: OpenMeteoClient
+    /// Settings over their own suite, so selections never leak between tests or into the app's defaults.
+    let defaults = UserDefaults(suiteName: "Harness-\(UUID().uuidString)")!
+    let settings: AppSettings
     let viewModel: ForecastViewModel
     let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
     let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
@@ -102,7 +105,9 @@ struct Harness {
         self.cache = cache
         let client = OpenMeteoClient(fetcher: fetcher, cache: cache, now: { clock.now })
         self.client = client
-        viewModel = ForecastViewModel(client: client, places: places, now: { clock.now })
+        let settings = AppSettings(defaults: defaults, notificationCenter: FakeNotificationCenter())
+        self.settings = settings
+        viewModel = ForecastViewModel(client: client, places: places, settings: settings, now: { clock.now })
     }
 }
 

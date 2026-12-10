@@ -50,6 +50,11 @@ final class AppSettings {
         }
     }
 
+    /// The place last viewed, so the app reopens on it. nil means the default (see `ForecastViewModel`).
+    var selectedPlaceID: UUID? {
+        didSet { defaults.set(selectedPlaceID?.uuidString, forKey: Key.selectedPlaceID) }
+    }
+
     /// Nights already notified, oldest first; only the latest `sentKeyLimit` are kept.
     @ObservationIgnored private var sentKeys: [String] {
         didSet { defaults.set(sentKeys, forKey: Key.sentNightKeys) }
@@ -61,7 +66,8 @@ final class AppSettings {
 
     private static let sentKeyLimit = 14
 
-    private enum Key {
+    /// The keys the settings are saved under. `SharedStorageMigration` copies all of them.
+    enum Key {
         static let temperatureUnit = "temperatureUnit"
         static let speedUnit = "speedUnit"
         static let coordinateFormat = "coordinateFormat"
@@ -69,6 +75,12 @@ final class AppSettings {
         static let ignoreMoonForDeepSky = "ignoreMoonForDeepSky"
         static let notificationRule = "notificationRule"
         static let sentNightKeys = "sentNightKeys"
+        static let selectedPlaceID = "selectedPlaceID"
+
+        static let all = [
+            temperatureUnit, speedUnit, coordinateFormat, timeDisplay, ignoreMoonForDeepSky, notificationRule,
+            sentNightKeys, selectedPlaceID,
+        ]
     }
 
     /// The units offered in Settings, with the keys they are saved under.
@@ -94,6 +106,7 @@ final class AppSettings {
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()
         sentKeys = defaults.stringArray(forKey: Key.sentNightKeys) ?? []
+        selectedPlaceID = defaults.string(forKey: Key.selectedPlaceID).flatMap(UUID.init(uuidString:))
     }
 
     var resolvedTemperatureUnit: UnitTemperature {

@@ -25,6 +25,11 @@ final class ForecastViewModel {
     var selectedNightID: NightForecast.ID?
     /// The night pushed on the iPhone's navigation stack, so a widget link can open it. `nil` shows the list.
     var pushedNightID: NightForecast.ID?
+    /// Whether the screen pushes nights (compact width) rather than selecting them in a sidebar. Set by the view.
+    var pushesNights = true
+    /// A widget link waiting for its place's nights to load. Applied when that load finishes, so a
+    /// refresh that cancels the load the link started cannot lose it.
+    var pendingNightLink: NightLink?
     /// Changing the options rebuilds the nights on screen from the forecast already loaded, without a fetch.
     var scoringOptions = ScoringOptions() {
         didSet {
@@ -104,10 +109,35 @@ final class ForecastViewModel {
             newState = .failed(.offlineNoCache)
         }
         guard !Task.isCancelled else { return }
-        if loadedPlaceID != place.id { selectedNightID = nil }
+        if loadedPlaceID != place.id {
+            selectedNightID = nil
+            pushedNightID = nil
+        }
         state = newState
         loadedPlaceID = place.id
         loadedSource = source
+        dropStalePush()
+        applyPendingLink(for: place)
+    }
+
+    /// Clears the pushed night when it is no longer among the loaded nights.
+    private func dropStalePush() {
+        guard let id = pushedNightID else { return }
+        if case let .loaded(nights, _, _) = state, nights.contains(where: { $0.id == id }) { return }
+        pushedNightID = nil
+    }
+
+    /// Selects (and, on iPhone, pushes) the night a pending link names, once its place has loaded.
+    /// A link for another place, or one that no loaded night matches, is dropped.
+    private func applyPendingLink(for place: Place) {
+        guard let link = pendingNightLink else { return }
+        pendingNightLink = nil
+        guard link.placeID == place.id else { return }
+        guard case let .loaded(nights, _, _) = state,
+              let night = nights.first(where: { link.matches($0, timeZone: $0.window.timeZone) && !$0.hours.isEmpty })
+        else { return }
+        selectedNightID = night.id
+        pushedNightID = pushesNights ? night.id : nil
     }
 
     /// Rebuilds the loaded nights with the current options. A load in flight builds with them too.
@@ -116,6 +146,7 @@ final class ForecastViewModel {
         state = .loaded(
             nights: nights(from: source.bundle, coordinate: source.coordinate), fetchedAt: fetchedAt, isStale: isStale
         )
+        dropStalePush()
     }
 
     private func nights(from bundle: ForecastBundle, coordinate: Coordinate) -> [NightForecast] {

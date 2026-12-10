@@ -25,6 +25,8 @@ struct ForecastView: View {
             .task {
                 if location.authorization == .notDetermined { location.requestWhenInUse() }
             }
+            .onAppear { forecast.pushesNights = !usesSplitView }
+            .onChange(of: usesSplitView) { _, split in forecast.pushesNights = !split }
             .onOpenURL { url in
                 guard let link = NightLink(url: url) else { return }
                 Task { await model.open(link) }
@@ -47,6 +49,9 @@ struct ForecastView: View {
                     .navigationDestination(for: NightForecast.ID.self) { id in
                         if case let .loaded(nights, _, _) = forecast.state, let night = nights.first(where: { $0.id == id }) {
                             NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                        } else {
+                            // The night is gone (or not loaded): pop back to the list.
+                            Color.clear.onAppear { forecast.pushedNightID = nil }
                         }
                     }
             }

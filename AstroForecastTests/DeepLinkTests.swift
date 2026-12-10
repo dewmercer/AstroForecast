@@ -124,4 +124,63 @@ struct DeepLinkTests {
         await model.open(link)
         #expect(model.forecast.selectedNightID == target.id)
     }
+
+    /// On a cold launch the refresh cancels the load `open` started; the link must still be applied.
+    @Test func openSurvivesTheLaunchRefresh() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.settings.selectedPlaceID = h.london.id
+        let model = makeModel(h)
+        await model.forecast.load()
+        let target = try #require(try loadedNights(model).dropFirst(2).first { !$0.hours.isEmpty })
+        let link = NightLink(placeID: h.london.id, nightStart: target.window.start, timeZone: target.window.timeZone)
+
+        // A fresh model, as on a cold launch: nothing loaded, the refresh and the link racing.
+        let fresh = makeModel(try Harness())
+        fresh.places.add(h.london)
+        fresh.settings.selectedPlaceID = nil
+        async let opened: Void = fresh.open(link)
+        async let refreshed: Void = fresh.refresh()
+        _ = await (opened, refreshed)
+        #expect(fresh.forecast.selectedNightID == target.id)
+        #expect(fresh.forecast.pushedNightID == target.id)
+        #expect(fresh.forecast.pendingNightLink == nil)
+    }
+
+    /// A pushed night that is no longer listed after a reload is cleared, so no empty screen is shown.
+    @Test func stalePushedNightIsCleared() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        h.settings.selectedPlaceID = h.london.id
+        let model = makeModel(h)
+        await model.forecast.load()
+        let tonight = try #require(try loadedNights(model).first)
+
+        model.forecast.pushedNightID = .distantPast
+        await model.forecast.load(forceRefresh: true)
+        #expect(model.forecast.pushedNightID == nil)
+
+        model.forecast.pushedNightID = tonight.id
+        await model.forecast.load(forceRefresh: true)
+        #expect(model.forecast.pushedNightID == tonight.id)  // still listed: kept
+
+        h.settings.selectedPlaceID = h.paris.id
+        await model.forecast.load()
+        #expect(model.forecast.pushedNightID == nil)
+    }
+
+    /// In the sidebar layout the night is selected, never pushed.
+    @Test func openDoesNotPushWhenNotCompact() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.settings.selectedPlaceID = h.london.id
+        let model = makeModel(h)
+        model.forecast.pushesNights = false
+        await model.forecast.load()
+        let target = try #require(try loadedNights(model).dropFirst(2).first { !$0.hours.isEmpty })
+        await model.open(NightLink(placeID: h.london.id, nightStart: target.window.start, timeZone: target.window.timeZone))
+        #expect(model.forecast.selectedNightID == target.id)
+        #expect(model.forecast.pushedNightID == nil)
+    }
 }

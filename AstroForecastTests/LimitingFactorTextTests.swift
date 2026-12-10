@@ -23,6 +23,20 @@ struct LimitingFactorTextTests {
         #expect(String(localized: resource) == "Jet stream 97 kn")
     }
 
+    /// Gust speed is shown in the chosen speed unit.
+    @Test func gustsUseSpeedSetting() {
+        var resource = LimitingFactorText.text(
+            .gusts(metersPerSecond: 12), for: .planetary, speedUnit: .knots, locale: Locale(identifier: "en_GB")
+        )
+        resource.locale = Locale(identifier: "en_GB")
+        #expect(String(localized: resource) == "Gusts 23 kn")
+    }
+
+    @Test func coolingAndShearReadAsSeeingCauses() {
+        #expect(english(.cooling, .planetary) == "Rapid cooling")
+        #expect(english(.seeing, .planetary) == "Turbulent air")
+    }
+
     @Test func smokeShowsTheAOD() {
         #expect(english(.haze(opticalDepth: 1.2), .deepSky) == "Smoke/haze (AOD 1.2)")
         #expect(english(.haze(opticalDepth: 2), .planetary) == "Smoke/haze (AOD 2.0)")

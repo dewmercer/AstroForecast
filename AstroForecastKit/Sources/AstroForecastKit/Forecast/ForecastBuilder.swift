@@ -111,7 +111,8 @@ public enum ForecastBuilder {
 private extension LimitingFactor {
     func isSameKind(as other: LimitingFactor) -> Bool {
         switch (self, other) {
-        case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.transparency, .transparency),
+        case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.gusts, .gusts), (.cooling, .cooling),
+             (.transparency, .transparency),
              (.haze, .haze), (.twilight, .twilight), (.moon, .moon), (.none, .none):
             true
         default:

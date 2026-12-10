@@ -4,6 +4,10 @@ public enum LimitingFactor: Sendable, Equatable {
     case cloud(percent: Int)
     case seeing
     case jetStream(metersPerSecond: Int)
+    /// Surface gusts were the largest seeing penalty; the gust speed, rounded.
+    case gusts(metersPerSecond: Int)
+    /// A fast surface temperature drop was the largest seeing penalty.
+    case cooling
     case transparency
     /// Smoke or heavy haze capped the score; the aerosol optical depth, rounded to 0.1.
     case haze(opticalDepth: Double)
@@ -87,18 +91,12 @@ public enum Scoring {
     /// Thick smoke (see `AerosolThresholds`) caps the score at Poor.
     public static func planetary(cloud: Double, sunAltitude: Double, seeing: SeeingEstimate,
                                  transparency: Rating, aerosolOpticalDepth: Double? = nil) -> Score {
-        let seeingFactor: LimitingFactor
-        if let jet = seeing.jetStreamSpeed, jet >= 35 {
-            seeingFactor = .jetStream(metersPerSecond: Int(jet.rounded()))
-        } else {
-            seeingFactor = .seeing
-        }
         // Listed in tie-break order: the first lowest term wins.
         return lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
             (civilTwilightCap(sunAltitude), .twilight),
             (planetaryAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
-            (seeing.rating, seeingFactor),
+            (seeing.rating, seeingFactor(seeing)),
             (transparency + 1, .transparency),
         ])
     }
@@ -114,6 +112,22 @@ public enum Scoring {
             darkness,
             (transparency, .transparency),
         ])
+    }
+
+    /// Names the seeing term with the largest penalty. Shear, and seeing with no penalty term
+    /// (e.g. capped for missing upper-air data), read as turbulent air.
+    private static func seeingFactor(_ seeing: SeeingEstimate) -> LimitingFactor {
+        switch seeing.largestPenalty {
+        case .jetStream:
+            if let jet = seeing.jetStreamSpeed { return .jetStream(metersPerSecond: Int(jet.rounded())) }
+        case .gusts:
+            if let gusts = seeing.windGusts { return .gusts(metersPerSecond: Int(gusts.rounded())) }
+        case .cooling:
+            return .cooling
+        case .shear, nil:
+            break
+        }
+        return .seeing
     }
 
     /// The haze factor, with the AOD rounded to 0.1 for display.

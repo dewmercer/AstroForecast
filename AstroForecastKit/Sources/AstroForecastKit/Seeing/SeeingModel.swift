@@ -1,5 +1,10 @@
 import Foundation
 
+/// A term of the seeing penalty (see docs/seeing-algorithm.md).
+public enum SeeingTerm: Sendable, Equatable {
+    case jetStream, shear, gusts, cooling
+}
+
 public struct SeeingEstimate: Sendable, Equatable {
     public var rating: Rating
     /// Expected seeing disc, arcseconds.
@@ -8,12 +13,19 @@ public struct SeeingEstimate: Sendable, Equatable {
     public var jetStreamSpeed: Double?
     /// Largest lapse-weighted vector shear between adjacent levels, m/s per km.
     public var maxShear: Double?
+    /// The term with the largest penalty; nil when no term costs anything.
+    public var largestPenalty: SeeingTerm?
+    /// 10 m wind gusts, m/s.
+    public var windGusts: Double?
 
-    public init(rating: Rating, arcseconds: ClosedRange<Double>, jetStreamSpeed: Double?, maxShear: Double?) {
+    public init(rating: Rating, arcseconds: ClosedRange<Double>, jetStreamSpeed: Double?, maxShear: Double?,
+                largestPenalty: SeeingTerm? = nil, windGusts: Double? = nil) {
         self.rating = rating
         self.arcseconds = arcseconds
         self.jetStreamSpeed = jetStreamSpeed
         self.maxShear = maxShear
+        self.largestPenalty = largestPenalty
+        self.windGusts = windGusts
     }
 }
 
@@ -29,21 +41,27 @@ public enum SeeingModel {
 
         var jet: Double?
         var maxShear: Double?
-        var penalty = 0.0
+        // In tie-break order: on equal penalties the first term is named.
+        var terms: [(SeeingTerm, Double)] = []
 
         if hasUpperAir {
             jet = jetLevels.compactMap { hour.levels[$0]?.windSpeed }.max()
             maxShear = self.maxShear(hour)
-            if let jet { penalty += clamp((jet - 25) / 15, 0, 2.5) }
-            if let maxShear { penalty += clamp((maxShear - 8.5) / 4, 0, 1.5) }
+            if let jet { terms.append((.jetStream, clamp((jet - 25) / 15, 0, 2.5))) }
+            if let maxShear { terms.append((.shear, clamp((maxShear - 8.5) / 4, 0, 1.5))) }
         }
-        penalty += clamp((hour.windGusts10m - 5) / 5, 0, 1.0)
-        if let previous, previous.temperature - hour.temperature > 2 { penalty += 0.5 }
+        terms.append((.gusts, clamp((hour.windGusts10m - 5) / 5, 0, 1.0)))
+        if let previous, previous.temperature - hour.temperature > 2 { terms.append((.cooling, 0.5)) }
+
+        let penalty = terms.reduce(0) { $0 + $1.1 }
+        var largest: (SeeingTerm, Double)?
+        for term in terms where term.1 > (largest?.1 ?? 0) { largest = term }
 
         var rating = Rating(clamping: 5 - penalty)
         if !hasUpperAir { rating = min(rating, .fair) }
         return SeeingEstimate(rating: rating, arcseconds: arcseconds(for: rating),
-                              jetStreamSpeed: jet, maxShear: maxShear)
+                              jetStreamSpeed: jet, maxShear: maxShear,
+                              largestPenalty: largest?.0, windGusts: hour.windGusts10m)
     }
 
     private static func maxShear(_ hour: WeatherHour) -> Double? {

@@ -40,25 +40,33 @@ Rating to expected seeing disc:
 ## Rationale
 
 - Jet stream: strong winds near the tropopause are the best single predictor of poor seeing, because the high-altitude shear layer drives optical turbulence. Below 25 m/s the effect is ignored; it saturates at 2.5 points.
-- Vector wind shear: turbulence forms where wind changes quickly with height. Using the vector difference captures direction changes as well as speed changes. Only shear above 8.5 m/s per km counts: across the coarse levels the model has, moderate shear is common on ordinary nights and much of it sits in the same 500-300 hPa layer the jet term already counts.
+- Vector wind shear: turbulence forms where wind changes quickly with height. Using the vector difference captures direction changes as well as speed changes. Only shear above about 8.5 m/s per km counts. That onset is a fit to the references, not a physical result, and it conflicts with this rationale (see [Coefficients](#coefficients)).
 - Stable layers: in a stable layer (lapse rate under 4 K/km) shear is not damped by convection and turns into turbulence, so it is weighted 1.25x.
 - Surface gusts: ground-level turbulence and mixing degrade the lowest layer, which matters for the observer's own site.
 - Rapid cooling: a surface temperature drop of more than 2 K in an hour suggests an unsettled boundary layer and tube/ground currents.
 
 ## Coefficients
 
-v1 used starting values chosen from general experience: jet onset 20 m/s, shear onset 3 m/s/km, gust onset 5 m/s. Spot checks showed v1 read 1-2 steps more pessimistic than 7Timer! and Meteoblue without inverting any case, so v2 retunes only the two onsets that drive the bias:
+v1 used starting values chosen from general experience: jet onset 20 m/s, shear onset 3 m/s/km, gust onset 5 m/s. Spot checks showed v1 read 1-2 steps more pessimistic than 7Timer! and Meteoblue, so v2 retunes the jet and shear onsets:
 
 | Term | v1 onset | v2 onset | Slope and cap (unchanged) |
 |---|---|---|---|
 | Jet stream | 20 m/s | 25 m/s | 1 point per 15 m/s, cap 2.5 |
-| Lapse-weighted shear | 3 m/s/km | 8.5 m/s/km | 1 point per 4 m/s/km, cap 1.5 |
+| Lapse-weighted shear | 3 m/s/km | about 8.5 m/s/km | 1 point per 4 m/s/km, cap 1.5 |
 | Surface gusts | 5 m/s | 5 m/s | 1 point per 5 m/s, cap 1.0 |
 | Rapid cooling | > 2 K/h | > 2 K/h | 0.5 |
 
-How they were chosen (see [Spot checks (v2)](#spot-checks-v2)): the locations were split into a fit half and a held-out half before fitting. On the fit half, a grid over the jet, shear and gust onsets picked the smallest change, measured in penalty points shifted, that brought the mean bias against the average of the two references within ±0.05. The answer moves only the jet onset (+5 m/s) and the shear onset (+5.5 m/s/km), about 1.7 penalty points in all. The formula, the slopes, the caps and the 1.25x stable-layer weight are unchanged, and every term stays monotonic. It was then checked once on the held-out half.
+How they were chosen (see [Spot checks (v2)](#spot-checks-v2)): the locations were split into a fit half and a held-out half before fitting. On the fit half, a grid over the jet, shear and gust onsets picked the smallest change, measured in penalty points shifted, that brought the mean bias against the average of the two references within ±0.05. The answer moves only the jet onset (+5 m/s) and the shear onset (+5.5 m/s/km), about 1.7 penalty points in all. The formula, the slopes, the caps and the 1.25x stable-layer weight are unchanged, and every term stays monotonic. It was then checked once on the held-out half. The shear onset is approximate: 9 m/s/km gives identical ratings on every sample.
 
-Rationale: a 25-35 m/s upper wind is an ordinary mid-latitude winter night, and both references treat it as at most a mild degradation. The old 3 m/s/km shear onset charged a penalty on most nights (the median lapse-weighted shear in the sample was 6.8 m/s/km), largely double-counting the jet. The split between the two onsets is not well determined: fitting the held-out half alone prefers a later jet onset and an earlier shear onset (35 m/s, 5.5 m/s/km) for the same total relief. Re-check both when more spot checks are available, and bump `version` when coefficients change.
+What the retune means, plainly:
+
+- **The gain is a level correction, not better discrimination.** v2 does about as well as v1 with every rating moved up one step (capped at Excellent): held-out MAE 0.93 for both, and a location-bootstrap 95% interval for the MAE difference of −0.15 to +0.12. Rank agreement did not improve (see [Spot checks (v2)](#spot-checks-v2)).
+- **Why move onsets rather than add an offset:** a constant offset would need a fudge term in the formula and would leave the penalties where they were. Moving the onsets keeps a calm, steady night at Excellent with zero penalty, and means a term only costs something once its input is past a stated value.
+- **Jet:** a 25-35 m/s upper wind is common on mid-latitude winter nights, and both references treat it as at most a mild degradation. Of the inputs, the jet has the clearest rank signal against the reference (Spearman ρ −0.47 over the 117 samples).
+- **Shear was cut by about 80%, and that is an open question.** The mean shear penalty fell from 0.92 to 0.19 points; 37 of 117 samples are still above 8.5 m/s/km. The reason is empirical. Shear showed almost no rank signal against the references (ρ −0.12, against −0.47 for the jet and 0.00 for gusts). It is not a double count of the jet: the largest shear sat at 850-700 hPa in 40 samples, at 300-200 hPa in 44, at 700-500 hPa in 17 and at 500-300 hPa in only 16. This conflicts with the physical rationale above, where shear drives turbulence. With six pressure levels the model may simply not resolve the shear that matters, or the references may weight it differently. Revisit it with more data before trusting either way.
+- **The jet/shear split is not well determined.** Fitting the held-out half alone with the same rule prefers jet 35 m/s and shear 5.5 m/s/km. That alternative scores worse, even on the half it was fitted to: held-out MAE 1.04 and ρ 0.07 (fit half MAE 1.15, ρ 0.34). v2 keeps 25 and about 8.5.
+
+Bump `version` when coefficients change.
 
 ## Known limitations
 
@@ -67,6 +75,8 @@ Rationale: a 25-35 m/s upper wind is an ordinary mid-latitude winter night, and 
 - Wind from the nearest model grid cell may not match the site.
 - No boundary-layer height or humidity term.
 - Arcsecond ranges are indicative bands per rating, not measurements.
+- The v2 coefficients rest on one forecast run (2026-12-10 12Z) at 12 locations. Samples at one location are correlated, so the effective sample is much smaller than 117.
+- Rank agreement with the references is low (Spearman ρ about 0.2-0.35) and did not improve in v2, and some locations are ranked the wrong way round (see [Spot checks (v2)](#spot-checks-v2)). Treat the rating as a level, not a fine ordering of nights.
 
 ## Transparency, smoke and haze
 
@@ -94,7 +104,7 @@ Smoke and heavy haze therefore also cap the scores, the way cloud does (`Aerosol
 
 At AOD 1 only about a third of starlight gets through overhead, and less towards the horizon, so faint galaxies and nebulae are gone. Planets stay visible but dim and reddened; seeing itself is unaffected, so the planetary cap is milder. Below the caps the planetary score still uses transparency + 1 as before. Ignoring the Moon for deep sky does not change the caps.
 
-When a cap sets the score, the limiting factor is "Smoke/haze" with the hour's AOD to one decimal, e.g. "Smoke/haze (AOD 1.2)". Tie-break: the score's terms are listed in order and the first lowest one is named. Deep sky is cloud, then smoke/haze, then darkness (twilight or Moon), then transparency; planetary is cloud, civil twilight, smoke/haze, seeing, then transparency. So when cloud and haze cap at the same level, cloud is named as the more familiar cause, and smoke is named ahead of the general "Haze" (transparency) factor. A night's limiting factor is the most frequent kind across its best window, counting every hour of a kind whatever its value (AOD 0.6, 0.7 and 0.8 are three hours of smoke). The hourly grid has a "Haze (AOD)" row, shaded from AOD 0.5.
+When a cap sets the score, the limiting factor is "Smoke/haze" with the hour's AOD to one decimal, e.g. "Smoke/haze (AOD 1.2)". Tie-break: the score's terms are listed in order and the first lowest one is named. Deep sky is cloud, then smoke/haze, then darkness (twilight or Moon), then transparency; planetary is cloud, civil twilight, smoke/haze, seeing, then transparency. When seeing is named, the reason is its largest penalty term: "Jet stream" with the speed, "Gusts" with the speed, "Rapid cooling", or "Turbulent air" for shear (and for seeing capped by missing upper-air data). On equal penalties the order is jet, shear, gusts, cooling. So when cloud and haze cap at the same level, cloud is named as the more familiar cause, and smoke is named ahead of the general "Haze" (transparency) factor. A night's limiting factor is the most frequent kind across its best window, counting every hour of a kind whatever its value (AOD 0.6, 0.7 and 0.8 are three hours of smoke). The hourly grid has a "Haze (AOD)" row, shaded from AOD 0.5.
 
 ### Limitations
 
@@ -132,7 +142,12 @@ Mean per location (1-5):
 | Beijing 39.90, 116.40 | 8 | 41 | 7.0 | 2.5 | 3.5 | 2.8 | 3.1 | 2.5 | 3.9 |
 | Auckland −36.85, 174.76 | 7 | 41 | 7.4 | 10.7 | 3.9 | 3.9 | 3.9 | 1.7 | 3.0 |
 
-What is left: v2 still reads low under a very strong jet (Tokyo, 77 m/s) and with strong surface gusts (Chicago, Auckland), and now reads slightly high on calm nights (Sydney, Madrid), where it says Excellent and the references say Good. Rank agreement did not improve: raising the onsets puts more calm and moderate hours together at 4-5. The gust onset was left alone because the smallest bias fix did not need it.
+What is left:
+- v2 still reads low under a very strong jet (Tokyo, 77 m/s) and with strong surface gusts (Chicago, Auckland). It now reads slightly high on calm nights (Sydney, Madrid), where it says Excellent and the references say Good.
+- Some locations are inverted relative to the references, in both v1 and v2. The references rate Tokyo (3.5) and Chicago (4.2) better than London (3.2), but ours rates both worse (v2: 1.6 and 2.8 against London's 3.6).
+- Rank agreement did not improve: raising the onsets puts more calm and moderate hours together at 4-5.
+- v1 with every rating raised one step does as well (held-out bias −0.33, MAE 0.93, ρ 0.23), so v2 is a level fix (see [Coefficients](#coefficients)).
+- The gust onset was left alone because the smallest bias fix did not need it.
 
 ## Spot checks (v1)
 

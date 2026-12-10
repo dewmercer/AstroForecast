@@ -1680,6 +1680,41 @@
         }
       }
     },
+    "Gusts %@" : {
+      "comment" : "Limiting factor: surface wind gusts, in the chosen speed unit, e.g. 'Gusts 43 km/h'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Böen %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rachas %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rafales %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Windstoten %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rajadas %@"
+          }
+        }
+      }
+    },
     "Haze" : {
       "comment" : "Limiting factor: poor transparency",
       "localizations" : {
@@ -3156,6 +3191,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Declaração de privacidade"
+          }
+        }
+      }
+    },
+    "Rapid cooling" : {
+      "comment" : "Limiting factor: the surface air is cooling fast, which unsettles the seeing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schnelle Abkühlung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enfriamiento rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Refroidissement rapide"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Snelle afkoeling"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resfriamento rápido"
           }
         }
       }

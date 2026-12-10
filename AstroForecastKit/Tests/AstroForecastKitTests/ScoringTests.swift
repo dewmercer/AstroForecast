@@ -2,8 +2,10 @@ import Testing
 import Foundation
 @testable import AstroForecastKit
 
-private func seeing(_ rating: Rating, jet: Double? = nil) -> SeeingEstimate {
-    SeeingEstimate(rating: rating, arcseconds: 1...2, jetStreamSpeed: jet, maxShear: nil)
+private func seeing(_ rating: Rating, jet: Double? = nil, largest: SeeingTerm? = nil,
+                     gusts: Double? = nil) -> SeeingEstimate {
+    SeeingEstimate(rating: rating, arcseconds: 1...2, jetStreamSpeed: jet, maxShear: nil,
+                   largestPenalty: largest, windGusts: gusts)
 }
 
 private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIllumination: 0.5)
@@ -35,8 +37,30 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 }
 
 @Test func planetaryLimitedByJet() {
-    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.poor, jet: 50), transparency: .excellent)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.poor, jet: 50, largest: .jetStream),
+                              transparency: .excellent)
     #expect(p == Score(rating: .poor, limitingFactor: .jetStream(metersPerSecond: 50)))
+}
+
+/// The seeing reason names the term with the largest penalty, not just any strong jet.
+@Test func planetaryNamesLargestSeeingPenalty() {
+    func factor(_ largest: SeeingTerm?) -> LimitingFactor {
+        Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.fair, jet: 36, largest: largest, gusts: 12),
+                          transparency: .excellent).limitingFactor
+    }
+    #expect(factor(.jetStream) == .jetStream(metersPerSecond: 36))
+    #expect(factor(.shear) == .seeing)
+    #expect(factor(.gusts) == .gusts(metersPerSecond: 12))
+    #expect(factor(.cooling) == .cooling)
+    #expect(factor(nil) == .seeing)
+}
+
+/// A gusty night under a 36 m/s jet: under v2 the gusts cost more than the jet, so they are named.
+@Test func gustyNightWithModerateJetNamesGusts() {
+    let hour = WeatherHour.fixture(jet: 36, gusts: 12)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: SeeingModel.estimate(hour, previous: nil),
+                              transparency: .excellent)
+    #expect(p == Score(rating: .fair, limitingFactor: .gusts(metersPerSecond: 12)))
 }
 
 @Test func planetaryLimitedBySeeingWhenJetWeak() {

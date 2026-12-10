@@ -31,6 +31,13 @@ enum LimitingFactorText {
                 "Jet stream \(Formatters.speed(Double(metersPerSecond), unit: speedUnit, locale: locale))",
                 comment: "Limiting factor: jet stream speed, in the chosen speed unit, e.g. 'Jet stream 198 km/h'"
             )
+        case .gusts(let metersPerSecond):
+            LocalizedStringResource(
+                "Gusts \(Formatters.speed(Double(metersPerSecond), unit: speedUnit, locale: locale))",
+                comment: "Limiting factor: surface wind gusts, in the chosen speed unit, e.g. 'Gusts 43 km/h'"
+            )
+        case .cooling:
+            LocalizedStringResource("Rapid cooling", comment: "Limiting factor: the surface air is cooling fast, which unsettles the seeing")
         case .transparency:
             LocalizedStringResource("Haze", comment: "Limiting factor: poor transparency")
         case .haze(let opticalDepth):

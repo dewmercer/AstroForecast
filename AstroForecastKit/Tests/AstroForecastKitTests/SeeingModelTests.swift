@@ -33,9 +33,9 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
     #expect(rating(.fixture(jet: 10, gusts: 2)) == .excellent)
 }
 
-/// v2 jet onset is 25 m/s, so the jet penalty passes 0.5 (Excellent drops to Good) at 32.5 m/s.
-/// In this fixture the 500 -> 300 hPa shear stays under the 8.5 m/s/km onset up to jet 33.
-@Test func jetPenaltyStartsAt25() {
+/// Pins the v2 jet onset of 25 m/s through the Excellent/Good boundary: the jet penalty passes 0.5
+/// at 32.5 m/s. In this fixture the 500 -> 300 hPa shear stays under the 8.5 m/s/km onset up to jet 33.
+@Test func jetOnset25PutsExcellentGoodBoundaryAt32_5() {
     #expect(rating(.fixture(jet: 32)) == .excellent)
     #expect(rating(.fixture(jet: 33)) == .good)
 }
@@ -116,4 +116,20 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
     #expect(alignedShear < 1e-9)
     #expect(opposedShear > 8.5)  // past the point where the shear penalty starts
     #expect(opposedEstimate.rating < alignedEstimate.rating)
+}
+
+@Test func largestPenaltyNamesTheTerm() {
+    // jet 36: 0.73; shear 31/3.59 = 8.6 per km: 0.03; gusts 12: 1.0.
+    #expect(SeeingModel.estimate(.fixture(jet: 36, gusts: 12), previous: nil).largestPenalty == .gusts)
+    #expect(SeeingModel.estimate(.fixture(jet: 36, gusts: 12), previous: nil).windGusts == 12)
+    // jet 60: 2.33; shear 55/3.59 = 15.3 per km: capped at 1.5.
+    #expect(SeeingModel.estimate(.fixture(jet: 60), previous: nil).largestPenalty == .jetStream)
+    // Opposing 20 m/s winds at 500 hPa: shear about 15.6 per km, no jet or gust penalty.
+    var opposed = WeatherHour.fixture(jet: 20, shearProfile: 20)
+    opposed.levels[.hPa500]!.windDirection = 90
+    #expect(SeeingModel.estimate(opposed, previous: nil).largestPenalty == .shear)
+    let now = WeatherHour.fixture(jet: 10, temperature: 10)
+    let prev = WeatherHour.fixture(jet: 10, temperature: 13)
+    #expect(SeeingModel.estimate(now, previous: prev).largestPenalty == .cooling)
+    #expect(SeeingModel.estimate(.fixture(jet: 10), previous: nil).largestPenalty == nil)
 }

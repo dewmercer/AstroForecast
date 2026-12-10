@@ -1715,41 +1715,6 @@
         }
       }
     },
-    "Haze" : {
-      "comment" : "Limiting factor: poor transparency",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dunst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bruma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Brume"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nevel"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Névoa"
-          }
-        }
-      }
-    },
     "Haze (AOD)" : {
       "comment" : "Row: aerosol optical depth (smoke, dust, haze)",
       "localizations" : {
@@ -3156,6 +3121,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fraco"
+          }
+        }
+      }
+    },
+    "Poor transparency" : {
+      "comment" : "Limiting factor: poor transparency (humidity, thin high cloud or light haze)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schlechte Transparenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparencia baja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparence médiocre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Slechte transparantie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparência ruim"
           }
         }
       }

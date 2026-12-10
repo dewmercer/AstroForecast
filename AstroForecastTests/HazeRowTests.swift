@@ -23,9 +23,19 @@ struct HazeRowTests {
 
     @Test func shadedFromTheDeepSkyCap() {
         #expect(HazeCell.shade(nil) == 0)
-        #expect(HazeCell.shade(0.49) == 0)
+        #expect(HazeCell.shade(0.44) == 0)
         #expect(HazeCell.shade(0.5) > 0)
         #expect(HazeCell.shade(1.0) > HazeCell.shade(0.5))
+    }
+
+    /// Shading follows the displayed value, so a cell reading "0.5" or "1.0" is shaded to match.
+    @Test func shadeAgreesWithTheLabel() {
+        #expect(HazeCell.text(0.46, locale: Locale(identifier: "en")) == "0.5")
+        #expect(HazeCell.shade(0.46) == HazeCell.shade(0.5))
+        #expect(HazeCell.text(0.44, locale: Locale(identifier: "en")) == "0.4")
+        #expect(HazeCell.shade(0.44) == 0)
+        #expect(HazeCell.text(0.96, locale: Locale(identifier: "en")) == "1.0")
+        #expect(HazeCell.shade(0.96) == HazeCell.shade(1.0))
     }
 
     /// Every grid cell must fill its row, or the columns drift out of line (see `DewCellTests`).

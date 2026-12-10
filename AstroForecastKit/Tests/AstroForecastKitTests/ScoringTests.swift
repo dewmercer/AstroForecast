@@ -163,10 +163,11 @@ private func scores(aod: Double, cloud: Double = 0,
 
 @Test func aerosolCapThresholds() {
     #expect(Scoring.deepSkyAerosolCap(nil) == .excellent)
-    #expect(Scoring.deepSkyAerosolCap(0.49) == .excellent)
+    #expect(Scoring.deepSkyAerosolCap(0.44) == .excellent)
     #expect(Scoring.deepSkyAerosolCap(AerosolThresholds.deepSkyPoor) == .poor)
     #expect(Scoring.deepSkyAerosolCap(AerosolThresholds.deepSkyBad) == .bad)
-    #expect(Scoring.planetaryAerosolCap(0.99) == .excellent)
+    #expect(Scoring.planetaryAerosolCap(nil) == .excellent)
+    #expect(Scoring.planetaryAerosolCap(0.94) == .excellent)
     #expect(Scoring.planetaryAerosolCap(AerosolThresholds.planetaryPoor) == .poor)
     #expect(AerosolThresholds.deepSkyPoor == 0.5)
     #expect(AerosolThresholds.deepSkyBad == 1.0)
@@ -176,4 +177,40 @@ private func scores(aod: Double, cloud: Double = 0,
 @Test func ignoringTheMoonKeepsTheHazeCap() {
     let ignoring = Scoring.darkness(sunAltitude: -30, moonAltitude: 20, moonIllumination: 0.9, ignoreMoon: true)
     #expect(scores(aod: 1.5, darkness: ignoring).deepSky == Score(rating: .bad, limitingFactor: .haze(opticalDepth: 1.5)))
+}
+
+/// Caps use the AOD rounded to 0.1, the value the app shows, so label, shade and cap agree.
+@Test func capsUseTheDisplayedAOD() {
+    #expect(AerosolThresholds.displayed(0.96) == 1.0)
+    #expect(AerosolThresholds.displayed(0.44) == 0.4)
+    #expect(Scoring.deepSkyAerosolCap(0.96) == .bad)
+    #expect(Scoring.planetaryAerosolCap(0.96) == .poor)
+    #expect(Scoring.deepSkyAerosolCap(0.46) == .poor)
+    #expect(Scoring.deepSkyAerosolCap(0.44) == .excellent)
+    #expect(scores(aod: 0.96).deepSky == Score(rating: .bad, limitingFactor: .haze(opticalDepth: 1.0)))
+    #expect(scores(aod: 0.44).deepSky.limitingFactor != .haze(opticalDepth: 0.4))
+}
+
+/// On a Poor/Poor tie between seeing and smoke, planetary names the seeing.
+@Test func planetarySeeingWinsATieWithHaze() {
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.poor), transparency: .excellent,
+                              aerosolOpticalDepth: 1.5)
+    #expect(p == Score(rating: .poor, limitingFactor: .seeing))
+}
+
+/// No AOD gives the same scores as before the smoke caps.
+@Test func missingAODChangesNothing() {
+    for cloud in [0.0, 30, 60, 90] {
+        for transparency in Rating.allCases {
+            for (sun, moon) in [(-30.0, -10.0), (-30, 30), (-10, -10), (-4, -10)] {
+                let dark = Scoring.darkness(sunAltitude: sun, moonAltitude: moon, moonIllumination: 0.8)
+                #expect(Scoring.deepSky(cloud: cloud, transparency: transparency, darkness: dark, aerosolOpticalDepth: nil)
+                    == Scoring.deepSky(cloud: cloud, transparency: transparency, darkness: dark))
+                let s = seeing(.fair)
+                #expect(Scoring.planetary(cloud: cloud, sunAltitude: sun, seeing: s, transparency: transparency,
+                                          aerosolOpticalDepth: nil)
+                    == Scoring.planetary(cloud: cloud, sunAltitude: sun, seeing: s, transparency: transparency))
+            }
+        }
+    }
 }

@@ -90,14 +90,16 @@ public enum ForecastBuilder {
         return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
     }
 
-    /// The most frequent kind of factor, reported with the value of its first hour; ties go to the
-    /// kind that occurs first. Kinds are counted across values, so smoke at AOD 0.6, 0.7 and 0.8
-    /// (or cloud at 61%, 63% and 66%) counts as three hours of one factor.
+    /// The most frequent kind of factor, reported with its most severe value among those hours (the
+    /// highest cloud %, AOD, jet or gust speed, or Moon %), so a Poor night never reads "Cloud 25%".
+    /// Ties go to the kind that occurs first. Kinds are counted across values, so smoke at AOD 0.6,
+    /// 0.7 and 0.8 counts as three hours of one factor.
     private static func mostFrequent(_ factors: [LimitingFactor]) -> LimitingFactor {
         var counts: [(factor: LimitingFactor, count: Int)] = []
         for factor in factors {
             if let i = counts.firstIndex(where: { $0.factor.isSameKind(as: factor) }) {
                 counts[i].count += 1
+                if factor.severity > counts[i].factor.severity { counts[i].factor = factor }
             } else {
                 counts.append((factor, 1))
             }
@@ -109,6 +111,17 @@ public enum ForecastBuilder {
 }
 
 private extension LimitingFactor {
+    /// How bad the factor's value is, for comparing hours of the same kind; 0 for kinds without one.
+    var severity: Double {
+        switch self {
+        case .cloud(let percent): Double(percent)
+        case .jetStream(let speed), .gusts(let speed): Double(speed)
+        case .haze(let opticalDepth): opticalDepth
+        case .moon(let percent): Double(percent)
+        case .seeing, .cooling, .transparency, .twilight, .none: 0
+        }
+    }
+
     func isSameKind(as other: LimitingFactor) -> Bool {
         switch (self, other) {
         case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.gusts, .gusts), (.cooling, .cooling),

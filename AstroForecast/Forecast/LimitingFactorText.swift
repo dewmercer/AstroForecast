@@ -39,7 +39,7 @@ enum LimitingFactorText {
         case .cooling:
             LocalizedStringResource("Rapid cooling", comment: "Limiting factor: the surface air is cooling fast, which unsettles the seeing")
         case .transparency:
-            LocalizedStringResource("Haze", comment: "Limiting factor: poor transparency")
+            LocalizedStringResource("Poor transparency", comment: "Limiting factor: poor transparency (humidity, thin high cloud or light haze)")
         case .haze(let opticalDepth):
             LocalizedStringResource(
                 "Smoke/haze (AOD \(Formatters.aerosolOpticalDepth(opticalDepth, locale: locale)))",

@@ -45,6 +45,12 @@ public enum AerosolThresholds {
     public static let deepSkyBad = 1.0
     /// Planetary is at most Poor from this AOD: thick smoke dims and reddens planets.
     public static let planetaryPoor = 1.0
+
+    /// The AOD rounded to 0.1, as the app shows it. The caps, the grid shading and the limiting
+    /// factor all use this value, so a label never disagrees with its cap.
+    public static func displayed(_ aod: Double) -> Double {
+        (aod * 10).rounded() / 10
+    }
 }
 
 public enum Scoring {
@@ -55,15 +61,17 @@ public enum Scoring {
         return .excellent
     }
 
+    /// Compares the displayed (rounded) AOD, see `AerosolThresholds.displayed`.
     public static func deepSkyAerosolCap(_ aod: Double?) -> Rating {
-        guard let aod else { return .excellent }
+        guard let aod = aod.map(AerosolThresholds.displayed) else { return .excellent }
         if aod >= AerosolThresholds.deepSkyBad { return .bad }
         if aod >= AerosolThresholds.deepSkyPoor { return .poor }
         return .excellent
     }
 
+    /// Compares the displayed (rounded) AOD, see `AerosolThresholds.displayed`.
     public static func planetaryAerosolCap(_ aod: Double?) -> Rating {
-        guard let aod else { return .excellent }
+        guard let aod = aod.map(AerosolThresholds.displayed) else { return .excellent }
         return aod >= AerosolThresholds.planetaryPoor ? .poor : .excellent
     }
 
@@ -88,15 +96,15 @@ public enum Scoring {
 
     /// Planets tolerate nautical twilight, but civil twilight caps the score: Bad while the Sun is at
     /// or above −3°, Poor from −6° up to −3°.
-    /// Thick smoke (see `AerosolThresholds`) caps the score at Poor.
+    /// Thick smoke (see `AerosolThresholds`) caps the score at Poor; seeing is named on a tie.
     public static func planetary(cloud: Double, sunAltitude: Double, seeing: SeeingEstimate,
                                  transparency: Rating, aerosolOpticalDepth: Double? = nil) -> Score {
         // Listed in tie-break order: the first lowest term wins.
         return lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
             (civilTwilightCap(sunAltitude), .twilight),
-            (planetaryAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
             (seeing.rating, seeingFactor(seeing)),
+            (planetaryAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
             (transparency + 1, .transparency),
         ])
     }
@@ -132,7 +140,7 @@ public enum Scoring {
 
     /// The haze factor, with the AOD rounded to 0.1 for display.
     private static func haze(_ aod: Double?) -> LimitingFactor {
-        .haze(opticalDepth: ((aod ?? 0) * 10).rounded() / 10)
+        .haze(opticalDepth: AerosolThresholds.displayed(aod ?? 0))
     }
 
     private static func civilTwilightCap(_ sunAltitude: Double) -> Rating {

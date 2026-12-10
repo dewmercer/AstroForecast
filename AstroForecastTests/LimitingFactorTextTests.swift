@@ -37,6 +37,11 @@ struct LimitingFactorTextTests {
         #expect(english(.seeing, .planetary) == "Turbulent air")
     }
 
+    /// Kept distinct from "Smoke/haze" and the "Haze (AOD)" row.
+    @Test func transparencyReadsPoorTransparency() {
+        #expect(english(.transparency, .deepSky) == "Poor transparency")
+    }
+
     @Test func smokeShowsTheAOD() {
         #expect(english(.haze(opticalDepth: 1.2), .deepSky) == "Smoke/haze (AOD 1.2)")
         #expect(english(.haze(opticalDepth: 2), .planetary) == "Smoke/haze (AOD 2.0)")

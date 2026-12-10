@@ -303,10 +303,10 @@ struct HazeCell: View {
         aod.map { Formatters.aerosolOpticalDepth($0, locale: locale) }
     }
 
-    /// The white background's opacity: none below the deep-sky Poor cap, the cloud rows' half-shade at
+    /// The white background's opacity, judged on the displayed (rounded) AOD as the caps are: none below the deep-sky Poor cap, the cloud rows' half-shade at
     /// it and their full shade from the Bad cap.
     static func shade(_ aod: Double?) -> Double {
-        guard let aod, aod >= AerosolThresholds.deepSkyPoor else { return 0 }
+        guard let aod = aod.map(AerosolThresholds.displayed), aod >= AerosolThresholds.deepSkyPoor else { return 0 }
         return aod >= AerosolThresholds.deepSkyBad ? 0.32 : 0.16
     }
 

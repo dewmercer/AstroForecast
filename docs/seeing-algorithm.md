@@ -98,13 +98,15 @@ Smoke and heavy haze therefore also cap the scores, the way cloud does (`Aerosol
 
 | AOD | Deep sky | Planetary |
 |---|---|---|
-| below 0.5 | graded transparency penalty only | unchanged |
+| below 0.5 (shown) | graded transparency penalty only | unchanged |
 | 0.5 to under 1.0 | at most Poor (2) | unchanged |
 | 1.0 and above | Bad (1) | at most Poor (2) |
 
 At AOD 1 only about a third of starlight gets through overhead, and less towards the horizon, so faint galaxies and nebulae are gone. Planets stay visible but dim and reddened; seeing itself is unaffected, so the planetary cap is milder. Below the caps the planetary score still uses transparency + 1 as before. Ignoring the Moon for deep sky does not change the caps.
 
-When a cap sets the score, the limiting factor is "Smoke/haze" with the hour's AOD to one decimal, e.g. "Smoke/haze (AOD 1.2)". Tie-break: the score's terms are listed in order and the first lowest one is named. Deep sky is cloud, then smoke/haze, then darkness (twilight or Moon), then transparency; planetary is cloud, civil twilight, smoke/haze, seeing, then transparency. When seeing is named, the reason is its largest penalty term: "Jet stream" with the speed, "Gusts" with the speed, "Rapid cooling", or "Turbulent air" for shear (and for seeing capped by missing upper-air data). On equal penalties the order is jet, shear, gusts, cooling. So when cloud and haze cap at the same level, cloud is named as the more familiar cause, and smoke is named ahead of the general "Haze" (transparency) factor. A night's limiting factor is the most frequent kind across its best window, counting every hour of a kind whatever its value (AOD 0.6, 0.7 and 0.8 are three hours of smoke). The hourly grid has a "Haze (AOD)" row, shaded from AOD 0.5.
+When a cap sets the score, the limiting factor is "Smoke/haze" with the hour's AOD to one decimal, e.g. "Smoke/haze (AOD 1.2)". Tie-break: the score's terms are listed in order and the first lowest one is named. Deep sky is cloud, then smoke/haze, then darkness (twilight or Moon), then transparency; planetary is cloud, civil twilight, seeing, smoke/haze, then transparency. When seeing is named, the reason is its largest penalty term: "Jet stream" with the speed, "Gusts" with the speed, "Rapid cooling", or "Turbulent air" for shear (and for seeing capped by missing upper-air data). On equal penalties the order is jet, shear, gusts, cooling. So when cloud and haze cap at the same level, cloud is named as the more familiar cause; for planets, a Poor/Poor tie between seeing and smoke names the seeing, since seeing is what planetary observers act on; and smoke is named ahead of the general "Poor transparency" factor. A night's limiting factor is the most frequent kind across its best window, counting every hour of a kind whatever its value (AOD 0.6, 0.7 and 0.8 are three hours of smoke), and it shows that kind's most severe value in the window (the highest cloud %, AOD, jet or gust speed, or Moon %), so a Poor night never reads "Cloud 25%". The hourly grid has a "Haze (AOD)" row, shaded from AOD 0.5.
+
+The caps, the grid shading and the label all use the AOD rounded to 0.1, the value shown (`AerosolThresholds.displayed`), so they always agree: 0.96 shows "1.0" and is capped at Bad; 0.46 shows "0.5" and is capped at Poor; 0.44 shows "0.4" and only pays the graded penalty.
 
 ### Limitations
 

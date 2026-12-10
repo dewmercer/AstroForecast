@@ -49,18 +49,20 @@ The app adds no name, account or device identifier to these requests. See
 ## Information stored on your device
 
 - **Your places:** the places you save, and your last current location
-  (rounded to 2 decimal places), in a file in an app-group container on the
-  device, which the widgets can read.
+  (rounded to 2 decimal places).
 - **Your settings:** units, time display, the evening alert, and the Moon
-  option, in the app's settings (UserDefaults).
+  option.
 - **A forecast cache**, so the app opens quickly and still shows the last
   forecast when you are offline.
 
-Places and settings are kept in an app-group container on the device, which
-the app's widgets can read. The widgets fetch the same forecast in the
-background, with the same rounded coordinates.
+All three are kept in an app-group container on the device, shared with the
+app's widgets. The widgets fetch the same forecast in the background, with the
+same rounded coordinates, and share the cache.
 
-None of this leaves your device. Deleting the app removes it.
+None of this leaves your device. On iPhone and iPad, deleting the app removes
+it. On a Mac, it stays in the app's containers in your Library folder
+(`~/Library/Containers` and `~/Library/Group Containers`) until you remove
+them.
 
 ## Notifications and background refresh
 

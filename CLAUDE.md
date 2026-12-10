@@ -39,7 +39,7 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 ## Architecture
 
 - `AstroForecastKit/`: local Swift package with Open-Meteo fetching and caching, astronomy (Meeus), the seeing, transparency and dew models, scoring, night assembly and the notification rule. It imports Foundation only (no UIKit, SwiftUI, CoreLocation, UserNotifications or BackgroundTasks) so watchOS, macOS and a later Windows port can reuse it.
-- `AstroForecast/`: the iOS app. It owns platform concerns: SwiftUI screens, view models, location, notifications, background refresh, settings and String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`).
+- `AstroForecast/`: the app for iPhone, iPad and Mac. It owns platform concerns: SwiftUI screens, view models, location, notifications, background refresh, settings and String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`).
 - `AstroForecastWidgets/`: the WidgetKit extension. Home Screen (small, medium) and Lock Screen (rectangular, circular, inline) widgets on iOS; desktop and Notification Center (small, medium) on the Mac, where the Score option is hidden. It compiles `AstroForecast/Shared/` and a few display helpers, and reads places and settings from the App Group.
 - `AstroForecast/Shared/`: code compiled into both the app and the widgets: App Group access, the places snapshot, shared settings, the one-time copy-only migration into the group, and widget reloading.
 - App Group ids: iOS `group.org.davemercer.astroforecast`; macOS `439DFSB44F.org.davemercer.astroforecast` (team-prefixed).

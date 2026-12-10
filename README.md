@@ -30,7 +30,7 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Your location or saved places.** Search by town or postal code, or enter coordinates in decimal or degrees-minutes-seconds.
 - **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
 - **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
-- **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night.
+- **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC.
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 

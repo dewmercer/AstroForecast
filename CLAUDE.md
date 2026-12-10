@@ -25,6 +25,8 @@ python3 scripts/check-localizations.py --self-test
 
 BGTaskScheduler does not run in the Simulator, so the background evening check can only be exercised on a device.
 
+Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TEAM` in `project.yml`).
+
 ## Architecture
 
 - `AstroForecastKit/`: local Swift package with Open-Meteo fetching and caching, astronomy (Meeus), the seeing, transparency and dew models, scoring, night assembly and the notification rule. It imports Foundation only (no UIKit, SwiftUI, CoreLocation, UserNotifications or BackgroundTasks) so watchOS, macOS and a later Windows port can reuse it.

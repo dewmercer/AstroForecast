@@ -78,10 +78,18 @@ struct ScoreLine: View {
             reason
             // An all-Bad night has no window worth suggesting.
             if let window = score.window, score.rating > .bad {
-                Text(
-                    "Best window \(Formatters.interval(window, in: timeZone))",
-                    comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
-                )
+                let interval = Formatters.interval(window, in: timeZone)
+                if Formatters.isShortWindow(window) {
+                    Text(
+                        "Best window \(interval) (1 h only)",
+                        comment: "A score's best stretch of hours when it is only about an hour, e.g. 'Best window 07:00–08:00 (1 h only)'"
+                    )
+                } else {
+                    Text(
+                        "Best window \(interval)",
+                        comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+                    )
+                }
             }
         }
         .font(.subheadline)

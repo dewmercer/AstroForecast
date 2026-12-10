@@ -6,6 +6,18 @@ import Testing
 struct FormattersTests {
     private let gb = Locale(identifier: "en_GB")
 
+    @Test func oneHourWindowIsShort() {
+        #expect(Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 3600)))
+    }
+
+    @Test func twoHourWindowIsNotShort() {
+        #expect(!Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 2 * 3600)))
+    }
+
+    @Test func windowJustUnderTwoHoursIsShort() {
+        #expect(Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 2 * 3600 - 1)))
+    }
+
     @Test func zoneLabelHiddenForDeviceZone() {
         let device = TimeZone(identifier: "Europe/London")!
         #expect(Formatters.zoneLabelIfDifferent(device, device: device) == nil)

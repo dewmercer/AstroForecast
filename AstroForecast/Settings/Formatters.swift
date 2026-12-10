@@ -18,6 +18,11 @@ enum Formatters {
         return String(localized: "\(start)–\(end)", locale: locale, comment: "A time range: start–end")
     }
 
+    /// Whether a best window is shorter than 2 hours (in practice one hour), so the rating alone could mislead.
+    static func isShortWindow(_ window: DateInterval) -> Bool {
+        window.duration < 2 * 3600
+    }
+
     /// The night's evening date, e.g. "Tue 9 Dec", prefixed with "Tonight" for the first night.
     static func nightTitle(_ window: NightWindow, isTonight: Bool, locale: Locale = .current) -> String {
         var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)

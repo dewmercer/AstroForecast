@@ -626,6 +626,41 @@
         }
       }
     },
+    "Best window %@ (1 h only)" : {
+      "comment" : "A score's best stretch of hours when it is only about an hour, e.g. 'Best window 07:00–08:00 (1 h only)'",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meilleur créneau %@ (1 h seulement)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bestes Zeitfenster %@ (nur 1 Std.)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste periode %@ (slechts 1 uur)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melhor janela %@ (apenas 1 h)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mejor franja %@ (solo 1 h)"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Button: dismiss without saving",
       "localizations" : {

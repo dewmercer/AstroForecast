@@ -7,8 +7,9 @@ import Testing
 /// An authorized location source whose fixes and geocoding can be held until released.
 @MainActor
 private final class FakeLocation: LocationProviding {
-    var authorization: CLAuthorizationStatus = .authorizedWhenInUse
-    var isAuthorized: Bool { authorization == .authorizedWhenInUse }
+    // Always, as When-In-Use doesn't exist on macOS.
+    var authorization: CLAuthorizationStatus = .authorizedAlways
+    var isAuthorized: Bool { authorization == .authorizedAlways }
     var coordinate = Coordinate(latitude: 51.5074, longitude: -0.1278)!
     /// nil simulates a failed reverse geocode.
     var resolvedName: String? = "London"

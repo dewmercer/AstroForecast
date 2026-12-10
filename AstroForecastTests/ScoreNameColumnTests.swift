@@ -1,13 +1,19 @@
 import SwiftUI
 import Testing
-import UIKit
 @testable import AstroForecast
+#if os(iOS)
+import UIKit
+private typealias HostingController = UIHostingController
+#else
+import AppKit
+private typealias HostingController = NSHostingController
+#endif
 
 /// The score-name column in the score lines: wide enough for the longest name, the same for both lines.
 @MainActor
 struct ScoreNameColumnTests {
     private func width(_ view: some View) -> CGFloat {
-        UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 1000, height: 1000)).width
+        HostingController(rootView: view).sizeThatFits(in: CGSize(width: 1000, height: 1000)).width
     }
 
     /// Spanish "Cielo profundo" was cut to "Cielo profu…" in an 84 pt column.

@@ -111,7 +111,9 @@ struct AddPlaceView: View {
                     TextField(text: $search.query) {
                         Text("City, place or coordinates", comment: "Placeholder of the add-place search field")
                     }
+                    #if os(iOS)
                     .textInputAutocapitalization(.words)
+                    #endif
                     .autocorrectionDisabled()
                 } footer: {
                     Text("Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds.", comment: "Hint under the add-place search field")
@@ -160,7 +162,9 @@ struct AddPlaceView: View {
                 if search.isSearching && search.results.isEmpty { ProgressView() }
             }
             .navigationTitle(Text("Add a place", comment: "Title of the add-place screen"))
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Text("Cancel", comment: "Button: dismiss without saving") }

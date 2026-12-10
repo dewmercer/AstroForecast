@@ -45,7 +45,8 @@ struct HazeRowTests {
             HazeCell(aerosolOpticalDepth: aod).frame(width: 44, height: 30)
             Color.gray.frame(width: 44, height: 30)
         }
-        let image = try #require(ImageRenderer(content: column).uiImage)
-        #expect(image.size == CGSize(width: 44, height: 60))
+        // A CGImage, as UIImage is iOS only; the renderer's scale is 1, so pixels are points.
+        let image = try #require(ImageRenderer(content: column).cgImage)
+        #expect(CGSize(width: image.width, height: image.height) == CGSize(width: 44, height: 60))
     }
 }

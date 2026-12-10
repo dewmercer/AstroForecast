@@ -68,7 +68,10 @@ struct SettingsView: View {
                     )
                 }
 
+                #if os(iOS)
+                // The evening alert needs background checks, which only iOS runs.
                 notificationsSection
+                #endif
 
                 Section {
                     NavigationLink {
@@ -78,14 +81,18 @@ struct SettingsView: View {
                     }
                 }
             }
+            #if os(iOS)
             .onChange(of: settings.notificationRule) {
                 model.alertRuleChanged()
             }
+            #endif
             .onChange(of: settings.ignoreMoonForDeepSky) {
                 model.scoringOptionsChanged()
             }
             .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button { dismiss() } label: { Text("Done", comment: "Button: close settings") }
@@ -97,6 +104,7 @@ struct SettingsView: View {
 
     // MARK: Notifications
 
+    #if os(iOS)
     @ViewBuilder private var notificationsSection: some View {
         @Bindable var settings = settings
         Section {
@@ -193,4 +201,5 @@ struct SettingsView: View {
             }
         )
     }
+    #endif
 }

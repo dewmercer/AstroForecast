@@ -101,6 +101,7 @@ final class AppModel {
         settings.notificationRule.placeID = nil
     }
 
+    #if os(iOS)
     /// The check started by the latest rule change.
     @ObservationIgnored private var alertCheckTask: Task<Void, Never>?
 
@@ -138,6 +139,13 @@ final class AppModel {
         forecast.scoringOptions = settings.scoringOptions
         return alertRuleChanged(now: now)
     }
+    #else
+    /// Call after the user changes how hours are scored (ignoring the Moon). Rebuilds the forecast on
+    /// screen from the loaded data, without a fetch. The Mac has no evening alert to re-check.
+    func scoringOptionsChanged() {
+        forecast.scoringOptions = settings.scoringOptions
+    }
+    #endif
 
     /// Opens the night a widget link points at: selects its place and loads it; the forecast view model
     /// then selects the night when that load finishes (the sidebar's selection on iPad, a push on

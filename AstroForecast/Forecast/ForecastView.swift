@@ -10,11 +10,20 @@ struct ForecastView: View {
     @State private var showingPlaces = false
     @State private var showingSettings = false
     @Environment(\.openURL) private var openURL
+    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     private var forecast: ForecastViewModel { model.forecast }
     private var location: any LocationProviding { model.location }
-    private var usesSplitView: Bool { horizontalSizeClass == .regular }
+    /// Always on the Mac, where the window is wide enough for the nights beside the detail.
+    private var usesSplitView: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .regular
+        #else
+        true
+        #endif
+    }
 
     var body: some View {
         navigation
@@ -62,6 +71,7 @@ struct ForecastView: View {
     /// on iPhone, the sidebar on iPad.
     private var nights: some View {
         content
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             // The sidebar's own style draws rows flat; keep the iPhone's grouped cards, tonight's included.
             .listStyle(.insetGrouped)
@@ -72,6 +82,9 @@ struct ForecastView: View {
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
                 }
             }
+            #else
+            .listStyle(.inset)
+            #endif
             .safeAreaInset(edge: .top, spacing: 0) {
                 if usesSplitView { sidebarHeader }
             }
@@ -335,7 +348,7 @@ struct ForecastView: View {
         case .notDetermined:
             location.requestWhenInUse()
         default:
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            openURL(SystemSettingsLink.locationServices)
         }
     }
 

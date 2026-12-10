@@ -31,7 +31,9 @@ struct NightDetailView: View {
             .padding()
         }
         .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight)))
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 
     // MARK: Header

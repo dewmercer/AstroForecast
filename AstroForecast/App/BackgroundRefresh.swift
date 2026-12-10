@@ -1,3 +1,5 @@
+// iOS only: macOS has no BGTaskScheduler, and the Mac app has no evening alert.
+#if os(iOS)
 import AstroForecastKit
 import BackgroundTasks
 import Foundation
@@ -134,3 +136,4 @@ private final class TaskCompletion: @unchecked Sendable {
         task.setTaskCompleted(success: success)
     }
 }
+#endif

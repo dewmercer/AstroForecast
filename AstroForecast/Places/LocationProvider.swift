@@ -26,7 +26,12 @@ final class LocationProvider: NSObject, LocationProviding {
     @ObservationIgnored private var waiting: [CheckedContinuation<Coordinate?, Never>] = []
 
     var isAuthorized: Bool {
+        #if os(iOS)
         authorization == .authorizedWhenInUse || authorization == .authorizedAlways
+        #else
+        // macOS has no When-In-Use status: a granted request reports Always.
+        authorization == .authorizedAlways
+        #endif
     }
 
     override init() {

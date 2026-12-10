@@ -1,46 +1,9 @@
+#if os(iOS)
 import AstroForecastKit
 import Foundation
 import Testing
 import UserNotifications
 @testable import AstroForecast
-
-/// Records requests instead of delivering them, and answers the permission prompt with `grants`.
-final class FakeNotificationCenter: NotificationCenterProtocol, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _requests: [UNNotificationRequest] = []
-    private var _removedIdentifiers: [String] = []
-    private var _pending: [String: UNNotificationRequest] = [:]
-    private let grants: Bool
-
-    init(grants: Bool = true) { self.grants = grants }
-
-    var requests: [UNNotificationRequest] { lock.withLock { _requests } }
-    var removedIdentifiers: [String] { lock.withLock { _removedIdentifiers } }
-    /// Requests not yet removed; as in UNUserNotificationCenter, adding an existing id replaces it.
-    var pending: [String: UNNotificationRequest] { lock.withLock { _pending } }
-
-    private var _afterAdd: (@MainActor @Sendable () -> Void)?
-    /// Runs once the request is pending but before `add` returns, as if it happened while adding.
-    func setAfterAdd(_ hook: (@MainActor @Sendable () -> Void)?) { lock.withLock { _afterAdd = hook } }
-
-    func add(_ request: UNNotificationRequest) async throws {
-        let hook = lock.withLock {
-            _requests.append(request)
-            _pending[request.identifier] = request
-            return _afterAdd
-        }
-        if let hook { await hook() }
-    }
-
-    func requestAuthorization() async throws -> Bool { grants }
-
-    func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
-        lock.withLock {
-            _removedIdentifiers += identifiers
-            identifiers.forEach { _pending[$0] = nil }
-        }
-    }
-}
 
 struct NotificationSchedulerTests {
     private let london = TimeZone(identifier: "Europe/London")!
@@ -151,3 +114,4 @@ extension NotificationSchedulerTests {
         #expect(center.requests.isEmpty)
     }
 }
+#endif

@@ -88,7 +88,9 @@ struct AboutView: View {
             }
         }
         .navigationTitle(Text("About", comment: "Title of the About screen"))
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 
     private static let ccBy = URL(string: "https://creativecommons.org/licenses/by/4.0/")!

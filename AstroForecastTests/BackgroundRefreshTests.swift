@@ -1,3 +1,4 @@
+#if os(iOS)
 import AstroForecastKit
 import CoreLocation
 import Foundation
@@ -204,3 +205,4 @@ struct BackgroundRefreshTests {
         #expect(model.settings.sentNightKeys == [request.identifier])
     }
 }
+#endif

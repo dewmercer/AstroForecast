@@ -32,11 +32,13 @@ struct PlacesView: View {
                         }
                         .buttonStyle(.plain)
                         .contentShape(Rectangle())
+                        #if os(iOS)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { delete(place) } label: {
                                 Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
                             }
                         }
+                        #endif
                         .contextMenu {
                             Button { beginRename(place) } label: {
                                 Label { Text("Rename", comment: "Button: rename a place") } icon: { Image(systemName: "pencil") }
@@ -58,11 +60,15 @@ struct PlacesView: View {
                 }
             }
             .navigationTitle(Text("Places", comment: "Title of the places list"))
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
                     if places.saved.count > 1 { EditButton() }
                 }
+                #endif
                 ToolbarItem(placement: .confirmationAction) {
                     Button { dismiss() } label: { Text("Done", comment: "Button: close the places list") }
                 }

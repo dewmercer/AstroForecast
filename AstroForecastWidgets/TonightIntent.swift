@@ -15,6 +15,15 @@ struct TonightIntent: WidgetConfigurationIntent {
     )
     var score: ScoreChoice
 
+    #if os(macOS)
+    /// The Mac has no Lock Screen widgets, so the score setting would do nothing there: show only the place.
+    static var parameterSummary: some ParameterSummary {
+        Summary {
+            \.$place
+        }
+    }
+    #endif
+
     /// nil (never chosen) follows the app.
     var placeChoice: WidgetPlaceChoice { place?.choice ?? .sameAsApp }
 }

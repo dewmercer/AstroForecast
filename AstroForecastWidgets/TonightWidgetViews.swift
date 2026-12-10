@@ -238,6 +238,7 @@ struct TonightRectangularView: View {
             Text(kind.name)
                 .font(.caption)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(Text(score.rating.label))

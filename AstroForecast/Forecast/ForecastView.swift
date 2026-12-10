@@ -25,6 +25,10 @@ struct ForecastView: View {
             .task {
                 if location.authorization == .notDetermined { location.requestWhenInUse() }
             }
+            .onOpenURL { url in
+                guard let link = NightLink(url: url) else { return }
+                Task { await model.open(link) }
+            }
             .onChange(of: location.isAuthorized) { _, isAuthorized in
                 if isAuthorized { Task { await model.refresh() } }
             }
@@ -38,8 +42,13 @@ struct ForecastView: View {
                 selectedNightDetail
             }
         } else {
-            NavigationStack {
+            NavigationStack(path: pushedNights) {
                 nights
+                    .navigationDestination(for: NightForecast.ID.self) { id in
+                        if case let .loaded(nights, _, _) = forecast.state, let night = nights.first(where: { $0.id == id }) {
+                            NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                        }
+                    }
             }
         }
     }
@@ -114,6 +123,14 @@ struct ForecastView: View {
         )
     }
 
+    /// The iPhone's navigation path: at most the one night pushed, kept in the view model so a link can push it.
+    private var pushedNights: Binding<[NightForecast.ID]> {
+        Binding(
+            get: { forecast.pushedNightID.map { [$0] } ?? [] },
+            set: { forecast.pushedNightID = $0.last }
+        )
+    }
+
     /// A night in the list: a selectable row in the sidebar, or a link that pushes its detail.
     @ViewBuilder private func nightLink(
         _ night: NightForecast, isTonight: Bool, @ViewBuilder label: () -> some View
@@ -121,9 +138,7 @@ struct ForecastView: View {
         if usesSplitView {
             label().tag(night.id)
         } else {
-            NavigationLink {
-                NightDetailView(night: night, isTonight: isTonight)
-            } label: {
+            NavigationLink(value: night.id) {
                 label()
             }
         }

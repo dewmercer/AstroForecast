@@ -23,6 +23,8 @@ final class ForecastViewModel {
     /// The night picked in the iPad sidebar. `nil`, or a night no longer selectable, shows the default.
     /// Cleared when another place's nights load.
     var selectedNightID: NightForecast.ID?
+    /// The night pushed on the iPhone's navigation stack, so a widget link can open it. `nil` shows the list.
+    var pushedNightID: NightForecast.ID?
     /// Changing the options rebuilds the nights on screen from the forecast already loaded, without a fetch.
     var scoringOptions = ScoringOptions() {
         didSet {

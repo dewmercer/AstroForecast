@@ -1,0 +1,127 @@
+import AstroForecastKit
+import CoreLocation
+import Foundation
+import Testing
+@testable import AstroForecast
+
+/// Serves the London fixtures relabelled to another time zone, as a place there would get.
+private struct ZoneFetcher: HTTPFetching {
+    let zone: String
+
+    func data(from url: URL) async throws -> Data {
+        let name = url.host == "api.open-meteo.com" ? "forecast-london" : "air-quality-london"
+        let text = try #require(String(data: fixture(name), encoding: .utf8))
+        return Data(text.replacingOccurrences(of: "\"timezone\":\"Europe/London\"", with: "\"timezone\":\"\(zone)\"").utf8)
+    }
+}
+
+@MainActor
+private final class StubLocation: LocationProviding {
+    var authorization: CLAuthorizationStatus = .denied
+    var isAuthorized: Bool { false }
+    func requestWhenInUse() {}
+    func currentCoordinate() async -> Coordinate? { nil }
+    func placeName(for coordinate: Coordinate) async -> String? { nil }
+}
+
+/// Opening a night from a widget link: `AppModel.open`.
+@MainActor
+struct DeepLinkTests {
+    private func makeModel(_ h: Harness, fetcher: (any HTTPFetching)? = nil) -> AppModel {
+        var client = h.client
+        var forecast = h.viewModel
+        if let fetcher {
+            let clock = h.clock
+            client = OpenMeteoClient(fetcher: fetcher, cache: h.cache, now: { clock.now })
+            forecast = ForecastViewModel(client: client, places: h.places, settings: h.settings, now: { clock.now })
+        }
+        return AppModel(
+            places: h.places, location: StubLocation(), forecast: forecast, client: client, settings: h.settings,
+            reloader: FakeWidgetReloader()
+        )
+    }
+
+    private func loadedNights(_ model: AppModel) throws -> [NightForecast] {
+        guard case let .loaded(nights, _, _) = model.forecast.state else {
+            Issue.record("Expected loaded, got \(model.forecast.state)")
+            return []
+        }
+        return nights
+    }
+
+    @Test func openSelectsPlaceAndNight() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        h.settings.selectedPlaceID = h.paris.id
+        let model = makeModel(h)
+        await model.forecast.load()
+        // London's own nights, to pick one from.
+        h.settings.selectedPlaceID = h.london.id
+        await model.forecast.load()
+        let target = try #require(try loadedNights(model).dropFirst(2).first { !$0.hours.isEmpty })
+        h.settings.selectedPlaceID = h.paris.id
+        await model.forecast.load()
+
+        let link = NightLink(placeID: h.london.id, nightStart: target.window.start, timeZone: target.window.timeZone)
+        await model.open(link)
+        #expect(model.forecast.selectedPlaceID == h.london.id)
+        #expect(model.forecast.selectedNightID == target.id)
+        #expect(model.forecast.shownNight?.id == target.id)
+        #expect(model.forecast.pushedNightID == target.id)
+    }
+
+    @Test func openUnknownPlaceDoesNothing() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.settings.selectedPlaceID = h.london.id
+        let model = makeModel(h)
+        await model.forecast.load()
+        let tonight = try #require(try loadedNights(model).first)
+
+        let link = NightLink(placeID: UUID(), nightStart: tonight.window.start, timeZone: tonight.window.timeZone)
+        await model.open(link)
+        #expect(model.forecast.selectedPlaceID == h.london.id)
+        #expect(model.forecast.selectedNightID == nil)
+        #expect(model.forecast.pushedNightID == nil)
+    }
+
+    /// A night that has passed is no longer listed, so the place shows its default night.
+    @Test func openPastNightFallsBackToDefault() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        let model = makeModel(h)
+        await model.forecast.load()
+        let tonight = try #require(try loadedNights(model).first)
+
+        let past = tonight.window.start.addingTimeInterval(-3 * 86400)
+        await model.open(NightLink(placeID: h.london.id, nightStart: past, timeZone: tonight.window.timeZone))
+        #expect(model.forecast.selectedPlaceID == h.london.id)
+        #expect(model.forecast.selectedNightID == nil)
+        #expect(model.forecast.pushedNightID == nil)
+        #expect(model.forecast.shownNight?.id == ForecastViewModel.night(selected: nil, in: try loadedNights(model))?.id)
+    }
+
+    /// Auckland's evening noon (UTC+13 in December) falls on the previous UTC day, so matching in UTC
+    /// would pick the wrong night.
+    @Test func openUsesPlaceZone() async throws {
+        let h = try Harness()
+        let auckland = Place(name: "Auckland", coordinate: Coordinate(latitude: -36.85, longitude: 174.76)!)
+        h.places.add(auckland)
+        h.settings.selectedPlaceID = auckland.id
+        let model = makeModel(h, fetcher: ZoneFetcher(zone: "Pacific/Auckland"))
+        await model.forecast.load()
+        let nights = try loadedNights(model)
+        let target = try #require(nights.dropFirst().first { !$0.hours.isEmpty })
+        #expect(target.window.timeZone.identifier == "Pacific/Auckland")
+
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let utcDay = utc.dateComponents([.year, .month, .day], from: target.window.start)
+        #expect(utcDay != target.window.eveningDate)
+
+        let link = NightLink(placeID: auckland.id, nightStart: target.window.start, timeZone: target.window.timeZone)
+        await model.open(link)
+        #expect(model.forecast.selectedNightID == target.id)
+    }
+}

@@ -39,6 +39,9 @@ targets:
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         NSLocationWhenInUseUsageDescription: Used to forecast observing conditions where you are.
         UIBackgroundModes: [fetch]
+        CFBundleURLTypes:
+          - CFBundleURLName: org.davemercer.astroforecast
+            CFBundleURLSchemes: [astroforecast]
         BGTaskSchedulerPermittedIdentifiers: [org.davemercer.astroforecast.refresh]
         UILaunchScreen: {}
         # iPad: all four orientations, as Split View and Slide Over need. iPhone orientations are unchanged.

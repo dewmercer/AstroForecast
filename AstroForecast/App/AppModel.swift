@@ -139,6 +139,21 @@ final class AppModel {
         return alertRuleChanged(now: now)
     }
 
+    /// Opens the night a widget link points at: selects its place, loads it, then selects the night
+    /// (the sidebar's selection on iPad, a push on iPhone). An unknown place is ignored. If no loaded
+    /// night matches, the place is shown with its default night.
+    func open(_ link: NightLink) async {
+        guard ([places.current].compactMap { $0 } + places.saved).contains(where: { $0.id == link.placeID }) else { return }
+        forecast.selectedPlaceID = link.placeID
+        forecast.pushedNightID = nil
+        await forecast.load()
+        guard case let .loaded(nights, _, _) = forecast.state,
+              let night = nights.first(where: { link.matches($0, timeZone: $0.window.timeZone) && !$0.hours.isEmpty })
+        else { return }
+        forecast.selectedNightID = night.id
+        forecast.pushedNightID = night.id
+    }
+
     /// True while `refresh()` runs.
     @ObservationIgnored private var isRefreshing = false
     /// Set when `refresh()` is called during a run, so one more pass follows instead of overlapping.

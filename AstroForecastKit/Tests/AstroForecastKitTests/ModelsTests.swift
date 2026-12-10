@@ -1,0 +1,20 @@
+import Testing
+@testable import AstroForecastKit
+
+@Test func coordinateRejectsOutOfRange() {
+    #expect(Coordinate(latitude: 91, longitude: 0) == nil)
+    #expect(Coordinate(latitude: 0, longitude: -180.5) == nil)
+}
+
+@Test func coordinateRoundsTo1km() {
+    #expect(Coordinate(latitude: 51.50735, longitude: -0.12776)!.rounded(toPlaces: 2)
+        == Coordinate(latitude: 51.51, longitude: -0.13))
+}
+
+@Test func ratingClamping() {
+    #expect(Rating(clamping: 0.2) == .bad)
+    #expect(Rating(clamping: 3.5) == .good)
+    #expect(Rating(clamping: 9) == .excellent)
+    #expect(Rating.good - 5 == .bad)
+    #expect(Rating.good + 3 == .excellent)
+}

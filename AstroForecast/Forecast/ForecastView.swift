@@ -3,12 +3,14 @@ import SwiftUI
 
 /// The main screen: "Is tonight worth setting up?" plus the following nights.
 /// At regular width (iPad) the nights are a sidebar beside the selected night's detail; at compact
-/// width (iPhone, Slide Over, narrow Split View) tapping a night pushes its detail.
+/// width (iPhone, Slide Over, narrow Split View) tapping a night pushes its detail. The Mac always
+/// shows the sidebar, with the place menu and buttons in the window toolbar.
 struct ForecastView: View {
     let model: AppModel
-    @State private var showingAddPlace = false
     @State private var showingPlaces = false
+    #if os(iOS)
     @State private var showingSettings = false
+    #endif
     @Environment(\.openURL) private var openURL
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -26,11 +28,15 @@ struct ForecastView: View {
     }
 
     var body: some View {
+        @Bindable var model = model
         navigation
             .preferredColorScheme(.dark)
-            .sheet(isPresented: $showingAddPlace) { AddPlaceView(model: model) }
+            .sheet(isPresented: $model.isAddingPlace) { AddPlaceView(model: model) }
             .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
+            #if os(iOS)
+            // The Mac has its Settings window (⌘,) instead.
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+            #endif
             .task {
                 if location.authorization == .notDetermined { location.requestWhenInUse() }
             }
@@ -49,9 +55,16 @@ struct ForecastView: View {
         if usesSplitView {
             NavigationSplitView {
                 nights
+                    #if os(macOS)
+                    // Wide enough for tonight's card without wrapping its score lines.
+                    .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 480)
+                    #endif
             } detail: {
                 selectedNightDetail
             }
+            #if os(macOS)
+            .toolbar { macToolbar }
+            #endif
         } else {
             NavigationStack(path: pushedNights) {
                 nights
@@ -82,14 +95,25 @@ struct ForecastView: View {
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
                 }
             }
-            #else
-            .listStyle(.inset)
-            #endif
             .safeAreaInset(edge: .top, spacing: 0) {
                 if usesSplitView { sidebarHeader }
             }
+            #else
+            .listStyle(.inset)
+            #endif
     }
 
+    #if os(macOS)
+    /// The Mac's window toolbar: the place menu leading, then current location and refresh.
+    /// Settings is in the app menu (⌘,).
+    @ToolbarContentBuilder private var macToolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) { placeMenu }
+        ToolbarItemGroup(placement: .primaryAction) {
+            currentLocationButton
+            refreshButton
+        }
+    }
+    #else
     /// The sidebar's place menu and buttons. In landscape the sidebar's navigation bar shares its row
     /// with the status bar and has room for only one item beside the sidebar button, so they sit
     /// in a row of their own above the nights.
@@ -106,11 +130,13 @@ struct ForecastView: View {
         .padding(.vertical, 10)
         .background(.bar)
     }
+    #endif
 
-    /// iPad only, where pull to refresh is awkward with a pointer: the same forced reload, ⌘R.
+    /// iPad and Mac, where pull to refresh is awkward with a pointer (and does nothing on the Mac):
+    /// the same forced reload, ⌘R. On the Mac, View > Refresh holds the shortcut.
     private var refreshButton: some View {
         Button {
-            Task { await forecast.load(forceRefresh: true) }
+            Task { await model.refreshNow() }
         } label: {
             Label {
                 Text("Refresh", comment: "Button: reload the forecast")
@@ -118,7 +144,9 @@ struct ForecastView: View {
                 Image(systemName: "arrow.clockwise")
             }
         }
+        #if os(iOS)
         .keyboardShortcut("r")
+        #endif
     }
 
     /// The split view's detail column.
@@ -209,7 +237,7 @@ struct ForecastView: View {
             if let tonight = nights.first {
                 Section {
                     nightLink(tonight, isTonight: true) {
-                        TonightCard(night: tonight)
+                        TonightCard(night: tonight).hoverHighlight()
                     }
                     .disabled(tonight.hours.isEmpty)
                 } footer: {
@@ -220,7 +248,7 @@ struct ForecastView: View {
                 Section {
                     ForEach(nights.dropFirst()) { night in
                         nightLink(night, isTonight: false) {
-                            NightRow(night: night)
+                            NightRow(night: night).hoverHighlight()
                         }
                         .disabled(night.hours.isEmpty)
                     }
@@ -229,7 +257,7 @@ struct ForecastView: View {
                 }
             }
         }
-        .refreshable { await forecast.load(forceRefresh: true) }
+        .refreshable { await model.refreshNow() }
     }
 
     private var noPlaceView: some View {
@@ -249,7 +277,7 @@ struct ForecastView: View {
             }
             .buttonStyle(.borderedProminent)
             Button {
-                showingAddPlace = true
+                model.requestNewPlace()
             } label: {
                 Text("Add a place", comment: "Button: add a saved place")
             }
@@ -268,7 +296,7 @@ struct ForecastView: View {
             }
             Divider()
             Button {
-                showingAddPlace = true
+                model.requestNewPlace()
             } label: {
                 Label {
                     Text("Add a place", comment: "Button: add a saved place")
@@ -286,19 +314,32 @@ struct ForecastView: View {
                 }
             }
         } label: {
+            #if os(iOS)
             HStack(spacing: 4) {
-                if let place = forecast.selectedPlace {
-                    Text(verbatim: place.name)
-                } else {
-                    Text("No place", comment: "Place menu title when there is no place")
-                }
+                placeMenuTitle
                 Image(systemName: "chevron.down").font(.caption.weight(.semibold))
             }
             .font(.headline)
             .foregroundStyle(.primary)
+            #else
+            // A toolbar pull-down draws its own indicator.
+            placeMenuTitle
+            #endif
+        }
+        #if os(macOS)
+        .fixedSize()
+        #endif
+    }
+
+    @ViewBuilder private var placeMenuTitle: some View {
+        if let place = forecast.selectedPlace {
+            Text(verbatim: place.name)
+        } else {
+            Text("No place", comment: "Place menu title when there is no place")
         }
     }
 
+    #if os(iOS)
     private var settingsButton: some View {
         Button {
             showingSettings = true
@@ -310,6 +351,7 @@ struct ForecastView: View {
             }
         }
     }
+    #endif
 
     /// The 📍 button: jump to the current location.
     private var currentLocationButton: some View {
@@ -416,4 +458,27 @@ enum DarknessText {
             return String(localized: "No full darkness · nautical twilight \(times)", comment: "Only nautical darkness; interval")
         }
     }
+}
+
+/// The Mac's pointer feedback on night rows: a faint fill while the pointer is over the row.
+private struct HoverHighlight: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.primary.opacity(isHovered ? 0.08 : 0))
+                    .padding(.horizontal, -6)
+            }
+            .onHover { isHovered = $0 }
+        #else
+        content
+        #endif
+    }
+}
+
+private extension View {
+    func hoverHighlight() -> some View { modifier(HoverHighlight()) }
 }

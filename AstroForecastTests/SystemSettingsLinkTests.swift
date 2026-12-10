@@ -7,7 +7,10 @@ struct SystemSettingsLinkTests {
     #if os(macOS)
     /// The Mac has no per-app Settings page: open System Settings' Location Services pane.
     @Test func macUsesSystemSettingsPane() {
-        #expect(SystemSettingsLink.locationServices.scheme == "x-apple.systempreferences")
+        #expect(
+            SystemSettingsLink.locationServices.absoluteString
+                == "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
+        )
     }
     #endif
 }

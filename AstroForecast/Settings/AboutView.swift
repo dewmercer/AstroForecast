@@ -87,8 +87,9 @@ struct AboutView: View {
                 }
             }
         }
-        .navigationTitle(Text("About", comment: "Title of the About screen"))
         #if os(iOS)
+        // The Mac's About window has its own title.
+        .navigationTitle(Text("About", comment: "Title of the About screen"))
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }

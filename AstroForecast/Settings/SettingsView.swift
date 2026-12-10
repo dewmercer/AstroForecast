@@ -1,7 +1,8 @@
 import AstroForecastKit
 import SwiftUI
 
-/// Units, time display, the evening notification and About.
+/// Units, time display, the evening notification and About. On iOS a sheet with its own navigation;
+/// on the Mac the content of the Settings window (⌘,), where About is in the app menu instead.
 struct SettingsView: View {
     let model: AppModel
     /// True while the permission prompt is up, so the toggle stays on until the answer arrives.
@@ -13,93 +14,102 @@ struct SettingsView: View {
     private var settings: AppSettings { model.settings }
 
     var body: some View {
-        @Bindable var settings = settings
+        #if os(iOS)
         NavigationStack {
-            Form {
-                Section {
-                    Picker(selection: $settings.temperatureUnit) {
-                        Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitTemperature?.none)
-                        ForEach(AppSettings.temperatureUnits, id: \.key) { choice in
-                            Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
-                        }
-                    } label: {
-                        Text("Temperature", comment: "Setting: temperature unit")
-                    }
-                    Picker(selection: $settings.speedUnit) {
-                        Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitSpeed?.none)
-                        ForEach(AppSettings.speedUnits, id: \.key) { choice in
-                            Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
-                        }
-                    } label: {
-                        Text("Speed", comment: "Setting: speed unit for wind and jet stream")
-                    }
-                    Picker(selection: $settings.coordinateFormat) {
-                        Text("Decimal", comment: "Coordinate format: decimal degrees").tag(CoordinateFormat.decimal)
-                        Text("Degrees, minutes, seconds", comment: "Coordinate format: degrees, minutes, seconds")
-                            .tag(CoordinateFormat.degreesMinutesSeconds)
-                    } label: {
-                        Text("Coordinates", comment: "Setting: coordinate format")
-                    }
-                } header: {
-                    Text("Units", comment: "Settings section: units")
-                } footer: {
-                    Text("Speed applies to both surface wind and the jet stream.", comment: "Footer of the units section")
-                }
-
-                Section {
-                    Picker(selection: $settings.timeDisplay) {
-                        Text("Local", comment: "Time display: each place's own time").tag(TimeDisplay.local)
-                        Text("UTC", comment: "Time display: Coordinated Universal Time").tag(TimeDisplay.utc)
-                    } label: {
-                        Text("Time display", comment: "Setting: show times in local time or UTC")
-                    }
-                } footer: {
-                    Text("Local shows each place’s own time.", comment: "Footer of the time display setting")
-                }
-
-                Section {
-                    Toggle(isOn: $settings.ignoreMoonForDeepSky) {
-                        Text("Ignore the Moon for deep sky", comment: "Toggle: score deep sky without the Moon's light")
-                    }
-                } footer: {
-                    Text(
-                        "For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible.",
-                        comment: "Footer of the ignore-the-Moon setting"
-                    )
-                }
-
-                #if os(iOS)
-                // The evening alert needs background checks, which only iOS runs.
-                notificationsSection
-                #endif
-
-                Section {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
-                        Text("About", comment: "Settings row: open the About screen")
+            form
+                .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button { dismiss() } label: { Text("Done", comment: "Button: close settings") }
                     }
                 }
-            }
-            #if os(iOS)
-            .onChange(of: settings.notificationRule) {
-                model.alertRuleChanged()
-            }
-            #endif
-            .onChange(of: settings.ignoreMoonForDeepSky) {
-                model.scoringOptionsChanged()
-            }
-            .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button { dismiss() } label: { Text("Done", comment: "Button: close settings") }
-                }
-            }
         }
         .preferredColorScheme(.dark)
+        #else
+        form
+            .formStyle(.grouped)
+            .frame(width: 460)
+            .preferredColorScheme(.dark)
+        #endif
+    }
+
+    private var form: some View {
+        @Bindable var settings = settings
+        return Form {
+            Section {
+                Picker(selection: $settings.temperatureUnit) {
+                    Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitTemperature?.none)
+                    ForEach(AppSettings.temperatureUnits, id: \.key) { choice in
+                        Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
+                    }
+                } label: {
+                    Text("Temperature", comment: "Setting: temperature unit")
+                }
+                Picker(selection: $settings.speedUnit) {
+                    Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitSpeed?.none)
+                    ForEach(AppSettings.speedUnits, id: \.key) { choice in
+                        Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
+                    }
+                } label: {
+                    Text("Speed", comment: "Setting: speed unit for wind and jet stream")
+                }
+                Picker(selection: $settings.coordinateFormat) {
+                    Text("Decimal", comment: "Coordinate format: decimal degrees").tag(CoordinateFormat.decimal)
+                    Text("Degrees, minutes, seconds", comment: "Coordinate format: degrees, minutes, seconds")
+                        .tag(CoordinateFormat.degreesMinutesSeconds)
+                } label: {
+                    Text("Coordinates", comment: "Setting: coordinate format")
+                }
+            } header: {
+                Text("Units", comment: "Settings section: units")
+            } footer: {
+                Text("Speed applies to both surface wind and the jet stream.", comment: "Footer of the units section")
+            }
+
+            Section {
+                Picker(selection: $settings.timeDisplay) {
+                    Text("Local", comment: "Time display: each place's own time").tag(TimeDisplay.local)
+                    Text("UTC", comment: "Time display: Coordinated Universal Time").tag(TimeDisplay.utc)
+                } label: {
+                    Text("Time display", comment: "Setting: show times in local time or UTC")
+                }
+            } footer: {
+                Text("Local shows each place’s own time.", comment: "Footer of the time display setting")
+            }
+
+            Section {
+                Toggle(isOn: $settings.ignoreMoonForDeepSky) {
+                    Text("Ignore the Moon for deep sky", comment: "Toggle: score deep sky without the Moon's light")
+                }
+            } footer: {
+                Text(
+                    "For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible.",
+                    comment: "Footer of the ignore-the-Moon setting"
+                )
+            }
+
+            #if os(iOS)
+            // The evening alert needs background checks, which only iOS runs.
+            notificationsSection
+
+            Section {
+                NavigationLink {
+                    AboutView()
+                } label: {
+                    Text("About", comment: "Settings row: open the About screen")
+                }
+            }
+            #endif
+        }
+        #if os(iOS)
+        .onChange(of: settings.notificationRule) {
+            model.alertRuleChanged()
+        }
+        #endif
+        .onChange(of: settings.ignoreMoonForDeepSky) {
+            model.scoringOptionsChanged()
+        }
     }
 
     // MARK: Notifications

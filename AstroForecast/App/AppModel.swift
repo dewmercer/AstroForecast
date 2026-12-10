@@ -159,6 +159,23 @@ final class AppModel {
         await forecast.load()
     }
 
+    /// Whether the add-place sheet is up. Kept here so the Mac's File > New Place… command can show it.
+    var isAddingPlace = false
+
+    /// File > New Place… (⌘N) and the place menu's "Add a place": shows the add-place sheet.
+    func requestNewPlace() {
+        isAddingPlace = true
+    }
+
+    /// The manual refresh: View > Refresh (⌘R) and the refresh button on the Mac and iPad, pull to
+    /// refresh on iPhone. Reloads the selected place, fetching unless the forecast was fetched in the
+    /// last 10 minutes (`OpenMeteoClient`'s manual-refresh throttle).
+    func refreshNow() async {
+        await forecast.load(forceRefresh: true)
+        // The shared forecast cache may be newer now.
+        reloader.reloadAll()
+    }
+
     /// True while `refresh()` runs.
     @ObservationIgnored private var isRefreshing = false
     /// Set when `refresh()` is called during a run, so one more pass follows instead of overlapping.

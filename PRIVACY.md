@@ -42,7 +42,7 @@ internet request. Their own privacy policies apply to what they receive.
 | [Open-Meteo](https://open-meteo.com) Geocoding API | Place search | The text you type in the search box, and your language |
 | Apple (reverse geocoding) | The name of your current place | Coordinates rounded to 2 decimal places |
 
-No name, account or device identifier goes with these requests. See
+The app adds no name, account or device identifier to these requests. See
 [Open-Meteo's terms and privacy policy](https://open-meteo.com/en/terms) and
 [Apple's privacy policy](https://www.apple.com/legal/privacy/).
 

@@ -1,6 +1,7 @@
 import AstroForecastKit
 import Foundation
 import Observation
+import OSLog
 
 /// Builds and owns the app's long-lived objects.
 @MainActor @Observable
@@ -51,6 +52,19 @@ final class AppModel {
     private func forgetMissingAlertPlace() {
         guard let id = settings.notificationRule.placeID, !places.saved.contains(where: { $0.id == id }) else { return }
         settings.notificationRule.placeID = nil
+    }
+
+    /// Call after the user turns the evening alert on or edits it. Runs tonight's check now, so a rule
+    /// set shortly before its time (e.g. at 15:30 for 16:00) still alerts tonight, then asks for the
+    /// next background check. The stale-alert guard and the sent-key dedupe apply as in the background.
+    func alertRuleChanged(now: Date = .now) async {
+        do {
+            try await BackgroundRefresh.check(appModel: self, center: settings.notificationCenter, now: now)
+        } catch {
+            Logger(subsystem: "org.davemercer.astroforecast", category: "AppModel")
+                .error("Tonight's check failed: \(error.localizedDescription, privacy: .public)")
+        }
+        BackgroundRefresh.scheduleNext(rule: settings.notificationRule, now: now)
     }
 
     /// True while `refresh()` runs.

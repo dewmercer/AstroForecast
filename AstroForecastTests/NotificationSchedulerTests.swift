@@ -9,21 +9,30 @@ final class FakeNotificationCenter: NotificationCenterProtocol, @unchecked Senda
     private let lock = NSLock()
     private var _requests: [UNNotificationRequest] = []
     private var _removedIdentifiers: [String] = []
+    private var _pending: [String: UNNotificationRequest] = [:]
     private let grants: Bool
 
     init(grants: Bool = true) { self.grants = grants }
 
     var requests: [UNNotificationRequest] { lock.withLock { _requests } }
     var removedIdentifiers: [String] { lock.withLock { _removedIdentifiers } }
+    /// Requests not yet removed; as in UNUserNotificationCenter, adding an existing id replaces it.
+    var pending: [String: UNNotificationRequest] { lock.withLock { _pending } }
 
     func add(_ request: UNNotificationRequest) async throws {
-        lock.withLock { _requests.append(request) }
+        lock.withLock {
+            _requests.append(request)
+            _pending[request.identifier] = request
+        }
     }
 
     func requestAuthorization() async throws -> Bool { grants }
 
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
-        lock.withLock { _removedIdentifiers += identifiers }
+        lock.withLock {
+            _removedIdentifiers += identifiers
+            identifiers.forEach { _pending[$0] = nil }
+        }
     }
 }
 

@@ -35,6 +35,22 @@ struct ForecastBuilderTests {
         }
     }
 
+    /// A planetary window better than Bad never includes an hour with the Sun at or above −3°,
+    /// so it cannot run on past the hour in which the Sun climbs above −3° at dawn.
+    @Test func planetaryWindowStopsBeforeBrightTwilight() throws {
+        let (bundle, now) = try londonBundle()
+        let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
+        var checked = 0
+        for night in nights {
+            guard let window = night.planetary.window, night.planetary.rating > .bad else { continue }
+            checked += 1
+            for hour in night.hours where hour.time >= window.start && hour.time < window.end {
+                #expect(hour.sunAltitude < -3, "Window \(window) includes \(hour.time), Sun \(hour.sunAltitude)°")
+            }
+        }
+        #expect(checked > 0)
+    }
+
     @Test func confidenceBands() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)

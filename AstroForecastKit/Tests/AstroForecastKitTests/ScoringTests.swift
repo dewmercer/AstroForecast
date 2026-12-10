@@ -59,14 +59,19 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 }
 
 @Test func planetaryCappedInCivilTwilight() {
-    let p = Scoring.planetary(cloud: 0, sunAltitude: -3, seeing: seeing(.excellent), transparency: .excellent)
-    #expect(p == Score(rating: .poor, limitingFactor: .twilight))
+    func planetary(sun: Double, cloud: Double = 0) -> Score {
+        Scoring.planetary(cloud: cloud, sunAltitude: sun, seeing: seeing(.excellent), transparency: .excellent)
+    }
+    // Bright twilight (Sun at or above −3°): Bad.
+    #expect(planetary(sun: -3) == Score(rating: .bad, limitingFactor: .twilight))
+    #expect(planetary(sun: 2) == Score(rating: .bad, limitingFactor: .twilight))
+    // Later civil twilight (−6° ≤ Sun < −3°): Poor.
+    #expect(planetary(sun: -3.1) == Score(rating: .poor, limitingFactor: .twilight))
+    #expect(planetary(sun: -6) == Score(rating: .poor, limitingFactor: .twilight))
     // Below civil twilight the cap no longer applies.
-    let q = Scoring.planetary(cloud: 0, sunAltitude: -7, seeing: seeing(.excellent), transparency: .excellent)
-    #expect(q == Score(rating: .excellent, limitingFactor: .none))
+    #expect(planetary(sun: -6.1) == Score(rating: .excellent, limitingFactor: .none))
     // Cloud comes first in the tie-break.
-    let r = Scoring.planetary(cloud: 60, sunAltitude: -3, seeing: seeing(.excellent), transparency: .excellent)
-    #expect(r == Score(rating: .poor, limitingFactor: .cloud(percent: 60)))
+    #expect(planetary(sun: -4, cloud: 60) == Score(rating: .poor, limitingFactor: .cloud(percent: 60)))
 }
 
 @Test func cloudCapThresholds() {

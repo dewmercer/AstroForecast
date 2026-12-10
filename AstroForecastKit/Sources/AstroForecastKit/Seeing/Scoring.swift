@@ -45,7 +45,8 @@ public enum Scoring {
         return (sun, sun < .excellent ? .twilight : .none)
     }
 
-    /// Planets tolerate twilight, but not a sky brighter than civil twilight (Sun at or above −6°).
+    /// Planets tolerate nautical twilight, but civil twilight caps the score: Bad while the Sun is at
+    /// or above −3°, Poor from −6° up to −3°.
     public static func planetary(cloud: Double, sunAltitude: Double, seeing: SeeingEstimate,
                                  transparency: Rating) -> Score {
         let seeingFactor: LimitingFactor
@@ -57,7 +58,7 @@ public enum Scoring {
         // Listed in tie-break order: the first lowest term wins.
         return lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
-            (sunAltitude >= -6 ? .poor : .excellent, .twilight),
+            (civilTwilightCap(sunAltitude), .twilight),
             (seeing.rating, seeingFactor),
             (transparency + 1, .transparency),
         ])
@@ -70,6 +71,12 @@ public enum Scoring {
             darkness,
             (transparency, .transparency),
         ])
+    }
+
+    private static func civilTwilightCap(_ sunAltitude: Double) -> Rating {
+        if sunAltitude >= -3 { return .bad }
+        if sunAltitude >= -6 { return .poor }
+        return .excellent
     }
 
     private static func lowest(_ terms: [(Rating, LimitingFactor)]) -> Score {

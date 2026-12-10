@@ -3,11 +3,24 @@ import Testing
 @testable import AstroForecast
 
 /// The one-time copy of places and settings from the app's own container into the App Group.
-struct SharedStorageMigrationTests {
+final class SharedStorageMigrationTests {
     private let root = FileManager.default.temporaryDirectory
         .appendingPathComponent("MigrationTests-\(UUID().uuidString)", isDirectory: true)
-    private let oldDefaults = UserDefaults(suiteName: "MigrationTests-old-\(UUID().uuidString)")!
-    private let newDefaults = UserDefaults(suiteName: "MigrationTests-new-\(UUID().uuidString)")!
+    private let oldSuite = "MigrationTests-old-\(UUID().uuidString)"
+    private let newSuite = "MigrationTests-new-\(UUID().uuidString)"
+    private let oldDefaults: UserDefaults
+    private let newDefaults: UserDefaults
+
+    init() {
+        oldDefaults = UserDefaults(suiteName: oldSuite)!
+        newDefaults = UserDefaults(suiteName: newSuite)!
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: root)
+        oldDefaults.removePersistentDomain(forName: oldSuite)
+        newDefaults.removePersistentDomain(forName: newSuite)
+    }
 
     private var oldSupport: URL { root.appendingPathComponent("old/Application Support", isDirectory: true) }
     private var newSupport: URL { root.appendingPathComponent("group/Library/Application Support", isDirectory: true) }
@@ -104,5 +117,17 @@ struct SharedStorageMigrationTests {
         migration.runIfNeeded()
         #expect(migration.hasRun)
         #expect(try read(newPlaces) == "places")
+    }
+
+    /// A partial copy left by an interrupted run never blocks the next one, and is replaced by the full file.
+    @Test func leftoverPartialCopyDoesNotBlock() throws {
+        try write("places", to: oldPlaces)
+        try write("partial", to: newSupport.appendingPathComponent("places.json.migrating"))
+
+        migration.runIfNeeded()
+
+        #expect(migration.hasRun)
+        #expect(try read(newPlaces) == "places")
+        #expect(!FileManager.default.fileExists(atPath: newSupport.appendingPathComponent("places.json.migrating").path))
     }
 }

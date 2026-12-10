@@ -79,6 +79,20 @@ func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourc
     Issue.record("Timed out waiting for condition", sourceLocation: sourceLocation)
 }
 
+/// A temp directory and a uniquely named defaults suite, both removed when the last reference goes.
+final class TestStorage {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("AFTests-\(UUID().uuidString)")
+    let suiteName = "Harness-\(UUID().uuidString)"
+    let defaults: UserDefaults
+
+    init() { defaults = UserDefaults(suiteName: suiteName)! }
+
+    deinit {
+        try? FileManager.default.removeItem(at: root)
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+}
+
 /// A place store, client and forecast view model over the London fixtures, in a temp directory.
 @MainActor
 struct Harness {
@@ -87,8 +101,10 @@ struct Harness {
     let places: PlaceStore
     let cache: ForecastCache
     let client: OpenMeteoClient
+    /// The temp directory and settings suite, cleaned up when the harness goes.
+    let storage = TestStorage()
     /// Settings over their own suite, so selections never leak between tests or into the app's defaults.
-    let defaults = UserDefaults(suiteName: "Harness-\(UUID().uuidString)")!
+    var defaults: UserDefaults { storage.defaults }
     let settings: AppSettings
     let viewModel: ForecastViewModel
     let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
@@ -99,13 +115,13 @@ struct Harness {
         let firstHour = try OpenMeteoDecoder.forecast(from: fixture("forecast-london")).hours[0].time
         let clock = Clock(now ?? firstHour.addingTimeInterval(15 * 3600))
         self.clock = clock
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("AFTests-\(UUID().uuidString)")
+        let root = storage.root
         places = PlaceStore(fileURL: root.appendingPathComponent("places.json"))
         let cache = ForecastCache(directory: root.appendingPathComponent("forecasts"))
         self.cache = cache
         let client = OpenMeteoClient(fetcher: fetcher, cache: cache, now: { clock.now })
         self.client = client
-        let settings = AppSettings(defaults: defaults, notificationCenter: FakeNotificationCenter())
+        let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
         self.settings = settings
         viewModel = ForecastViewModel(client: client, places: places, settings: settings, now: { clock.now })
     }

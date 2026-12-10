@@ -10,6 +10,8 @@ import OSLog
 struct SharedStorageMigration {
     static let flagKey = "migratedToAppGroup"
     static let placesFileName = "places.json"
+    /// Where an in-progress copy of `places.json` is written before it is moved into place.
+    static let temporaryPlacesFileName = "places.json.migrating"
 
     private let oldDefaults: UserDefaults
     private let newDefaults: UserDefaults
@@ -46,7 +48,9 @@ struct SharedStorageMigration {
         newDefaults.set(true, forKey: Self.flagKey)
     }
 
-    /// Copies `places.json` unless the group already has one.
+    /// Copies `places.json` unless the group already has one. The copy goes to a temporary name first
+    /// and is then moved into place, so an interrupted copy never leaves a partial `places.json`
+    /// that would block the next attempt.
     private func copyPlaces() throws {
         let source = oldSupport.appendingPathComponent(Self.placesFileName)
         let destination = newSupport.appendingPathComponent(Self.placesFileName)
@@ -54,6 +58,10 @@ struct SharedStorageMigration {
             return
         }
         try fileManager.createDirectory(at: newSupport, withIntermediateDirectories: true)
-        try fileManager.copyItem(at: source, to: destination)
+        let temporary = newSupport.appendingPathComponent(Self.temporaryPlacesFileName)
+        if fileManager.fileExists(atPath: temporary.path) { try fileManager.removeItem(at: temporary) }
+        try fileManager.copyItem(at: source, to: temporary)
+        // Fails rather than overwrites if `places.json` appeared meanwhile.
+        try fileManager.moveItem(at: temporary, to: destination)
     }
 }

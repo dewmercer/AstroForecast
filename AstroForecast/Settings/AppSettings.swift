@@ -52,7 +52,10 @@ final class AppSettings {
 
     /// The place last viewed, so the app reopens on it. nil means the default (see `ForecastViewModel`).
     var selectedPlaceID: UUID? {
-        didSet { defaults.set(selectedPlaceID?.uuidString, forKey: Key.selectedPlaceID) }
+        didSet {
+            guard selectedPlaceID != oldValue else { return }
+            defaults.set(selectedPlaceID?.uuidString, forKey: Key.selectedPlaceID)
+        }
     }
 
     /// Nights already notified, oldest first; only the latest `sentKeyLimit` are kept.

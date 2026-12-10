@@ -1,6 +1,6 @@
 # AstroForecast for Mac, plus widgets: design
 
-Date: 2026-12-10. Status: draft (builder-checked), awaiting approval.
+Date: 2026-12-10. Status: approved by the user 2026-12-10.
 
 ## Intent
 

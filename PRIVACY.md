@@ -49,7 +49,8 @@ The app adds no name, account or device identifier to these requests. See
 ## Information stored on your device
 
 - **Your places:** the places you save, and your last current location
-  (rounded to 2 decimal places), in a file in the app's own storage.
+  (rounded to 2 decimal places), in a file in an app-group container on the
+  device, which the widgets can read.
 - **Your settings:** units, time display, the evening alert, and the Moon
   option, in the app's settings (UserDefaults).
 - **A forecast cache**, so the app opens quickly and still shows the last

@@ -215,7 +215,7 @@ struct TonightRectangularView: View {
                     // The glyph says whose best window it is.
                     HStack(spacing: 2) {
                         KindGlyph(kind: chosen.kind)
-                        Text(verbatim: Formatters.interval(window, in: entry.displayTimeZone(for: summary)))
+                        Text(verbatim: Formatters.compactInterval(window, in: entry.displayTimeZone(for: summary)))
                     }
                     .font(.caption)
                 }

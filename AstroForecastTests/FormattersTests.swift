@@ -18,6 +18,21 @@ struct FormattersTests {
         #expect(Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 2 * 3600 - 1)))
     }
 
+    @Test func compactIntervalIsShortestForWholeHours() {
+        let start = Date(timeIntervalSince1970: 1_798_761_600 + 5 * 3600)
+        let window = DateInterval(start: start, duration: 3 * 3600)
+        let us = Formatters.compactInterval(window, in: .gmt, locale: Locale(identifier: "en_US"))
+        #expect(us.count <= 9)
+        #expect(us.contains("5") && us.contains("8") && us.contains("AM"))
+        #expect(!us.contains(":"))
+        let gb = Formatters.compactInterval(window, in: .gmt, locale: Locale(identifier: "en_GB"))
+        #expect(gb.contains("05") && gb.contains("08") && !gb.contains("AM"))
+        let fr = Formatters.compactInterval(window, in: .gmt, locale: Locale(identifier: "fr_FR"))
+        #expect(fr.contains("05") && fr.contains("08"))
+        let off = DateInterval(start: start.addingTimeInterval(1800), duration: 3600)
+        #expect(Formatters.compactInterval(off, in: .gmt, locale: Locale(identifier: "en_GB")).contains("05:30"))
+    }
+
     @Test func bestWindowFlagsShortWindows() {
         let start = Date(timeIntervalSince1970: 3600)
         #expect(Formatters.bestWindow(DateInterval(start: start, duration: 3 * 3600), in: .gmt, locale: gb)

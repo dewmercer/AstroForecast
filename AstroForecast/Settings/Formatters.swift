@@ -18,6 +18,18 @@ enum Formatters {
         return String(localized: "\(start)–\(end)", locale: locale, comment: "A time range: start–end")
     }
 
+    /// The shortest form of a range of whole hours, for tight spaces such as the Lock Screen: "5–8 AM" in a
+    /// 12-hour locale, "05:00–08:00" in a 24-hour one. A range that does not start and end on the hour
+    /// falls back to `interval`.
+    static func compactInterval(_ interval: DateInterval, in timeZone: TimeZone, locale: Locale = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let onTheHour = [interval.start, interval.end].allSatisfy { calendar.component(.minute, from: $0) == 0 }
+        guard onTheHour else { return Self.interval(interval, in: timeZone, locale: locale) }
+        let style = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: timeZone).hour()
+        return (interval.start..<interval.end).formatted(style)
+    }
+
     /// Whether a best window is shorter than 2 hours (in practice one hour), so the rating alone could mislead.
     static func isShortWindow(_ window: DateInterval) -> Bool {
         window.duration < 2 * 3600

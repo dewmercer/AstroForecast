@@ -5,9 +5,9 @@
 Every night gets two scores from 1 (Bad) to 5 (Excellent):
 
 - **Planetary**: how steady the air will be (the "seeing"). Steady air gives sharp views of planets, the Moon and double stars.
-- **Deep sky**: clouds, transparency and darkness, including how bright the Moon is and how long it's up. You can tell it to ignore the Moon, for narrowband imaging or when trees hide it.
+- **Deep sky**: clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it's up. You can tell it to ignore the Moon, for narrowband imaging or when trees hide it.
 
-Each score names its limiting factor, such as "Cloud 80%", "Turbulent air" or "Moon 78%". It also gives the **best window**: the longest stretch of the night at or near its best. An hourly grid shows everything behind the scores: cloud at three heights, seeing, transparency, jet stream, wind, temperature, dew point, the Moon, and the hours when dew is likely to form on your optics.
+Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smoke/haze (AOD 1.2)" or "Moon 78%". It also gives the **best window**: the longest stretch of the night at or near its best. An hourly grid shows everything behind the scores: cloud at three heights, seeing, transparency, smoke and haze (aerosol optical depth), jet stream, wind, temperature, dew point, the Moon, and the hours when dew is likely to form on your optics.
 
 ## Features
 
@@ -28,7 +28,7 @@ Weather comes from the [Open-Meteo](https://open-meteo.com) forecast API. Wind a
 - temperature layering;
 - surface wind.
 
-Aerosols come from the Open-Meteo Air Quality API, and they feed into transparency along with humidity and high cloud. Sun and Moon positions are computed on the device using Jean Meeus's *Astronomical Algorithms*.
+Aerosols come from the Open-Meteo Air Quality API, and they feed into transparency along with humidity and high cloud. Thick wildfire smoke or haze also caps the scores, as cloud does. Sun and Moon positions are computed on the device using Jean Meeus's *Astronomical Algorithms*.
 
 The seeing score is a forecast heuristic, not a measurement. The formula, its coefficients and spot checks against 7Timer! and Meteoblue are documented in [docs/seeing-algorithm.md](docs/seeing-algorithm.md).
 

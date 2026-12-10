@@ -87,3 +87,69 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
     #expect(Scoring.cloudCap(50) == .poor)
     #expect(Scoring.cloudCap(80) == .bad)
 }
+
+// MARK: Smoke and haze (aerosol optical depth)
+
+private func clearHour() -> WeatherHour {
+    var h = WeatherHour.fixture(jet: 10)
+    for level in [PressureLevel.hPa850, .hPa700, .hPa500] { h.levels[level]?.relativeHumidity = 20 }
+    h.cloudCoverHigh = 0
+    h.visibility = nil
+    return h
+}
+
+private func scores(aod: Double, cloud: Double = 0,
+                    darkness: (Rating, LimitingFactor) = night) -> (planetary: Score, deepSky: Score) {
+    let transparency = TransparencyModel.rating(clearHour(), aerosolOpticalDepth: aod)
+    return (
+        Scoring.planetary(cloud: cloud, sunAltitude: -30, seeing: seeing(.excellent), transparency: transparency,
+                          aerosolOpticalDepth: aod),
+        Scoring.deepSky(cloud: cloud, transparency: transparency, darkness: darkness, aerosolOpticalDepth: aod)
+    )
+}
+
+@Test func lightHazeGetsGradedPenaltyOnly() {
+    let s = scores(aod: 0.3)
+    #expect(s.deepSky == Score(rating: .good, limitingFactor: .transparency))
+    #expect(s.planetary == Score(rating: .excellent, limitingFactor: .none))
+}
+
+@Test func moderateSmokeCapsDeepSkyAtPoor() {
+    let s = scores(aod: 0.6)
+    #expect(s.deepSky == Score(rating: .poor, limitingFactor: .haze(opticalDepth: 0.6)))
+    // Below the planetary threshold: only the transparency term applies.
+    #expect(s.planetary == Score(rating: .excellent, limitingFactor: .none))
+}
+
+@Test func thickSmokeCapsDeepSkyAtBadAndPlanetaryAtPoor() {
+    let s = scores(aod: 1.5)
+    #expect(s.deepSky == Score(rating: .bad, limitingFactor: .haze(opticalDepth: 1.5)))
+    #expect(s.planetary == Score(rating: .poor, limitingFactor: .haze(opticalDepth: 1.5)))
+}
+
+@Test func cloudWinsATieWithHaze() {
+    #expect(scores(aod: 0.6, cloud: 60).deepSky == Score(rating: .poor, limitingFactor: .cloud(percent: 60)))
+    #expect(scores(aod: 1.5, cloud: 90).deepSky == Score(rating: .bad, limitingFactor: .cloud(percent: 90)))
+    #expect(scores(aod: 1.5, cloud: 60).planetary == Score(rating: .poor, limitingFactor: .cloud(percent: 60)))
+}
+
+@Test func hazeValueIsRoundedToOneDecimal() {
+    #expect(scores(aod: 1.234).deepSky.limitingFactor == .haze(opticalDepth: 1.2))
+}
+
+@Test func aerosolCapThresholds() {
+    #expect(Scoring.deepSkyAerosolCap(nil) == .excellent)
+    #expect(Scoring.deepSkyAerosolCap(0.49) == .excellent)
+    #expect(Scoring.deepSkyAerosolCap(AerosolThresholds.deepSkyPoor) == .poor)
+    #expect(Scoring.deepSkyAerosolCap(AerosolThresholds.deepSkyBad) == .bad)
+    #expect(Scoring.planetaryAerosolCap(0.99) == .excellent)
+    #expect(Scoring.planetaryAerosolCap(AerosolThresholds.planetaryPoor) == .poor)
+    #expect(AerosolThresholds.deepSkyPoor == 0.5)
+    #expect(AerosolThresholds.deepSkyBad == 1.0)
+    #expect(AerosolThresholds.planetaryPoor == 1.0)
+}
+
+@Test func ignoringTheMoonKeepsTheHazeCap() {
+    let ignoring = Scoring.darkness(sunAltitude: -30, moonAltitude: 20, moonIllumination: 0.9, ignoreMoon: true)
+    #expect(scores(aod: 1.5, darkness: ignoring).deepSky == Score(rating: .bad, limitingFactor: .haze(opticalDepth: 1.5)))
+}

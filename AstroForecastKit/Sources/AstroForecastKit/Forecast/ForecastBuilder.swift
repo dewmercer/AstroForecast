@@ -54,9 +54,13 @@ public enum ForecastBuilder {
             dewRisk: DewModel.isRisk(weather), sunAltitude: sun, moonAltitude: moon,
             moonIllumination: illumination,
             planetary: Scoring.planetary(
-                cloud: weather.cloudCover, sunAltitude: sun, seeing: seeing, transparency: transparency
+                cloud: weather.cloudCover, sunAltitude: sun, seeing: seeing, transparency: transparency,
+                aerosolOpticalDepth: aerosol
             ),
-            deepSky: Scoring.deepSky(cloud: weather.cloudCover, transparency: transparency, darkness: darkness)
+            deepSky: Scoring.deepSky(
+                cloud: weather.cloudCover, transparency: transparency, darkness: darkness, aerosolOpticalDepth: aerosol
+            ),
+            aerosolOpticalDepth: aerosol
         )
     }
 
@@ -86,11 +90,13 @@ public enum ForecastBuilder {
         return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
     }
 
-    /// The most frequent factor; ties go to the one that occurs first.
+    /// The most frequent kind of factor, reported with the value of its first hour; ties go to the
+    /// kind that occurs first. Kinds are counted across values, so smoke at AOD 0.6, 0.7 and 0.8
+    /// (or cloud at 61%, 63% and 66%) counts as three hours of one factor.
     private static func mostFrequent(_ factors: [LimitingFactor]) -> LimitingFactor {
         var counts: [(factor: LimitingFactor, count: Int)] = []
         for factor in factors {
-            if let i = counts.firstIndex(where: { $0.factor == factor }) {
+            if let i = counts.firstIndex(where: { $0.factor.isSameKind(as: factor) }) {
                 counts[i].count += 1
             } else {
                 counts.append((factor, 1))
@@ -99,5 +105,17 @@ public enum ForecastBuilder {
         var best: (factor: LimitingFactor, count: Int)?
         for entry in counts where entry.count > (best?.count ?? 0) { best = entry }
         return best?.factor ?? .none
+    }
+}
+
+private extension LimitingFactor {
+    func isSameKind(as other: LimitingFactor) -> Bool {
+        switch (self, other) {
+        case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.transparency, .transparency),
+             (.haze, .haze), (.twilight, .twilight), (.moon, .moon), (.none, .none):
+            true
+        default:
+            false
+        }
     }
 }

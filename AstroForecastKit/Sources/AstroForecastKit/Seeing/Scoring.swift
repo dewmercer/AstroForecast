@@ -5,6 +5,8 @@ public enum LimitingFactor: Sendable, Equatable {
     case seeing
     case jetStream(metersPerSecond: Int)
     case transparency
+    /// Smoke or heavy haze capped the score; the aerosol optical depth, rounded to 0.1.
+    case haze(opticalDepth: Double)
     case twilight
     case moon(illuminationPercent: Int)
     case none
@@ -30,12 +32,35 @@ public struct ScoringOptions: Sendable, Equatable {
     }
 }
 
+/// Aerosol optical depth (AOD) thresholds for the smoke and haze caps. Below them, aerosols only
+/// cost the graded transparency penalty in `TransparencyModel`.
+public enum AerosolThresholds {
+    /// Deep sky is at most Poor from this AOD.
+    public static let deepSkyPoor = 0.5
+    /// Deep sky is Bad from this AOD.
+    public static let deepSkyBad = 1.0
+    /// Planetary is at most Poor from this AOD: thick smoke dims and reddens planets.
+    public static let planetaryPoor = 1.0
+}
+
 public enum Scoring {
     public static func cloudCap(_ totalCloud: Double) -> Rating {
         if totalCloud >= 80 { return .bad }
         if totalCloud >= 50 { return .poor }
         if totalCloud >= 25 { return .fair }
         return .excellent
+    }
+
+    public static func deepSkyAerosolCap(_ aod: Double?) -> Rating {
+        guard let aod else { return .excellent }
+        if aod >= AerosolThresholds.deepSkyBad { return .bad }
+        if aod >= AerosolThresholds.deepSkyPoor { return .poor }
+        return .excellent
+    }
+
+    public static func planetaryAerosolCap(_ aod: Double?) -> Rating {
+        guard let aod else { return .excellent }
+        return aod >= AerosolThresholds.planetaryPoor ? .poor : .excellent
     }
 
     /// Darkness from the Sun (twilight band) and, unless `ignoreMoon`, the Moon: a Moon above the
@@ -59,8 +84,9 @@ public enum Scoring {
 
     /// Planets tolerate nautical twilight, but civil twilight caps the score: Bad while the Sun is at
     /// or above −3°, Poor from −6° up to −3°.
+    /// Thick smoke (see `AerosolThresholds`) caps the score at Poor.
     public static func planetary(cloud: Double, sunAltitude: Double, seeing: SeeingEstimate,
-                                 transparency: Rating) -> Score {
+                                 transparency: Rating, aerosolOpticalDepth: Double? = nil) -> Score {
         let seeingFactor: LimitingFactor
         if let jet = seeing.jetStreamSpeed, jet >= 35 {
             seeingFactor = .jetStream(metersPerSecond: Int(jet.rounded()))
@@ -71,18 +97,28 @@ public enum Scoring {
         return lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
             (civilTwilightCap(sunAltitude), .twilight),
+            (planetaryAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
             (seeing.rating, seeingFactor),
             (transparency + 1, .transparency),
         ])
     }
 
+    /// Smoke and haze cap the score like cloud does (see `AerosolThresholds`). When cloud and haze
+    /// cap at the same level, cloud is named, as the more familiar cause.
     public static func deepSky(cloud: Double, transparency: Rating,
-                               darkness: (Rating, LimitingFactor)) -> Score {
+                               darkness: (Rating, LimitingFactor), aerosolOpticalDepth: Double? = nil) -> Score {
+        // Listed in tie-break order: the first lowest term wins.
         lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
+            (deepSkyAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
             darkness,
             (transparency, .transparency),
         ])
+    }
+
+    /// The haze factor, with the AOD rounded to 0.1 for display.
+    private static func haze(_ aod: Double?) -> LimitingFactor {
+        .haze(opticalDepth: ((aod ?? 0) * 10).rounded() / 10)
     }
 
     private static func civilTwilightCap(_ sunAltitude: Double) -> Rating {

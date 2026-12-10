@@ -68,6 +68,41 @@ Rationale: a 25-35 m/s upper wind is an ordinary mid-latitude winter night, and 
 - No boundary-layer height or humidity term.
 - Arcsecond ranges are indicative bands per rating, not measurements.
 
+## Transparency, smoke and haze
+
+Transparency is how clear the air is, which sets how faint a target you can see. It is a separate heuristic, `TransparencyModel.rating` in `AstroForecastKit/Sources/AstroForecastKit/Seeing/TransparencyModel.swift`:
+
+```
+penalty = clamp((meanRH(850/700/500 hPa) - 40)/25, 0, 2)
+        + clamp(highCloud/40, 0, 1.5)
+        + clamp((aod - 0.1)/0.15, 0, 1.5)     // aerosol optical depth at 550 nm
+        + (visibility < 10 km ? 0.5 : 0)
+rating  = Rating(clamping: 5 - penalty)
+```
+
+The aerosol optical depth (AOD) comes from the Open-Meteo Air Quality API, which serves the Copernicus Atmosphere Monitoring Service (CAMS) forecast, including wildfire smoke and desert dust. The graded term saturates at 1.5 steps from AOD 0.325, so on its own thick smoke could still leave a cloudless night rated Average for deep sky.
+
+### Aerosol caps
+
+Smoke and heavy haze therefore also cap the scores, the way cloud does (`AerosolThresholds` and `Scoring.deepSkyAerosolCap` / `planetaryAerosolCap` in `Scoring.swift`):
+
+| AOD | Deep sky | Planetary |
+|---|---|---|
+| below 0.5 | graded transparency penalty only | unchanged |
+| 0.5 to under 1.0 | at most Poor (2) | unchanged |
+| 1.0 and above | Bad (1) | at most Poor (2) |
+
+At AOD 1 only about a third of starlight gets through overhead, and less towards the horizon, so faint galaxies and nebulae are gone. Planets stay visible but dim and reddened; seeing itself is unaffected, so the planetary cap is milder. Below the caps the planetary score still uses transparency + 1 as before. Ignoring the Moon for deep sky does not change the caps.
+
+When a cap sets the score, the limiting factor is "Smoke/haze" with the hour's AOD to one decimal, e.g. "Smoke/haze (AOD 1.2)". Tie-break: the score's terms are listed in order and the first lowest one is named. Deep sky is cloud, then smoke/haze, then darkness (twilight or Moon), then transparency; planetary is cloud, civil twilight, smoke/haze, seeing, then transparency. So when cloud and haze cap at the same level, cloud is named as the more familiar cause, and smoke is named ahead of the general "Haze" (transparency) factor. A night's limiting factor is the most frequent kind across its best window, counting every hour of a kind whatever its value (AOD 0.6, 0.7 and 0.8 are three hours of smoke). The hourly grid has a "Haze (AOD)" row, shaded from AOD 0.5.
+
+### Limitations
+
+- CAMS is coarse (a grid of about 40 km), so local smoke plumes, valley haze and urban pollution are smoothed out.
+- New fires are less reliable: CAMS fire emissions come from recent satellite fire observations and are assumed to persist, so a fire that starts or flares after them, or a plume's exact track, may be missed or misplaced.
+- AOD is a column total. Smoke high in the atmosphere costs the same as surface haze, though it may not be visible at ground level.
+- The Air Quality forecast covers fewer days than the weather forecast; beyond it there is no AOD, so no aerosol penalty or cap, and the row shows "–".
+
 ## Spot checks (v2)
 
 Forecasts of 2026-12-10 (fetched about 17:30 UTC; 7Timer! `astro.php` init 2026121012), nights 0-2 at 7Timer!'s 3-hour steps with the Sun below -6°. 12 public city-centre coordinates, 117 samples. Night 2 is mostly its evening because Meteoblue's page ends at local midnight on day 3. Delhi was tried but dropped (its UTC+5:30 hours never line up with 7Timer!'s steps) and replaced by Beijing. Sources: [7Timer! astro](https://www.7timer.info/doc.php?lang=en#astro) and [Meteoblue seeing](https://www.meteoblue.com/en/weather/outdoorsports/seeing), mapped to 1-5 as in the v1 section (Meteoblue by its arcsecond estimate). The reference is the mean of the two mapped values. Bias is ours minus reference; ρ is Spearman rank correlation over samples.

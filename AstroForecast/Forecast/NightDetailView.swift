@@ -132,6 +132,8 @@ struct NightDetailView: View {
             seeingCell(hour)
         case .transparency:
             ratingCell(hour.transparency, highlighted: false)
+        case .haze:
+            HazeCell(aerosolOpticalDepth: hour.aerosolOpticalDepth)
         case .jetStream:
             numberCell(hour.seeing.jetStreamSpeed.map { Formatters.speedValue($0, unit: speedUnit) })
         case .wind:
@@ -234,18 +236,20 @@ struct NightDetailView: View {
 
     // MARK: Rows
 
-    private enum RowKind {
-        case hour, planetary, deepSky, cloud, cloudLow, cloudMid, cloudHigh, seeing, transparency
+    enum RowKind {
+        case hour, planetary, deepSky, cloud, cloudLow, cloudMid, cloudHigh, seeing, transparency, haze
         case jetStream, wind, temperature, dewPoint, moonAltitude, moonIllumination, dew
     }
 
-    private struct Row: Identifiable {
+    struct Row: Identifiable {
         let kind: RowKind
         let title: String
         var id: String { title }
     }
 
-    private var rows: [Row] {
+    private var rows: [Row] { Self.rows(speedUnit: speedUnit, temperatureUnit: temperatureUnit) }
+
+    static func rows(speedUnit: UnitSpeed, temperatureUnit: UnitTemperature) -> [Row] {
         let speed = Formatters.unitName(speedUnit)
         let temperature = Formatters.unitName(temperatureUnit)
         return [
@@ -258,6 +262,7 @@ struct NightDetailView: View {
             Row(kind: .cloudHigh, title: String(localized: "High cloud", comment: "Row: high cloud cover")),
             Row(kind: .seeing, title: String(localized: "Seeing", comment: "Row: seeing rating 1–5")),
             Row(kind: .transparency, title: String(localized: "Transparency", comment: "Row: transparency rating 1–5")),
+            Row(kind: .haze, title: String(localized: "Haze (AOD)", comment: "Row: aerosol optical depth (smoke, dust, haze)")),
             Row(kind: .jetStream, title: String(localized: "Jet (\(speed))", comment: "Row: jet stream speed; argument is the unit")),
             Row(kind: .wind, title: String(localized: "Wind (\(speed))", comment: "Row: surface wind speed; argument is the unit")),
             Row(kind: .temperature, title: String(localized: "Temp (\(temperature))", comment: "Row: temperature; argument is the unit")),
@@ -286,6 +291,32 @@ struct DewCell: View {
         } else {
             Color.clear
         }
+    }
+}
+
+/// The haze row's cell: the hour's aerosol optical depth to one decimal place, or "–" without data,
+/// shaded like the cloud rows once smoke or haze caps the deep-sky score. It always fills its row.
+struct HazeCell: View {
+    let aerosolOpticalDepth: Double?
+
+    static func text(_ aod: Double?, locale: Locale = .current) -> String? {
+        aod.map { Formatters.aerosolOpticalDepth($0, locale: locale) }
+    }
+
+    /// The white background's opacity: none below the deep-sky Poor cap, the cloud rows' half-shade at
+    /// it and their full shade from the Bad cap.
+    static func shade(_ aod: Double?) -> Double {
+        guard let aod, aod >= AerosolThresholds.deepSkyPoor else { return 0 }
+        return aod >= AerosolThresholds.deepSkyBad ? 0.32 : 0.16
+    }
+
+    var body: some View {
+        let text = Self.text(aerosolOpticalDepth)
+        Text(verbatim: text ?? "–")
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(text == nil ? .secondary : .primary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.white.opacity(Self.shade(aerosolOpticalDepth)).padding(1))
     }
 }
 

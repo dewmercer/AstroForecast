@@ -87,6 +87,54 @@ struct ForecastBuilderTests {
         #expect(score.limitingFactor == .seeing)
     }
 
+    /// A smoky night: the hour's AOD is kept for the grid, and the night names smoke even though
+    /// each hour's AOD differs a little.
+    @Test func smokeLimitsTheNight() throws {
+        let (bundle, now) = try londonBundle()
+        var aerosol: [Date: Double] = [:]
+        for time in bundle.weather.hours.map(\.time) {
+            aerosol[time] = 1.5 + Double(Int(time.timeIntervalSince1970 / 3600) % 3) / 10
+        }
+        let smoky = ForecastBundle(weather: bundle.weather, aerosol: aerosol, fetchedAt: bundle.fetchedAt)
+        for options in [ScoringOptions(), ScoringOptions(ignoreMoon: true)] {
+            let nights = ForecastBuilder.build(smoky, coordinate: london, now: now, options: options)
+            let night = try #require(nights.first { night in night.hours.contains { $0.weather.cloudCover < 80 } })
+            for hour in night.hours {
+                #expect(hour.aerosolOpticalDepth == smoky.aerosol[hour.time])
+                #expect(hour.deepSky.rating == .bad)
+            }
+            #expect(night.hours.contains { hour in
+                if case .haze = hour.deepSky.limitingFactor { true } else { false }
+            })
+            let clearHours = night.hours.filter { $0.weather.cloudCover < 80 && $0.sunAltitude < -6 }
+            if clearHours.count > night.hours.count / 2 {
+                guard case .haze = night.deepSky.limitingFactor else {
+                    Issue.record("Expected smoke to limit the night, got \(night.deepSky)")
+                    return
+                }
+            }
+        }
+    }
+
+    /// Hour-to-hour differences in a factor's value don't split its count.
+    @Test func nightReasonCountsAFactorAcrossValues() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let weather = WeatherHour(time: t0, temperature: 5, dewPoint: 0, relativeHumidity: 50,
+                                  windSpeed10m: 1, windGusts10m: 2, visibility: nil, cloudCover: 0,
+                                  cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
+        let seeing = SeeingEstimate(rating: .good, arcseconds: 1...2, jetStreamSpeed: nil, maxShear: nil)
+        func hour(_ offset: Double, _ factor: LimitingFactor) -> HourForecast {
+            let score = Score(rating: .poor, limitingFactor: factor)
+            return HourForecast(time: t0.addingTimeInterval(offset * 3600), weather: weather, seeing: seeing,
+                                transparency: .good, dewRisk: false, sunAltitude: -30, moonAltitude: -10,
+                                moonIllumination: 0, planetary: score, deepSky: score)
+        }
+        let hours = [hour(0, .moon(illuminationPercent: 50)), hour(1, .haze(opticalDepth: 0.6)),
+                     hour(2, .haze(opticalDepth: 0.7)), hour(3, .moon(illuminationPercent: 50)),
+                     hour(4, .haze(opticalDepth: 0.8))]
+        #expect(ForecastBuilder.nightScore(hours, \.deepSky).limitingFactor == .haze(opticalDepth: 0.6))
+    }
+
     @Test func nightRatingEqualsBestWindowRating() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)

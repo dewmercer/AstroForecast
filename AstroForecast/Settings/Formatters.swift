@@ -89,6 +89,11 @@ enum Formatters {
         fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
 
+    /// An aerosol optical depth to one decimal place, e.g. "1.2".
+    static func aerosolOpticalDepth(_ value: Double, locale: Locale = .current) -> String {
+        value.formatted(.number.precision(.fractionLength(1)).locale(locale))
+    }
+
     /// An indicative seeing band, e.g. "≈1.0–1.5″". Only the night detail shows this.
     static func arcseconds(_ band: ClosedRange<Double>, locale: Locale = .current) -> String {
         let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1)).locale(locale)

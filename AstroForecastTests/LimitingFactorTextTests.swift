@@ -23,6 +23,16 @@ struct LimitingFactorTextTests {
         #expect(String(localized: resource) == "Jet stream 97 kn")
     }
 
+    @Test func smokeShowsTheAOD() {
+        #expect(english(.haze(opticalDepth: 1.2), .deepSky) == "Smoke/haze (AOD 1.2)")
+        #expect(english(.haze(opticalDepth: 2), .planetary) == "Smoke/haze (AOD 2.0)")
+        var resource = LimitingFactorText.text(
+            .haze(opticalDepth: 0.6), for: .deepSky, speedUnit: .kilometersPerHour, locale: Locale(identifier: "fr_FR")
+        )
+        resource.locale = Locale(identifier: "en")
+        #expect(String(localized: resource) == "Smoke/haze (AOD 0,6)")
+    }
+
     @Test func noLimitingFactorDependsOnScore() {
         #expect(english(.none, .planetary) == "Clear and steady")
         #expect(english(.none, .deepSky) == "Clear and dark")

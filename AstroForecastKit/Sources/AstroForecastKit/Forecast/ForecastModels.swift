@@ -12,10 +12,12 @@ public struct HourForecast: Sendable, Equatable, Identifiable {
     public var moonIllumination: Double
     public var planetary: Score
     public var deepSky: Score
+    /// Aerosol optical depth (smoke, dust, haze) from CAMS, or nil when unavailable.
+    public var aerosolOpticalDepth: Double?
 
     public init(time: Date, weather: WeatherHour, seeing: SeeingEstimate, transparency: Rating,
                 dewRisk: Bool, sunAltitude: Double, moonAltitude: Double, moonIllumination: Double,
-                planetary: Score, deepSky: Score) {
+                planetary: Score, deepSky: Score, aerosolOpticalDepth: Double? = nil) {
         self.time = time
         self.weather = weather
         self.seeing = seeing
@@ -26,6 +28,7 @@ public struct HourForecast: Sendable, Equatable, Identifiable {
         self.moonIllumination = moonIllumination
         self.planetary = planetary
         self.deepSky = deepSky
+        self.aerosolOpticalDepth = aerosolOpticalDepth
     }
 }
 

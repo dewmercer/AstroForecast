@@ -1,0 +1,69 @@
+import Foundation
+
+public struct HourForecast: Sendable, Equatable, Identifiable {
+    public var id: Date { time }
+    public var time: Date
+    public var weather: WeatherHour
+    public var seeing: SeeingEstimate
+    public var transparency: Rating
+    public var dewRisk: Bool
+    public var sunAltitude: Double
+    public var moonAltitude: Double
+    public var moonIllumination: Double
+    public var planetary: Score
+    public var deepSky: Score
+
+    public init(time: Date, weather: WeatherHour, seeing: SeeingEstimate, transparency: Rating,
+                dewRisk: Bool, sunAltitude: Double, moonAltitude: Double, moonIllumination: Double,
+                planetary: Score, deepSky: Score) {
+        self.time = time
+        self.weather = weather
+        self.seeing = seeing
+        self.transparency = transparency
+        self.dewRisk = dewRisk
+        self.sunAltitude = sunAltitude
+        self.moonAltitude = moonAltitude
+        self.moonIllumination = moonIllumination
+        self.planetary = planetary
+        self.deepSky = deepSky
+    }
+}
+
+public enum Confidence: Sendable {
+    case normal, low
+}
+
+public struct NightScore: Sendable, Equatable {
+    public var rating: Rating
+    public var window: DateInterval?
+    public var limitingFactor: LimitingFactor
+
+    public init(rating: Rating, window: DateInterval?, limitingFactor: LimitingFactor) {
+        self.rating = rating
+        self.window = window
+        self.limitingFactor = limitingFactor
+    }
+}
+
+public struct NightForecast: Sendable, Equatable, Identifiable {
+    public var id: Date { window.start }
+    public var window: NightWindow
+    /// The dark hours that have weather data.
+    public var hours: [HourForecast]
+    public var planetary: NightScore
+    public var deepSky: NightScore
+    public var confidence: Confidence
+    public var seeingConfidence: Confidence
+    public var moonIlluminationAtMidnight: Double
+
+    public init(window: NightWindow, hours: [HourForecast], planetary: NightScore, deepSky: NightScore,
+                confidence: Confidence, seeingConfidence: Confidence, moonIlluminationAtMidnight: Double) {
+        self.window = window
+        self.hours = hours
+        self.planetary = planetary
+        self.deepSky = deepSky
+        self.confidence = confidence
+        self.seeingConfidence = seeingConfidence
+        self.moonIlluminationAtMidnight = moonIlluminationAtMidnight
+    }
+}

@@ -24,6 +24,17 @@ public struct NightWindow: Sendable, Equatable {
     public var darkInterval: DateInterval?
     /// Top-of-hour instants in [start, end) when the Sun is below the horizon.
     public var darkHours: [Date]
+
+    public init(eveningDate: DateComponents, start: Date, end: Date, timeZone: TimeZone,
+                darkness: Darkness, darkInterval: DateInterval?, darkHours: [Date]) {
+        self.eveningDate = eveningDate
+        self.start = start
+        self.end = end
+        self.timeZone = timeZone
+        self.darkness = darkness
+        self.darkInterval = darkInterval
+        self.darkHours = darkHours
+    }
 }
 
 public enum NightCalendar {

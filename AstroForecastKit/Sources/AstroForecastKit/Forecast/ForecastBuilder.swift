@@ -1,0 +1,82 @@
+import Foundation
+
+public enum ForecastBuilder {
+    public static func build(
+        _ bundle: ForecastBundle, coordinate: Coordinate, now: Date, nightCount: Int = 7
+    ) -> [NightForecast] {
+        let weatherByTime = Dictionary(
+            bundle.weather.hours.map { ($0.time, $0) }, uniquingKeysWith: { first, _ in first }
+        )
+        let cutoff = now.addingTimeInterval(-3600)
+        let windows = NightCalendar.nights(
+            containing: now, count: nightCount, timeZone: bundle.weather.timeZone, coordinate: coordinate
+        )
+        return windows.enumerated().map { index, window in
+            let hours = window.darkHours.compactMap { time -> HourForecast? in
+                guard time >= cutoff, let weather = weatherByTime[time] else { return nil }
+                return hourForecast(
+                    weather, previous: weatherByTime[time.addingTimeInterval(-3600)],
+                    aerosol: bundle.aerosol[time], coordinate: coordinate
+                )
+            }
+            return night(window: window, hours: hours, index: index)
+        }
+    }
+
+    private static func hourForecast(
+        _ weather: WeatherHour, previous: WeatherHour?, aerosol: Double?, coordinate: Coordinate
+    ) -> HourForecast {
+        let time = weather.time
+        let seeing = SeeingModel.estimate(weather, previous: previous)
+        let transparency = TransparencyModel.rating(weather, aerosolOpticalDepth: aerosol)
+        let sun = Solar.altitude(at: time, coordinate: coordinate)
+        let moon = Lunar.altitude(at: time, coordinate: coordinate)
+        let illumination = Lunar.illumination(at: time)
+        let darkness = Scoring.darkness(sunAltitude: sun, moonAltitude: moon, moonIllumination: illumination)
+        return HourForecast(
+            time: time, weather: weather, seeing: seeing, transparency: transparency,
+            dewRisk: DewModel.isRisk(weather), sunAltitude: sun, moonAltitude: moon,
+            moonIllumination: illumination,
+            planetary: Scoring.planetary(cloud: weather.cloudCover, seeing: seeing, transparency: transparency),
+            deepSky: Scoring.deepSky(cloud: weather.cloudCover, transparency: transparency, darkness: darkness)
+        )
+    }
+
+    private static func night(window: NightWindow, hours: [HourForecast], index: Int) -> NightForecast {
+        let deepSky = window.darkness == .none
+            ? NightScore(rating: .bad, window: nil, limitingFactor: .twilight)
+            : nightScore(hours, \.deepSky)
+        return NightForecast(
+            window: window,
+            hours: hours,
+            planetary: nightScore(hours, \.planetary),
+            deepSky: deepSky,
+            confidence: index < 3 ? .normal : .low,
+            seeingConfidence: index < 2 ? .normal : .low,
+            moonIlluminationAtMidnight: Lunar.illumination(at: window.start.addingTimeInterval(12 * 3600))
+        )
+    }
+
+    private static func nightScore(_ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>) -> NightScore {
+        guard let best = BestWindow.find(hours.map { ($0.time, $0[keyPath: score].rating) }) else {
+            return NightScore(rating: .bad, window: nil, limitingFactor: .none)
+        }
+        let factors = hours.filter { best.interval.contains($0.time) }.map { $0[keyPath: score].limitingFactor }
+        return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
+    }
+
+    /// The most frequent factor; ties go to the one that occurs first.
+    private static func mostFrequent(_ factors: [LimitingFactor]) -> LimitingFactor {
+        var counts: [(factor: LimitingFactor, count: Int)] = []
+        for factor in factors {
+            if let i = counts.firstIndex(where: { $0.factor == factor }) {
+                counts[i].count += 1
+            } else {
+                counts.append((factor, 1))
+            }
+        }
+        var best: (factor: LimitingFactor, count: Int)?
+        for entry in counts where entry.count > (best?.count ?? 0) { best = entry }
+        return best?.factor ?? .none
+    }
+}

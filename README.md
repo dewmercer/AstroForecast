@@ -2,6 +2,16 @@
 
 **Is it worth setting up tonight?** AstroForecast is an iPhone and iPad app for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
+<table>
+  <tr>
+    <td><img src="docs/images/iphone-forecast.png" width="250" alt="Main screen: tonight's planetary and deep-sky scores above the next nights"></td>
+    <td><img src="docs/images/iphone-night.png" width="250" alt="Night detail: both scores and the hourly grid, with each score's best window highlighted"></td>
+    <td><img src="docs/images/iphone-settings.png" width="250" alt="Settings: units, time display, ignoring the Moon and the evening alert"></td>
+  </tr>
+</table>
+
+<img src="docs/images/ipad-split.png" width="760" alt="iPad in landscape: the nights list beside tonight's hourly detail">
+
 Every night gets two scores from 1 (Bad) to 5 (Excellent):
 
 - **Planetary**: how steady the air will be (the "seeing"). Steady air gives sharp views of planets, the Moon and double stars.

@@ -16,6 +16,9 @@ final class ForecastViewModel {
     /// `nil` selects the current location if there is one, else the first saved place.
     var selectedPlaceID: UUID?
     private(set) var state: State = .loading
+    /// The night picked in the iPad sidebar. `nil`, or a night no longer selectable, shows the default.
+    /// Cleared when another place's nights load.
+    var selectedNightID: NightForecast.ID?
     /// Changing the options rebuilds the nights on screen from the forecast already loaded, without a fetch.
     var scoringOptions = ScoringOptions() {
         didSet {
@@ -47,6 +50,19 @@ final class ForecastViewModel {
             return place
         }
         return all.first
+    }
+
+    /// The night the detail column shows: the selected one, else the default (see `night(selected:in:)`).
+    var shownNight: NightForecast? {
+        guard case let .loaded(nights, _, _) = state else { return nil }
+        return Self.night(selected: selectedNightID, in: nights)
+    }
+
+    /// The selected night if it is listed and has dark hours, else tonight, or the first night with
+    /// dark hours when tonight has none. `nil` when no night has dark hours.
+    static func night(selected id: NightForecast.ID?, in nights: [NightForecast]) -> NightForecast? {
+        let selectable = nights.filter { !$0.hours.isEmpty }
+        return selectable.first { $0.id == id } ?? selectable.first
     }
 
     /// Loads the selected place, cancelling any load still in flight. Returns when this load finishes.
@@ -81,6 +97,7 @@ final class ForecastViewModel {
             newState = .failed(.offlineNoCache)
         }
         guard !Task.isCancelled else { return }
+        if loadedPlaceID != place.id { selectedNightID = nil }
         state = newState
         loadedPlaceID = place.id
         loadedSource = source

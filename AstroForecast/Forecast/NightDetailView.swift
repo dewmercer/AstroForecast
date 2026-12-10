@@ -1,13 +1,16 @@
 import AstroForecastKit
 import SwiftUI
 
-/// Hour-by-hour conditions from dusk to dawn, scrolling horizontally.
+/// Hour-by-hour conditions from dusk to dawn. The hour columns stretch to fill a wide view (such as the
+/// iPad detail column) and scroll horizontally when the night doesn't fit.
 struct NightDetailView: View {
     let night: NightForecast
     let isTonight: Bool
 
     @Environment(AppSettings.self) private var settings
     @State private var seeingPopoverHour: Date?
+    /// The measured width of the padded content, so the grid can tell whether every hour fits.
+    @State private var contentWidth: CGFloat = 0
 
     private static let labelWidth: CGFloat = 96
     private static let columnWidth: CGFloat = 44
@@ -25,6 +28,8 @@ struct NightDetailView: View {
                 grid
                 legend
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             .padding()
         }
         .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight)))
@@ -50,6 +55,18 @@ struct NightDetailView: View {
 
     // MARK: Grid
 
+    /// The column width that fits `hourCount` columns exactly into `available` points, or `nil` when
+    /// they'd be narrower than the standard width, in which case the grid scrolls.
+    static func stretchedColumnWidth(available: CGFloat, hourCount: Int) -> CGFloat? {
+        guard hourCount > 0 else { return nil }
+        let width = available / CGFloat(hourCount)
+        return width >= columnWidth ? width : nil
+    }
+
+    private var stretchedColumnWidth: CGFloat? {
+        Self.stretchedColumnWidth(available: contentWidth - Self.labelWidth, hourCount: night.hours.count)
+    }
+
     private var grid: some View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
@@ -62,21 +79,29 @@ struct NightDetailView: View {
                         .frame(width: Self.labelWidth, height: Self.rowHeight, alignment: .leading)
                 }
             }
-            ScrollView(.horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(night.hours) { hour in
-                        column(hour)
-                    }
+            if let width = stretchedColumnWidth {
+                columns(width: width)
+            } else {
+                ScrollView(.horizontal) {
+                    columns(width: Self.columnWidth)
                 }
             }
         }
     }
 
-    private func column(_ hour: HourForecast) -> some View {
+    private func columns(width: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(night.hours) { hour in
+                column(hour, width: width)
+            }
+        }
+    }
+
+    private func column(_ hour: HourForecast, width: CGFloat) -> some View {
         VStack(spacing: 0) {
             ForEach(rows) { row in
                 cell(row.kind, hour)
-                    .frame(width: Self.columnWidth, height: Self.rowHeight)
+                    .frame(width: width, height: Self.rowHeight)
                     .opacity(fades(row.kind) ? 0.5 : 1)
             }
         }

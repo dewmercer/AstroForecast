@@ -2,35 +2,113 @@ import AstroForecastKit
 import SwiftUI
 
 /// The main screen: "Is tonight worth setting up?" plus the following nights.
+/// At regular width (iPad) the nights are a sidebar beside the selected night's detail; at compact
+/// width (iPhone, Slide Over, narrow Split View) tapping a night pushes its detail.
 struct ForecastView: View {
     let model: AppModel
     @State private var showingAddPlace = false
     @State private var showingPlaces = false
     @State private var showingSettings = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private var forecast: ForecastViewModel { model.forecast }
     private var location: any LocationProviding { model.location }
+    private var usesSplitView: Bool { horizontalSizeClass == .regular }
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
+        navigation
+            .preferredColorScheme(.dark)
+            .sheet(isPresented: $showingAddPlace) { AddPlaceView(model: model) }
+            .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
+            .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+            .task {
+                if location.authorization == .notDetermined { location.requestWhenInUse() }
+            }
+            .onChange(of: location.isAuthorized) { _, isAuthorized in
+                if isAuthorized { Task { await model.refresh() } }
+            }
+    }
+
+    @ViewBuilder private var navigation: some View {
+        if usesSplitView {
+            NavigationSplitView {
+                nights
+            } detail: {
+                selectedNightDetail
+            }
+        } else {
+            NavigationStack {
+                nights
+            }
+        }
+    }
+
+    /// The nights list with the place menu, settings and current location buttons: the whole screen
+    /// on iPhone, the sidebar on iPad.
+    private var nights: some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if !usesSplitView {
                     ToolbarItem(placement: .topBarLeading) { settingsButton }
                     ToolbarItem(placement: .principal) { placeMenu }
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
                 }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if usesSplitView { sidebarHeader }
+            }
+    }
+
+    /// The sidebar's place menu and buttons. In landscape the sidebar's navigation bar shares its row
+    /// with the status bar and has room for only one item beside the sidebar button, so they sit
+    /// in a row of their own above the nights.
+    private var sidebarHeader: some View {
+        HStack(spacing: 20) {
+            placeMenu.tint(.primary)
+            Spacer()
+            settingsButton
+            currentLocationButton
         }
-        .preferredColorScheme(.dark)
-        .sheet(isPresented: $showingAddPlace) { AddPlaceView(model: model) }
-        .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
-        .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
-        .task {
-            if location.authorization == .notDetermined { location.requestWhenInUse() }
+        .labelStyle(.iconOnly)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    /// The split view's detail column.
+    @ViewBuilder private var selectedNightDetail: some View {
+        if case let .loaded(nights, _, _) = forecast.state {
+            if let night = forecast.shownNight {
+                NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                    .id(night.id)  // a fresh grid, popover state included, for each night
+            } else {
+                NoHoursCaption()
+            }
         }
-        .onChange(of: location.isAuthorized) { _, isAuthorized in
-            if isAuthorized { Task { await model.refresh() } }
+    }
+
+    /// The sidebar's selection: the night shown in the detail column.
+    private var nightSelection: Binding<NightForecast.ID?> {
+        Binding(
+            get: { forecast.shownNight?.id },
+            set: { forecast.selectedNightID = $0 }
+        )
+    }
+
+    /// A night in the list: a selectable row in the sidebar, or a link that pushes its detail.
+    @ViewBuilder private func nightLink(
+        _ night: NightForecast, isTonight: Bool, @ViewBuilder label: () -> some View
+    ) -> some View {
+        if usesSplitView {
+            label().tag(night.id)
+        } else {
+            NavigationLink {
+                NightDetailView(night: night, isTonight: isTonight)
+            } label: {
+                label()
+            }
         }
     }
 
@@ -63,7 +141,7 @@ struct ForecastView: View {
     }
 
     private func nightList(_ nights: [NightForecast], fetchedAt: Date, isStale: Bool) -> some View {
-        List {
+        List(selection: usesSplitView ? nightSelection : nil) {
             if isStale {
                 Section {
                     Label {
@@ -80,9 +158,7 @@ struct ForecastView: View {
             }
             if let tonight = nights.first {
                 Section {
-                    NavigationLink {
-                        NightDetailView(night: tonight, isTonight: true)
-                    } label: {
+                    nightLink(tonight, isTonight: true) {
                         TonightCard(night: tonight)
                     }
                     .disabled(tonight.hours.isEmpty)
@@ -93,9 +169,7 @@ struct ForecastView: View {
             if nights.count > 1 {
                 Section {
                     ForEach(nights.dropFirst()) { night in
-                        NavigationLink {
-                            NightDetailView(night: night, isTonight: false)
-                        } label: {
+                        nightLink(night, isTonight: false) {
                             NightRow(night: night)
                         }
                         .disabled(night.hours.isEmpty)

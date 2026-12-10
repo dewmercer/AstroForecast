@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-AstroForecast is an iPhone app (iOS 17+, SwiftUI) that forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle id `org.davemercer.astroforecast`.
+AstroForecast is an iPhone and iPad app (iOS 17+, SwiftUI; a split view on iPad at regular width) that forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle id `org.davemercer.astroforecast`.
 
 ## Commands
 
@@ -17,6 +17,7 @@ cd AstroForecastKit && swift test --filter SeeingModelTests   # one suite (Swift
 xcodegen generate
 xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
   -destination 'platform=iOS Simulator,name=iPhone 17e' -quiet
+# iPad layout (split view at regular width): build or run on 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)'
 
 # Localization: every key must have fr, de, nl, pt-BR and es with matching format specifiers
 python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings

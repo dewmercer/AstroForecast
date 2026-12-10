@@ -62,13 +62,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se usa para pronosticar las condiciones de observación donde estás."
+            "value" : "Se usa para prever las condiciones de observación donde estás."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utilisée pour prévoir les conditions d’observation là où vous êtes."
+            "value" : "Votre position sert à prévoir les conditions d’observation là où vous êtes."
           }
         },
         "nl" : {

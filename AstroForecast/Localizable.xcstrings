@@ -107,7 +107,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : %2$@ %3$@ · %4$@"
+            "value" : "%1$@ : %2$@ %3$@ · %4$@"
           }
         },
         "nl" : {
@@ -352,7 +352,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Füge einen Ort hinzu oder erlaube den Standortzugriff"
+            "value" : "Ort hinzufügen oder Standortzugriff erlauben"
           }
         },
         "es" : {
@@ -399,7 +399,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qualité de l’air : contient des informations modifiées du Copernicus Atmosphere Monitoring Service, via l’API Open-Meteo Air Quality."
+            "value" : "Qualité de l’air : contient des informations modifiées du Copernicus Atmosphere Monitoring Service, via l’API Open-Meteo Air Quality."
           }
         },
         "nl" : {
@@ -422,7 +422,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Standort erlauben"
+            "value" : "Standortzugriff erlauben"
           }
         },
         "es" : {
@@ -457,31 +457,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast gibt jeder Nacht zwei Bewertungen von 1 (Schlecht) bis 5 (Ausgezeichnet). Planeten bewertet die Ruhe der Luft, das „Seeing“, das Planeten, Mond und Doppelsterne scharf zeigt. Deep-Sky bewertet Wolken, Rauch und Dunst, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er am Himmel steht. In den Einstellungen kannst du den Mond für Deep-Sky ignorieren."
+            "value" : "AstroForecast bewertet jede Nacht zweifach, von 1 (Schlecht) bis 5 (Ausgezeichnet). „Planeten“ steht für die Luftruhe, das „Seeing“, von dem die Schärfe von Planeten, Mond und Doppelsternen abhängt. „Deep-Sky“ berücksichtigt Wolken, Rauch und Dunst, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er über dem Horizont steht. In den Einstellungen kannst du festlegen, dass Deep-Sky den Mond ignoriert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast da a cada noche dos puntuaciones de 1 (Malo) a 5 (Excelente). Planetario se refiere a la estabilidad del aire, el «seeing» que hace nítidos los planetas, la Luna y las estrellas dobles. Cielo profundo se refiere a las nubes, el humo y la bruma, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte. En Ajustes puedes ignorar la Luna para cielo profundo."
+            "value" : "AstroForecast da a cada noche dos puntuaciones, de 1 (Pésimo) a 5 (Excelente). «Planetas» valora la estabilidad del aire, el «seeing», del que depende la nitidez de los planetas, la Luna y las estrellas dobles. «Cielo profundo» valora las nubes, el humo y la bruma, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte. En Ajustes puedes hacer que cielo profundo ignore la Luna."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast attribue à chaque nuit deux notes de 1 (Mauvais) à 5 (Excellent). Planétaire concerne la stabilité de l’air, le « seeing » qui rend nets les planètes, la Lune et les étoiles doubles. Ciel profond concerne les nuages, la fumée et la brume, la transparence et l’obscurité, y compris la luminosité de la Lune et la durée pendant laquelle elle est levée. Dans Réglages, vous pouvez ignorer la Lune pour le ciel profond."
+            "value" : "AstroForecast attribue à chaque nuit deux notes, de 1 (Mauvais) à 5 (Excellent). « Planétaire » évalue la stabilité de l’air, le « seeing », dont dépend la netteté des planètes, de la Lune et des étoiles doubles. « Ciel profond » évalue les nuages, la fumée et la brume sèche, la transparence et l’obscurité, y compris l’éclat de la Lune et la durée de sa présence au-dessus de l’horizon. Dans Réglages, vous pouvez demander au ciel profond d’ignorer la Lune."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast geeft elke nacht twee scores van 1 (Slecht) tot 5 (Uitstekend). Planeten gaat over de rust van de lucht, de ‘seeing’ die planeten, de maan en dubbelsterren scherp maakt. Deep-sky gaat over bewolking, rook en nevel, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is. In Instellingen kun je de maan negeren voor deep-sky."
+            "value" : "AstroForecast geeft elke nacht twee scores, van 1 (Slecht) tot 5 (Uitstekend). ‘Planeten’ gaat over de rust van de lucht, de ‘seeing’, die bepaalt hoe scherp planeten, de maan en dubbelsterren zijn. ‘Deep-sky’ gaat over bewolking, rook en heiigheid, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is. In Instellingen kun je deep-sky de maan laten negeren."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetas trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, fumaça e névoa, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte. Nos Ajustes, você pode ignorar a Lua para o céu profundo."
+            "value" : "O AstroForecast dá a cada noite duas notas, de 1 (Péssimo) a 5 (Excelente). “Planetas” avalia a estabilidade do ar, o “seeing”, que define a nitidez de planetas, da Lua e de estrelas duplas. “Céu profundo” avalia nuvens, fumaça e névoa seca, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte. Nos Ajustes, você pode fazer o céu profundo ignorar a Lua."
           }
         }
       }
@@ -568,7 +568,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Malo"
+            "value" : "Pésimo"
           }
         },
         "fr" : {
@@ -586,7 +586,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ruim"
+            "value" : "Péssimo"
           }
         }
       }
@@ -714,7 +714,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Clair et sombre"
+            "value" : "Dégagé et sombre"
           }
         },
         "nl" : {
@@ -749,7 +749,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Clair et stable"
+            "value" : "Dégagé et stable"
           }
         },
         "nl" : {
@@ -819,7 +819,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nuages %lld %%"
+            "value" : "Nuages %lld %%"
           }
         },
         "nl" : {
@@ -912,13 +912,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Koordinaten außerhalb des gültigen Bereichs"
+            "value" : "Ungültige Koordinaten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Coordenadas fuera de rango"
+            "value" : "Coordenadas no válidas"
           }
         },
         "fr" : {
@@ -936,7 +936,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Coordenadas fora do intervalo"
+            "value" : "Coordenadas inválidas"
           }
         }
       }
@@ -1052,19 +1052,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dunkel %@"
+            "value" : "Dunkelheit %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oscuro %@"
+            "value" : "Oscuridad %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Obscurité %@"
+            "value" : "Nuit noire %@"
           }
         },
         "nl" : {
@@ -1076,7 +1076,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escuro %@"
+            "value" : "Escuridão %@"
           }
         }
       }
@@ -1262,19 +1262,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tau auf der Optik wahrscheinlich: Luft nahe dem Taupunkt bei schwachem Wind. Taukappe oder Heizung verwenden."
+            "value" : "Tau auf der Optik wahrscheinlich: Luft nahe am Taupunkt, kaum Wind. Nutze eine Tauheizung oder Taukappe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Probable rocío en la óptica: aire cerca de su punto de rocío con viento flojo. Usa una resistencia calefactora o un parasol antirrocío."
+            "value" : "Rocío probable en la óptica: aire cerca del punto de rocío y viento flojo. Usa una resistencia antirrocío o un parasol."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rosée probable sur l’optique : air proche de son point de rosée et vent faible. Utilisez une résistance chauffante ou un pare-buée."
+            "value" : "Rosée probable sur l’optique : air proche du point de rosée et vent faible. Utilisez une résistance chauffante ou un pare-buée."
           }
         },
         "nl" : {
@@ -1286,7 +1286,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Orvalho provável na óptica: ar perto do ponto de orvalho com vento fraco. Use um aquecedor ou para-orvalho."
+            "value" : "Orvalho provável na óptica: ar perto do ponto de orvalho e vento fraco. Use uma fita aquecedora ou um protetor contra orvalho."
           }
         }
       }
@@ -1412,25 +1412,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cada puntuación incluye una mejor franja: el tramo más largo de la noche en su mejor nivel o cerca de él, para que un rato despejado antes del amanecer no quede oculto por una tarde nublada."
+            "value" : "Cada puntuación incluye una mejor franja: el tramo más largo de la noche en su mejor nivel o cerca de él, para que un rato despejado antes del amanecer no quede oculto por un anochecer nublado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chaque note s’accompagne d’un meilleur créneau : la plus longue période de la nuit où elle est à son meilleur niveau ou presque, pour qu’une éclaircie avant l’aube ne soit pas masquée par une soirée nuageuse."
+            "value" : "Chaque note s’accompagne d’un meilleur créneau : la plus longue période de la nuit où elle est à son meilleur niveau ou presque, pour qu’une éclaircie avant l’aube ne soit pas masquée par une soirée nuageuse."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bij elke score hoort een beste periode: het langste deel van de nacht waarin de score op of vlak bij zijn best is, zodat een heldere periode voor zonsopkomst niet wegvalt achter een bewolkte avond."
+            "value" : "Bij elke score hoort een beste periode: het langste deel van de nacht waarin de score op of vlak bij zijn best is, zodat een heldere periode vóór zonsopkomst niet wegvalt achter een bewolkte avond."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cada nota vem com uma melhor janela: o trecho mais longo da noite em que ela está no melhor nível ou perto dele, para que um período limpo antes do amanhecer não fique escondido por uma noite nublada."
+            "value" : "Cada nota vem com uma melhor janela: o trecho mais longo da noite em que ela está no melhor nível ou perto dele, para que um período limpo antes do amanhecer não fique escondido por um início de noite nublado."
           }
         }
       }
@@ -1476,7 +1476,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abendhinweis"
+            "value" : "Abendmitteilung"
           }
         },
         "es" : {
@@ -1570,7 +1570,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Razoável"
+            "value" : "Regular"
           }
         }
       }
@@ -1581,7 +1581,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Für Schmalbandaufnahmen oder wenn der Mond hinter Bäumen oder Gebäuden stehen wird. Die Mondzeilen bleiben sichtbar."
+            "value" : "Für Schmalbandaufnahmen oder wenn der Mond hinter Bäumen oder Gebäuden steht. Die Mondzeilen bleiben sichtbar."
           }
         },
         "es" : {
@@ -1616,7 +1616,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vorhersagen werden mit zunehmendem Abstand unsicherer. Ab der vierten Nacht werden sie blasser dargestellt und als „Geringe Zuverlässigkeit“ markiert."
+            "value" : "Je weiter eine Vorhersage in die Zukunft reicht, desto unsicherer ist sie. Ab der vierten Nacht wird sie blasser dargestellt und als „Geringe Zuverlässigkeit“ markiert."
           }
         },
         "es" : {
@@ -1628,13 +1628,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les prévisions deviennent moins sûres à mesure qu’elles portent loin. À partir de la quatrième nuit, elles sont estompées et marquées « Confiance faible »."
+            "value" : "Les prévisions sont moins fiables à mesure que l’échéance s’éloigne. À partir de la quatrième nuit, elles sont estompées et signalées « Confiance faible »."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Voorspellingen worden onzekerder naarmate ze verder vooruit liggen. Vanaf de vierde nacht worden ze vervaagd en gemarkeerd als ‘Lage betrouwbaarheid’."
+            "value" : "Voorspellingen worden onzekerder naarmate ze verder vooruit liggen. Vanaf de vierde nacht worden ze vager weergegeven en gemarkeerd als ‘Lage betrouwbaarheid’."
           }
         },
         "pt-BR" : {
@@ -1733,19 +1733,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Brume (AOD)"
+            "value" : "Aérosols (AOD)"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nevel (AOD)"
+            "value" : "Heiigheid (AOD)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Névoa (AOD)"
+            "value" : "Névoa seca (AOD)"
           }
         }
       }
@@ -1791,7 +1791,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hervorgehobene Werte zeigen das beste Zeitfenster jeder Bewertung. Schattierte Spalten sind Dämmerung."
+            "value" : "Hervorgehobene Werte markieren das beste Zeitfenster der jeweiligen Bewertung. Schattierte Spalten zeigen die Dämmerung."
           }
         },
         "es" : {
@@ -1803,19 +1803,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les notes surlignées forment le meilleur créneau de chaque note. Les colonnes ombrées correspondent au crépuscule."
+            "value" : "Les notes en surbrillance indiquent le meilleur créneau de chaque note. Les colonnes ombrées correspondent au crépuscule."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gemarkeerde scores vormen de beste periode van elke score. Gearceerde kolommen zijn schemering."
+            "value" : "Gemarkeerde scores geven de beste periode van elke score aan. Gearceerde kolommen vallen in de schemering."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As notas destacadas são a melhor janela de cada nota. As colunas sombreadas são crepúsculo."
+            "value" : "As notas destacadas marcam a melhor janela de cada nota. As colunas sombreadas indicam o crepúsculo."
           }
         }
       }
@@ -1867,7 +1867,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chorro (%@)"
+            "value" : "Jet (%@)"
           }
         },
         "fr" : {
@@ -1902,7 +1902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chorro %@"
+            "value" : "Jet stream %@"
           }
         },
         "fr" : {
@@ -1949,7 +1949,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gelicentieerd onder CC BY 4.0"
+            "value" : "Onder licentie CC BY 4.0"
           }
         },
         "pt-BR" : {
@@ -2013,7 +2013,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Locale"
+            "value" : "Heure locale"
           }
         },
         "nl" : {
@@ -2048,13 +2048,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Locale » affiche l’heure propre à chaque lieu."
+            "value" : "« Heure locale » affiche l’heure de chaque lieu."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘Lokaal’ toont de eigen tijd van elke locatie."
+            "value" : "‘Lokaal’ toont de plaatselijke tijd van elke locatie."
           }
         },
         "pt-BR" : {
@@ -2089,7 +2089,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Locatietoegang staat uit. Je kunt het aanzetten in Instellingen."
+            "value" : "Locatietoegang staat uit. Je kunt deze aanzetten in Instellingen."
           }
         },
         "pt-BR" : {
@@ -2287,13 +2287,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mond %@ · die ganze Nacht am Himmel"
+            "value" : "Mond %@ · die ganze Nacht über dem Horizont"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Luna %@ · visible toda la noche"
+            "value" : "Luna %@ · sobre el horizonte toda la noche"
           }
         },
         "fr" : {
@@ -2334,7 +2334,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lune %lld %%"
+            "value" : "Lune %lld %%"
           }
         },
         "nl" : {
@@ -2363,13 +2363,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alt. Luna"
+            "value" : "Altura de la Luna"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haut. Lune"
+            "value" : "Hauteur Lune"
           }
         },
         "nl" : {
@@ -2381,7 +2381,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alt. Lua"
+            "value" : "Altura da Lua"
           }
         }
       }
@@ -2427,7 +2427,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mond beleuchtet"
+            "value" : "Mondbeleuchtung"
           }
         },
         "es" : {
@@ -2501,7 +2501,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nächste Nächte"
+            "value" : "Weitere Nächte"
           }
         },
         "es" : {
@@ -2781,7 +2781,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mitteilungen sind für AstroForecast deaktiviert. Erlaube Mitteilungen in den Einstellungen, um den Abendhinweis zu erhalten."
+            "value" : "Mitteilungen sind für AstroForecast deaktiviert. Erlaube Mitteilungen in den Einstellungen, um die Abendmitteilung zu erhalten."
           }
         },
         "es" : {
@@ -2799,7 +2799,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Meldingen staan uit voor AstroForecast. Sta meldingen toe in Instellingen om de avondmelding te krijgen."
+            "value" : "Meldingen staan uit voor AstroForecast. Sta berichtgeving toe in Instellingen om de avondmelding te krijgen."
           }
         },
         "pt-BR" : {
@@ -2851,7 +2851,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Offline — Vorhersage aktualisiert %@"
+            "value" : "Offline – Vorhersage aktualisiert %@"
           }
         },
         "es" : {
@@ -3003,7 +3003,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche de lieux : Open-Meteo Geocoding API, d’après les données GeoNames, CC BY 4.0."
+            "value" : "Recherche de lieux : Open-Meteo Geocoding API, d’après les données GeoNames, CC BY 4.0."
           }
         },
         "nl" : {
@@ -3067,7 +3067,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Planetario"
+            "value" : "Planetas"
           }
         },
         "fr" : {
@@ -3102,7 +3102,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deficiente"
+            "value" : "Malo"
           }
         },
         "fr" : {
@@ -3120,7 +3120,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fraco"
+            "value" : "Ruim"
           }
         }
       }
@@ -3324,7 +3324,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wijzig naam van locatie"
+            "value" : "Wijzig locatienaam"
           }
         },
         "pt-BR" : {
@@ -3450,13 +3450,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seeing ist eine Vorhersageschätzung. Tippe auf einen Seeing-Wert, um seinen wahrscheinlichen Bereich in Bogensekunden zu sehen."
+            "value" : "Das Seeing ist ein geschätzter Vorhersagewert. Tippe auf einen Seeing-Wert, um den wahrscheinlichen Bereich in Bogensekunden zu sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El seeing es una estimación de pronóstico. Toca un valor de seeing para ver su rango probable en segundos de arco."
+            "value" : "El seeing es una estimación de la previsión. Toca un valor de seeing para ver su rango probable en segundos de arco."
           }
         },
         "fr" : {
@@ -3573,7 +3573,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rook/nevel (AOD %@)"
+            "value" : "Rook/heiigheid (AOD %@)"
           }
         },
         "pt-BR" : {
@@ -3695,7 +3695,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sonnen- und Mondpositionen berechnet mit Algorithmen aus Jean Meeus, Astronomical Algorithms."
+            "value" : "Sonnen- und Mondpositionen werden mit Algorithmen aus Jean Meeus, Astronomical Algorithms, berechnet."
           }
         },
         "es" : {
@@ -3882,13 +3882,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ces notes sont une estimation heuristique, pas une mesure. Utilisez-les pour décider si une nuit vaut la peine de sortir le matériel, puis fiez-vous à ce que vous voyez à l’oculaire."
+            "value" : "Ces notes sont une estimation heuristique, pas une mesure. Servez-vous-en pour décider si une nuit vaut la peine de sortir le matériel, puis fiez-vous à ce que vous voyez à l’oculaire."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deze scores zijn een heuristische voorspelling, geen meting. Gebruik ze om te beslissen of een nacht de moeite waard is om op te bouwen, en vertrouw daarna op wat je in het oculair ziet."
+            "value" : "Deze scores zijn een heuristische voorspelling, geen meting. Gebruik ze om te beslissen of het de moeite waard is om op te stellen, en vertrouw daarna op wat je in het oculair ziet."
           }
         },
         "pt-BR" : {
@@ -3993,7 +3993,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tijden zijn in UTC."
+            "value" : "Tijden in UTC."
           }
         },
         "pt-BR" : {
@@ -4028,13 +4028,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tijden zijn de lokale tijd van de locatie (%@)."
+            "value" : "Tijden in de plaatselijke tijd van de locatie (%@)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Horários no fuso local do lugar (%@)."
+            "value" : "Horários no fuso do local (%@)."
           }
         }
       }
@@ -4341,7 +4341,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Données météo par Open-Meteo.com"
+            "value" : "Données météo fournies par Open-Meteo.com"
           }
         },
         "nl" : {
@@ -4353,7 +4353,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dados meteorológicos por Open-Meteo.com"
+            "value" : "Dados meteorológicos fornecidos por Open-Meteo.com"
           }
         }
       }
@@ -4364,31 +4364,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Was die App macht und wie"
+            "value" : "So funktioniert die App"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qué hace la app y cómo"
+            "value" : "Cómo funciona la app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce que fait l’app et comment"
+            "value" : "Fonctionnement de l’app"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wat de app doet en hoe"
+            "value" : "Hoe de app werkt"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O que o app faz e como"
+            "value" : "Como o app funciona"
           }
         }
       }
@@ -4504,7 +4504,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iOS entscheidet, wann genau Hintergrundprüfungen laufen. Dieser Hinweis kann daher früher oder später als zur gewählten Zeit kommen."
+            "value" : "iOS entscheidet, wann genau Hintergrundprüfungen laufen. Diese Mitteilung kann daher früher oder später als zur gewählten Uhrzeit eintreffen."
           }
         },
         "es" : {
@@ -4516,7 +4516,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iOS décide du moment exact des vérifications en arrière-plan ; cette alerte peut donc arriver plus tôt ou plus tard que l’heure choisie."
+            "value" : "iOS décide du moment exact des vérifications en arrière-plan ; cette alerte peut donc arriver plus tôt ou plus tard que l’heure choisie."
           }
         },
         "nl" : {

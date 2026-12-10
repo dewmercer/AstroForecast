@@ -9,6 +9,8 @@ final class AddPlaceViewModel {
     var query = ""
     private(set) var results: [GeocodingResult] = []
     private(set) var parsedCoordinate: Coordinate?
+    /// True when the text is only numbers and coordinate punctuation but isn't a valid coordinate.
+    private(set) var coordinatesOutOfRange = false
     private(set) var isSearching = false
     /// True when the last search failed (offline or a bad response).
     private(set) var searchFailed = false
@@ -32,12 +34,16 @@ final class AddPlaceViewModel {
     /// debounce, then parses or searches. A result for a query that is no longer current is dropped.
     func update() async {
         let current = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        results = []
         searchFailed = false
-        isSearching = false
         parsedCoordinate = CoordinateParser.parse(current)
-        guard parsedCoordinate == nil, current.count >= Self.minimumQueryLength else { return }
+        coordinatesOutOfRange = parsedCoordinate == nil && Self.looksLikeCoordinates(current)
+        guard parsedCoordinate == nil, !coordinatesOutOfRange, current.count >= Self.minimumQueryLength else {
+            results = []
+            isSearching = false
+            return
+        }
 
+        // Earlier results stay visible until the new ones arrive.
         isSearching = true
         do {
             try await Task.sleep(for: debounce)
@@ -48,9 +54,18 @@ final class AddPlaceViewModel {
             return
         } catch {
             guard !Task.isCancelled, isCurrent(current) else { return }
+            results = []
             searchFailed = true
         }
         isSearching = false
+    }
+
+    private static let coordinateCharacters = CharacterSet(charactersIn: "0123456789.,;:+-°'\"′″NSEWnsew")
+        .union(.whitespaces)
+
+    private static func looksLikeCoordinates(_ text: String) -> Bool {
+        text.rangeOfCharacter(from: .decimalDigits) != nil
+            && text.unicodeScalars.allSatisfy(coordinateCharacters.contains)
     }
 
     private func isCurrent(_ searched: String) -> Bool {
@@ -94,6 +109,15 @@ struct AddPlaceView: View {
                 }
                 if let coordinate = search.parsedCoordinate {
                     coordinateSection(coordinate)
+                } else if search.coordinatesOutOfRange {
+                    Section {
+                        Label {
+                            Text("Coordinates out of range", comment: "Shown when typed coordinates are not valid")
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle")
+                        }
+                        .foregroundStyle(.orange)
+                    }
                 } else if search.searchFailed {
                     Section {
                         Label {
@@ -115,6 +139,7 @@ struct AddPlaceView: View {
                                     }
                                 }
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -153,8 +178,10 @@ struct AddPlaceView: View {
     }
 
     private func add(_ place: Place) {
-        model.places.add(place)
-        model.forecast.selectedPlaceID = place.id
+        // A place within about 1 km of a saved one is the same place: select it instead of duplicating.
+        let target = model.places.savedPlace(near: place.coordinate) ?? place
+        if target.id == place.id { model.places.add(place) }
+        model.forecast.selectedPlaceID = target.id
         Task { await model.forecast.load() }
         dismiss()
     }

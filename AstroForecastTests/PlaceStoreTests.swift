@@ -13,6 +13,14 @@ struct PlaceStoreTests {
         Place(name: name, coordinate: Coordinate(latitude: lat, longitude: lon)!)
     }
 
+    @Test func findsSavedPlaceWithinAboutOneKilometre() {
+        let store = PlaceStore(fileURL: fileURL)
+        let paris = place("Paris", 48.8566, 2.3522)
+        store.add(paris)
+        #expect(store.savedPlace(near: Coordinate(latitude: 48.8571, longitude: 2.3519)!)?.id == paris.id)
+        #expect(store.savedPlace(near: Coordinate(latitude: 48.90, longitude: 2.35)!) == nil)
+    }
+
     @Test func persistsAcrossInstances() {
         let store = PlaceStore(fileURL: fileURL)
         let paris = place("Paris", 48.85, 2.35)

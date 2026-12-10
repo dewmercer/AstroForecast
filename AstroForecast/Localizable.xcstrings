@@ -86,6 +86,9 @@
     "Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds." : {
       "comment" : "Hint under the add-place search field"
     },
+    "Coordinates out of range" : {
+      "comment" : "Shown when typed coordinates are not valid"
+    },
     "Couldn’t load the forecast" : {
       "comment" : "Title when the forecast failed to load"
     },

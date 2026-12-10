@@ -32,6 +32,12 @@ final class PlaceStore {
         persist()
     }
 
+    /// The saved place whose coordinate matches `coordinate` when both are rounded to 2 places (about 1 km).
+    func savedPlace(near coordinate: Coordinate) -> Place? {
+        let key = coordinate.rounded(toPlaces: 2)
+        return saved.first { $0.coordinate.rounded(toPlaces: 2) == key }
+    }
+
     func rename(id: UUID, to name: String) {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
         saved[index].name = name

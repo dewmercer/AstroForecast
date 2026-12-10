@@ -4,7 +4,8 @@ import SwiftUI
 /// The saved places: rename, reorder and delete. The current location is shown read-only.
 struct PlacesView: View {
     let model: AppModel
-    @State private var renaming: Place?
+    /// The place being renamed. Only the alert's buttons clear it, so the confirm action never races the binding.
+    @State private var renameTarget: Place?
     @State private var newName = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -22,26 +23,32 @@ struct PlacesView: View {
                 }
                 Section {
                     ForEach(places.saved) { place in
-                        VStack(alignment: .leading) {
-                            Text(verbatim: place.name)
-                            Text(verbatim: LocationProvider.formatted(place.coordinate))
-                                .font(.subheadline).foregroundStyle(.secondary)
+                        Button { beginRename(place) } label: {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: place.name).foregroundStyle(.primary)
+                                Text(verbatim: LocationProvider.formatted(place.coordinate))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
                         }
+                        .buttonStyle(.plain)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { delete(place) } label: {
                                 Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
                             }
+                        }
+                        .contextMenu {
                             Button { beginRename(place) } label: {
                                 Label { Text("Rename", comment: "Button: rename a place") } icon: { Image(systemName: "pencil") }
                             }
-                            .tint(.blue)
+                            Button(role: .destructive) { delete(place) } label: {
+                                Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
+                            }
                         }
                     }
                     .onMove { places.move(from: $0, to: $1) }
                     .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
                 }
             }
-            .environment(\.editMode, .constant(places.saved.count > 1 ? .active : .inactive))
             .overlay {
                 if places.saved.isEmpty && places.current == nil {
                     ContentUnavailableView {
@@ -52,19 +59,23 @@ struct PlacesView: View {
             .navigationTitle(Text("Places", comment: "Title of the places list"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if places.saved.count > 1 { EditButton() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button { dismiss() } label: { Text("Done", comment: "Button: close the places list") }
                 }
             }
             .alert(
                 Text("Rename place", comment: "Title of the rename alert"),
-                isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })
+                isPresented: Binding(get: { renameTarget != nil }, set: { _ in })
             ) {
                 TextField(text: $newName) { Text("Name", comment: "Placeholder of the place name field") }
-                Button(role: .cancel) {} label: { Text("Cancel", comment: "Button: dismiss without saving") }
+                Button(role: .cancel) { renameTarget = nil } label: { Text("Cancel", comment: "Button: dismiss without saving") }
                 Button {
                     let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if let place = renaming, !trimmed.isEmpty { places.rename(id: place.id, to: trimmed) }
+                    if let place = renameTarget, !trimmed.isEmpty { places.rename(id: place.id, to: trimmed) }
+                    renameTarget = nil
                 } label: { Text("Rename", comment: "Button: confirm renaming a place") }
             }
         }
@@ -73,7 +84,7 @@ struct PlacesView: View {
 
     private func beginRename(_ place: Place) {
         newName = place.name
-        renaming = place
+        renameTarget = place
     }
 
     private func delete(_ place: Place) {

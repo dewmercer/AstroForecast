@@ -87,4 +87,34 @@ struct AddPlaceViewModelTests {
         #expect(model.place(from: coordinate, name: "  Dark site ").name == "Dark site")
         #expect(model.place(from: coordinate, name: "  ").name == LocationProvider.formatted(coordinate))
     }
+
+    @Test func outOfRangeNumbersShowErrorWithoutSearch() async throws {
+        let (model, fetcher) = try makeModel()
+        model.query = "95, 200"
+        await model.update()
+        #expect(model.parsedCoordinate == nil)
+        #expect(model.coordinatesOutOfRange)
+        #expect(fetcher.callCount == 0)
+    }
+
+    @Test func namesAreNotOutOfRange() async throws {
+        let (model, _) = try makeModel()
+        model.query = "Paris"
+        await model.update()
+        #expect(!model.coordinatesOutOfRange)
+    }
+
+    @Test func previousResultsStayUntilNewOnesArrive() async throws {
+        let (model, fetcher) = try makeModel()
+        model.query = "Paris"
+        await model.update()
+        let before = model.results
+        fetcher.setGating(true)
+        model.query = "Pari"
+        let task = Task { await model.update() }
+        try await waitUntil { fetcher.heldCount == 1 }
+        #expect(model.results == before)
+        fetcher.releaseHeld()
+        await task.value
+    }
 }

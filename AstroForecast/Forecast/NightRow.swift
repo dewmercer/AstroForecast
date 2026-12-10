@@ -26,23 +26,12 @@ struct NightRow: View {
     }
 }
 
-enum ScoreKind {
-    case planetary, deepSky
-
-    var name: LocalizedStringResource {
-        switch self {
-        case .planetary: LocalizedStringResource("Planetary", comment: "Score for planets, Moon and double stars")
-        case .deepSky: LocalizedStringResource("Deep sky", comment: "Score for galaxies, nebulae and clusters")
-        }
-    }
-}
-
 /// One score, faded when confidence is low.
 /// Compact: "Planetary ●●●●○ Turbulent air". Full adds the rating label and, below, the reason and best window.
 struct ScoreLine: View {
     enum Style { case compact, full }
 
-    let kind: ScoreKind
+    let kind: NightScoreKind
     let score: NightScore
     let confidence: Confidence
     var style = Style.compact
@@ -72,7 +61,8 @@ struct ScoreLine: View {
             if style == .full {
                 VStack(alignment: .leading, spacing: 2) {
                     reason
-                    if let window = score.window {
+                    // An all-Bad night has no window worth suggesting.
+                    if let window = score.window, score.rating > .bad {
                         Text(
                             "Best window \(Formatters.interval(window, in: timeZone))",
                             comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
@@ -90,7 +80,7 @@ struct ScoreLine: View {
     }
 
     private var reason: Text {
-        Text(LimitingFactorText.text(score.limitingFactor))
+        Text(LimitingFactorText.text(score.limitingFactor, for: kind))
     }
 }
 

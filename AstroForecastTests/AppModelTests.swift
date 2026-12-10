@@ -1,0 +1,108 @@
+import AstroForecastKit
+import CoreLocation
+import Foundation
+import Testing
+@testable import AstroForecast
+
+/// An authorized location source whose fixes and geocoding can be held until released.
+@MainActor
+private final class FakeLocation: LocationProviding {
+    var authorization: CLAuthorizationStatus = .authorizedWhenInUse
+    var isAuthorized: Bool { authorization == .authorizedWhenInUse }
+    var coordinate = Coordinate(latitude: 51.5074, longitude: -0.1278)!
+    /// nil simulates a failed reverse geocode.
+    var resolvedName: String? = "London"
+
+    var holdsFixes = false
+    var holdsNames = false
+    private(set) var fixCount = 0
+    private var heldFixes: [CheckedContinuation<Void, Never>] = []
+    private var heldNames: [CheckedContinuation<Void, Never>] = []
+    var heldFixCount: Int { heldFixes.count }
+    var heldNameCount: Int { heldNames.count }
+
+    func requestWhenInUse() {}
+
+    func currentCoordinate() async -> Coordinate? {
+        fixCount += 1
+        if holdsFixes { await withCheckedContinuation { heldFixes.append($0) } }
+        return coordinate
+    }
+
+    func placeName(for coordinate: Coordinate) async -> String? {
+        if holdsNames { await withCheckedContinuation { heldNames.append($0) } }
+        return resolvedName
+    }
+
+    func releaseFixes() {
+        holdsFixes = false
+        heldFixes.forEach { $0.resume() }
+        heldFixes.removeAll()
+    }
+
+    func releaseNames() {
+        holdsNames = false
+        heldNames.forEach { $0.resume() }
+        heldNames.removeAll()
+    }
+}
+
+@MainActor
+struct AppModelTests {
+    private func makeModel() throws -> (AppModel, FakeLocation, Harness) {
+        let h = try Harness()
+        let location = FakeLocation()
+        return (AppModel(places: h.places, location: location, forecast: h.viewModel), location, h)
+    }
+
+    @Test func refreshStoresLocationAndGeocodedName() async throws {
+        let (model, _, h) = try makeModel()
+        await model.refresh()
+        #expect(h.places.current?.name == "London")
+        #expect(h.places.current?.coordinate == Coordinate(latitude: 51.51, longitude: -0.13))
+        guard case .loaded = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+    }
+
+    @Test func failedGeocodeKeepsExistingName() async throws {
+        let (model, location, h) = try makeModel()
+        h.places.updateCurrentLocation(location.coordinate, name: "Home")
+        location.resolvedName = nil
+        await model.refresh()
+        #expect(h.places.current?.name == "Home")
+    }
+
+    @Test func forecastLoadsWithoutWaitingForGeocoding() async throws {
+        let (model, location, h) = try makeModel()
+        location.holdsNames = true
+        let refresh = Task { await model.refresh() }
+        try await waitUntil {
+            if case .loaded = h.viewModel.state { return true }
+            return false
+        }
+        // Loaded while the name is still pending, under the interim coordinate name.
+        #expect(location.heldNameCount == 1)
+        #expect(h.places.current?.name == LocationProvider.formatted(location.coordinate))
+        location.releaseNames()
+        await refresh.value
+        #expect(h.places.current?.name == "London")
+    }
+
+    @Test func overlappingRefreshesCoalesceIntoOneFollowUp() async throws {
+        let (model, location, _) = try makeModel()
+        location.holdsFixes = true
+        let first = Task { await model.refresh() }
+        try await waitUntil { location.heldFixCount == 1 }
+
+        // Both return at once; together they request a single extra pass.
+        await model.refresh()
+        await model.refresh()
+        #expect(location.fixCount == 1)
+
+        location.releaseFixes()
+        await first.value
+        #expect(location.fixCount == 2)
+    }
+}

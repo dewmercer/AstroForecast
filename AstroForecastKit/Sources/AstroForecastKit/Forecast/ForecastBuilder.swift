@@ -37,7 +37,9 @@ public enum ForecastBuilder {
             time: time, weather: weather, seeing: seeing, transparency: transparency,
             dewRisk: DewModel.isRisk(weather), sunAltitude: sun, moonAltitude: moon,
             moonIllumination: illumination,
-            planetary: Scoring.planetary(cloud: weather.cloudCover, seeing: seeing, transparency: transparency),
+            planetary: Scoring.planetary(
+                cloud: weather.cloudCover, sunAltitude: sun, seeing: seeing, transparency: transparency
+            ),
             deepSky: Scoring.deepSky(cloud: weather.cloudCover, transparency: transparency, darkness: darkness)
         )
     }

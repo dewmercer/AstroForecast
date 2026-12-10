@@ -45,7 +45,9 @@ public enum Scoring {
         return (sun, sun < .excellent ? .twilight : .none)
     }
 
-    public static func planetary(cloud: Double, seeing: SeeingEstimate, transparency: Rating) -> Score {
+    /// Planets tolerate twilight, but not a sky brighter than civil twilight (Sun at or above −6°).
+    public static func planetary(cloud: Double, sunAltitude: Double, seeing: SeeingEstimate,
+                                 transparency: Rating) -> Score {
         let seeingFactor: LimitingFactor
         if let jet = seeing.jetStreamSpeed, jet >= 35 {
             seeingFactor = .jetStream(metersPerSecond: Int(jet.rounded()))
@@ -55,6 +57,7 @@ public enum Scoring {
         // Listed in tie-break order: the first lowest term wins.
         return lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
+            (sunAltitude >= -6 ? .poor : .excellent, .twilight),
             (seeing.rating, seeingFactor),
             (transparency + 1, .transparency),
         ])

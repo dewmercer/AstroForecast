@@ -33,7 +33,7 @@ struct NightDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: DarknessText.text(night.window))
+            Text(verbatim: DarknessText.text(night.window, isTonight: isTonight))
                 .foregroundStyle(.secondary)
             ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence,
                       style: .full, timeZone: timeZone)
@@ -215,8 +215,8 @@ struct NightDetailView: View {
         let temperature = Formatters.unitName(temperatureUnit)
         return [
             Row(kind: .hour, title: ""),
-            Row(kind: .planetary, title: String(localized: ScoreKind.planetary.name)),
-            Row(kind: .deepSky, title: String(localized: ScoreKind.deepSky.name)),
+            Row(kind: .planetary, title: String(localized: NightScoreKind.planetary.name)),
+            Row(kind: .deepSky, title: String(localized: NightScoreKind.deepSky.name)),
             Row(kind: .cloud, title: String(localized: "Cloud", comment: "Row: total cloud cover")),
             Row(kind: .cloudLow, title: String(localized: "Low cloud", comment: "Row: low cloud cover")),
             Row(kind: .cloudMid, title: String(localized: "Mid cloud", comment: "Row: mid-level cloud cover")),

@@ -71,12 +71,10 @@ enum Formatters {
             .formatted(.number.precision(.fractionLength(0)).locale(locale))
     }
 
-    /// The unit's short localized name, e.g. "km/h" or "°C".
-    static func unitName(_ unit: Dimension, locale: Locale = .current) -> String {
-        let formatter = MeasurementFormatter()
-        formatter.locale = locale
-        formatter.unitStyle = .short
-        return formatter.string(from: unit)
+    /// The unit's standard abbreviation, e.g. "mph", "km/h", "m/s", "kn" or "°C". These symbols are
+    /// used internationally; ICU's short names are less familiar ("mi/hr" in en_US).
+    static func unitName(_ unit: Dimension) -> String {
+        unit.symbol
     }
 
     /// An angle in whole degrees, e.g. "32°".

@@ -24,6 +24,14 @@ struct FormattersTests {
         #expect(Formatters.time(date, in: TimeZone(identifier: "Asia/Tokyo")!, locale: gb) == "06:00")
     }
 
+    @Test func unitLabelsUseAbbreviatedSymbols() {
+        #expect(Formatters.unitName(UnitSpeed.milesPerHour) == "mph")
+        #expect(Formatters.unitName(UnitSpeed.kilometersPerHour) == "km/h")
+        #expect(Formatters.unitName(UnitSpeed.metersPerSecond) == "m/s")
+        #expect(Formatters.unitName(UnitSpeed.knots) == "kn")
+        #expect(Formatters.unitName(UnitTemperature.celsius) == "°C")
+    }
+
     @Test func speedConversion() {
         #expect(Formatters.speed(10, unit: .kilometersPerHour, locale: gb) == "36 km/h")
     }

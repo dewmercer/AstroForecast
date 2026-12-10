@@ -9,7 +9,7 @@ private func seeing(_ rating: Rating, jet: Double? = nil) -> SeeingEstimate {
 private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIllumination: 0.5)
 
 @Test func heavyCloudCapsBoth() {
-    let p = Scoring.planetary(cloud: 90, seeing: seeing(.excellent), transparency: .excellent)
+    let p = Scoring.planetary(cloud: 90, sunAltitude: -30, seeing: seeing(.excellent), transparency: .excellent)
     let d = Scoring.deepSky(cloud: 90, transparency: .excellent, darkness: night)
     #expect(p == Score(rating: .bad, limitingFactor: .cloud(percent: 90)))
     #expect(d == Score(rating: .bad, limitingFactor: .cloud(percent: 90)))
@@ -28,22 +28,22 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 }
 
 @Test func planetaryLimitedByJet() {
-    let p = Scoring.planetary(cloud: 0, seeing: seeing(.poor, jet: 50), transparency: .excellent)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.poor, jet: 50), transparency: .excellent)
     #expect(p == Score(rating: .poor, limitingFactor: .jetStream(metersPerSecond: 50)))
 }
 
 @Test func planetaryLimitedBySeeingWhenJetWeak() {
-    let p = Scoring.planetary(cloud: 0, seeing: seeing(.fair, jet: 20), transparency: .excellent)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.fair, jet: 20), transparency: .excellent)
     #expect(p == Score(rating: .fair, limitingFactor: .seeing))
 }
 
 @Test func planetaryTransparencyGetsBonusStep() {
-    let p = Scoring.planetary(cloud: 0, seeing: seeing(.excellent), transparency: .fair)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.excellent), transparency: .fair)
     #expect(p == Score(rating: .good, limitingFactor: .transparency))
 }
 
 @Test func planetaryTiePrefersCloudThenSeeing() {
-    let p = Scoring.planetary(cloud: 60, seeing: seeing(.poor), transparency: .fair)
+    let p = Scoring.planetary(cloud: 60, sunAltitude: -30, seeing: seeing(.poor), transparency: .fair)
     #expect(p.limitingFactor == .cloud(percent: 60))
 }
 
@@ -54,8 +54,19 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 }
 
 @Test func planetaryIgnoresMoon() {
-    let p = Scoring.planetary(cloud: 0, seeing: seeing(.excellent), transparency: .excellent)
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.excellent), transparency: .excellent)
     #expect(p == Score(rating: .excellent, limitingFactor: .none))
+}
+
+@Test func planetaryCappedInCivilTwilight() {
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -3, seeing: seeing(.excellent), transparency: .excellent)
+    #expect(p == Score(rating: .poor, limitingFactor: .twilight))
+    // Below civil twilight the cap no longer applies.
+    let q = Scoring.planetary(cloud: 0, sunAltitude: -7, seeing: seeing(.excellent), transparency: .excellent)
+    #expect(q == Score(rating: .excellent, limitingFactor: .none))
+    // Cloud comes first in the tie-break.
+    let r = Scoring.planetary(cloud: 60, sunAltitude: -3, seeing: seeing(.excellent), transparency: .excellent)
+    #expect(r == Score(rating: .poor, limitingFactor: .cloud(percent: 60)))
 }
 
 @Test func cloudCapThresholds() {

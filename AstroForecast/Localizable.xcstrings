@@ -68,8 +68,11 @@
     "Best window %@" : {
       "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
     },
+    "Clear and dark" : {
+      "comment" : "Deep-sky score with no limiting factor"
+    },
     "Clear and steady" : {
-      "comment" : "No limiting factor: conditions are excellent"
+      "comment" : "Planetary score with no limiting factor"
     },
     "Close" : {
       "comment" : "Button: close a sheet"
@@ -152,8 +155,11 @@
     "No dark hours left to forecast" : {
       "comment" : "A night with no forecast hours"
     },
+    "No darkness" : {
+      "comment" : "On this night the sky never gets darker than civil twilight"
+    },
     "No darkness tonight" : {
-      "comment" : "The sky never gets darker than civil twilight"
+      "comment" : "Tonight the sky never gets darker than civil twilight"
     },
     "No full darkness · nautical twilight %@" : {
       "comment" : "Only nautical darkness; interval"
@@ -204,7 +210,7 @@
       "comment" : "Limiting factor: poor seeing"
     },
     "Twilight" : {
-      "comment" : "Limiting factor: the sky never gets fully dark"
+      "comment" : "Limiting factor: the sky is not dark enough"
     },
     "Wind (%@)" : {
       "comment" : "Row: surface wind speed; argument is the unit"

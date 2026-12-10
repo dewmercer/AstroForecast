@@ -3,66 +3,83 @@ import Foundation
 import Testing
 @testable import AstroForecast
 
-private final class BundleToken {}
-
-private func fixture(_ name: String) throws -> Data {
-    let url = try #require(Bundle(for: BundleToken.self).url(forResource: name, withExtension: "json"))
-    return try Data(contentsOf: url)
-}
-
-/// Serves the London fixtures, or fails every request when offline.
-private final class StubFetcher: HTTPFetching, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _offline = false
-    private var _callCount = 0
-
-    var callCount: Int { lock.withLock { _callCount } }
-    func setOffline(_ value: Bool) { lock.withLock { _offline = value } }
-
-    func data(from url: URL) async throws -> Data {
-        let offline = lock.withLock { _callCount += 1; return _offline }
-        if offline { throw URLError(.notConnectedToInternet) }
-        switch url.host {
-        case "api.open-meteo.com": return try fixture("forecast-london")
-        case "air-quality-api.open-meteo.com": return try fixture("air-quality-london")
-        default: throw URLError(.badURL)
-        }
-    }
-}
-
-private final class Clock: @unchecked Sendable {
-    private let lock = NSLock()
-    private var _now: Date
-    init(_ now: Date) { _now = now }
-    var now: Date { lock.withLock { _now } }
-    func advance(hours: Double) { lock.withLock { _now = _now.addingTimeInterval(hours * 3600) } }
-}
-
-@MainActor
-private struct Harness {
-    let fetcher = StubFetcher()
-    let clock: Clock
-    let places: PlaceStore
-    let viewModel: ForecastViewModel
-    let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
-
-    init() throws {
-        // Mid-afternoon of the fixture's first day, as in the Kit's ForecastBuilderTests.
-        let firstHour = try OpenMeteoDecoder.forecast(from: fixture("forecast-london")).hours[0].time
-        let clock = Clock(firstHour.addingTimeInterval(15 * 3600))
-        self.clock = clock
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("FVMTests-\(UUID().uuidString)")
-        places = PlaceStore(fileURL: root.appendingPathComponent("places.json"))
-        let client = OpenMeteoClient(
-            fetcher: fetcher, cache: ForecastCache(directory: root.appendingPathComponent("forecasts")),
-            now: { clock.now }
-        )
-        viewModel = ForecastViewModel(client: client, places: places, now: { clock.now })
-    }
-}
-
 @MainActor
 struct ForecastViewModelTests {
+    /// A newer load cancels the one in flight; the older one's late result never lands.
+    @Test func overlappingLoadsEndInSecondResult() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        h.viewModel.selectedPlaceID = h.london.id
+
+        h.fetcher.setGating(true)
+        let first = Task { await h.viewModel.load() }
+        try await waitUntil { h.fetcher.heldCount == 2 }  // forecast + air quality
+        h.fetcher.setGating(false)
+
+        h.viewModel.selectedPlaceID = h.paris.id
+        await h.viewModel.load()
+        guard case .loaded(_, _, isStale: false) = h.viewModel.state else {
+            Issue.record("Expected Paris loaded, got \(h.viewModel.state)")
+            return
+        }
+
+        // The first load now fails (it was cancelled), which must not replace the second result.
+        h.fetcher.releaseHeld()
+        await first.value
+        #expect(h.fetcher.cancelledCount == 2)
+        guard case .loaded(_, _, isStale: false) = h.viewModel.state else {
+            Issue.record("Expected the second load's result, got \(h.viewModel.state)")
+            return
+        }
+    }
+
+    /// Reloading the place already on screen keeps the nights visible instead of showing `.loading`.
+    @Test func reloadOfSamePlaceRefreshesInPlace() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        await h.viewModel.load()
+        guard case let .loaded(_, firstFetch, _) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+
+        h.clock.advance(hours: 2)  // older than the cache's freshness limit, so it refetches
+        h.fetcher.setGating(true)
+        let reload = Task { await h.viewModel.load() }
+        try await waitUntil { h.fetcher.heldCount == 2 }
+        guard case .loaded = h.viewModel.state else {
+            Issue.record("Expected nights to stay on screen, got \(h.viewModel.state)")
+            return
+        }
+        h.fetcher.setGating(false)
+        h.fetcher.releaseHeld()
+        await reload.value
+        guard case let .loaded(_, fetchedAt, _) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        #expect(fetchedAt > firstFetch)
+    }
+
+    /// Switching place shows `.loading` rather than the previous place's nights.
+    @Test func switchingPlaceShowsLoading() async throws {
+        let h = try Harness()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        h.viewModel.selectedPlaceID = h.london.id
+        await h.viewModel.load()
+
+        h.viewModel.selectedPlaceID = h.paris.id
+        h.fetcher.setGating(true)
+        let load = Task { await h.viewModel.load() }
+        try await waitUntil { h.fetcher.heldCount == 2 }
+        #expect(h.viewModel.state == .loading)
+        h.fetcher.setGating(false)
+        h.fetcher.releaseHeld()
+        await load.value
+    }
+
     @Test func noPlacesGivesNoPlaceState() async throws {
         let h = try Harness()
         await h.viewModel.load()

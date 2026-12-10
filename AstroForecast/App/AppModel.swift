@@ -6,21 +6,30 @@ import Observation
 @MainActor @Observable
 final class AppModel {
     let places: PlaceStore
-    let location: LocationProvider
+    let location: any LocationProviding
     let forecast: ForecastViewModel
 
-    init() {
+    init(places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel) {
+        self.places = places
+        self.location = location
+        self.forecast = forecast
+    }
+
+    /// The app's real dependencies: files in Application Support and Caches, CoreLocation, Open-Meteo.
+    convenience init() {
         let fileManager = FileManager.default
         let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
 
-        places = PlaceStore(fileURL: support.appendingPathComponent("places.json"))
-        location = LocationProvider()
+        let places = PlaceStore(fileURL: support.appendingPathComponent("places.json"))
         let client = OpenMeteoClient(
             fetcher: URLSessionFetcher(),
             cache: ForecastCache(directory: caches.appendingPathComponent("forecasts", isDirectory: true))
         )
-        forecast = ForecastViewModel(client: client, places: places)
+        self.init(
+            places: places, location: LocationProvider(),
+            forecast: ForecastViewModel(client: client, places: places)
+        )
     }
 
     /// True while `refresh()` runs.

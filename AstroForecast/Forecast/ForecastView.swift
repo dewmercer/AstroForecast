@@ -9,7 +9,7 @@ struct ForecastView: View {
     @Environment(\.openURL) private var openURL
 
     private var forecast: ForecastViewModel { model.forecast }
-    private var location: LocationProvider { model.location }
+    private var location: any LocationProviding { model.location }
 
     var body: some View {
         NavigationStack {
@@ -27,9 +27,6 @@ struct ForecastView: View {
         }
         .onChange(of: location.isAuthorized) { _, isAuthorized in
             if isAuthorized { Task { await model.refresh() } }
-        }
-        .onChange(of: forecast.selectedPlaceID) {
-            Task { await forecast.load() }
         }
     }
 
@@ -192,7 +189,10 @@ struct ForecastView: View {
     private var placeSelection: Binding<UUID?> {
         Binding(
             get: { forecast.selectedPlace?.id },
-            set: { forecast.selectedPlaceID = $0 }
+            set: { id in
+                forecast.selectedPlaceID = id
+                Task { await forecast.load() }
+            }
         )
     }
 
@@ -229,7 +229,7 @@ private struct TonightCard: View {
                 Spacer()
                 if night.isLowConfidence { LowConfidenceCaption() }
             }
-            Text(verbatim: DarknessText.text(night.window))
+            Text(verbatim: DarknessText.text(night.window, isTonight: true))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if night.hours.isEmpty {
@@ -247,9 +247,11 @@ private struct TonightCard: View {
 
 /// How dark the night gets, e.g. "Dark 18:02–05:41".
 enum DarknessText {
-    static func text(_ window: NightWindow) -> String {
+    static func text(_ window: NightWindow, isTonight: Bool) -> String {
         guard let interval = window.darkInterval, window.darkness != .none else {
-            return String(localized: "No darkness tonight", comment: "The sky never gets darker than civil twilight")
+            return isTonight
+                ? String(localized: "No darkness tonight", comment: "Tonight the sky never gets darker than civil twilight")
+                : String(localized: "No darkness", comment: "On this night the sky never gets darker than civil twilight")
         }
         let times = Formatters.interval(interval, in: window.timeZone)
         switch window.darkness {

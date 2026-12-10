@@ -1,10 +1,23 @@
 import AstroForecastKit
 import Foundation
 
+/// Which of a night's two scores is shown. (The Kit's `ScoreKind` also has `.either`, for notifications.)
+enum NightScoreKind {
+    case planetary, deepSky
+
+    var name: LocalizedStringResource {
+        switch self {
+        case .planetary: LocalizedStringResource("Planetary", comment: "Score for planets, Moon and double stars")
+        case .deepSky: LocalizedStringResource("Deep sky", comment: "Score for galaxies, nebulae and clusters")
+        }
+    }
+}
+
 /// The short, user-facing reason behind a score.
 enum LimitingFactorText {
     static func text(
         _ factor: LimitingFactor,
+        for kind: NightScoreKind,
         speedUnit: UnitSpeed = Formatters.defaultSpeedUnit(),
         locale: Locale = .current
     ) -> LocalizedStringResource {
@@ -21,11 +34,16 @@ enum LimitingFactorText {
         case .transparency:
             LocalizedStringResource("Haze", comment: "Limiting factor: poor transparency")
         case .twilight:
-            LocalizedStringResource("Twilight", comment: "Limiting factor: the sky never gets fully dark")
+            LocalizedStringResource("Twilight", comment: "Limiting factor: the sky is not dark enough")
         case .moon(let illuminationPercent):
             LocalizedStringResource("Moon \(illuminationPercent)%", comment: "Limiting factor: moon up, percent illuminated")
         case .none:
-            LocalizedStringResource("Clear and steady", comment: "No limiting factor: conditions are excellent")
+            switch kind {
+            case .planetary:
+                LocalizedStringResource("Clear and steady", comment: "Planetary score with no limiting factor")
+            case .deepSky:
+                LocalizedStringResource("Clear and dark", comment: "Deep-sky score with no limiting factor")
+            }
         }
     }
 }

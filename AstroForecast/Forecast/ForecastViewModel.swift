@@ -20,8 +20,10 @@ final class ForecastViewModel {
     @ObservationIgnored private let client: OpenMeteoClient
     @ObservationIgnored private let places: PlaceStore
     @ObservationIgnored private let now: () -> Date
-    /// Identifies the latest load, so an older one finishing late cannot overwrite it.
-    @ObservationIgnored private var loadToken = UUID()
+    /// The load in flight. A new load cancels it, so an older one finishing late cannot overwrite it.
+    @ObservationIgnored private var currentLoad: Task<Void, Never>?
+    /// The place whose nights `state` holds, when it is `.loaded`.
+    @ObservationIgnored private var loadedPlaceID: UUID?
 
     init(client: OpenMeteoClient, places: PlaceStore, now: @escaping () -> Date = Date.init) {
         self.client = client
@@ -38,15 +40,22 @@ final class ForecastViewModel {
         return all.first
     }
 
+    /// Loads the selected place, cancelling any load still in flight. Returns when this load finishes.
     func load(forceRefresh: Bool = false) async {
-        let token = UUID()
-        loadToken = token
+        currentLoad?.cancel()
+        let task = Task { await performLoad(forceRefresh: forceRefresh) }
+        currentLoad = task
+        await task.value
+    }
+
+    private func performLoad(forceRefresh: Bool) async {
         guard let place = selectedPlace else {
             state = .noPlace
             return
         }
-        // A manual refresh keeps the current nights on screen while it runs.
-        if !forceRefresh { state = .loading }
+        // Reloading the place on screen keeps its nights visible (and the list's scroll position)
+        // while it runs; a different place shows `.loading` rather than the wrong place's nights.
+        if !isShowing(place) { state = .loading }
 
         let newState: State
         do {
@@ -61,7 +70,13 @@ final class ForecastViewModel {
         } catch {
             newState = .failed(.offlineNoCache)
         }
-        guard loadToken == token else { return }
+        guard !Task.isCancelled else { return }
         state = newState
+        loadedPlaceID = place.id
+    }
+
+    private func isShowing(_ place: Place) -> Bool {
+        guard case .loaded = state else { return false }
+        return loadedPlaceID == place.id
     }
 }

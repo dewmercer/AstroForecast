@@ -1,0 +1,101 @@
+import AstroForecastKit
+import Foundation
+import Testing
+@testable import AstroForecast
+
+private final class BundleToken {}
+
+func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle(for: BundleToken.self).url(forResource: name, withExtension: "json"))
+    return try Data(contentsOf: url)
+}
+
+/// Serves the London fixtures, fails every request when offline, and can hold requests at a gate.
+final class StubFetcher: HTTPFetching, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _offline = false
+    private var _callCount = 0
+    private var _gating = false
+    private var _held: [CheckedContinuation<Void, Never>] = []
+    private var _cancelledCount = 0
+
+    var callCount: Int { lock.withLock { _callCount } }
+    /// Requests currently held at the gate.
+    var heldCount: Int { lock.withLock { _held.count } }
+    /// Held requests that found their task cancelled when released.
+    var cancelledCount: Int { lock.withLock { _cancelledCount } }
+
+    func setOffline(_ value: Bool) { lock.withLock { _offline = value } }
+    /// While on, new requests wait until `releaseHeld()`.
+    func setGating(_ value: Bool) { lock.withLock { _gating = value } }
+
+    func releaseHeld() {
+        let held = lock.withLock { () -> [CheckedContinuation<Void, Never>] in
+            defer { _held.removeAll() }
+            return _held
+        }
+        held.forEach { $0.resume() }
+    }
+
+    func data(from url: URL) async throws -> Data {
+        let (offline, gating) = lock.withLock { _callCount += 1; return (_offline, _gating) }
+        if gating {
+            await withCheckedContinuation { continuation in
+                lock.withLock { _held.append(continuation) }
+            }
+            if Task.isCancelled {
+                lock.withLock { _cancelledCount += 1 }
+                throw CancellationError()
+            }
+        }
+        if offline { throw URLError(.notConnectedToInternet) }
+        switch url.host {
+        case "api.open-meteo.com": return try fixture("forecast-london")
+        case "air-quality-api.open-meteo.com": return try fixture("air-quality-london")
+        default: throw URLError(.badURL)
+        }
+    }
+}
+
+final class Clock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _now: Date
+    init(_ now: Date) { _now = now }
+    var now: Date { lock.withLock { _now } }
+    func advance(hours: Double) { lock.withLock { _now = _now.addingTimeInterval(hours * 3600) } }
+}
+
+/// Polls `condition` until it holds, failing the test after about two seconds.
+@MainActor
+func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    for _ in 0..<400 {
+        if condition() { return }
+        try await Task.sleep(for: .milliseconds(5))
+    }
+    Issue.record("Timed out waiting for condition", sourceLocation: sourceLocation)
+}
+
+/// A place store, client and forecast view model over the London fixtures, in a temp directory.
+@MainActor
+struct Harness {
+    let fetcher = StubFetcher()
+    let clock: Clock
+    let places: PlaceStore
+    let viewModel: ForecastViewModel
+    let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
+    let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
+
+    init() throws {
+        // Mid-afternoon of the fixture's first day, as in the Kit's ForecastBuilderTests.
+        let firstHour = try OpenMeteoDecoder.forecast(from: fixture("forecast-london")).hours[0].time
+        let clock = Clock(firstHour.addingTimeInterval(15 * 3600))
+        self.clock = clock
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("AFTests-\(UUID().uuidString)")
+        places = PlaceStore(fileURL: root.appendingPathComponent("places.json"))
+        let client = OpenMeteoClient(
+            fetcher: fetcher, cache: ForecastCache(directory: root.appendingPathComponent("forecasts")),
+            now: { clock.now }
+        )
+        viewModel = ForecastViewModel(client: client, places: places, now: { clock.now })
+    }
+}

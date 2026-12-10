@@ -3,9 +3,21 @@ import CoreLocation
 import Foundation
 import Observation
 
+/// What the app needs from location services; a seam for tests.
+@MainActor
+protocol LocationProviding: AnyObject, Sendable {
+    var authorization: CLAuthorizationStatus { get }
+    var isAuthorized: Bool { get }
+    func requestWhenInUse()
+    /// A single location fix, or nil when not authorized or the fix fails.
+    func currentCoordinate() async -> Coordinate?
+    /// The locality name for a coordinate, or nil when reverse geocoding fails.
+    func placeName(for coordinate: Coordinate) async -> String?
+}
+
 /// When-In-Use location access: one-shot fixes and a reverse-geocoded name.
 @MainActor @Observable
-final class LocationProvider: NSObject {
+final class LocationProvider: NSObject, LocationProviding {
     var authorization: CLAuthorizationStatus
 
     @ObservationIgnored private let manager = CLLocationManager()

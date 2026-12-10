@@ -1,6 +1,6 @@
 # AstroForecast
 
-**Is it worth setting up tonight?** AstroForecast is an iPhone and iPad app for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
+**Is it worth setting up tonight?** AstroForecast is an iPhone, iPad and Mac app, with widgets, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 <table>
   <tr>
@@ -11,6 +11,10 @@
 </table>
 
 <img src="docs/images/ipad-split.png" width="760" alt="iPad in landscape: the nights list beside a night's hourly detail">
+
+<img src="docs/images/mac-window.png" width="760" alt="The Mac app: the nights list beside a night's hourly detail">
+
+<img src="docs/images/widgets.png" width="760" alt="Widgets: small and medium Home Screen widgets, and Lock Screen widgets">
 
 Every night gets two scores from 1 (Bad) to 5 (Excellent):
 
@@ -25,7 +29,8 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Hour by hour.** Useful when the clear spell comes before dawn.
 - **Your location or saved places.** Search by town or postal code, or enter coordinates in decimal or degrees-minutes-seconds.
 - **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
-- **iPad.** The nights list sits beside the full hourly detail.
+- **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
+- **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night.
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC.
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
@@ -48,7 +53,7 @@ No accounts, analytics, ads or tracking. Only your location rounded to about 1 k
 
 ## Building
 
-Requirements: Xcode with the iOS 17+ SDK, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Requirements: Xcode with the iOS 17+ and macOS 14+ SDKs, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
 # Forecast engine (Foundation-only Swift package; tests run on macOS)
@@ -66,6 +71,13 @@ xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
   -destination 'platform=iOS Simulator,name=iPhone 17e'
 ```
 
+To run the Mac tests (the Mac build is Apple silicon only, arm64):
+
+```sh
+xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
+  -destination 'platform=macOS,arch=arm64'
+```
+
 To build for your own device, set `DEVELOPMENT_TEAM` in `project.yml` to your team.
 
 The background evening check uses BGTaskScheduler, which only runs on a real device.
@@ -73,9 +85,11 @@ The background evening check uses BGTaskScheduler, which only runs on a real dev
 ### Project layout
 
 - `AstroForecastKit/`: the forecast engine. It fetches and caches Open-Meteo data, computes astronomy, runs the seeing, transparency and dew models, scores each night and decides notifications. It imports only Foundation, so future watchOS, macOS and Windows versions can share it.
-- `AstroForecast/`: the SwiftUI app. It handles screens, location, notifications, background refresh, settings and String Catalogs.
+- `AstroForecast/`: the SwiftUI app for iPhone, iPad and Mac. It handles screens, location, notifications, background refresh, settings and String Catalogs. `AstroForecast/Shared/` is the code the app and the widgets both compile: App Group storage and migration.
+- `AstroForecastWidgets/`: the WidgetKit extension (Home Screen, Lock Screen, Mac desktop and Notification Center widgets).
+- `design/icon/`: the app icon sources (SVG).
 - `docs/`: the seeing algorithm, the design spec and the implementation plan.
-- `scripts/check-localizations.py`: checks that every string has all five translations with matching format specifiers.
+- `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one.
 
 ## Contributing
 

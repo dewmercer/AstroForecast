@@ -4,7 +4,7 @@
 Last updated: December 10, 2026
 
 AstroForecast forecasts observing conditions for home astronomy. This policy
-explains what the iPhone app handles, where it goes and what stays on your
+explains what the app handles, where it goes and what stays on your
 device.
 
 **The short version:** we don't collect any information about you. There is
@@ -54,6 +54,10 @@ The app adds no name, account or device identifier to these requests. See
   option, in the app's settings (UserDefaults).
 - **A forecast cache**, so the app opens quickly and still shows the last
   forecast when you are offline.
+
+Places and settings are kept in an app-group container on the device, which
+the app's widgets can read. The widgets fetch the same forecast in the
+background, with the same rounded coordinates.
 
 None of this leaves your device. Deleting the app removes it.
 

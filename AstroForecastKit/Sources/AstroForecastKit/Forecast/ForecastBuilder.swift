@@ -18,7 +18,7 @@ public enum ForecastBuilder {
                     aerosol: bundle.aerosol[time], coordinate: coordinate, options: options
                 )
             }
-            return night(window: window, hours: hours, index: index)
+            return night(window: window, hours: hours, index: index, coordinate: coordinate)
         }
     }
 
@@ -60,7 +60,9 @@ public enum ForecastBuilder {
         )
     }
 
-    private static func night(window: NightWindow, hours: [HourForecast], index: Int) -> NightForecast {
+    private static func night(
+        window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate
+    ) -> NightForecast {
         let deepSky = window.darkness == .none
             ? NightScore(rating: .bad, window: nil, limitingFactor: .twilight)
             : nightScore(hours, \.deepSky)
@@ -71,7 +73,8 @@ public enum ForecastBuilder {
             deepSky: deepSky,
             confidence: index < 3 ? .normal : .low,
             seeingConfidence: index < 2 ? .normal : .low,
-            moonIlluminationAtMidnight: Lunar.illumination(at: window.start.addingTimeInterval(12 * 3600))
+            moonIlluminationAtMidnight: Lunar.illumination(at: window.start.addingTimeInterval(12 * 3600)),
+            moon: Lunar.riseAndSet(in: DateInterval(start: window.start, end: window.end), coordinate: coordinate)
         )
     }
 

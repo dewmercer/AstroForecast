@@ -331,7 +331,7 @@ struct ForecastView: View {
     }
 }
 
-/// Tonight's card: both scores with reasons and best windows, and the dark interval.
+/// Tonight's card: both scores with reasons and best windows, the dark interval and, when it is up while dark, the Moon.
 private struct TonightCard: View {
     let night: NightForecast
     @Environment(AppSettings.self) private var settings
@@ -346,9 +346,14 @@ private struct TonightCard: View {
                 Spacer()
                 if night.isLowConfidence { LowConfidenceCaption() }
             }
-            Text(verbatim: DarknessText.text(night.window, isTonight: true, timeZone: timeZone))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: DarknessText.text(night.window, isTonight: true, timeZone: timeZone))
+                if let moon = MoonText.tonight(night.moon, dark: night.window.darkInterval, timeZone: timeZone) {
+                    Text(verbatim: moon)
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             if night.hours.isEmpty {
                 NoHoursCaption()
             } else {

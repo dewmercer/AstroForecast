@@ -2205,6 +2205,82 @@
         }
       }
     },
+    "Moon %@ · %@" : {
+      "comment" : "Moon line: illumination while up (e.g. '78%'), then its rises and sets, e.g. 'rises 21:40 · sets 09:12'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond %1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moon %1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna %1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune %1$@ · %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan %1$@ · %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Moon %@ · up all night" : {
+      "comment" : "Moon line: illumination (e.g. '12%'); the Moon stays above the horizon",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond %@ · die ganze Nacht am Himmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna %@ · visible toda la noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune %@ · levée toute la nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan %@ · de hele nacht op"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua %@ · no céu a noite toda"
+          }
+        }
+      }
+    },
     "Moon %lld%%" : {
       "comment" : "Limiting factor: moon up, percent illuminated",
       "localizations" : {
@@ -2271,6 +2347,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Alt. Lua"
+          }
+        }
+      }
+    },
+    "Moon below horizon all night" : {
+      "comment" : "Night detail: the Moon does not rise this night",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond die ganze Nacht unter dem Horizont"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna bajo el horizonte toda la noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune sous l’horizon toute la nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan de hele nacht onder de horizon"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua abaixo do horizonte a noite toda"
           }
         }
       }
@@ -4278,6 +4389,76 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "O iOS decide exatamente quando as verificações em segundo plano ocorrem, por isso este alerta pode chegar antes ou depois do horário escolhido."
+          }
+        }
+      }
+    },
+    "rises %@" : {
+      "comment" : "Moon line: the Moon rises at this time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aufgang %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sale %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "lever %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "komt op %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nasce %@"
+          }
+        }
+      }
+    },
+    "sets %@" : {
+      "comment" : "Moon line: the Moon sets at this time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Untergang %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "se pone %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "coucher %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gaat onder %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "se põe %@"
           }
         }
       }

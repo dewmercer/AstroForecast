@@ -51,6 +51,16 @@ struct ForecastBuilderTests {
         #expect(checked > 0)
     }
 
+    @Test func eachNightHasItsMoonRiseAndSet() throws {
+        let (bundle, now) = try londonBundle()
+        let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
+        for night in nights {
+            let interval = DateInterval(start: night.window.start, end: night.window.end)
+            #expect(night.moon == Lunar.riseAndSet(in: interval, coordinate: london))
+        }
+        #expect(nights.contains { !$0.moon.events.isEmpty })
+    }
+
     @Test func confidenceBands() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)

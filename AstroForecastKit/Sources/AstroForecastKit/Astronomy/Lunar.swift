@@ -11,8 +11,11 @@ public enum Lunar {
     public static func altitude(at date: Date, coordinate: Coordinate) -> Double {
         let position = equatorial(julianDay: AstroMath.julianDay(date))
         let geocentric = AstroMath.horizontal(position, at: date, coordinate: coordinate)
-        return geocentric - 0.95 * cos(AstroMath.radians(geocentric))
+        return geocentric - parallax * cos(AstroMath.radians(geocentric))
     }
+
+    /// The Moon's mean horizontal parallax in degrees.
+    static let parallax = 0.95
 
     /// Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1).
     public static func illumination(at date: Date) -> Double {

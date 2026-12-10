@@ -18,4 +18,102 @@ struct LunarTests {
         let illumination = Lunar.illumination(at: date(julianDay: 2448724.5))
         #expect(abs(illumination - 0.6786) < 0.005)
     }
+
+    // MARK: Rise and set
+
+    private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
+    private let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
+
+    private func date(
+        _ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0, in zone: String = "UTC"
+    ) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: zone)!
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    /// Noon to noon in `zone`, starting on the given evening.
+    private func night(_ year: Int, _ month: Int, _ day: Int, in zone: String) -> DateInterval {
+        let start = date(year, month, day, 12, in: zone)
+        return DateInterval(start: start, end: date(year, month, day + 1, 12, in: zone))
+    }
+
+    /// Source: USNO Astronomical Applications Dept., "Sun and Moon Data for One Day",
+    /// https://aa.usno.navy.mil/api/rstt/oneday for 51.51° N, 0.13° W, tz 0 (London is on UT in January),
+    /// fetched 2026-12-10: moonrise 2026-01-04 17:18 UT and moonset 2026-01-05 09:46 UT.
+    @Test func londonRiseAndSetMatchUSNO() throws {
+        let moon = Lunar.riseAndSet(in: night(2026, 1, 4, in: "Europe/London"), coordinate: london)
+        #expect(!moon.isUpAtStart)
+        try #require(moon.events.map(\.kind) == [.rise, .set])
+        #expect(abs(moon.events[0].time.timeIntervalSince(date(2026, 1, 4, 17, 18))) <= 180)
+        #expect(abs(moon.events[1].time.timeIntervalSince(date(2026, 1, 5, 9, 46))) <= 180)
+        // USNO: 98% on the 4th, 94% on the 5th.
+        let illumination = try #require(moon.illumination)
+        #expect(illumination > 0.93 && illumination < 0.99)
+        #expect(!moon.isUpAllNight && !moon.isDownAllNight)
+    }
+
+    /// Bisection pins each event to within a minute of the +0.125° crossing.
+    @Test func eventsAreWithinAMinuteOfTheCrossing() {
+        let moon = Lunar.riseAndSet(in: night(2026, 1, 4, in: "Europe/London"), coordinate: london)
+        for event in moon.events {
+            let before = Lunar.altitude(at: event.time.addingTimeInterval(-60), coordinate: london)
+            let after = Lunar.altitude(at: event.time.addingTimeInterval(60), coordinate: london)
+            switch event.kind {
+            case .rise: #expect(before < Lunar.horizonAltitude && after > Lunar.horizonAltitude)
+            case .set: #expect(before > Lunar.horizonAltitude && after < Lunar.horizonAltitude)
+            }
+        }
+    }
+
+    /// USNO (as above, 69.65° N, 18.96° E): "Object continuously below the Horizon" on 2026-12-08 and 12-09.
+    @Test func tromsoNewMoonIsDownAllNight() {
+        let moon = Lunar.riseAndSet(in: night(2026, 12, 8, in: "Europe/Oslo"), coordinate: tromso)
+        #expect(moon.events.isEmpty)
+        #expect(!moon.isUpAtStart)
+        #expect(moon.isDownAllNight)
+        #expect(moon.illumination == nil)
+    }
+
+    /// USNO (as above): "Object continuously above the Horizon" on 2026-12-22 and 12-23.
+    @Test func tromsoFullMoonIsUpAllNight() throws {
+        let moon = Lunar.riseAndSet(in: night(2026, 12, 22, in: "Europe/Oslo"), coordinate: tromso)
+        #expect(moon.events.isEmpty)
+        #expect(moon.isUpAtStart)
+        #expect(moon.isUpAllNight)
+        #expect(try #require(moon.illumination) > 0.95)
+    }
+
+    // MARK: MoonNight queries
+
+    private let base = Date(timeIntervalSince1970: 1_800_000_000)
+    private func at(_ hours: Double) -> Date { base.addingTimeInterval(hours * 3600) }
+
+    /// Up at the start, sets at +3 h, rises at +10 h.
+    private var setThenRise: MoonNight {
+        MoonNight(isUpAtStart: true,
+                  events: [MoonEvent(kind: .set, time: at(3)), MoonEvent(kind: .rise, time: at(10))],
+                  illumination: 0.5)
+    }
+
+    @Test func isUpFollowsTheEvents() {
+        let moon = setThenRise
+        #expect(moon.isUp(at: at(1)))
+        #expect(!moon.isUp(at: at(5)))
+        #expect(moon.isUp(at: at(12)))
+    }
+
+    @Test func isUpDuringAnInterval() {
+        let moon = setThenRise
+        #expect(moon.isUp(during: DateInterval(start: at(2), end: at(4))))
+        #expect(!moon.isUp(during: DateInterval(start: at(4), end: at(9))))
+        #expect(moon.isUp(during: DateInterval(start: at(4), end: at(11))))
+    }
+
+    @Test func nextEventAfter() {
+        let moon = setThenRise
+        #expect(moon.nextEvent(after: at(0)) == MoonEvent(kind: .set, time: at(3)))
+        #expect(moon.nextEvent(after: at(4)) == MoonEvent(kind: .rise, time: at(10)))
+        #expect(moon.nextEvent(after: at(11)) == nil)
+    }
 }

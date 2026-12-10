@@ -16,7 +16,8 @@ struct NotificationDeciderTests {
             start: evening, end: evening.addingTimeInterval(86_400), timeZone: TimeZone(identifier: "UTC")!,
             darkness: .astronomical, darkInterval: nil, darkHours: [])
         return NightForecast(window: window, hours: [], planetary: planetary, deepSky: deepSky,
-                             confidence: .normal, seeingConfidence: .normal, moonIlluminationAtMidnight: 0)
+                             confidence: .normal, seeingConfidence: .normal, moonIlluminationAtMidnight: 0,
+                             moon: MoonNight(isUpAtStart: false, events: [], illumination: nil))
     }
 
     private func score(_ rating: Rating, hours: Double? = 3, startOffset: Double = 0) -> NightScore {

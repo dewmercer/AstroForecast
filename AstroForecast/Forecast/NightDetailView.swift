@@ -40,6 +40,8 @@ struct NightDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
                 .foregroundStyle(.secondary)
+            Text(verbatim: MoonText.detail(night.moon, timeZone: timeZone))
+                .foregroundStyle(.secondary)
             ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence,
                       style: .full, timeZone: timeZone)
             ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence,

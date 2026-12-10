@@ -55,9 +55,12 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
     public var confidence: Confidence
     public var seeingConfidence: Confidence
     public var moonIlluminationAtMidnight: Double
+    /// Moon rises and sets across the whole noon-to-noon window.
+    public var moon: MoonNight
 
     public init(window: NightWindow, hours: [HourForecast], planetary: NightScore, deepSky: NightScore,
-                confidence: Confidence, seeingConfidence: Confidence, moonIlluminationAtMidnight: Double) {
+                confidence: Confidence, seeingConfidence: Confidence, moonIlluminationAtMidnight: Double,
+                moon: MoonNight) {
         self.window = window
         self.hours = hours
         self.planetary = planetary
@@ -65,5 +68,6 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
         self.confidence = confidence
         self.seeingConfidence = seeingConfidence
         self.moonIlluminationAtMidnight = moonIlluminationAtMidnight
+        self.moon = moon
     }
 }

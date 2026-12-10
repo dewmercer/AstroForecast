@@ -340,8 +340,7 @@ extension ScoreChoice {
         switch self {
         case .planetary: (.planetary, night.planetary)
         case .deepSky: (.deepSky, night.deepSky)
-        case .both:
-            night.deepSky.rating >= night.planetary.rating ? (.deepSky, night.deepSky) : (.planetary, night.planetary)
+        case .both: night.betterScore
         }
     }
 }

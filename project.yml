@@ -139,6 +139,7 @@ targets:
     sources:
       - path: AstroForecastWatch
       - path: AstroForecast/Shared/DisplaySettings.swift
+      - path: AstroForecast/Shared/TonightEntryContent.swift
       - path: AstroForecast/Forecast/LimitingFactorText.swift
       - path: AstroForecast/Forecast/MoonText.swift
       - path: AstroForecast/Forecast/RatingDisplay.swift
@@ -150,6 +151,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: AstroForecastKit
+      # The watch-face complications.
+      - target: AstroForecastWatchComplications
     info:
       path: AstroForecastWatch/Info.plist
       properties:
@@ -176,6 +179,48 @@ targets:
       configs:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: sample-forecast.json
+
+  # The watch-face complications (circular, corner, rectangular and inline), embedded in the watch app.
+  # They read the iPhone's snapshot from the watch App Group and share the watch app's forecast cache.
+  # The content logic is the iPhone widget's (TonightEntryContent); ARCHS is not overridden (arm64_32).
+  AstroForecastWatchComplications:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: AstroForecastWatchComplications
+      - path: AstroForecastWatch/WatchGroup.swift
+      - path: AstroForecastWatch/WatchSnapshotContent.swift
+      - path: AstroForecast/Shared/DisplaySettings.swift
+      - path: AstroForecast/Shared/TonightEntryContent.swift
+      - path: AstroForecast/Forecast/LimitingFactorText.swift
+      - path: AstroForecast/Forecast/RatingDisplay.swift
+      - path: AstroForecast/Settings/Formatters.swift
+      - path: AstroForecast/Localizable.xcstrings
+      # The London sample, for placeholders and the face gallery (as in the iPhone widget).
+      - path: AstroForecast/Shared/Resources/sample-forecast.json
+        buildPhase: resources
+    dependencies:
+      - package: AstroForecastKit
+    info:
+      path: AstroForecastWatchComplications/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: AstroForecast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watchkitapp.complications
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 439DFSB44F
+        CODE_SIGN_ENTITLEMENTS: AstroForecastWatchComplications/AstroForecastWatchComplications.entitlements
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        SWIFT_EMIT_LOC_STRINGS: YES
 
   # Tests of the watch app's models, hosted in the watch app on a watch simulator.
   AstroForecastWatchTests:
@@ -235,6 +280,7 @@ schemes:
     build:
       targets:
         AstroForecastWatch: all
+        AstroForecastWatchComplications: all
         AstroForecastWatchTests: [test]
     test:
       targets:

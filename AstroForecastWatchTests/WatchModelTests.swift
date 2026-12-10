@@ -8,6 +8,14 @@ private struct OfflineFetcher: HTTPFetching {
     func data(from url: URL) async throws -> Data { throw URLError(.notConnectedToInternet) }
 }
 
+/// Counts complication reloads.
+private final class ReloadCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.withLock { count } }
+    func reload() { lock.withLock { count += 1 } }
+}
+
 private func temporaryDirectory() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -153,5 +161,76 @@ struct WatchModelTests {
         let us = WatchDisplay(snapshot: nil, locale: Locale(identifier: "en_US"))
         #expect(us.temperatureUnit == .fahrenheit)
         #expect(us.speedUnit == .milesPerHour)
+    }
+
+    // MARK: Complications
+
+    /// The complications show what the app's Tonight shows for "Same as app", or the chosen saved place,
+    /// scored with the snapshot's settings.
+    @Test func complicationContentFromWatchSnapshot() async throws {
+        let fetch = try sampleFetch()
+        let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
+        let snapshot = WatchSnapshot(current: WatchSample.london, saved: [paris], selectedPlaceID: WatchSample.london.id)
+
+        // Before the iPhone has sent anything, and with no places.
+        #expect(await TonightEntryContent.makeContent(snapshot: nil, choice: .sameAsApp, fetch: fetch, now: WatchSample.now) == .setUp)
+        #expect(await TonightEntryContent.makeContent(snapshot: WatchSnapshot(), choice: .sameAsApp, fetch: fetch, now: WatchSample.now) == .chooseAPlace)
+
+        // "Same as app": the app's place and tonight.
+        let app = await WatchForecastModel.makeContent(snapshot: snapshot, fetch: fetch, now: WatchSample.now)
+        let sameAsApp = await TonightEntryContent.makeContent(snapshot: snapshot, choice: .sameAsApp, fetch: fetch, now: WatchSample.now)
+        guard case let .forecast(forecast) = app, case let .summary(summary) = sameAsApp else {
+            Issue.record("Expected forecasts, got \(app) and \(sameAsApp)")
+            return
+        }
+        #expect(summary == forecast.summary)
+        #expect(summary.placeName == "London")
+
+        // A saved place; one deleted on the phone falls back to the app's place.
+        let saved = await TonightEntryContent.makeContent(snapshot: snapshot, choice: .saved(paris.id), fetch: fetch, now: WatchSample.now)
+        guard case let .summary(parisSummary) = saved else {
+            Issue.record("Expected a summary, got \(saved)")
+            return
+        }
+        #expect(parisSummary.placeName == "Paris")
+        let deleted = await TonightEntryContent.makeContent(snapshot: snapshot, choice: .saved(UUID()), fetch: fetch, now: WatchSample.now)
+        #expect(deleted == sameAsApp)
+
+        // The snapshot's moon setting scores the deep sky, as in the app.
+        var ignoringMoon = snapshot
+        ignoringMoon.ignoreMoonForDeepSky = true
+        let appIgnoring = await WatchForecastModel.makeContent(snapshot: ignoringMoon, fetch: fetch, now: WatchSample.now)
+        let ignoring = await TonightEntryContent.makeContent(snapshot: ignoringMoon, choice: .sameAsApp, fetch: fetch, now: WatchSample.now)
+        guard case let .forecast(appForecast) = appIgnoring else {
+            Issue.record("Expected a forecast, got \(appIgnoring)")
+            return
+        }
+        #expect(ignoring == .summary(appForecast.summary))
+    }
+
+    @Test func snapshotArrivalReloadsComplications() throws {
+        let reloads = ReloadCounter()
+        let store = WatchStore(fileURL: nil, reloadComplications: reloads.reload)
+        store.apply(WatchSample.snapshot)
+        #expect(reloads.value == 1)
+        // The same snapshot again changes nothing.
+        store.receive(context: try WatchSample.snapshot.encoded())
+        #expect(reloads.value == 1)
+        var changed = WatchSample.snapshot
+        changed.timeDisplayUTC = true
+        store.apply(changed)
+        #expect(reloads.value == 2)
+    }
+
+    @Test func forecastLoadReloadsComplications() async throws {
+        let reloads = ReloadCounter()
+        let model = WatchForecastModel(fetch: try sampleFetch(), now: { WatchSample.now }, reloadComplications: reloads.reload)
+        await model.refresh(snapshot: nil)
+        #expect(reloads.value == 0)
+        await model.refresh(snapshot: WatchSample.snapshot)
+        #expect(reloads.value == 1)
+        // The same forecast again (from the cache) leaves the complications alone.
+        await model.refresh(snapshot: WatchSample.snapshot)
+        #expect(reloads.value == 1)
     }
 }

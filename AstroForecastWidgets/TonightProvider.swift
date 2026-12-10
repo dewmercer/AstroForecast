@@ -112,21 +112,8 @@ extension TonightEntry {
     /// (`sample-forecast.json`), mid-afternoon on its first day, as in the app's tests.
     static let sample: TonightEntry = {
         let settings = SharedSettingsReader(defaults: UserDefaults())
-        let place = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
-        var content = TonightEntryContent.unavailable
-        if let url = Bundle.main.url(forResource: "sample-forecast", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let weather = try? OpenMeteoDecoder.forecast(from: data),
-           let first = weather.hours.first?.time {
-            let now = first.addingTimeInterval(15 * 3600)
-            let bundle = ForecastBundle(weather: weather, aerosol: [:], fetchedAt: now)
-            let nights = ForecastBuilder.build(bundle, coordinate: place.coordinate, now: now)
-            if let summary = TonightSummary.make(place: place, nights: nights, fetchedAt: now, fetchFailed: false, now: now) {
-                content = .summary(summary)
-            }
-        }
         return TonightEntry(
-            date: .now, content: content, score: .both, speedUnit: settings.speedUnit, timeDisplay: .local
+            date: .now, content: .sample(), score: .both, speedUnit: settings.speedUnit, timeDisplay: .local
         )
     }()
 }

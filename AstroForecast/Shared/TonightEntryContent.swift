@@ -13,27 +13,66 @@ enum TonightEntryContent: Equatable, Sendable {
     /// The forecast loaded, but no night ahead has dark hours (the midnight sun).
     case noDarkHours
 
-    /// Resolves the widget's place, fetches (or reuses the cache) and summarizes tonight, scored with
-    /// the app's settings.
+    /// Resolves the widget's place, fetches (or reuses the cache) and summarizes tonight, scored with the
+    /// given settings. Takes plain values, so the iOS widget (through `SharedSettingsReader`) and the watch
+    /// complications (through the watch's `WatchSnapshot`) share it.
     static func makeContent(
         choice: WidgetPlaceChoice,
         places: (current: Place?, saved: [Place]),
-        settings: SharedSettingsReader,
-        fetch: (Coordinate) async throws -> (ForecastBundle, servedFromCacheAfterError: Bool),
+        appSelected: UUID?,
+        ignoreMoon: Bool,
+        fetch: (Coordinate) async throws -> ForecastResult,
         now: Date
     ) async -> TonightEntryContent {
-        guard settings.hasMigrated else { return .setUp }
         guard let place = WidgetPlace.resolve(
-            choice, current: places.current, saved: places.saved, appSelected: settings.selectedPlaceID
+            choice, current: places.current, saved: places.saved, appSelected: appSelected
         ) else { return .chooseAPlace }
-        guard let (bundle, servedFromCacheAfterError) = try? await fetch(place.coordinate) else { return .unavailable }
+        switch await load(place: place, ignoreMoon: ignoreMoon, fetch: fetch, now: now) {
+        case .unavailable: return .unavailable
+        case .noDarkHours: return .noDarkHours
+        case let .loaded(summary, _): return .summary(summary)
+        }
+    }
+
+    /// A place's forecast, scored and summarized: the step shared by the widgets, the complications and the
+    /// watch app.
+    enum Load: Sendable {
+        /// The fetch failed with nothing cached.
+        case unavailable
+        /// No night ahead has dark hours.
+        case noDarkHours
+        /// Tonight's summary, and every night it was picked from.
+        case loaded(TonightSummary, nights: [NightForecast])
+    }
+
+    static func load(
+        place: Place, ignoreMoon: Bool, fetch: (Coordinate) async throws -> ForecastResult, now: Date
+    ) async -> Load {
+        guard let result = try? await fetch(place.coordinate) else { return .unavailable }
         let nights = ForecastBuilder.build(
-            bundle, coordinate: place.coordinate, now: now,
-            options: ScoringOptions(ignoreMoon: settings.ignoreMoonForDeepSky)
+            result.bundle, coordinate: place.coordinate, now: now, options: ScoringOptions(ignoreMoon: ignoreMoon)
         )
         guard let summary = TonightSummary.make(
-            place: place, nights: nights, fetchedAt: bundle.fetchedAt, fetchFailed: servedFromCacheAfterError, now: now
+            place: place, nights: nights, fetchedAt: result.bundle.fetchedAt,
+            fetchFailed: result.servedFromCacheAfterError, now: now
         ) else { return .noDarkHours }
+        return .loaded(summary, nights: nights)
+    }
+
+    /// Sample nights for widget placeholders and galleries: the bundled London forecast
+    /// (`sample-forecast.json`), mid-afternoon on its first day, as in the app's tests. `.unavailable`
+    /// when the bundle lacks it.
+    static func sample(in bundle: Bundle = .main) -> TonightEntryContent {
+        let place = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
+        guard let url = bundle.url(forResource: "sample-forecast", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let weather = try? OpenMeteoDecoder.forecast(from: data),
+              let first = weather.hours.first?.time else { return .unavailable }
+        let now = first.addingTimeInterval(15 * 3600)
+        let forecast = ForecastBundle(weather: weather, aerosol: [:], fetchedAt: now)
+        let nights = ForecastBuilder.build(forecast, coordinate: place.coordinate, now: now)
+        guard let summary = TonightSummary.make(place: place, nights: nights, fetchedAt: now, fetchFailed: false, now: now)
+        else { return .unavailable }
         return .summary(summary)
     }
 

@@ -68,3 +68,11 @@ struct KindDots: View {
         }
     }
 }
+
+extension NightForecast {
+    /// The better of the two scores (deep sky on a tie), where only one fits: the circular widget and the
+    /// watch's round complications.
+    var betterScore: (kind: NightScoreKind, score: NightScore) {
+        deepSky.rating >= planetary.rating ? (.deepSky, deepSky) : (.planetary, planetary)
+    }
+}

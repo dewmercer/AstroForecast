@@ -27,24 +27,6 @@ struct WatchForecast: Equatable, Sendable {
     }
 }
 
-/// The snapshot's display settings, with "Automatic" units resolved for the watch's region as the phone does.
-struct WatchDisplay: Equatable, Sendable {
-    let temperatureUnit: UnitTemperature
-    let speedUnit: UnitSpeed
-    let timeDisplay: TimeDisplay
-
-    init(snapshot: WatchSnapshot?, locale: Locale = .current) {
-        temperatureUnit = UnitKeys.resolved(UnitKeys.temperatureUnit(forKey: snapshot?.temperatureUnitKey), locale: locale)
-        speedUnit = UnitKeys.resolved(UnitKeys.speedUnit(forKey: snapshot?.speedUnitKey), locale: locale)
-        timeDisplay = snapshot?.timeDisplayUTC == true ? .utc : .local
-    }
-
-    /// The zone to show a place's times in.
-    func timeZone(for placeTimeZone: TimeZone) -> TimeZone {
-        timeDisplay.timeZone(for: placeTimeZone)
-    }
-}
-
 /// Loads the forecast for the snapshot's place, as the widgets do: through the Kit's client and its
 /// 1-hour cache, scored with the phone's settings.
 @MainActor
@@ -53,24 +35,30 @@ final class WatchForecastModel {
     private(set) var content: WatchContent = .loading
     @ObservationIgnored private let fetch: @Sendable (Coordinate) async throws -> ForecastResult
     @ObservationIgnored private let now: @Sendable () -> Date
+    /// Called when a new forecast is shown, so the complications follow it.
+    @ObservationIgnored private let reloadComplications: @Sendable () -> Void
     /// Counts refreshes, so a slow one never overwrites a later one.
     @ObservationIgnored private var generation = 0
     /// The load under way, and the snapshot it is for.
     @ObservationIgnored private var inFlight: (snapshot: WatchSnapshot?, task: Task<WatchContent, Never>)?
 
     init(fetch: @escaping @Sendable (Coordinate) async throws -> ForecastResult,
-         now: @escaping @Sendable () -> Date = Date.init) {
+         now: @escaping @Sendable () -> Date = Date.init,
+         reloadComplications: @escaping @Sendable () -> Void = {}) {
         self.fetch = fetch
         self.now = now
+        self.reloadComplications = reloadComplications
     }
 
     /// The real model: Open-Meteo, cached in the watch App Group (or, without it, the app's own caches).
-    static func live() -> WatchForecastModel {
+    static func live(reloadComplications: @escaping @Sendable () -> Void) -> WatchForecastModel {
         let directory = WatchGroup.containerURL().map(WatchGroup.forecastCacheDirectory(in:))
             ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("forecasts", isDirectory: true)
         let client = OpenMeteoClient(fetcher: URLSessionFetcher(), cache: ForecastCache(directory: directory))
-        return WatchForecastModel(fetch: { try await client.forecast(for: $0, forceRefresh: false) })
+        return WatchForecastModel(
+            fetch: { try await client.forecast(for: $0, forceRefresh: false) }, reloadComplications: reloadComplications
+        )
     }
 
     /// Refetches (or reuses the cache) and rebuilds. The current forecast stays up while it loads, unless
@@ -96,7 +84,9 @@ final class WatchForecastModel {
         let content = await task.value
         guard current == generation else { return }
         inFlight = nil
+        let changed = content != self.content
         self.content = content
+        if changed, case .forecast = content { reloadComplications() }
     }
 
     /// The place to show: the phone's selection, falling back as the phone and the widget do.
@@ -110,16 +100,15 @@ final class WatchForecastModel {
         now: Date
     ) async -> WatchContent {
         guard let snapshot, let place = place(for: snapshot) else { return .setUp }
-        guard let result = try? await fetch(place.coordinate) else { return .unavailable }
-        let nights = ForecastBuilder.build(
-            result.bundle, coordinate: place.coordinate, now: now,
-            options: ScoringOptions(ignoreMoon: snapshot.ignoreMoonForDeepSky)
-        )
-        guard let summary = TonightSummary.make(
-            place: place, nights: nights, fetchedAt: result.bundle.fetchedAt,
-            fetchFailed: result.servedFromCacheAfterError, now: now
-        ) else { return .noDarkHours }
-        let later = nights.drop { $0.id != summary.night.id }.dropFirst().filter { !$0.hours.isEmpty }
-        return .forecast(WatchForecast(summary: summary, nextNights: Array(later)))
+        // The same fetch, scoring and choice of tonight as the widgets and the complications.
+        switch await TonightEntryContent.load(
+            place: place, ignoreMoon: snapshot.ignoreMoonForDeepSky, fetch: fetch, now: now
+        ) {
+        case .unavailable: return .unavailable
+        case .noDarkHours: return .noDarkHours
+        case let .loaded(summary, nights):
+            let later = nights.drop { $0.id != summary.night.id }.dropFirst().filter { !$0.hours.isEmpty }
+            return .forecast(WatchForecast(summary: summary, nextNights: Array(later)))
+        }
     }
 }

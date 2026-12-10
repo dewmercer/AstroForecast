@@ -1,3 +1,4 @@
+import AstroForecastKit
 import Foundation
 
 /// The keys the settings are saved under, in the App Group's defaults. `SharedStorageMigration` copies all of them.
@@ -37,5 +38,28 @@ struct SharedSettingsReader: Sendable {
         ignoreMoonForDeepSky = defaults.bool(forKey: SettingsKey.ignoreMoonForDeepSky)
         selectedPlaceID = defaults.string(forKey: SettingsKey.selectedPlaceID).flatMap(UUID.init(uuidString:))
         hasMigrated = defaults.bool(forKey: SharedStorageMigration.flagKey)
+    }
+}
+
+extension TonightEntryContent {
+    /// The iOS and Mac widget's content: `.setUp` until the app has moved its places and settings into the
+    /// App Group, otherwise the place and score settings read from it.
+    static func makeContent(
+        choice: WidgetPlaceChoice,
+        places: (current: Place?, saved: [Place]),
+        settings: SharedSettingsReader,
+        fetch: (Coordinate) async throws -> (ForecastBundle, servedFromCacheAfterError: Bool),
+        now: Date
+    ) async -> TonightEntryContent {
+        guard settings.hasMigrated else { return .setUp }
+        return await makeContent(
+            choice: choice, places: places, appSelected: settings.selectedPlaceID,
+            ignoreMoon: settings.ignoreMoonForDeepSky,
+            fetch: { coordinate in
+                let (bundle, servedFromCacheAfterError) = try await fetch(coordinate)
+                return ForecastResult(bundle: bundle, servedFromCacheAfterError: servedFromCacheAfterError)
+            },
+            now: now
+        )
     }
 }

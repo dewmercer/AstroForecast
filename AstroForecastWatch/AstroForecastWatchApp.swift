@@ -1,5 +1,6 @@
 import AstroForecastKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct AstroForecastWatchApp: App {
@@ -19,9 +20,9 @@ struct AstroForecastWatchApp: App {
             return
         }
         #endif
-        let store = WatchStore(fileURL: Self.snapshotURL())
+        let store = WatchStore(fileURL: Self.snapshotURL(), reloadComplications: Self.reloadComplications)
         _store = State(initialValue: store)
-        _model = State(initialValue: WatchForecastModel.live())
+        _model = State(initialValue: WatchForecastModel.live(reloadComplications: Self.reloadComplications))
         receiver = WatchSessionReceiver(store: store)
     }
 
@@ -29,6 +30,11 @@ struct AstroForecastWatchApp: App {
         WindowGroup {
             WatchRootView(store: store, model: model)
         }
+    }
+
+    /// The complications read the same snapshot and forecast cache: reload them when either changes.
+    private static let reloadComplications: @Sendable () -> Void = {
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// In the App Group, so the complications can read it; without the group (an unsigned build), the app's own.

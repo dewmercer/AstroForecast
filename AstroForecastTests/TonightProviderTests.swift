@@ -66,6 +66,30 @@ struct TonightProviderTests {
         #expect(summary.isStale)
     }
 
+    /// The settings form (the iOS widget's) gives what the value form (shared with the watch complications)
+    /// gives for the same inputs, after its set-up check.
+    @Test func iosWidgetContentUnchanged() async {
+        let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
+        let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
+        let storage = TestStorage()
+        storage.defaults.set(paris.id.uuidString, forKey: SettingsKey.selectedPlaceID)
+        let settings = migratedSettings(storage, ignoreMoon: true)
+        for places in [(current: Place?.none, saved: [london, paris]), (current: Place?.none, saved: [Place]())] {
+            let viaSettings = await content(places: places, settings: settings, bundle: bundle)
+            let viaValues = await TonightEntryContent.makeContent(
+                choice: .sameAsApp, places: places, appSelected: paris.id, ignoreMoon: true,
+                fetch: { _ in ForecastResult(bundle: bundle, servedFromCacheAfterError: false) },
+                now: MoonlitLondon.afternoon
+            )
+            #expect(viaSettings == viaValues)
+        }
+        guard case let .summary(summary) = await content(places: (nil, [london, paris]), settings: settings, bundle: bundle) else {
+            Issue.record("Expected a summary")
+            return
+        }
+        #expect(summary.placeID == paris.id)
+    }
+
     @Test func contentUnavailableWhenFetchFailsWithoutCache() async {
         let result = await content(places: (nil, [london]), settings: migratedSettings(TestStorage()))
         #expect(result == .unavailable)

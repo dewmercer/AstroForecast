@@ -1,0 +1,81 @@
+# Privacy Policy
+
+**AstroForecast**
+Last updated: December 10, 2026
+
+AstroForecast forecasts observing conditions for home astronomy. This policy
+explains what the iPhone app handles, where it goes and what stays on your
+device.
+
+**The short version:** we don't collect any information about you. There is
+no account, no server of ours, no analytics, no advertising, no tracking and
+no third-party SDK. The app talks directly to Open-Meteo for weather data and
+to Apple to name your current place, and nothing it sends reaches us.
+
+## Information we collect
+
+None. The developer of AstroForecast does not receive, collect, store or have
+access to any of your information, including your location or the places you
+save.
+
+## Your location
+
+The app asks for your location with **When In Use** permission only, so it
+can forecast where you are. The precise location is used on your device. Only
+coordinates rounded to 2 decimal places (about 1 km) leave it, to:
+
+- **Open-Meteo**, to fetch the forecast and air-quality data for that spot;
+- **Apple**, through the system's reverse-geocoding service, to show the name
+  of the place you are in.
+
+If you don't grant permission, you can still search for and save places.
+
+## Services the app connects to
+
+The app fetches data directly from these services. Each receives only what it
+needs to answer the request, along with your device's IP address, as with any
+internet request. Their own privacy policies apply to what they receive.
+
+| Service | What it's used for | What it receives |
+|---|---|---|
+| [Open-Meteo](https://open-meteo.com) Forecast and Air Quality APIs | Weather and aerosol forecasts | Coordinates rounded to 2 decimal places |
+| [Open-Meteo](https://open-meteo.com) Geocoding API | Place search | The text you type in the search box, and your language |
+| Apple (reverse geocoding) | The name of your current place | Coordinates rounded to 2 decimal places |
+
+No name, account or device identifier goes with these requests. See
+[Open-Meteo's terms and privacy policy](https://open-meteo.com/en/terms) and
+[Apple's privacy policy](https://www.apple.com/legal/privacy/).
+
+## Information stored on your device
+
+- **Your places:** the places you save, and your last current location
+  (rounded to 2 decimal places), in a file in the app's own storage.
+- **Your settings:** units, time display, the evening alert, and the Moon
+  option, in the app's settings (UserDefaults).
+- **A forecast cache**, so the app opens quickly and still shows the last
+  forecast when you are offline.
+
+None of this leaves your device. Deleting the app removes it.
+
+## Notifications and background refresh
+
+The evening alert is a local notification, created on your device. There is
+no push server. When the alert is on, iOS may run a background check that
+fetches the forecast for the alert's place, or your last current location, in
+the same way as above.
+
+## Children
+
+The app is not directed at children and collects no information from anyone,
+including children.
+
+## Changes to this policy
+
+If this policy changes, the updated version will be published at the same
+address with a new date at the top. The file's history on GitHub shows every
+change.
+
+## Contact
+
+Questions about this policy: open an issue at
+[github.com/dewmercer/AstroForecast/issues](https://github.com/dewmercer/AstroForecast/issues).

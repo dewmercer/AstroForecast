@@ -32,6 +32,14 @@ struct FormattersTests {
         #expect(Formatters.unitName(UnitTemperature.celsius) == "°C")
     }
 
+    /// The grid's jet row is km/h regardless of locale (R17).
+    @Test func jetStreamGridIsKilometersPerHour() {
+        let us = Locale(identifier: "en_US")
+        #expect(Formatters.unitName(Formatters.jetStreamUnit) == "km/h")
+        #expect(Formatters.speedValue(50, unit: Formatters.jetStreamUnit, locale: us) == "180")
+        #expect(Formatters.defaultSpeedUnit(for: us) == .milesPerHour)  // surface wind still follows the locale
+    }
+
     @Test func speedConversion() {
         #expect(Formatters.speed(10, unit: .kilometersPerHour, locale: gb) == "36 km/h")
     }

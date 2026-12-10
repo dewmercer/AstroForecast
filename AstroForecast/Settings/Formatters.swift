@@ -97,6 +97,10 @@ enum Formatters {
         return String(localized: "≈\(lower)–\(upper)″", locale: locale, comment: "Seeing range in arcseconds")
     }
 
+    /// Jet-stream speeds are always km/h, whatever the locale or speed setting (ruling R17).
+    /// Surface wind follows the locale.
+    static let jetStreamUnit = UnitSpeed.kilometersPerHour
+
     /// The locale's usual speed unit. Settings will add an override.
     static func defaultSpeedUnit(for locale: Locale = .current) -> UnitSpeed {
         switch locale.measurementSystem {

@@ -120,7 +120,7 @@
       "comment" : "Night detail legend"
     },
     "Jet (%@)" : {
-      "comment" : "Row: jet stream speed; argument is the unit"
+      "comment" : "Row: jet stream speed; argument is the unit (always km/h)"
     },
     "Jet stream %@" : {
       "comment" : "Limiting factor: jet stream speed, e.g. 'Jet stream 198 km/h'"

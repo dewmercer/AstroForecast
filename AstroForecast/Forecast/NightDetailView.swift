@@ -105,7 +105,7 @@ struct NightDetailView: View {
         case .transparency:
             ratingCell(hour.transparency, highlighted: false)
         case .jetStream:
-            numberCell(hour.seeing.jetStreamSpeed.map { Formatters.speedValue($0, unit: speedUnit) })
+            numberCell(hour.seeing.jetStreamSpeed.map { Formatters.speedValue($0, unit: Formatters.jetStreamUnit) })
         case .wind:
             numberCell(Formatters.speedValue(hour.weather.windSpeed10m, unit: speedUnit))
         case .temperature:
@@ -212,6 +212,7 @@ struct NightDetailView: View {
 
     private var rows: [Row] {
         let speed = Formatters.unitName(speedUnit)
+        let jetSpeed = Formatters.unitName(Formatters.jetStreamUnit)
         let temperature = Formatters.unitName(temperatureUnit)
         return [
             Row(kind: .hour, title: ""),
@@ -223,7 +224,7 @@ struct NightDetailView: View {
             Row(kind: .cloudHigh, title: String(localized: "High cloud", comment: "Row: high cloud cover")),
             Row(kind: .seeing, title: String(localized: "Seeing", comment: "Row: seeing rating 1–5")),
             Row(kind: .transparency, title: String(localized: "Transparency", comment: "Row: transparency rating 1–5")),
-            Row(kind: .jetStream, title: String(localized: "Jet (\(speed))", comment: "Row: jet stream speed; argument is the unit")),
+            Row(kind: .jetStream, title: String(localized: "Jet (\(jetSpeed))", comment: "Row: jet stream speed; argument is the unit (always km/h)")),
             Row(kind: .wind, title: String(localized: "Wind (\(speed))", comment: "Row: surface wind speed; argument is the unit")),
             Row(kind: .temperature, title: String(localized: "Temp (\(temperature))", comment: "Row: temperature; argument is the unit")),
             Row(kind: .dewPoint, title: String(localized: "Dew point (\(temperature))", comment: "Row: dew point; argument is the unit")),

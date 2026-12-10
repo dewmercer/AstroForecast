@@ -100,6 +100,21 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 1)
     }
 
+    /// Offline, coordinate-like text is reported as a failed search, not as out of range: the search
+    /// never ran, so it may be a postcode.
+    @Test func offlineCoordinateLikeTextIsAFailedSearch() async throws {
+        let (model, fetcher) = try makeModel()
+        fetcher.setOffline(true)
+        for query in ["95, 200", "SE1 4EE"] {
+            model.query = query
+            await model.update()
+            #expect(model.parsedCoordinate == nil)
+            #expect(model.searchFailed)
+            #expect(!model.coordinatesOutOfRange)
+            #expect(model.results.isEmpty)
+        }
+    }
+
     /// Coordinate-like text that is really a name or code (a UK postcode, a Swedish postal code)
     /// gets its search results and no error.
     @Test func coordinateLikeNamesStillSearch() async throws {

@@ -10,7 +10,7 @@ final class AddPlaceViewModel {
     private(set) var results: [GeocodingResult] = []
     private(set) var parsedCoordinate: Coordinate?
     /// True when the text is only numbers and coordinate punctuation, isn't a valid coordinate, and
-    /// the name search found nothing for it either.
+    /// the name search answered with nothing for it either. A failed search sets `searchFailed` instead.
     private(set) var coordinatesOutOfRange = false
     private(set) var isSearching = false
     /// True when the last search failed (offline or a bad response).
@@ -60,9 +60,8 @@ final class AddPlaceViewModel {
         } catch {
             guard !Task.isCancelled, isCurrent(current) else { return }
             results = []
-            // Typed coordinates are better explained as out of range than as a failed search.
-            coordinatesOutOfRange = mayBeCoordinates
-            searchFailed = !mayBeCoordinates
+            // The search never answered, so even coordinate-like text may be a name: report the failure.
+            searchFailed = true
         }
         isSearching = false
     }

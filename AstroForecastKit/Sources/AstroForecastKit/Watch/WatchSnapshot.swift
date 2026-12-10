@@ -1,0 +1,50 @@
+import Foundation
+
+/// What the iPhone sends the Apple Watch: the places, the selection and the settings that change a
+/// forecast. Unit keys are the app's own ("C", "F", "kn", ...); nil means automatic.
+public struct WatchSnapshot: Codable, Equatable, Sendable {
+    public static let currentVersion = 1
+    static let contextKey = "snapshot"
+
+    public var current: Place?
+    public var saved: [Place]
+    public var selectedPlaceID: UUID?
+    public var temperatureUnitKey: String?
+    public var speedUnitKey: String?
+    public var timeDisplayUTC: Bool
+    public var ignoreMoonForDeepSky: Bool
+    public var version: Int
+
+    public init(
+        current: Place? = nil,
+        saved: [Place] = [],
+        selectedPlaceID: UUID? = nil,
+        temperatureUnitKey: String? = nil,
+        speedUnitKey: String? = nil,
+        timeDisplayUTC: Bool = false,
+        ignoreMoonForDeepSky: Bool = false,
+        version: Int = WatchSnapshot.currentVersion
+    ) {
+        self.current = current
+        self.saved = saved
+        self.selectedPlaceID = selectedPlaceID
+        self.temperatureUnitKey = temperatureUnitKey
+        self.speedUnitKey = speedUnitKey
+        self.timeDisplayUTC = timeDisplayUTC
+        self.ignoreMoonForDeepSky = ignoreMoonForDeepSky
+        self.version = version
+    }
+
+    /// A WatchConnectivity application context: one key, `"snapshot"`, holding JSON `Data`.
+    public func encoded() throws -> [String: Any] {
+        [Self.contextKey: try JSONEncoder().encode(self)]
+    }
+
+    /// Nil when the context has no readable snapshot or it comes from a newer version.
+    public init?(context: [String: Any]) {
+        guard let data = context[Self.contextKey] as? Data,
+              let snapshot = try? JSONDecoder().decode(WatchSnapshot.self, from: data),
+              snapshot.version <= Self.currentVersion else { return nil }
+        self = snapshot
+    }
+}

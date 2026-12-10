@@ -31,6 +31,7 @@ struct PlacesView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .contentShape(Rectangle())
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { delete(place) } label: {
                                 Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }

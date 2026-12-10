@@ -97,6 +97,16 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 0)
     }
 
+    @Test func postalCodeSearches() async throws {
+        let (model, fetcher) = try makeModel()
+        for code in ["75001", "10115"] {
+            model.query = code
+            await model.update()
+            #expect(!model.coordinatesOutOfRange)
+        }
+        #expect(fetcher.callCount == 2)
+    }
+
     @Test func namesAreNotOutOfRange() async throws {
         let (model, _) = try makeModel()
         model.query = "Paris"

@@ -63,9 +63,11 @@ final class AddPlaceViewModel {
     private static let coordinateCharacters = CharacterSet(charactersIn: "0123456789.,;:+-°'\"′″NSEWnsew")
         .union(.whitespaces)
 
+    /// Coordinate-like means only coordinate characters and at least two numbers, so a lone
+    /// number such as a postal code ("75001") is still searched by name.
     private static func looksLikeCoordinates(_ text: String) -> Bool {
-        text.rangeOfCharacter(from: .decimalDigits) != nil
-            && text.unicodeScalars.allSatisfy(coordinateCharacters.contains)
+        guard text.unicodeScalars.allSatisfy(coordinateCharacters.contains) else { return false }
+        return text.matches(of: /\d+(?:[.,]\d+)?/).count >= 2
     }
 
     private func isCurrent(_ searched: String) -> Bool {

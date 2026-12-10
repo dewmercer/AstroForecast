@@ -117,9 +117,9 @@ struct NightDetailView: View {
             Text(verbatim: Formatters.hour(hour.time, in: timeZone))
                 .font(.caption.weight(.semibold).monospacedDigit())
         case .planetary:
-            ratingCell(hour.planetary.rating, highlighted: night.planetary.window?.containsHour(hour.time) == true)
+            ratingCell(hour.planetary.rating, highlighted: night.planetary.rating > .bad && night.planetary.window?.containsHour(hour.time) == true)
         case .deepSky:
-            ratingCell(hour.deepSky.rating, highlighted: night.deepSky.window?.containsHour(hour.time) == true)
+            ratingCell(hour.deepSky.rating, highlighted: night.deepSky.rating > .bad && night.deepSky.window?.containsHour(hour.time) == true)
         case .cloud:
             cloudCell(hour.weather.cloudCover)
         case .cloudLow:

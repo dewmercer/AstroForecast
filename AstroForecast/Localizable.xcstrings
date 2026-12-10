@@ -1361,41 +1361,6 @@
         }
       }
     },
-    "Dew risk" : {
-      "comment" : "Row: hours when dew may form on optics",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Taugefahr"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Riesgo de rocío"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Risque de rosée"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dauwrisico"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Risco de orvalho"
-          }
-        }
-      }
-    },
     "Done" : {
       "comment" : "Button: close settings\nButton: close the places list",
       "localizations" : {
@@ -3045,6 +3010,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Declaração de privacidade"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "comment" : "Button: reload the forecast",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualiser"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vernieuwen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atualizar"
           }
         }
       }

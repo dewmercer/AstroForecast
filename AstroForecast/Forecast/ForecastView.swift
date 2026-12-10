@@ -49,6 +49,8 @@ struct ForecastView: View {
     private var nights: some View {
         content
             .navigationBarTitleDisplayMode(.inline)
+            // The sidebar's own style draws rows flat; keep the iPhone's grouped cards, tonight's included.
+            .listStyle(.insetGrouped)
             .toolbar {
                 if !usesSplitView {
                     ToolbarItem(placement: .topBarLeading) { settingsButton }
@@ -70,11 +72,26 @@ struct ForecastView: View {
             Spacer()
             settingsButton
             currentLocationButton
+            refreshButton
         }
         .labelStyle(.iconOnly)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
+    }
+
+    /// iPad only, where pull to refresh is awkward with a pointer: the same forced reload, ⌘R.
+    private var refreshButton: some View {
+        Button {
+            Task { await forecast.load(forceRefresh: true) }
+        } label: {
+            Label {
+                Text("Refresh", comment: "Button: reload the forecast")
+            } icon: {
+                Image(systemName: "arrow.clockwise")
+            }
+        }
+        .keyboardShortcut("r")
     }
 
     /// The split view's detail column.

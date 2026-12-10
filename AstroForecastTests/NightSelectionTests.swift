@@ -86,6 +86,7 @@ struct NightSelectionTests {
         h.viewModel.selectedNightID = later.id
         await h.viewModel.load(forceRefresh: true)
         #expect(h.viewModel.selectedNightID == later.id)
+        #expect(h.viewModel.shownNight?.id == later.id)
 
         h.viewModel.selectedPlaceID = h.paris.id
         await h.viewModel.load()
@@ -99,6 +100,12 @@ struct HourGridLayoutTests {
     @Test func stretchesWhenEveryHourFits() {
         #expect(NightDetailView.stretchedColumnWidth(available: 600, hourCount: 12) == 50)
         #expect(NightDetailView.stretchedColumnWidth(available: 528, hourCount: 12) == 44)
+    }
+
+    /// A short night doesn't spread a few very wide columns across the view.
+    @Test func stretchIsCapped() {
+        #expect(NightDetailView.stretchedColumnWidth(available: 600, hourCount: 3) == 64)
+        #expect(NightDetailView.stretchedColumnWidth(available: 768, hourCount: 12) == 64)
     }
 
     @Test func scrollsWhenTheHoursDoNotFit() {

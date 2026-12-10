@@ -1,7 +1,7 @@
 import AstroForecastKit
 import SwiftUI
 
-/// Hour-by-hour conditions from dusk to dawn. The hour columns stretch to fill a wide view (such as the
+/// Hour-by-hour conditions from dusk to dawn. The hour columns stretch (up to 64 pt) across a wide view (such as the
 /// iPad detail column) and scroll horizontally when the night doesn't fit.
 struct NightDetailView: View {
     let night: NightForecast
@@ -9,11 +9,11 @@ struct NightDetailView: View {
 
     @Environment(AppSettings.self) private var settings
     @State private var seeingPopoverHour: Date?
-    /// The measured width of the padded content, so the grid can tell whether every hour fits.
-    @State private var contentWidth: CGFloat = 0
 
     private static let labelWidth: CGFloat = 96
     private static let columnWidth: CGFloat = 44
+    /// The widest a stretched column gets, so a short night doesn't spread a few columns across the view.
+    private static let maxStretchedColumnWidth: CGFloat = 64
     private static let rowHeight: CGFloat = 30
 
     /// The zone times are shown in; the night itself is the place's.
@@ -28,8 +28,6 @@ struct NightDetailView: View {
                 grid
                 legend
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             .padding()
         }
         .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight)))
@@ -55,38 +53,41 @@ struct NightDetailView: View {
 
     // MARK: Grid
 
-    /// The column width that fits `hourCount` columns exactly into `available` points, or `nil` when
+    /// The column width that fits `hourCount` columns into `available` points, up to 64, or `nil` when
     /// they'd be narrower than the standard width, in which case the grid scrolls.
     static func stretchedColumnWidth(available: CGFloat, hourCount: Int) -> CGFloat? {
         guard hourCount > 0 else { return nil }
         let width = available / CGFloat(hourCount)
-        return width >= columnWidth ? width : nil
+        return width >= columnWidth ? min(width, maxStretchedColumnWidth) : nil
     }
 
-    private var stretchedColumnWidth: CGFloat? {
-        Self.stretchedColumnWidth(available: contentWidth - Self.labelWidth, hourCount: night.hours.count)
-    }
-
+    /// The grid's height is fixed by its rows, so a GeometryReader can give it the available width on
+    /// the first layout pass, with no measure-then-relayout flicker between scrolling and stretched.
     private var grid: some View {
-        HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(rows) { row in
-                    Text(row.title)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(width: Self.labelWidth, height: Self.rowHeight, alignment: .leading)
+        let rows = rows
+        return GeometryReader { proxy in
+            HStack(alignment: .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows) { row in
+                        Text(row.title)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(width: Self.labelWidth, height: Self.rowHeight, alignment: .leading)
+                    }
                 }
-            }
-            if let width = stretchedColumnWidth {
-                columns(width: width)
-            } else {
-                ScrollView(.horizontal) {
-                    columns(width: Self.columnWidth)
+                let available = proxy.size.width - Self.labelWidth
+                if let width = Self.stretchedColumnWidth(available: available, hourCount: night.hours.count) {
+                    columns(width: width)
+                } else {
+                    ScrollView(.horizontal) {
+                        columns(width: Self.columnWidth)
+                    }
                 }
             }
         }
+        .frame(height: CGFloat(rows.count) * Self.rowHeight)
     }
 
     private func columns(width: CGFloat) -> some View {
@@ -279,7 +280,7 @@ struct DewCell: View {
     var body: some View {
         if dewRisk {
             DewSymbol()
-                .accessibilityLabel(Text("Dew risk", comment: "Row: hours when dew may form on optics"))
+                .accessibilityLabel(Text("Dew on optics", comment: "Row: hours when dew may form on optics"))
         } else {
             Color.clear
         }

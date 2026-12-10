@@ -57,6 +57,25 @@ All thresholds and weights above are starting values chosen from general experie
 - No boundary-layer height or humidity term.
 - Arcsecond ranges are indicative bands per rating, not measurements.
 
-## Spot checks
+## Spot checks (v1)
 
-(Empty until Task 15.)
+Night of 2026-12-10, fetched about 10:35 UTC that day. "Ours" is `SeeingModel` v1 on the Open-Meteo forecast for the hour. 7Timer! is `astro.php` (init 2026121006), mapped from its 1–8 scale to our 1–5 by arcseconds: 1–3 (under 1″) → 5, 4–5 (1–1.5″) → 4, 6–7 (1.5–2.5″) → 3, 8 (over 2.5″) → 2. 7Timer! has no class for our Bad. Meteoblue is its astronomy seeing page: seeing index 1 / index 2 (each 1–5, 5 best) and its arcsecond estimate. Times are local, at 7Timer!'s 3-hour steps.
+
+| Location | Local time | Ours | 7Timer! (raw → mapped) | Meteoblue (index 1 / 2, arcsec) |
+|---|---|---|---|---|
+| London 51.51, −0.13 (GMT) | 18:00 | 2 | 6 → 3 | 2 / 1, 1.96″ |
+| | 21:00 | 1 | 6 → 3 | 1 / 1, 2.18″ |
+| | 00:00 | 1 | 5 → 4 | 3 / 1, 1.91″ |
+| | 03:00 | 1 | 6 → 3 | 3 / 1, 1.93″ |
+| | 06:00 | 2 | 6 → 3 | 1 / 1, 1.84″ |
+| Denver 39.74, −104.99 (MST) | 17:00 | 4 | 5 → 4 | 5 / 5, 0.70″ |
+| | 20:00 | 4 | 5 → 4 | 5 / 5, 0.65″ |
+| | 23:00 | 3 | 5 → 4 | 5 / 5, 0.59″ |
+| | 02:00 | 4 | 5 → 4 | 5 / 5, 0.47″ |
+| | 05:00 | 3 | 5 → 4 | 5 / 5, 0.40″ |
+| Sydney −33.87, 151.21 (AEDT) | 20:00 | 3 | 4 → 4 | 4 / 3, 2.13″ |
+| | 23:00 | 4 | 6 → 3 | 4 / 3, 1.80″ |
+| | 02:00 | 4 | 5 → 4 | 4 / 2, 1.53″ |
+| | 05:00 | 4 | 5 → 4 | 4 / 3, 1.42″ |
+
+Agreement: all three sources rank London (jet stream 50–60 m/s) worst and Denver best or joint best, so v1 is not inverted and the coefficients are unchanged. Ours reads about one step more pessimistic than both under a strong jet (London) and a step below Meteoblue at Denver.

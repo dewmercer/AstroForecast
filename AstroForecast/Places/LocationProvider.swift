@@ -56,13 +56,6 @@ final class LocationProvider: NSObject, LocationProviding {
         return placemark?.locality ?? placemark?.name
     }
 
-    static func formatted(_ coordinate: Coordinate) -> String {
-        let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2))
-        let latitude = coordinate.latitude.formatted(style)
-        let longitude = coordinate.longitude.formatted(style)
-        return String(localized: "\(latitude)°, \(longitude)°", comment: "A coordinate: latitude, longitude")
-    }
-
     private func finish(with coordinate: Coordinate?) {
         let continuations = waiting
         waiting.removeAll()

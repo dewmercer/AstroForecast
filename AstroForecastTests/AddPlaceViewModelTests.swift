@@ -85,7 +85,7 @@ struct AddPlaceViewModelTests {
 
         let coordinate = Coordinate(latitude: 10, longitude: 20)!
         #expect(model.place(from: coordinate, name: "  Dark site ").name == "Dark site")
-        #expect(model.place(from: coordinate, name: "  ").name == LocationProvider.formatted(coordinate))
+        #expect(model.place(from: coordinate, name: "  ").name == Formatters.coordinate(coordinate, format: .decimal))
     }
 
     @Test func outOfRangeNumbersShowErrorWithoutSearch() async throws {

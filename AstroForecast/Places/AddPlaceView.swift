@@ -78,10 +78,11 @@ final class AddPlaceViewModel {
         Place(name: result.displayName, coordinate: result.coordinate)
     }
 
-    /// A blank name falls back to the formatted coordinate.
-    func place(from coordinate: Coordinate, name: String) -> Place {
+    /// A blank name falls back to the coordinate in `format`.
+    func place(from coordinate: Coordinate, name: String, format: CoordinateFormat = .decimal) -> Place {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Place(name: trimmed.isEmpty ? LocationProvider.formatted(coordinate) : trimmed, coordinate: coordinate)
+        let fallback = Formatters.coordinate(coordinate, format: format)
+        return Place(name: trimmed.isEmpty ? fallback : trimmed, coordinate: coordinate)
     }
 }
 
@@ -158,7 +159,9 @@ struct AddPlaceView: View {
             }
             .task(id: search.query) { await search.update() }
             .onChange(of: search.parsedCoordinate) { _, coordinate in
-                coordinateName = coordinate.map(LocationProvider.formatted) ?? ""
+                coordinateName = coordinate.map {
+                    Formatters.coordinate($0, format: model.settings.coordinateFormat)
+                } ?? ""
             }
         }
         .preferredColorScheme(.dark)
@@ -169,7 +172,7 @@ struct AddPlaceView: View {
             TextField(text: $coordinateName) {
                 Text("Name", comment: "Placeholder of the place name field")
             }
-            Button { add(search.place(from: coordinate, name: coordinateName)) } label: {
+            Button { add(search.place(from: coordinate, name: coordinateName, format: model.settings.coordinateFormat)) } label: {
                 Label {
                     Text("Use coordinates", comment: "Button: save a place at the typed coordinates")
                 } icon: {

@@ -71,7 +71,7 @@ final class PlaceStore {
             )
             try data.write(to: fileURL, options: .atomic)
         } catch {
-            Logger(subsystem: "io.github.dewmercer.AstroForecast", category: "PlaceStore")
+            Logger(subsystem: "org.davemercer.astroforecast", category: "PlaceStore")
                 .error("Could not save places: \(error.localizedDescription, privacy: .public)")
         }
     }

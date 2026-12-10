@@ -1,0 +1,177 @@
+import AstroForecastKit
+import SwiftUI
+import UserNotifications
+
+/// Units, time display, the evening notification and About.
+struct SettingsView: View {
+    let model: AppModel
+    /// True while the permission prompt is up, so the toggle stays on until the answer arrives.
+    @State private var requestingPermission = false
+    @State private var permissionDenied = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+
+    private var settings: AppSettings { model.settings }
+
+    var body: some View {
+        @Bindable var settings = settings
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(selection: $settings.temperatureUnit) {
+                        Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitTemperature?.none)
+                        ForEach(AppSettings.temperatureUnits, id: \.key) { choice in
+                            Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
+                        }
+                    } label: {
+                        Text("Temperature", comment: "Setting: temperature unit")
+                    }
+                    Picker(selection: $settings.speedUnit) {
+                        Text("Automatic (region)", comment: "Unit choice: follow the device's region").tag(UnitSpeed?.none)
+                        ForEach(AppSettings.speedUnits, id: \.key) { choice in
+                            Text(verbatim: Formatters.unitName(choice.unit)).tag(Optional(choice.unit))
+                        }
+                    } label: {
+                        Text("Speed", comment: "Setting: speed unit for wind and jet stream")
+                    }
+                    Picker(selection: $settings.coordinateFormat) {
+                        Text("Decimal", comment: "Coordinate format: decimal degrees").tag(CoordinateFormat.decimal)
+                        Text("Degrees, minutes, seconds", comment: "Coordinate format: degrees, minutes, seconds")
+                            .tag(CoordinateFormat.degreesMinutesSeconds)
+                    } label: {
+                        Text("Coordinates", comment: "Setting: coordinate format")
+                    }
+                } header: {
+                    Text("Units", comment: "Settings section: units")
+                } footer: {
+                    Text("Speed applies to both surface wind and the jet stream.", comment: "Footer of the units section")
+                }
+
+                Section {
+                    Picker(selection: $settings.timeDisplay) {
+                        Text("Local", comment: "Time display: each place's own time").tag(TimeDisplay.local)
+                        Text("UTC", comment: "Time display: Coordinated Universal Time").tag(TimeDisplay.utc)
+                    } label: {
+                        Text("Time display", comment: "Setting: show times in local time or UTC")
+                    }
+                } footer: {
+                    Text("Local shows each place’s own time.", comment: "Footer of the time display setting")
+                }
+
+                notificationsSection
+
+                Section {
+                    NavigationLink {
+                        AboutView()
+                    } label: {
+                        Text("About", comment: "Settings row: open the About screen")
+                    }
+                }
+            }
+            .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { dismiss() } label: { Text("Done", comment: "Button: close settings") }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    // MARK: Notifications
+
+    @ViewBuilder private var notificationsSection: some View {
+        @Bindable var settings = settings
+        Section {
+            Toggle(isOn: notificationsEnabled) {
+                Text("Evening alert", comment: "Toggle: notify when tonight looks good")
+            }
+            .disabled(requestingPermission)
+            if permissionDenied {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(
+                        "Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings.",
+                        comment: "Shown when notification permission was denied"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    } label: {
+                        Text("Open Settings", comment: "Button: open the app's page in the Settings app")
+                    }
+                }
+            }
+            if settings.notificationRule.enabled {
+                Picker(selection: $settings.notificationRule.placeID) {
+                    Text("Current location", comment: "Alert place: the last known location").tag(UUID?.none)
+                    ForEach(model.places.saved) { place in
+                        Text(verbatim: place.name).tag(Optional(place.id))
+                    }
+                } label: {
+                    Text("Place", comment: "Setting: which place the alert is for")
+                }
+                Picker(selection: $settings.notificationRule.scoreKind) {
+                    Text(NightScoreKind.planetary.name).tag(ScoreKind.planetary)
+                    Text(NightScoreKind.deepSky.name).tag(ScoreKind.deepSky)
+                    Text("Either", comment: "Alert score: planetary or deep sky").tag(ScoreKind.either)
+                } label: {
+                    Text("Score", comment: "Setting: which score triggers the alert")
+                }
+                Picker(selection: $settings.notificationRule.threshold) {
+                    ForEach(Rating.allCases.reversed(), id: \.self) { rating in
+                        Text(rating.label).tag(rating)
+                    }
+                } label: {
+                    Text("At least", comment: "Setting: the lowest rating that triggers the alert")
+                }
+                DatePicker(selection: alertTime, displayedComponents: .hourAndMinute) {
+                    Text("Time", comment: "Setting: when the alert is delivered")
+                }
+            }
+        } header: {
+            Text("Notifications", comment: "Settings section: notifications")
+        } footer: {
+            Text(
+                "iOS decides exactly when background checks run, so this alert may arrive earlier or later than the time you choose.",
+                comment: "Footer of the notifications section"
+            )
+        }
+    }
+
+    private var notificationsEnabled: Binding<Bool> {
+        Binding(
+            get: { settings.notificationRule.enabled || requestingPermission },
+            set: { isOn in
+                permissionDenied = false
+                guard isOn else {
+                    settings.notificationRule.enabled = false
+                    UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                    return
+                }
+                requestingPermission = true
+                Task {
+                    let granted = await settings.enableNotifications(center: UNUserNotificationCenter.current())
+                    requestingPermission = false
+                    permissionDenied = !granted
+                }
+            }
+        )
+    }
+
+    /// The rule's hour and minute as today's date in the device's zone, for the time picker.
+    private var alertTime: Binding<Date> {
+        Binding(
+            get: {
+                let rule = settings.notificationRule
+                return Calendar.current.date(bySettingHour: rule.hour, minute: rule.minute, second: 0, of: .now) ?? .now
+            },
+            set: { date in
+                let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+                settings.notificationRule.hour = components.hour ?? 16
+                settings.notificationRule.minute = components.minute ?? 0
+            }
+        )
+    }
+}

@@ -6,6 +6,7 @@ struct ForecastView: View {
     let model: AppModel
     @State private var showingAddPlace = false
     @State private var showingPlaces = false
+    @State private var showingSettings = false
     @Environment(\.openURL) private var openURL
 
     private var forecast: ForecastViewModel { model.forecast }
@@ -16,6 +17,7 @@ struct ForecastView: View {
             content
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) { settingsButton }
                     ToolbarItem(placement: .principal) { placeMenu }
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
                 }
@@ -23,6 +25,7 @@ struct ForecastView: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showingAddPlace) { AddPlaceView(model: model) }
         .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
+        .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
         .task {
             if location.authorization == .notDetermined { location.requestWhenInUse() }
         }
@@ -84,9 +87,7 @@ struct ForecastView: View {
                     }
                     .disabled(tonight.hours.isEmpty)
                 } footer: {
-                    if let zone = Formatters.zoneLabelIfDifferent(tonight.window.timeZone) {
-                        Text("Times are the place’s local time (\(zone)).", comment: "Shown when the place's time zone differs from the device's")
-                    }
+                    TimeZoneNote(placeTimeZone: tonight.window.timeZone)
                 }
             }
             if nights.count > 1 {
@@ -174,6 +175,18 @@ struct ForecastView: View {
         }
     }
 
+    private var settingsButton: some View {
+        Button {
+            showingSettings = true
+        } label: {
+            Label {
+                Text("Settings", comment: "Button: open settings")
+            } icon: {
+                Image(systemName: "gearshape")
+            }
+        }
+    }
+
     /// The 📍 button: jump to the current location.
     private var currentLocationButton: some View {
         Button {
@@ -230,6 +243,9 @@ struct ForecastView: View {
 /// Tonight's card: both scores with reasons and best windows, and the dark interval.
 private struct TonightCard: View {
     let night: NightForecast
+    @Environment(AppSettings.self) private var settings
+
+    private var timeZone: TimeZone { settings.displayTimeZone(for: night.window.timeZone) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -239,31 +255,31 @@ private struct TonightCard: View {
                 Spacer()
                 if night.isLowConfidence { LowConfidenceCaption() }
             }
-            Text(verbatim: DarknessText.text(night.window, isTonight: true))
+            Text(verbatim: DarknessText.text(night.window, isTonight: true, timeZone: timeZone))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if night.hours.isEmpty {
                 NoHoursCaption()
             } else {
                 ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence,
-                          style: .full, timeZone: night.window.timeZone)
+                          style: .full, timeZone: timeZone)
                 ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence,
-                          style: .full, timeZone: night.window.timeZone)
+                          style: .full, timeZone: timeZone)
             }
         }
         .padding(.vertical, 6)
     }
 }
 
-/// How dark the night gets, e.g. "Dark 18:02–05:41".
+/// How dark the night gets, e.g. "Dark 18:02–05:41", with times in `timeZone` (the display zone).
 enum DarknessText {
-    static func text(_ window: NightWindow, isTonight: Bool) -> String {
+    static func text(_ window: NightWindow, isTonight: Bool, timeZone: TimeZone) -> String {
         guard let interval = window.darkInterval, window.darkness != .none else {
             return isTonight
                 ? String(localized: "No darkness tonight", comment: "Tonight the sky never gets darker than civil twilight")
                 : String(localized: "No darkness", comment: "On this night the sky never gets darker than civil twilight")
         }
-        let times = Formatters.interval(interval, in: window.timeZone)
+        let times = Formatters.interval(interval, in: timeZone)
         switch window.darkness {
         case .astronomical:
             return String(localized: "Dark \(times)", comment: "Astronomical darkness interval")

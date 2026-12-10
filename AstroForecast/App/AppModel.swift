@@ -9,15 +9,21 @@ final class AppModel {
     let location: any LocationProviding
     let forecast: ForecastViewModel
     let client: OpenMeteoClient
+    let settings: AppSettings
 
-    init(places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient) {
+    init(
+        places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
+        settings: AppSettings
+    ) {
         self.client = client
+        self.settings = settings
         self.places = places
         self.location = location
         self.forecast = forecast
     }
 
-    /// The app's real dependencies: files in Application Support and Caches, CoreLocation, Open-Meteo.
+    /// The app's real dependencies: files in Application Support and Caches, CoreLocation, Open-Meteo,
+    /// and the standard user defaults.
     convenience init() {
         let fileManager = FileManager.default
         let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -30,7 +36,8 @@ final class AppModel {
         )
         self.init(
             places: places, location: LocationProvider(),
-            forecast: ForecastViewModel(client: client, places: places), client: client
+            forecast: ForecastViewModel(client: client, places: places), client: client,
+            settings: AppSettings()
         )
     }
 
@@ -61,7 +68,7 @@ final class AppModel {
         }
         // Store the new coordinate under the existing name, so the forecast loads without
         // waiting for reverse geocoding; the name follows when it resolves.
-        let interimName = places.current?.name ?? LocationProvider.formatted(coordinate)
+        let interimName = places.current?.name ?? Formatters.coordinate(coordinate, format: settings.coordinateFormat)
         places.updateCurrentLocation(coordinate, name: interimName)
         async let resolvedName = location.placeName(for: coordinate)
         await forecast.load()

@@ -35,7 +35,10 @@ struct ScoreLine: View {
     let score: NightScore
     let confidence: Confidence
     var style = Style.compact
+    /// The zone the best window is shown in (from `AppSettings.displayTimeZone(for:)`). Unused when compact.
     var timeZone: TimeZone = .current
+
+    @Environment(AppSettings.self) private var settings
 
     @ScaledMetric(relativeTo: .body) private var nameWidth = 84.0
     private let spacing = 10.0
@@ -80,7 +83,7 @@ struct ScoreLine: View {
     }
 
     private var reason: Text {
-        Text(LimitingFactorText.text(score.limitingFactor, for: kind))
+        Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: settings.resolvedSpeedUnit))
     }
 }
 
@@ -107,6 +110,24 @@ struct LowConfidenceCaption: View {
         Text("Low confidence", comment: "Caption on nights 4–7, whose forecasts are less reliable")
             .font(.caption)
             .foregroundStyle(.secondary)
+    }
+}
+
+/// Which zone the times are in: "Times are UTC." in UTC mode, else the place's zone when it
+/// differs from the device's. Shows nothing when the times are simply the device's local time.
+struct TimeZoneNote: View {
+    let placeTimeZone: TimeZone
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        switch settings.timeDisplay {
+        case .utc:
+            Text("Times are UTC.", comment: "Shown when the Time display setting is UTC")
+        case .local:
+            if let zone = Formatters.zoneLabelIfDifferent(placeTimeZone) {
+                Text("Times are the place’s local time (\(zone)).", comment: "Shown when the place's time zone differs from the device's")
+            }
+        }
     }
 }
 

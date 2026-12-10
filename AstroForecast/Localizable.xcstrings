@@ -1,6 +1,50 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (build %@)" : {
+      "comment" : "App version and build number, e.g. '1.0 (build 3)'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (build %2$@)"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "comment" : "A coordinate in degrees, minutes and seconds: latitude, longitude",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ %@ · %@" : {
+      "comment" : "Evening notification: score, rating, best window and place, e.g. 'Planetary: Good 01:00–04:00 · Home'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ %3$@ · %4$@"
+          }
+        }
+      }
+    },
+    "%@°%@′%@″%@" : {
+      "comment" : "Degrees, minutes, seconds and compass letter, e.g. 51°30′27″N",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        }
+      }
+    },
     "%@°, %@°" : {
       "comment" : "A coordinate: latitude, longitude",
       "localizations" : {
@@ -50,14 +94,29 @@
     "%lld of 5" : {
       "comment" : "Rating dots, e.g. 4 of 5"
     },
+    "About" : {
+      "comment" : "Settings row: open the About screen\nTitle of the About screen"
+    },
     "Add a place" : {
       "comment" : "Button: add a saved place\nTitle of the add-place screen"
     },
     "Add a place or allow location" : {
       "comment" : "Title when there is no place to forecast"
     },
+    "Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API." : {
+      "comment" : "About: air quality attribution"
+    },
     "Allow location" : {
       "comment" : "Button: ask for location permission"
+    },
+    "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, transparency and darkness, including how bright the Moon is and how long it is up." : {
+      "comment" : "About: the two scores"
+    },
+    "At least" : {
+      "comment" : "Setting: the lowest rating that triggers the alert"
+    },
+    "Automatic (region)" : {
+      "comment" : "Unit choice: follow the device's region"
     },
     "Bad" : {
       "comment" : "Rating 1 of 5"
@@ -83,6 +142,9 @@
     "Cloud %lld%%" : {
       "comment" : "Limiting factor: total cloud cover percent"
     },
+    "Coordinates" : {
+      "comment" : "Setting: coordinate format"
+    },
     "Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds." : {
       "comment" : "Hint under the add-place search field"
     },
@@ -96,13 +158,22 @@
       "comment" : "Shown when the place search failed"
     },
     "Current location" : {
-      "comment" : "Button: forecast for the current location"
+      "comment" : "Alert place: the last known location\nButton: forecast for the current location"
     },
     "Dark %@" : {
       "comment" : "Astronomical darkness interval"
     },
+    "Data sources" : {
+      "comment" : "About section: data sources and attribution"
+    },
+    "Decimal" : {
+      "comment" : "Coordinate format: decimal degrees"
+    },
     "Deep sky" : {
       "comment" : "Score for galaxies, nebulae and clusters"
+    },
+    "Degrees, minutes, seconds" : {
+      "comment" : "Coordinate format: degrees, minutes, seconds"
     },
     "Delete" : {
       "comment" : "Button: delete a place"
@@ -114,13 +185,28 @@
       "comment" : "Row: hours when dew may form on optics"
     },
     "Done" : {
-      "comment" : "Button: close the places list"
+      "comment" : "Button: close settings\nButton: close the places list"
+    },
+    "E" : {
+      "comment" : "Compass letter for east longitude"
+    },
+    "Each score comes with a best window: the longest stretch of the night at or near its best, so a clear spell before dawn isn’t hidden by a cloudy evening." : {
+      "comment" : "About: the best window"
+    },
+    "Either" : {
+      "comment" : "Alert score: planetary or deep sky"
+    },
+    "Evening alert" : {
+      "comment" : "Toggle: notify when tonight looks good"
     },
     "Excellent" : {
       "comment" : "Rating 5 of 5"
     },
     "Fair" : {
       "comment" : "Rating 3 of 5"
+    },
+    "Forecasts get less certain further ahead. From the fourth night on they are faded and marked low confidence." : {
+      "comment" : "About: confidence fades after night 3"
     },
     "Good" : {
       "comment" : "Rating 4 of 5"
@@ -135,13 +221,22 @@
       "comment" : "Night detail legend"
     },
     "Jet (%@)" : {
-      "comment" : "Row: jet stream speed; argument is the unit (always km/h)"
+      "comment" : "Row: jet stream speed; argument is the unit"
     },
     "Jet stream %@" : {
-      "comment" : "Limiting factor: jet stream speed, e.g. 'Jet stream 198 km/h'"
+      "comment" : "Limiting factor: jet stream speed, in the chosen speed unit, e.g. 'Jet stream 198 km/h'"
+    },
+    "Licensed under CC BY 4.0" : {
+      "comment" : "About: data license (link)"
     },
     "Loading forecast…" : {
       "comment" : "Shown while the forecast loads"
+    },
+    "Local" : {
+      "comment" : "Time display: each place's own time"
+    },
+    "Local shows each place’s own time." : {
+      "comment" : "Footer of the time display setting"
     },
     "Location access is off. You can turn it on in Settings." : {
       "comment" : "Shown when location permission was denied"
@@ -167,6 +262,9 @@
     "Moon lit" : {
       "comment" : "Row: Moon illuminated fraction, when up"
     },
+    "N" : {
+      "comment" : "Compass letter for north latitude"
+    },
     "Name" : {
       "comment" : "Placeholder of the place name field"
     },
@@ -191,11 +289,29 @@
     "No places yet" : {
       "comment" : "Empty places list"
     },
+    "Notifications" : {
+      "comment" : "Settings section: notifications"
+    },
+    "Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings." : {
+      "comment" : "Shown when notification permission was denied"
+    },
+    "Observing forecast" : {
+      "comment" : "Title of the evening notification"
+    },
     "Offline — showing forecast from %@" : {
       "comment" : "Banner when offline; the argument is a relative time like '2 hours ago'"
     },
+    "Open Settings" : {
+      "comment" : "Button: open the app's page in the Settings app"
+    },
+    "Open source under the MIT License" : {
+      "comment" : "About: license of the app's source code"
+    },
     "Place" : {
-      "comment" : "Accessibility label for the place picker"
+      "comment" : "Accessibility label for the place picker\nSetting: which place the alert is for"
+    },
+    "Place search: Open-Meteo Geocoding API, based on GeoNames data, CC BY 4.0." : {
+      "comment" : "About: geocoding attribution"
     },
     "Places" : {
       "comment" : "Title of the places list"
@@ -206,6 +322,9 @@
     "Poor" : {
       "comment" : "Rating 2 of 5"
     },
+    "Privacy statement" : {
+      "comment" : "About: link to the privacy statement"
+    },
     "Rename" : {
       "comment" : "Button: confirm renaming a place\nButton: rename a place"
     },
@@ -215,20 +334,59 @@
     "Retry" : {
       "comment" : "Button: try loading the forecast again"
     },
+    "S" : {
+      "comment" : "Compass letter for south latitude"
+    },
+    "Score" : {
+      "comment" : "Setting: which score triggers the alert"
+    },
     "Seeing" : {
       "comment" : "Row: seeing rating 1–5"
     },
     "Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds." : {
       "comment" : "Night detail legend"
     },
+    "Seeing is estimated from the jet-stream speed, the wind shear between altitude layers, how the temperature is layered, and the surface wind. Stronger winds and shear mean more turbulent air." : {
+      "comment" : "About: how seeing is estimated"
+    },
+    "Settings" : {
+      "comment" : "Button: open settings\nTitle of the settings screen"
+    },
+    "Source code" : {
+      "comment" : "About: link to the source code"
+    },
+    "Speed" : {
+      "comment" : "Setting: speed unit for wind and jet stream"
+    },
+    "Speed applies to both surface wind and the jet stream." : {
+      "comment" : "Footer of the units section"
+    },
+    "Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms." : {
+      "comment" : "About: astronomy attribution"
+    },
     "Temp (%@)" : {
       "comment" : "Row: temperature; argument is the unit"
+    },
+    "Temperature" : {
+      "comment" : "Setting: temperature unit"
     },
     "The forecast data couldn’t be read. Try again later." : {
       "comment" : "Forecast error"
     },
     "The forecast service returned an error (%lld). Try again later." : {
       "comment" : "Forecast error with HTTP status"
+    },
+    "These scores are a forecast heuristic, not a measurement. Use them to decide whether a night is worth setting up for, then trust what you see at the eyepiece." : {
+      "comment" : "About: heuristic caveat"
+    },
+    "Time" : {
+      "comment" : "Setting: when the alert is delivered"
+    },
+    "Time display" : {
+      "comment" : "Setting: show times in local time or UTC"
+    },
+    "Times are UTC." : {
+      "comment" : "Shown when the Time display setting is UTC"
     },
     "Times are the place’s local time (%@)." : {
       "comment" : "Shown when the place's time zone differs from the device's"
@@ -245,8 +403,26 @@
     "Twilight" : {
       "comment" : "Limiting factor: the sky is not dark enough"
     },
+    "UTC" : {
+      "comment" : "Time display: Coordinated Universal Time"
+    },
+    "Units" : {
+      "comment" : "Settings section: units"
+    },
     "Use coordinates" : {
       "comment" : "Button: save a place at the typed coordinates"
+    },
+    "Version" : {
+      "comment" : "About: app version row"
+    },
+    "W" : {
+      "comment" : "Compass letter for west longitude"
+    },
+    "Weather data by Open-Meteo.com" : {
+      "comment" : "About: weather data attribution (link)"
+    },
+    "What it does and how" : {
+      "comment" : "About section: explanation of the scores"
     },
     "Wind (%@)" : {
       "comment" : "Row: surface wind speed; argument is the unit"
@@ -256,6 +432,9 @@
     },
     "You’re offline and there’s no saved forecast for this place yet." : {
       "comment" : "Forecast error"
+    },
+    "iOS decides exactly when background checks run, so this alert may arrive earlier or later than the time you choose." : {
+      "comment" : "Footer of the notifications section"
     },
     "≈%@–%@″" : {
       "comment" : "Seeing range in arcseconds",

@@ -97,11 +97,7 @@ enum Formatters {
         return String(localized: "≈\(lower)–\(upper)″", locale: locale, comment: "Seeing range in arcseconds")
     }
 
-    /// Jet-stream speeds are always km/h, whatever the locale or speed setting (ruling R17).
-    /// Surface wind follows the locale.
-    static let jetStreamUnit = UnitSpeed.kilometersPerHour
-
-    /// The locale's usual speed unit. Settings will add an override.
+    /// The locale's usual speed unit. `AppSettings` resolves "Automatic" with it.
     static func defaultSpeedUnit(for locale: Locale = .current) -> UnitSpeed {
         switch locale.measurementSystem {
         case .us, .uk: .milesPerHour
@@ -109,8 +105,47 @@ enum Formatters {
         }
     }
 
-    /// The locale's usual temperature unit. Settings will add an override.
+    /// The locale's usual temperature unit. `AppSettings` resolves "Automatic" with it.
     static func defaultTemperatureUnit(for locale: Locale = .current) -> UnitTemperature {
         locale.measurementSystem == .us ? .fahrenheit : .celsius
+    }
+
+    /// A coordinate as "51.51°, -0.13°" or, in degrees-minutes-seconds, "51°30′27″N, 0°07′40″W".
+    static func coordinate(_ coordinate: Coordinate, format: CoordinateFormat, locale: Locale = .current) -> String {
+        switch format {
+        case .decimal:
+            let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2)).locale(locale)
+            let latitude = coordinate.latitude.formatted(style)
+            let longitude = coordinate.longitude.formatted(style)
+            return String(localized: "\(latitude)°, \(longitude)°", locale: locale, comment: "A coordinate: latitude, longitude")
+        case .degreesMinutesSeconds:
+            let latitude = dms(
+                coordinate.latitude, hemisphere: coordinate.latitude < 0
+                    ? String(localized: "S", locale: locale, comment: "Compass letter for south latitude")
+                    : String(localized: "N", locale: locale, comment: "Compass letter for north latitude"),
+                locale: locale
+            )
+            let longitude = dms(
+                coordinate.longitude, hemisphere: coordinate.longitude < 0
+                    ? String(localized: "W", locale: locale, comment: "Compass letter for west longitude")
+                    : String(localized: "E", locale: locale, comment: "Compass letter for east longitude"),
+                locale: locale
+            )
+            return String(localized: "\(latitude), \(longitude)", locale: locale, comment: "A coordinate in degrees, minutes and seconds: latitude, longitude")
+        }
+    }
+
+    /// One component as "51°30′27″N", rounded to the nearest second (so 59.6″ carries into the minutes).
+    private static func dms(_ value: Double, hemisphere: String, locale: Locale) -> String {
+        let totalSeconds = Int((abs(value) * 3600).rounded())
+        let whole = IntegerFormatStyle<Int>.number.grouping(.never).locale(locale)
+        let twoDigits = whole.precision(.integerLength(2))
+        let degrees = (totalSeconds / 3600).formatted(whole)
+        let minutes = (totalSeconds / 60 % 60).formatted(twoDigits)
+        let seconds = (totalSeconds % 60).formatted(twoDigits)
+        return String(
+            localized: "\(degrees)°\(minutes)′\(seconds)″\(hemisphere)", locale: locale,
+            comment: "Degrees, minutes, seconds and compass letter, e.g. 51°30′27″N"
+        )
     }
 }

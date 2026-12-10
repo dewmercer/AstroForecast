@@ -26,7 +26,7 @@ struct PlacesView: View {
                         Button { beginRename(place) } label: {
                             VStack(alignment: .leading) {
                                 Text(verbatim: place.name).foregroundStyle(.primary)
-                                Text(verbatim: LocationProvider.formatted(place.coordinate))
+                                Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }

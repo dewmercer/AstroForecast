@@ -1,3 +1,4 @@
+import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
@@ -32,12 +33,26 @@ struct FormattersTests {
         #expect(Formatters.unitName(UnitTemperature.celsius) == "°C")
     }
 
-    /// The grid's jet row is km/h regardless of locale (R17).
-    @Test func jetStreamGridIsKilometersPerHour() {
-        let us = Locale(identifier: "en_US")
-        #expect(Formatters.unitName(Formatters.jetStreamUnit) == "km/h")
-        #expect(Formatters.speedValue(50, unit: Formatters.jetStreamUnit, locale: us) == "180")
-        #expect(Formatters.defaultSpeedUnit(for: us) == .milesPerHour)  // surface wind still follows the locale
+    /// The jet stream follows the speed setting like surface wind: 50 m/s is about 97 knots.
+    @Test func jetStreamFollowsSpeedSetting() {
+        #expect(Formatters.speedValue(50, unit: .knots, locale: gb) == "97")
+        #expect(Formatters.speed(50, unit: .knots, locale: gb) == "97 kn")
+    }
+
+    @Test func coordinateDecimal() throws {
+        let coordinate = try #require(Coordinate(latitude: 51.5074, longitude: -0.1278))
+        #expect(Formatters.coordinate(coordinate, format: .decimal, locale: gb) == "51.51°, -0.13°")
+    }
+
+    @Test func coordinateDegreesMinutesSeconds() throws {
+        let coordinate = try #require(Coordinate(latitude: 51.5074, longitude: -0.1278))
+        #expect(Formatters.coordinate(coordinate, format: .degreesMinutesSeconds, locale: gb) == "51°30′27″N, 0°07′40″W")
+    }
+
+    /// Seconds that round up to 60 carry into the minutes.
+    @Test func coordinateDegreesMinutesSecondsCarries() throws {
+        let coordinate = try #require(Coordinate(latitude: -33.99999, longitude: 151.0))
+        #expect(Formatters.coordinate(coordinate, format: .degreesMinutesSeconds, locale: gb) == "34°00′00″S, 151°00′00″E")
     }
 
     @Test func speedConversion() {

@@ -1,0 +1,112 @@
+import AstroForecastKit
+import BackgroundTasks
+import Foundation
+import OSLog
+import UserNotifications
+
+/// The evening check: a background refresh that fetches tonight's forecast and, if it meets the
+/// notification rule, schedules the alert. iOS decides when it actually runs.
+enum BackgroundRefresh {
+    static let taskIdentifier = "org.davemercer.astroforecast.refresh"
+    /// How long before the target time the check may start, so the alert can be ready for it.
+    static let lead: TimeInterval = 3600
+
+    private static let logger = Logger(subsystem: "org.davemercer.astroforecast", category: "BackgroundRefresh")
+
+    /// Registers the launch handler. Call once, before the app finishes launching.
+    @MainActor static func register(appModel: AppModel) {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
+            // Delivered on the main queue, as requested above.
+            MainActor.assumeIsolated {
+                handle(TaskCompletion(task), appModel: appModel)
+            }
+        }
+    }
+
+    /// Asks iOS for the next check, or cancels it when notifications are off.
+    /// A new request replaces the pending one.
+    static func scheduleNext(rule: NotificationRule, now: Date) {
+        guard rule.enabled else {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
+            return
+        }
+        let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
+        request.earliestBeginDate = earliestBeginDate(rule: rule, now: now)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            logger.error("Could not schedule the evening check: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// `lead` before the first target time (`rule.hour:rule.minute`, device zone) after `now`.
+    static func earliestBeginDate(rule: NotificationRule, now: Date, calendar: Calendar = .current) -> Date {
+        let components = DateComponents(hour: rule.hour, minute: rule.minute, second: 0)
+        let target = calendar.nextDate(after: now, matching: components, matchingPolicy: .nextTime) ?? now
+        return target.addingTimeInterval(-lead)
+    }
+
+    /// Loads the rule's place (or the last known location), fetches and builds tonight's forecast,
+    /// and schedules the notification if the rule is met and the night has not been notified yet.
+    @MainActor static func check(appModel: AppModel, center: NotificationCenterProtocol, now: Date) async throws {
+        let settings = appModel.settings
+        let rule = settings.notificationRule
+        guard rule.enabled else { return }
+        let places = appModel.places
+        guard let place = rule.placeID.flatMap({ id in places.saved.first { $0.id == id } }) ?? places.current else {
+            return
+        }
+        let result = try await appModel.client.forecast(for: place.coordinate, forceRefresh: false)
+        // A cached forecast served because the network failed is too old to alert on.
+        guard !result.servedFromCacheAfterError else { throw URLError(.notConnectedToInternet) }
+        guard let tonight = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now).first,
+              let decision = NotificationDecider.decide(
+                  tonight: tonight, placeID: place.id, rule: rule, alreadySent: settings.sentNightKeys
+              )
+        else { return }
+        try Task.checkCancellation()
+        try await NotificationScheduler().scheduleIfNeeded(
+            decision: decision, placeName: place.name, rule: rule, now: now,
+            displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
+        )
+        settings.recordSent(decision.nightKey)
+    }
+
+    @MainActor private static func handle(_ completion: TaskCompletion, appModel: AppModel) {
+        // Reschedule first, so every path leaves a next check. Aiming past the current lead hour
+        // keeps a run just before the target time from asking for another run that same evening.
+        let now = Date()
+        scheduleNext(rule: appModel.settings.notificationRule, now: now.addingTimeInterval(lead))
+
+        let work = Task { @MainActor in
+            do {
+                try await check(appModel: appModel, center: UNUserNotificationCenter.current(), now: now)
+                completion.complete(success: true)
+            } catch {
+                logger.error("Evening check failed: \(error.localizedDescription, privacy: .public)")
+                completion.complete(success: false)
+            }
+        }
+        completion.task.expirationHandler = {
+            work.cancel()
+            completion.complete(success: false)
+        }
+    }
+}
+
+/// Calls `setTaskCompleted` exactly once, whichever of the work and the expiration handler finishes first.
+private final class TaskCompletion: @unchecked Sendable {
+    let task: BGTask
+    private let lock = NSLock()
+    private var completed = false
+
+    init(_ task: BGTask) { self.task = task }
+
+    func complete(success: Bool) {
+        let first = lock.withLock {
+            defer { completed = true }
+            return !completed
+        }
+        if first { task.setTaskCompleted(success: success) }
+    }
+}

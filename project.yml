@@ -1,7 +1,7 @@
 name: AstroForecast
 
 options:
-  bundleIdPrefix: io.github.dewmercer
+  bundleIdPrefix: org.davemercer
   developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
@@ -31,13 +31,13 @@ targets:
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         NSLocationWhenInUseUsageDescription: Used to forecast observing conditions where you are.
         UIBackgroundModes: [fetch]
-        BGTaskSchedulerPermittedIdentifiers: [io.github.dewmercer.AstroForecast.refresh]
+        BGTaskSchedulerPermittedIdentifiers: [org.davemercer.astroforecast.refresh]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dewmercer.AstroForecast
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -53,7 +53,7 @@ targets:
       - target: AstroForecast
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dewmercer.AstroForecastTests
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.tests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:

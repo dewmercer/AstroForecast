@@ -5,7 +5,7 @@ import Testing
 
 struct LimitingFactorTextTests {
     private func english(_ factor: LimitingFactor, _ kind: NightScoreKind) -> String {
-        var resource = LimitingFactorText.text(factor, for: kind)
+        var resource = LimitingFactorText.text(factor, for: kind, speedUnit: .kilometersPerHour)
         resource.locale = Locale(identifier: "en")
         return String(localized: resource)
     }
@@ -14,13 +14,13 @@ struct LimitingFactorTextTests {
         #expect(english(.moon(illuminationPercent: 78), .deepSky) == "Moon 78%")
     }
 
-    /// Jet-stream speed is always km/h, even where the locale's speed unit is mph.
-    @Test func jetStreamAlwaysInKilometersPerHour() {
+    /// Jet-stream speed is shown in the chosen speed unit.
+    @Test func jetStreamUsesSpeedSetting() {
         var resource = LimitingFactorText.text(
-            .jetStream(metersPerSecond: 50), for: .planetary, locale: Locale(identifier: "en_US")
+            .jetStream(metersPerSecond: 50), for: .planetary, speedUnit: .knots, locale: Locale(identifier: "en_GB")
         )
-        resource.locale = Locale(identifier: "en_US")
-        #expect(String(localized: resource) == "Jet stream 180 km/h")
+        resource.locale = Locale(identifier: "en_GB")
+        #expect(String(localized: resource) == "Jet stream 97 kn")
     }
 
     @Test func noLimitingFactorDependsOnScore() {

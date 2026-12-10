@@ -52,7 +52,10 @@ struct AppModelTests {
     private func makeModel() throws -> (AppModel, FakeLocation, Harness) {
         let h = try Harness()
         let location = FakeLocation()
-        return (AppModel(places: h.places, location: location, forecast: h.viewModel, client: h.client), location, h)
+        return (AppModel(
+            places: h.places, location: location, forecast: h.viewModel, client: h.client,
+            settings: AppSettings(defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!)
+        ), location, h)
     }
 
     @Test func refreshStoresLocationAndGeocodedName() async throws {
@@ -84,7 +87,7 @@ struct AppModelTests {
         }
         // Loaded while the name is still pending, under the interim coordinate name.
         #expect(location.heldNameCount == 1)
-        #expect(h.places.current?.name == LocationProvider.formatted(location.coordinate))
+        #expect(h.places.current?.name == Formatters.coordinate(location.coordinate, format: .decimal))
         location.releaseNames()
         await refresh.value
         #expect(h.places.current?.name == "London")

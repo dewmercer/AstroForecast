@@ -6,15 +6,17 @@ struct NightDetailView: View {
     let night: NightForecast
     let isTonight: Bool
 
-    private let speedUnit = Formatters.defaultSpeedUnit()
-    private let temperatureUnit = Formatters.defaultTemperatureUnit()
+    @Environment(AppSettings.self) private var settings
     @State private var seeingPopoverHour: Date?
 
     private static let labelWidth: CGFloat = 96
     private static let columnWidth: CGFloat = 44
     private static let rowHeight: CGFloat = 30
 
-    private var timeZone: TimeZone { night.window.timeZone }
+    /// The zone times are shown in; the night itself is the place's.
+    private var timeZone: TimeZone { settings.displayTimeZone(for: night.window.timeZone) }
+    private var speedUnit: UnitSpeed { settings.resolvedSpeedUnit }
+    private var temperatureUnit: UnitTemperature { settings.resolvedTemperatureUnit }
 
     var body: some View {
         ScrollView(.vertical) {
@@ -33,18 +35,16 @@ struct NightDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: DarknessText.text(night.window, isTonight: isTonight))
+            Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
                 .foregroundStyle(.secondary)
             ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence,
                       style: .full, timeZone: timeZone)
             ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence,
                       style: .full, timeZone: timeZone)
             if night.isLowConfidence { LowConfidenceCaption() }
-            if let zone = Formatters.zoneLabelIfDifferent(timeZone) {
-                Text("Times are the place’s local time (\(zone)).", comment: "Shown when the place's time zone differs from the device's")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            TimeZoneNote(placeTimeZone: night.window.timeZone)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -105,7 +105,7 @@ struct NightDetailView: View {
         case .transparency:
             ratingCell(hour.transparency, highlighted: false)
         case .jetStream:
-            numberCell(hour.seeing.jetStreamSpeed.map { Formatters.speedValue($0, unit: Formatters.jetStreamUnit) })
+            numberCell(hour.seeing.jetStreamSpeed.map { Formatters.speedValue($0, unit: speedUnit) })
         case .wind:
             numberCell(Formatters.speedValue(hour.weather.windSpeed10m, unit: speedUnit))
         case .temperature:
@@ -212,7 +212,6 @@ struct NightDetailView: View {
 
     private var rows: [Row] {
         let speed = Formatters.unitName(speedUnit)
-        let jetSpeed = Formatters.unitName(Formatters.jetStreamUnit)
         let temperature = Formatters.unitName(temperatureUnit)
         return [
             Row(kind: .hour, title: ""),
@@ -224,7 +223,7 @@ struct NightDetailView: View {
             Row(kind: .cloudHigh, title: String(localized: "High cloud", comment: "Row: high cloud cover")),
             Row(kind: .seeing, title: String(localized: "Seeing", comment: "Row: seeing rating 1–5")),
             Row(kind: .transparency, title: String(localized: "Transparency", comment: "Row: transparency rating 1–5")),
-            Row(kind: .jetStream, title: String(localized: "Jet (\(jetSpeed))", comment: "Row: jet stream speed; argument is the unit (always km/h)")),
+            Row(kind: .jetStream, title: String(localized: "Jet (\(speed))", comment: "Row: jet stream speed; argument is the unit")),
             Row(kind: .wind, title: String(localized: "Wind (\(speed))", comment: "Row: surface wind speed; argument is the unit")),
             Row(kind: .temperature, title: String(localized: "Temp (\(temperature))", comment: "Row: temperature; argument is the unit")),
             Row(kind: .dewPoint, title: String(localized: "Dew point (\(temperature))", comment: "Row: dew point; argument is the unit")),

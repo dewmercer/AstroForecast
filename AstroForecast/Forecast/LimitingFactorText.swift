@@ -18,6 +18,7 @@ enum LimitingFactorText {
     static func text(
         _ factor: LimitingFactor,
         for kind: NightScoreKind,
+        speedUnit: UnitSpeed,
         locale: Locale = .current
     ) -> LocalizedStringResource {
         switch factor {
@@ -27,8 +28,8 @@ enum LimitingFactorText {
             LocalizedStringResource("Turbulent air", comment: "Limiting factor: poor seeing")
         case .jetStream(let metersPerSecond):
             LocalizedStringResource(
-                "Jet stream \(Formatters.speed(Double(metersPerSecond), unit: Formatters.jetStreamUnit, locale: locale))",
-                comment: "Limiting factor: jet stream speed, e.g. 'Jet stream 198 km/h'"
+                "Jet stream \(Formatters.speed(Double(metersPerSecond), unit: speedUnit, locale: locale))",
+                comment: "Limiting factor: jet stream speed, in the chosen speed unit, e.g. 'Jet stream 198 km/h'"
             )
         case .transparency:
             LocalizedStringResource("Haze", comment: "Limiting factor: poor transparency")

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AstroForecastKit
 
@@ -9,6 +10,18 @@ import Testing
 @Test func coordinateRoundsTo1km() {
     #expect(Coordinate(latitude: 51.50735, longitude: -0.12776)!.rounded(toPlaces: 2)
         == Coordinate(latitude: 51.51, longitude: -0.13))
+}
+
+@Test func coordinateDecodingRejectsOutOfRange() throws {
+    let decoder = JSONDecoder()
+    let valid = try decoder.decode(Coordinate.self, from: Data(#"{"latitude":51.5,"longitude":-0.13}"#.utf8))
+    #expect(valid == Coordinate(latitude: 51.5, longitude: -0.13))
+    #expect(throws: DecodingError.self) {
+        _ = try decoder.decode(Coordinate.self, from: Data(#"{"latitude":91,"longitude":0}"#.utf8))
+    }
+    #expect(throws: DecodingError.self) {
+        _ = try decoder.decode(Coordinate.self, from: Data(#"{"latitude":0,"longitude":-180.5}"#.utf8))
+    }
 }
 
 @Test func ratingClamping() {

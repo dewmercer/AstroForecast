@@ -15,6 +15,7 @@ struct AstroForecastApp: App {
         #if os(iOS)
         // Background task handlers must be registered before launch finishes.
         BackgroundRefresh.register(appModel: model)
+        model.startWatchSync(WatchSync(sender: WCSessionSender()))
         #else
         _refreshTrigger = State(initialValue: MacRefreshTrigger { Task { await model.refresh() } })
         #endif

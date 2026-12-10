@@ -45,10 +45,27 @@ final class AppModel {
             Task { @MainActor in
                 guard let self else { return }
                 self.reloader.reloadAll()
+                #if os(iOS)
+                self.sendToWatch()
+                #endif
                 self.reloadWidgetsOnChange()
             }
         }
     }
+
+    #if os(iOS)
+    @ObservationIgnored private var watchSync: WatchSync?
+
+    /// Starts sending places and settings to the watch: now, and on every change the widgets also follow.
+    func startWatchSync(_ sync: WatchSync) {
+        watchSync = sync
+        sendToWatch()
+    }
+
+    private func sendToWatch() {
+        watchSync?.update(watchSnapshot())
+    }
+    #endif
 
     /// The app's real dependencies: files and settings in the App Group (shared with the widgets),
     /// CoreLocation and Open-Meteo.

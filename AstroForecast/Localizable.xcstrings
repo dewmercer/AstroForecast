@@ -2740,6 +2740,41 @@
         }
       }
     },
+    "No dark hours tonight" : {
+      "comment" : "Widget: the forecast loaded, but the sky never gets dark (e.g. the midnight sun)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht keine dunklen Stunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noche no hay horas oscuras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas d’heures sombres cette nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht geen donkere uren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem horas escuras esta noite"
+          }
+        }
+      }
+    },
     "No darkness" : {
       "comment" : "On this night the sky never gets darker than civil twilight",
       "localizations" : {

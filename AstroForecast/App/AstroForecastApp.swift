@@ -4,6 +4,10 @@ import SwiftUI
 struct AstroForecastApp: App {
     @State private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
+    #if os(macOS)
+    /// The scene stays active while the app is open, so the Mac also refreshes on these triggers.
+    @State private var refreshTrigger: MacRefreshTrigger
+    #endif
 
     init() {
         let model = AppModel()
@@ -11,6 +15,8 @@ struct AstroForecastApp: App {
         #if os(iOS)
         // Background task handlers must be registered before launch finishes.
         BackgroundRefresh.register(appModel: model)
+        #else
+        _refreshTrigger = State(initialValue: MacRefreshTrigger { Task { await model.refresh() } })
         #endif
     }
 
@@ -28,6 +34,8 @@ struct AstroForecastApp: App {
         }
         .defaultSize(width: 1100, height: 720)
         .windowResizability(.contentMinSize)
+        // Widget links (astroforecast://night…) open or bring forward this window, even once it is closed.
+        .handlesExternalEvents(matching: ["night"])
         .onChange(of: scenePhase, initial: true) { _, phase in scenePhaseChanged(phase) }
         .commands { MacCommands(model: model) }
 
@@ -44,6 +52,8 @@ struct AstroForecastApp: App {
         }
         .windowResizability(.contentSize)
         .defaultPosition(.center)
+        // Never the window for a widget link.
+        .handlesExternalEvents(matching: [])
         #endif
     }
 

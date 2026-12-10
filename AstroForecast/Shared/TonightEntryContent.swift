@@ -8,8 +8,10 @@ enum TonightEntryContent: Equatable, Sendable {
     case setUp
     /// There are no places at all.
     case chooseAPlace
-    /// No forecast: the fetch failed with nothing cached, or no night ahead has dark hours.
+    /// No forecast: the fetch failed with nothing cached.
     case unavailable
+    /// The forecast loaded, but no night ahead has dark hours (the midnight sun).
+    case noDarkHours
 
     /// Resolves the widget's place, fetches (or reuses the cache) and summarizes tonight, scored with
     /// the app's settings.
@@ -31,22 +33,34 @@ enum TonightEntryContent: Equatable, Sendable {
         )
         guard let summary = TonightSummary.make(
             place: place, nights: nights, fetchedAt: bundle.fetchedAt, fetchFailed: servedFromCacheAfterError, now: now
-        ) else { return .unavailable }
+        ) else { return .noDarkHours }
         return .summary(summary)
     }
 
-    /// The timeline's entries: `content` now and, for a fresh summary, a second entry at the earlier of
-    /// dawn and the time the forecast turns stale, so a deferred reload never leaves old data looking
-    /// current. That entry shows the summary as stale or, once the night is over, no forecast.
+    /// The timeline's entries: `content` now and, for a fresh summary, later entries so a deferred reload
+    /// never leaves old data looking current. At dawn the next night becomes tonight (or, with none, the
+    /// ended night stays, shown as stale), and once the forecast is `staleAfter` old it is shown as stale.
     static func timelineEntries(
         for content: TonightEntryContent, now: Date
     ) -> [(date: Date, content: TonightEntryContent)] {
-        let current = [(date: now, content: content)]
-        guard case let .summary(summary) = content, !summary.isStale else { return current }
-        let staleAt = summary.fetchedAt.addingTimeInterval(TonightSummary.staleAfter)
-        let dawn = summary.night.hours.last.map { $0.time.addingTimeInterval(3600) } ?? summary.night.window.end
-        let expiry = min(staleAt, dawn)
-        guard expiry > now else { return current }
-        return current + [(date: expiry, content: dawn <= staleAt ? .unavailable : .summary(summary.markedStale()))]
+        var entries = [(date: now, content: content)]
+        guard case var .summary(shown) = content, !shown.isStale else { return entries }
+        let staleAt = shown.fetchedAt.addingTimeInterval(TonightSummary.staleAfter)
+        // At most three nights, so this ends after a few steps.
+        while let last = entries.last?.date {
+            let dawn = shown.night.hours.last.map { $0.time.addingTimeInterval(3600) } ?? shown.night.window.end
+            if staleAt <= dawn {
+                if staleAt > last { entries.append((date: staleAt, content: .summary(shown.markedStale()))) }
+                break
+            }
+            guard dawn > last else { break }
+            guard let next = shown.advanced() else {
+                entries.append((date: dawn, content: .summary(shown.markedStale())))
+                break
+            }
+            entries.append((date: dawn, content: .summary(next)))
+            shown = next
+        }
+        return entries
     }
 }

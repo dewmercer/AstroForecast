@@ -37,6 +37,11 @@ struct TonightWidgetView: View {
             )
         case .unavailable:
             TonightMessageView(family: family, message: WidgetText.cantUpdate)
+        case .noDarkHours:
+            TonightMessageView(
+                family: family,
+                message: Text("No dark hours tonight", comment: "Widget: the forecast loaded, but the sky never gets dark (e.g. the midnight sun)")
+            )
         }
     }
 

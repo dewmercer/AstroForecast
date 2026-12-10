@@ -16,9 +16,10 @@ struct TonightEntry: TimelineEntry {
     }
 }
 
-/// Builds Tonight timelines: one entry now, reloaded at the `WidgetSchedule` points (hourly through the
-/// night, every 3 hours by day, and at local noon when "tonight" moves on). Each reload goes through
-/// the shared forecast cache, which refetches only once it is an hour old.
+/// Builds Tonight timelines: an entry now, reloaded at the `WidgetSchedule` points (hourly through the
+/// night, every 3 hours by day, up to the next local noon). "Tonight" moves on at dawn, once the night's
+/// last dark hour is over. Each reload goes through the shared forecast cache, which refetches only once
+/// it is an hour old.
 struct TonightProvider: AppIntentTimelineProvider {
     /// Without a forecast, try again in an hour.
     private static let retryInterval: TimeInterval = 3600
@@ -32,7 +33,7 @@ struct TonightProvider: AppIntentTimelineProvider {
         // The widget gallery shows sample nights until the app has a forecast to show.
         switch entry.content {
         case .summary: return entry
-        case .setUp, .chooseAPlace, .unavailable: return context.isPreview ? .sample : entry
+        case .setUp, .chooseAPlace, .unavailable, .noDarkHours: return context.isPreview ? .sample : entry
         }
     }
 

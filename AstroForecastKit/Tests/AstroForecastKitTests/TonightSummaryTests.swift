@@ -75,6 +75,27 @@ struct TonightSummaryTests {
         #expect(summary.placeID == p.id && summary.placeName == "Sydney")
     }
 
+    /// After dawn, the next night with dark hours becomes tonight, keeping the fetch time and freshness.
+    @Test func advancedMovesToTheNextDarkNight() throws {
+        let nights = (0..<4).map { night(day: $0) }
+        let summary = try #require(make(nights, fetchedAt: base.addingTimeInterval(-7 * 3600), failed: true))
+        let next = try #require(summary.advanced())
+        #expect(next.night == nights[1] && next.nextNights == [nights[2]])
+        #expect(next.fetchedAt == summary.fetchedAt && next.isStale && summary.isStale)
+        #expect(next.placeID == summary.placeID && next.timeZone == summary.timeZone)
+        let last = try #require(next.advanced())
+        #expect(last.night == nights[2] && last.nextNights.isEmpty)
+        #expect(last.advanced() == nil)
+    }
+
+    /// A later night without dark hours (the midnight sun) is skipped.
+    @Test func advancedSkipsNightsWithoutDarkHours() throws {
+        let nights = [night(day: 0), night(day: 1, withHours: false), night(day: 2)]
+        let next = try #require(make(nights)?.advanced())
+        #expect(next.night == nights[2] && next.nextNights.isEmpty)
+        #expect(make([night(day: 0), night(day: 1, withHours: false)])?.advanced() == nil)
+    }
+
     /// Once the cache passes the stale age, a summary can be shown as stale without rebuilding it.
     @Test func markedStaleChangesOnlyTheFlag() throws {
         let fresh = try #require(make([night(day: 0), night(day: 1)]))

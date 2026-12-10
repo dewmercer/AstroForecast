@@ -106,17 +106,45 @@ struct TonightProviderTests {
         #expect(entries.map(\.content) == [.summary(fresh), .summary(fresh.markedStale())])
     }
 
-    /// When the night ends before the forecast would turn stale, the last entry says there is no forecast.
-    @Test func timelineEndsAtDawn() async throws {
+    /// When the night ends before the forecast would turn stale, the next night becomes tonight at dawn,
+    /// then turns stale once the forecast is six hours old.
+    @Test func timelineMovesToTheNextNightAtDawn() async throws {
         let afternoon = MoonlitLondon.afternoon
         let first = try await summary(fetchedAt: afternoon, now: afternoon)
         let dawn = try #require(first.night.hours.last?.time).addingTimeInterval(3600)
         let now = dawn.addingTimeInterval(-2 * 3600)
         let late = try await summary(fetchedAt: now, now: now)
         #expect(late.night.id == first.night.id)
+        let next = try #require(late.advanced())
         let entries = TonightEntryContent.timelineEntries(for: .summary(late), now: now)
+        #expect(entries.map(\.date) == [now, dawn, now.addingTimeInterval(6 * 3600)])
+        #expect(entries.map(\.content) == [.summary(late), .summary(next), .summary(next.markedStale())])
+    }
+
+    /// With no later night to move on to, the ended night stays, shown as stale, rather than "no forecast".
+    @Test func timelineKeepsTheLastNightStaleAtDawn() async throws {
+        let afternoon = MoonlitLondon.afternoon
+        let first = try await summary(fetchedAt: afternoon, now: afternoon)
+        let dawn = try #require(first.night.hours.last?.time).addingTimeInterval(3600)
+        let now = dawn.addingTimeInterval(-2 * 3600)
+        let late = try await summary(fetchedAt: now, now: now)
+        let alone = try #require(
+            TonightSummary.make(place: london, nights: [late.night], fetchedAt: now, fetchFailed: false, now: now)
+        )
+        let entries = TonightEntryContent.timelineEntries(for: .summary(alone), now: now)
         #expect(entries.map(\.date) == [now, dawn])
-        #expect(entries.map(\.content) == [.summary(late), .unavailable])
+        #expect(entries.map(\.content) == [.summary(alone), .summary(alone.markedStale())])
+    }
+
+    /// A forecast that loads but has no dark hours ahead (the midnight sun) says so, rather than "Can't update".
+    @Test func contentNoDarkHoursUnderTheMidnightSun() async {
+        // December near the South Pole: the sun never sets.
+        let pole = Place(name: "Amundsen-Scott", coordinate: Coordinate(latitude: -89.99, longitude: 0)!)
+        let result = await content(
+            places: (nil, [pole]), settings: migratedSettings(TestStorage()),
+            bundle: MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
+        )
+        #expect(result == .noDarkHours)
     }
 
     @Test func timelineHasOneEntryWithoutAFreshSummary() async throws {

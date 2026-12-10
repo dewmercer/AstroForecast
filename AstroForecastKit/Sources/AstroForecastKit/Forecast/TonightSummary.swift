@@ -25,6 +25,15 @@ public struct TonightSummary: Sendable, Equatable {
             isStale: fetchFailed && now.timeIntervalSince(fetchedAt) > staleAfter)
     }
 
+    /// The summary once this night is over: the next night with dark hours becomes tonight, with the same
+    /// fetch time and freshness. `nil` when no later night has dark hours.
+    public func advanced() -> TonightSummary? {
+        guard let next = nextNights.first(where: { !$0.hours.isEmpty }) else { return nil }
+        let following = nextNights.drop { $0.id != next.id }.dropFirst()
+        return TonightSummary(placeID: placeID, placeName: placeName, timeZone: timeZone, night: next,
+                              nextNights: Array(following), fetchedAt: fetchedAt, isStale: isStale)
+    }
+
     /// The same summary, shown as stale: for when the forecast outlives `staleAfter` before a reload.
     public func markedStale() -> TonightSummary {
         TonightSummary(placeID: placeID, placeName: placeName, timeZone: timeZone, night: night,

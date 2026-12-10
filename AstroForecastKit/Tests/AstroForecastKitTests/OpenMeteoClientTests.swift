@@ -1,0 +1,171 @@
+import Foundation
+import Testing
+@testable import AstroForecastKit
+
+private final class StubFetcher: HTTPFetching, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _calls: [URL] = []
+    private var _failAll: Error?
+    private var _failAirQuality = false
+    private var _garbageForecast = false
+
+    var calls: [URL] { lock.withLock { _calls } }
+    var callCount: Int { calls.count }
+
+    func setFailAll(_ error: Error?) { lock.withLock { _failAll = error } }
+    func setFailAirQuality(_ value: Bool) { lock.withLock { _failAirQuality = value } }
+    func setGarbageForecast(_ value: Bool) { lock.withLock { _garbageForecast = value } }
+
+    func data(from url: URL) async throws -> Data {
+        let (failAll, failAQ, garbage) = lock.withLock {
+            _calls.append(url)
+            return (_failAll, _failAirQuality, _garbageForecast)
+        }
+        if let failAll { throw failAll }
+        switch url.host {
+        case "api.open-meteo.com":
+            return garbage ? Data("not json".utf8) : try Self.fixture("forecast-london")
+        case "air-quality-api.open-meteo.com":
+            if failAQ { throw OpenMeteoError.http(500) }
+            return try Self.fixture("air-quality-london")
+        case "geocoding-api.open-meteo.com":
+            return try Self.fixture("geocoding-paris-fr")
+        default:
+            throw URLError(.badURL)
+        }
+    }
+
+    static func fixture(_ name: String) throws -> Data {
+        let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+        return try Data(contentsOf: url)
+    }
+}
+
+private final class Clock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _now = Date(timeIntervalSince1970: 1_800_000_000)
+    var now: Date { lock.withLock { _now } }
+    func advance(minutes: Double) { lock.withLock { _now = _now.addingTimeInterval(minutes * 60) } }
+}
+
+private struct Harness {
+    let fetcher = StubFetcher()
+    let clock = Clock()
+    let cache: ForecastCache
+    let client: OpenMeteoClient
+    let london = Coordinate(latitude: 51.5074, longitude: -0.1278)!
+
+    init() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("AFCache-\(UUID().uuidString)")
+        cache = ForecastCache(directory: dir)
+        let clock = self.clock
+        client = OpenMeteoClient(fetcher: fetcher, cache: cache, now: { clock.now })
+    }
+}
+
+struct OpenMeteoClientTests {
+    @Test func firstFetchPopulatesCache() async throws {
+        let h = Harness()
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(h.fetcher.callCount == 2)
+        #expect(!result.servedFromCacheAfterError)
+        #expect(!result.bundle.aerosol.isEmpty)
+        #expect(h.cache.load(for: h.london) == result.bundle)
+    }
+
+    @Test func freshCacheSkipsNetwork() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        h.clock.advance(minutes: 30)
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(h.fetcher.callCount == 2)
+        #expect(!result.servedFromCacheAfterError)
+    }
+
+    @Test func staleCacheRefetches() async throws {
+        let h = Harness()
+        let first = try await h.client.forecast(for: h.london, forceRefresh: false)
+        h.clock.advance(minutes: 61)
+        let second = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(h.fetcher.callCount == 4)
+        #expect(second.bundle.fetchedAt > first.bundle.fetchedAt)
+    }
+
+    @Test func forceRefreshThrottled() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        h.clock.advance(minutes: 5)
+        _ = try await h.client.forecast(for: h.london, forceRefresh: true)
+        #expect(h.fetcher.callCount == 2)
+        h.clock.advance(minutes: 6)
+        _ = try await h.client.forecast(for: h.london, forceRefresh: true)
+        #expect(h.fetcher.callCount == 4)
+    }
+
+    @Test func airQualityFailureIsNonFatal() async throws {
+        let h = Harness()
+        h.fetcher.setFailAirQuality(true)
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(result.bundle.aerosol.isEmpty)
+        #expect(!result.servedFromCacheAfterError)
+    }
+
+    @Test func offlineWithCacheServesCache() async throws {
+        let h = Harness()
+        let first = try await h.client.forecast(for: h.london, forceRefresh: false)
+        h.clock.advance(minutes: 120)
+        h.fetcher.setFailAll(URLError(.notConnectedToInternet))
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(result.servedFromCacheAfterError)
+        #expect(result.bundle == first.bundle)
+    }
+
+    @Test func offlineWithoutCacheThrows() async throws {
+        let h = Harness()
+        h.fetcher.setFailAll(URLError(.notConnectedToInternet))
+        await #expect(throws: OpenMeteoError.offlineNoCache) {
+            _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        }
+    }
+
+    @Test func decodingFailureWithoutCacheThrowsDecoding() async throws {
+        let h = Harness()
+        h.fetcher.setGarbageForecast(true)
+        await #expect(throws: OpenMeteoError.decoding) {
+            _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        }
+    }
+
+    @Test func decodingFailureWithCacheServesCache() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        h.clock.advance(minutes: 120)
+        h.fetcher.setGarbageForecast(true)
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        #expect(result.servedFromCacheAfterError)
+    }
+
+    @Test func cacheKeyedOnTwoPlaceRounding() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        let nearby = Coordinate(latitude: 51.5051, longitude: -0.1260)!
+        #expect(h.cache.load(for: nearby) != nil)
+        let far = Coordinate(latitude: 48.85, longitude: 2.35)!
+        #expect(h.cache.load(for: far) == nil)
+    }
+
+    @Test func searchReturnsResultsAndHitsGeocodingHost() async throws {
+        let h = Harness()
+        let results = try await h.client.search("Paris", languageCode: "fr")
+        #expect(!results.isEmpty)
+        #expect(h.fetcher.calls.first?.host == "geocoding-api.open-meteo.com")
+    }
+
+    @Test func searchPropagatesErrors() async throws {
+        let h = Harness()
+        h.fetcher.setFailAll(OpenMeteoError.http(503))
+        await #expect(throws: OpenMeteoError.http(503)) {
+            _ = try await h.client.search("Paris", languageCode: "fr")
+        }
+    }
+}

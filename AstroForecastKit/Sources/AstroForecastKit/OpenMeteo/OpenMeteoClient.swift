@@ -1,0 +1,86 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+public protocol HTTPFetching: Sendable {
+    func data(from url: URL) async throws -> Data
+}
+
+public struct URLSessionFetcher: HTTPFetching {
+    private let session: URLSession
+
+    public init(session: URLSession = .shared) {
+        self.session = session
+    }
+
+    public func data(from url: URL) async throws -> Data {
+        let (data, response) = try await session.data(from: url)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw OpenMeteoError.http(http.statusCode)
+        }
+        return data
+    }
+}
+
+public actor OpenMeteoClient {
+    /// Cache younger than this is served without fetching.
+    static let freshnessInterval: TimeInterval = 3600
+    /// Cache younger than this is served even when a manual refresh is requested.
+    static let manualRefreshInterval: TimeInterval = 600
+
+    private let fetcher: HTTPFetching
+    private let cache: ForecastCache
+    private let now: @Sendable () -> Date
+
+    public init(fetcher: HTTPFetching, cache: ForecastCache, now: @escaping @Sendable () -> Date = Date.init) {
+        self.fetcher = fetcher
+        self.cache = cache
+        self.now = now
+    }
+
+    public func forecast(for coordinate: Coordinate, forceRefresh: Bool) async throws -> ForecastResult {
+        let cached = cache.load(for: coordinate)
+        if let cached {
+            let age = now().timeIntervalSince(cached.fetchedAt)
+            let limit = forceRefresh ? Self.manualRefreshInterval : Self.freshnessInterval
+            if age >= 0 && age < limit {
+                return ForecastResult(bundle: cached, servedFromCacheAfterError: false)
+            }
+        }
+
+        let fetcher = self.fetcher
+        async let weatherData = fetcher.data(from: ForecastRequest.url(for: coordinate))
+        async let aerosolData = fetcher.data(from: AirQualityRequest.url(for: coordinate))
+
+        let weather: WeatherForecast
+        do {
+            let data = try await weatherData
+            do {
+                weather = try OpenMeteoDecoder.forecast(from: data)
+            } catch {
+                throw OpenMeteoError.decoding
+            }
+        } catch {
+            _ = try? await aerosolData  // do not leave the child task dangling
+            if let cached {
+                return ForecastResult(bundle: cached, servedFromCacheAfterError: true)
+            }
+            throw (error as? OpenMeteoError) == .decoding ? OpenMeteoError.decoding : OpenMeteoError.offlineNoCache
+        }
+
+        let aerosol = (try? AirQualityDecoder.aerosolOpticalDepth(from: try await aerosolData)) ?? [:]
+        let bundle = ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: now())
+        try? cache.save(bundle, for: coordinate)
+        return ForecastResult(bundle: bundle, servedFromCacheAfterError: false)
+    }
+
+    public func search(_ query: String, languageCode: String) async throws -> [GeocodingResult] {
+        let data = try await fetcher.data(from: GeocodingRequest.url(query: query, languageCode: languageCode))
+        do {
+            return try GeocodingDecoder.results(from: data)
+        } catch {
+            throw OpenMeteoError.decoding
+        }
+    }
+}

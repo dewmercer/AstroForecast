@@ -61,8 +61,7 @@ final class ForecastViewModel {
     /// The selected night if it is listed and has dark hours, else tonight, or the first night with
     /// dark hours when tonight has none. `nil` when no night has dark hours.
     static func night(selected id: NightForecast.ID?, in nights: [NightForecast]) -> NightForecast? {
-        let selectable = nights.filter { !$0.hours.isEmpty }
-        return selectable.first { $0.id == id } ?? selectable.first
+        NightForecast.defaultNight(selected: id, in: nights)
     }
 
     /// Loads the selected place, cancelling any load still in flight. Returns when this load finishes.

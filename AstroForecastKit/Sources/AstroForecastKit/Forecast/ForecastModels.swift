@@ -74,3 +74,12 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
         self.moon = moon
     }
 }
+
+extension NightForecast {
+    /// The selected night if it is listed and has dark hours, else tonight, or the first night with
+    /// dark hours when tonight has none. `nil` when no night has dark hours.
+    public static func defaultNight(selected id: NightForecast.ID?, in nights: [NightForecast]) -> NightForecast? {
+        let selectable = nights.filter { !$0.hours.isEmpty }
+        return selectable.first { $0.id == id } ?? selectable.first
+    }
+}

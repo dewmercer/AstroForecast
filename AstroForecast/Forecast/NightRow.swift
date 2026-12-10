@@ -40,17 +40,12 @@ struct ScoreLine: View {
 
     @Environment(AppSettings.self) private var settings
 
-    @ScaledMetric(relativeTo: .body) private var nameWidth = 84.0
     private let spacing = 10.0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: spacing) {
-                // One line, shrinking a little for longer names such as "ciel profond".
-                Text(kind.name)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: nameWidth, alignment: .leading)
+                ScoreNameColumn(name: Text(kind.name))
                 RatingDots(rating: score.rating)
                 switch style {
                 case .compact:
@@ -65,19 +60,11 @@ struct ScoreLine: View {
                 }
             }
             if style == .full {
-                VStack(alignment: .leading, spacing: 2) {
-                    reason
-                    // An all-Bad night has no window worth suggesting.
-                    if let window = score.window, score.rating > .bad {
-                        Text(
-                            "Best window \(Formatters.interval(window, in: timeZone))",
-                            comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
-                        )
-                    }
+                HStack(alignment: .top, spacing: spacing) {
+                    // Indents the details under the dots, by the name column's width.
+                    ScoreNameColumn(name: Text(kind.name)).hidden()
+                    details
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.leading, nameWidth + spacing)
             }
         }
         .opacity(confidence == .low ? 0.5 : 1)
@@ -85,8 +72,46 @@ struct ScoreLine: View {
         .accessibilityValue(Text(score.rating.label))
     }
 
+    /// The reason and best window, under the dots in the full style.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            reason
+            // An all-Bad night has no window worth suggesting.
+            if let window = score.window, score.rating > .bad {
+                Text(
+                    "Best window \(Formatters.interval(window, in: timeZone))",
+                    comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+                )
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+    }
+
     private var reason: Text {
         Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: settings.resolvedSpeedUnit))
+    }
+}
+
+/// A score's name, in a column as wide as the widest score name in the current language (at least 84 pt
+/// at the default text size), so no name is cut off ("Cielo profundo", "Céu profundo") and the dots and
+/// reasons line up between the two score lines. The other names are laid out hidden to size the column.
+struct ScoreNameColumn: View {
+    let name: Text
+    var allNames: [Text] = [Text(NightScoreKind.planetary.name), Text(NightScoreKind.deepSky.name)]
+
+    @ScaledMetric(relativeTo: .body) private var minWidth = 84.0
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            ForEach(allNames.indices, id: \.self) { index in
+                allNames[index].hidden()
+            }
+            name
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .frame(minWidth: minWidth, alignment: .leading)
     }
 }
 

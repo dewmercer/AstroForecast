@@ -33,6 +33,13 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
     #expect(rating(.fixture(jet: 10, gusts: 2)) == .excellent)
 }
 
+/// v2 jet onset is 25 m/s, so the jet penalty passes 0.5 (Excellent drops to Good) at 32.5 m/s.
+/// In this fixture the 500 -> 300 hPa shear stays under the 8.5 m/s/km onset up to jet 33.
+@Test func jetPenaltyStartsAt25() {
+    #expect(rating(.fixture(jet: 32)) == .excellent)
+    #expect(rating(.fixture(jet: 33)) == .good)
+}
+
 @Test func strongJetIsPoorOrWorse() {
     #expect(rating(.fixture(jet: 55)) <= .poor)
 }
@@ -98,7 +105,7 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
 /// Shear is a vector difference: equal speeds blowing in opposite directions at adjacent levels
 /// shear far more than the same speeds blowing the same way.
 @Test func opposingWindsShearMoreThanAlignedWinds() throws {
-    let aligned = WeatherHour.fixture(jet: 10, shearProfile: 10)
+    let aligned = WeatherHour.fixture(jet: 20, shearProfile: 20)
     var opposed = aligned
     opposed.levels[.hPa500]!.windDirection = 90
 
@@ -107,6 +114,6 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
     let alignedShear = try #require(alignedEstimate.maxShear)
     let opposedShear = try #require(opposedEstimate.maxShear)
     #expect(alignedShear < 1e-9)
-    #expect(opposedShear > 3)  // past the point where the shear penalty starts
+    #expect(opposedShear > 8.5)  // past the point where the shear penalty starts
     #expect(opposedEstimate.rating < alignedEstimate.rating)
 }

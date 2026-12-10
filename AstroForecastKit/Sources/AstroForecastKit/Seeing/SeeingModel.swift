@@ -17,9 +17,9 @@ public struct SeeingEstimate: Sendable, Equatable {
     }
 }
 
-/// v1 heuristic seeing model. See docs/seeing-algorithm.md.
+/// Heuristic seeing model (v2 coefficients). See docs/seeing-algorithm.md.
 public enum SeeingModel {
-    public static let version = 1
+    public static let version = 2
 
     private static let shearLevels: [PressureLevel] = [.hPa850, .hPa700, .hPa500, .hPa300, .hPa250, .hPa200]
     private static let jetLevels: [PressureLevel] = [.hPa300, .hPa250, .hPa200]
@@ -34,8 +34,8 @@ public enum SeeingModel {
         if hasUpperAir {
             jet = jetLevels.compactMap { hour.levels[$0]?.windSpeed }.max()
             maxShear = self.maxShear(hour)
-            if let jet { penalty += clamp((jet - 20) / 15, 0, 2.5) }
-            if let maxShear { penalty += clamp((maxShear - 3) / 4, 0, 1.5) }
+            if let jet { penalty += clamp((jet - 25) / 15, 0, 2.5) }
+            if let maxShear { penalty += clamp((maxShear - 8.5) / 4, 0, 1.5) }
         }
         penalty += clamp((hour.windGusts10m - 5) / 5, 0, 1.0)
         if let previous, previous.temperature - hour.temperature > 2 { penalty += 0.5 }

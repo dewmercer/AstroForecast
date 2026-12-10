@@ -26,6 +26,8 @@ python3 scripts/check-localizations.py --self-test
 
 BGTaskScheduler does not run in the Simulator, so the background evening check can only be exercised on a device.
 
+README screenshots live in `docs/images/`. Retake them, in English, iPhone 17 Pro Max and iPad Pro 11-inch (M5) simulators, dark mode, whenever a change alters what they show. Never commit the temporary launch hooks used to take them.
+
 Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TEAM` in `project.yml`).
 
 ## Architecture

@@ -55,6 +55,8 @@ final class WatchForecastModel {
     @ObservationIgnored private let now: @Sendable () -> Date
     /// Counts refreshes, so a slow one never overwrites a later one.
     @ObservationIgnored private var generation = 0
+    /// The load under way, and the snapshot it is for.
+    @ObservationIgnored private var inFlight: (snapshot: WatchSnapshot?, task: Task<WatchContent, Never>)?
 
     init(fetch: @escaping @Sendable (Coordinate) async throws -> ForecastResult,
          now: @escaping @Sendable () -> Date = Date.init) {
@@ -72,8 +74,13 @@ final class WatchForecastModel {
     }
 
     /// Refetches (or reuses the cache) and rebuilds. The current forecast stays up while it loads, unless
-    /// the place has changed.
+    /// the place has changed. A refresh for the snapshot already loading joins that load rather than
+    /// fetching again (at launch, the first appearance and the scene becoming active arrive together).
     func refresh(snapshot: WatchSnapshot?) async {
+        if let inFlight, inFlight.snapshot == snapshot {
+            _ = await inFlight.task.value
+            return
+        }
         generation += 1
         let current = generation
         let place = snapshot.flatMap(Self.place(for:))
@@ -82,8 +89,13 @@ final class WatchForecastModel {
         } else if place != nil {
             content = .loading
         }
-        let content = await Self.makeContent(snapshot: snapshot, fetch: fetch, now: now())
+        let fetch = self.fetch
+        let now = self.now()
+        let task = Task { await Self.makeContent(snapshot: snapshot, fetch: fetch, now: now) }
+        inFlight = (snapshot, task)
+        let content = await task.value
         guard current == generation else { return }
+        inFlight = nil
         self.content = content
     }
 

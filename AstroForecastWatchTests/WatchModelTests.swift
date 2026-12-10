@@ -14,6 +14,13 @@ private func temporaryDirectory() throws -> URL {
     return url
 }
 
+private final class FetchCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.withLock { count } }
+    func increment() { lock.withLock { count += 1 } }
+}
+
 /// Serves the sample London forecast, fetched at `WatchSample.now`.
 private func sampleFetch() throws -> @Sendable (Coordinate) async throws -> ForecastResult {
     let bundle = try #require(WatchSample.bundle())
@@ -33,6 +40,31 @@ struct WatchModelTests {
         let model = WatchForecastModel(fetch: fetch, now: { WatchSample.now })
         await model.refresh(snapshot: nil)
         #expect(model.content == .setUp)
+    }
+
+    @Test func concurrentRefreshesFetchOnce() async throws {
+        let bundle = try #require(WatchSample.bundle())
+        let count = FetchCounter()
+        let model = WatchForecastModel(
+            fetch: { _ in
+                count.increment()
+                try await Task.sleep(for: .milliseconds(200))
+                return ForecastResult(bundle: bundle, servedFromCacheAfterError: false)
+            },
+            now: { WatchSample.now }
+        )
+        // As at launch: the first appearance and the scene becoming active, for the same snapshot.
+        async let first: Void = model.refresh(snapshot: WatchSample.snapshot)
+        async let second: Void = model.refresh(snapshot: WatchSample.snapshot)
+        _ = await (first, second)
+        #expect(count.value == 1)
+        guard case .forecast = model.content else {
+            Issue.record("Expected a forecast, got \(model.content)")
+            return
+        }
+        // Once done, a later refresh loads again (through the cache, in the app).
+        await model.refresh(snapshot: WatchSample.snapshot)
+        #expect(count.value == 2)
     }
 
     @Test func deletedSelectionFallsBack() async throws {

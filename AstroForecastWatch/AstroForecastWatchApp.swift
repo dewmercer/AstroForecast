@@ -60,7 +60,10 @@ struct WatchRootView: View {
                 .tabViewStyle(.verticalPage)
                 .navigationDestination(for: NightForecast.ID.self) { id in
                     if let night = forecast.night(id) {
-                        NightHoursView(night: night, display: display, isStale: forecast.summary.isStale)
+                        NightHoursView(
+                            night: night, display: display, isStale: forecast.summary.isStale,
+                            isTonight: night.id == forecast.summary.night.id
+                        )
                     }
                 }
             case .setUp:

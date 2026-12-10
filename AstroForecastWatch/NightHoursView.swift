@@ -6,6 +6,8 @@ struct NightHoursView: View {
     let night: NightForecast
     let display: WatchDisplay
     let isStale: Bool
+    /// Tonight's hours are titled "Tonight"; another night's by its date (the title has no room for both).
+    let isTonight: Bool
 
     var body: some View {
         let timeZone = display.timeZone(for: night.window.timeZone)
@@ -36,7 +38,7 @@ struct NightHoursView: View {
                 .opacity(isStale ? 0.4 : 1)
             }
         }
-        .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: false)))
+        .navigationTitle(isTonight ? WatchText.tonight : Text(verbatim: Formatters.nightTitle(night.window, isTonight: false)))
     }
 
     private func dots(_ kind: NightScoreKind, _ rating: Rating) -> some View {

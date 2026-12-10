@@ -52,7 +52,7 @@ struct AppModelTests {
     private func makeModel() throws -> (AppModel, FakeLocation, Harness) {
         let h = try Harness()
         let location = FakeLocation()
-        return (AppModel(places: h.places, location: location, forecast: h.viewModel), location, h)
+        return (AppModel(places: h.places, location: location, forecast: h.viewModel, client: h.client), location, h)
     }
 
     @Test func refreshStoresLocationAndGeocodedName() async throws {

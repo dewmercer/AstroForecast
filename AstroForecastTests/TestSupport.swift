@@ -52,6 +52,7 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
         switch url.host {
         case "api.open-meteo.com": return try fixture("forecast-london")
         case "air-quality-api.open-meteo.com": return try fixture("air-quality-london")
+        case "geocoding-api.open-meteo.com": return try fixture("geocoding-paris-fr")
         default: throw URLError(.badURL)
         }
     }
@@ -81,6 +82,7 @@ struct Harness {
     let fetcher = StubFetcher()
     let clock: Clock
     let places: PlaceStore
+    let client: OpenMeteoClient
     let viewModel: ForecastViewModel
     let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
     let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
@@ -96,6 +98,7 @@ struct Harness {
             fetcher: fetcher, cache: ForecastCache(directory: root.appendingPathComponent("forecasts")),
             now: { clock.now }
         )
+        self.client = client
         viewModel = ForecastViewModel(client: client, places: places, now: { clock.now })
     }
 }

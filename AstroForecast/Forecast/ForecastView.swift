@@ -4,8 +4,8 @@ import SwiftUI
 /// The main screen: "Is tonight worth setting up?" plus the following nights.
 struct ForecastView: View {
     let model: AppModel
-    /// Hook for the places task, which replaces the placeholder sheet with a real "add a place" flow.
     @State private var showingAddPlace = false
+    @State private var showingPlaces = false
     @Environment(\.openURL) private var openURL
 
     private var forecast: ForecastViewModel { model.forecast }
@@ -21,7 +21,8 @@ struct ForecastView: View {
                 }
         }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showingAddPlace) { AddPlacePlaceholder() }
+        .sheet(isPresented: $showingAddPlace) { AddPlaceView(model: model) }
+        .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
         .task {
             if location.authorization == .notDetermined { location.requestWhenInUse() }
         }
@@ -150,6 +151,15 @@ struct ForecastView: View {
                     Image(systemName: "plus")
                 }
             }
+            Button {
+                showingPlaces = true
+            } label: {
+                Label {
+                    Text("Manage places…", comment: "Button: open the places list")
+                } icon: {
+                    Image(systemName: "list.bullet")
+                }
+            }
         } label: {
             HStack(spacing: 4) {
                 if let place = forecast.selectedPlace {
@@ -260,28 +270,5 @@ enum DarknessText {
         case .nautical, .none:
             return String(localized: "No full darkness · nautical twilight \(times)", comment: "Only nautical darkness; interval")
         }
-    }
-}
-
-/// Placeholder until the places task builds search and coordinate entry.
-private struct AddPlacePlaceholder: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView {
-                Label {
-                    Text("Adding places is coming soon", comment: "Placeholder for the add-place screen")
-                } icon: {
-                    Image(systemName: "mappin.and.ellipse")
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Text("Close", comment: "Button: close a sheet") }
-                }
-            }
-        }
-        .preferredColorScheme(.dark)
     }
 }

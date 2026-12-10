@@ -1,0 +1,161 @@
+import AstroForecastKit
+import Foundation
+import Observation
+import SwiftUI
+
+/// Drives the add-place screen: a typed coordinate is used directly, anything else is a name search.
+@MainActor @Observable
+final class AddPlaceViewModel {
+    var query = ""
+    private(set) var results: [GeocodingResult] = []
+    private(set) var parsedCoordinate: Coordinate?
+    private(set) var isSearching = false
+    /// True when the last search failed (offline or a bad response).
+    private(set) var searchFailed = false
+
+    @ObservationIgnored private let client: OpenMeteoClient
+    @ObservationIgnored private let debounce: Duration
+    @ObservationIgnored private let languageCode: String
+
+    private static let minimumQueryLength = 2
+
+    init(
+        client: OpenMeteoClient, debounce: Duration = .milliseconds(300),
+        languageCode: String = Locale.current.language.languageCode?.identifier ?? "en"
+    ) {
+        self.client = client
+        self.debounce = debounce
+        self.languageCode = languageCode
+    }
+
+    /// Call when `query` changes, from a task that is cancelled when it changes again. Waits for the
+    /// debounce, then parses or searches. A result for a query that is no longer current is dropped.
+    func update() async {
+        let current = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        results = []
+        searchFailed = false
+        isSearching = false
+        parsedCoordinate = CoordinateParser.parse(current)
+        guard parsedCoordinate == nil, current.count >= Self.minimumQueryLength else { return }
+
+        isSearching = true
+        do {
+            try await Task.sleep(for: debounce)
+            let found = try await client.search(current, languageCode: languageCode)
+            guard !Task.isCancelled, isCurrent(current) else { return }
+            results = found
+        } catch is CancellationError {
+            return
+        } catch {
+            guard !Task.isCancelled, isCurrent(current) else { return }
+            searchFailed = true
+        }
+        isSearching = false
+    }
+
+    private func isCurrent(_ searched: String) -> Bool {
+        query.trimmingCharacters(in: .whitespacesAndNewlines) == searched
+    }
+
+    func place(from result: GeocodingResult) -> Place {
+        Place(name: result.displayName, coordinate: result.coordinate)
+    }
+
+    /// A blank name falls back to the formatted coordinate.
+    func place(from coordinate: Coordinate, name: String) -> Place {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Place(name: trimmed.isEmpty ? LocationProvider.formatted(coordinate) : trimmed, coordinate: coordinate)
+    }
+}
+
+/// Search by name or type coordinates, then pick the result to save it.
+struct AddPlaceView: View {
+    let model: AppModel
+    @State private var search: AddPlaceViewModel
+    @State private var coordinateName = ""
+    @Environment(\.dismiss) private var dismiss
+
+    init(model: AppModel) {
+        self.model = model
+        _search = State(initialValue: AddPlaceViewModel(client: model.client))
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField(text: $search.query) {
+                        Text("City, place or coordinates", comment: "Placeholder of the add-place search field")
+                    }
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                } footer: {
+                    Text("Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds.", comment: "Hint under the add-place search field")
+                }
+                if let coordinate = search.parsedCoordinate {
+                    coordinateSection(coordinate)
+                } else if search.searchFailed {
+                    Section {
+                        Label {
+                            Text("Couldn’t search — check your connection", comment: "Shown when the place search failed")
+                        } icon: {
+                            Image(systemName: "wifi.slash")
+                        }
+                        .foregroundStyle(.orange)
+                    }
+                } else if !search.results.isEmpty {
+                    Section {
+                        ForEach(search.results) { result in
+                            Button { add(search.place(from: result)) } label: {
+                                VStack(alignment: .leading) {
+                                    Text(verbatim: result.name).foregroundStyle(.primary)
+                                    let detail = [result.admin1, result.country].compactMap { $0 }.joined(separator: ", ")
+                                    if !detail.isEmpty {
+                                        Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if search.isSearching && search.results.isEmpty { ProgressView() }
+            }
+            .navigationTitle(Text("Add a place", comment: "Title of the add-place screen"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Text("Cancel", comment: "Button: dismiss without saving") }
+                }
+            }
+            .task(id: search.query) { await search.update() }
+            .onChange(of: search.parsedCoordinate) { _, coordinate in
+                coordinateName = coordinate.map(LocationProvider.formatted) ?? ""
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func coordinateSection(_ coordinate: Coordinate) -> some View {
+        Section {
+            TextField(text: $coordinateName) {
+                Text("Name", comment: "Placeholder of the place name field")
+            }
+            Button { add(search.place(from: coordinate, name: coordinateName)) } label: {
+                Label {
+                    Text("Use coordinates", comment: "Button: save a place at the typed coordinates")
+                } icon: {
+                    Image(systemName: "mappin.and.ellipse")
+                }
+            }
+        }
+    }
+
+    private func add(_ place: Place) {
+        model.places.add(place)
+        model.forecast.selectedPlaceID = place.id
+        Task { await model.forecast.load() }
+        dismiss()
+    }
+}

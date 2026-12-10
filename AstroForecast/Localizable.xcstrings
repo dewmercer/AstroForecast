@@ -51,13 +51,10 @@
       "comment" : "Rating dots, e.g. 4 of 5"
     },
     "Add a place" : {
-      "comment" : "Button: add a saved place"
+      "comment" : "Button: add a saved place\nTitle of the add-place screen"
     },
     "Add a place or allow location" : {
       "comment" : "Title when there is no place to forecast"
-    },
-    "Adding places is coming soon" : {
-      "comment" : "Placeholder for the add-place screen"
     },
     "Allow location" : {
       "comment" : "Button: ask for location permission"
@@ -68,14 +65,17 @@
     "Best window %@" : {
       "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
     },
+    "Cancel" : {
+      "comment" : "Button: dismiss without saving"
+    },
+    "City, place or coordinates" : {
+      "comment" : "Placeholder of the add-place search field"
+    },
     "Clear and dark" : {
       "comment" : "Deep-sky score with no limiting factor"
     },
     "Clear and steady" : {
       "comment" : "Planetary score with no limiting factor"
-    },
-    "Close" : {
-      "comment" : "Button: close a sheet"
     },
     "Cloud" : {
       "comment" : "Row: total cloud cover"
@@ -83,8 +83,14 @@
     "Cloud %lld%%" : {
       "comment" : "Limiting factor: total cloud cover percent"
     },
+    "Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds." : {
+      "comment" : "Hint under the add-place search field"
+    },
     "Couldn’t load the forecast" : {
       "comment" : "Title when the forecast failed to load"
+    },
+    "Couldn’t search — check your connection" : {
+      "comment" : "Shown when the place search failed"
     },
     "Current location" : {
       "comment" : "Button: forecast for the current location"
@@ -95,11 +101,17 @@
     "Deep sky" : {
       "comment" : "Score for galaxies, nebulae and clusters"
     },
+    "Delete" : {
+      "comment" : "Button: delete a place"
+    },
     "Dew point (%@)" : {
       "comment" : "Row: dew point; argument is the unit"
     },
     "Dew risk" : {
       "comment" : "Row: hours when dew may form on optics"
+    },
+    "Done" : {
+      "comment" : "Button: close the places list"
     },
     "Excellent" : {
       "comment" : "Rating 5 of 5"
@@ -137,6 +149,9 @@
     "Low confidence" : {
       "comment" : "Caption on nights 4–7, whose forecasts are less reliable"
     },
+    "Manage places…" : {
+      "comment" : "Button: open the places list"
+    },
     "Mid cloud" : {
       "comment" : "Row: mid-level cloud cover"
     },
@@ -148,6 +163,9 @@
     },
     "Moon lit" : {
       "comment" : "Row: Moon illuminated fraction, when up"
+    },
+    "Name" : {
+      "comment" : "Placeholder of the place name field"
     },
     "Next nights" : {
       "comment" : "Header above the list of the following nights"
@@ -167,17 +185,29 @@
     "No place" : {
       "comment" : "Place menu title when there is no place"
     },
+    "No places yet" : {
+      "comment" : "Empty places list"
+    },
     "Offline — showing forecast from %@" : {
       "comment" : "Banner when offline; the argument is a relative time like '2 hours ago'"
     },
     "Place" : {
       "comment" : "Accessibility label for the place picker"
     },
+    "Places" : {
+      "comment" : "Title of the places list"
+    },
     "Planetary" : {
       "comment" : "Score for planets, Moon and double stars"
     },
     "Poor" : {
       "comment" : "Rating 2 of 5"
+    },
+    "Rename" : {
+      "comment" : "Button: confirm renaming a place\nButton: rename a place"
+    },
+    "Rename place" : {
+      "comment" : "Title of the rename alert"
     },
     "Retry" : {
       "comment" : "Button: try loading the forecast again"
@@ -212,8 +242,14 @@
     "Twilight" : {
       "comment" : "Limiting factor: the sky is not dark enough"
     },
+    "Use coordinates" : {
+      "comment" : "Button: save a place at the typed coordinates"
+    },
     "Wind (%@)" : {
       "comment" : "Row: surface wind speed; argument is the unit"
+    },
+    "Your current location can’t be renamed or removed." : {
+      "comment" : "Footer under the current location in the places list"
     },
     "You’re offline and there’s no saved forecast for this place yet." : {
       "comment" : "Forecast error"

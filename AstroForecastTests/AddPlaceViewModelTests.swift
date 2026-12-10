@@ -1,0 +1,90 @@
+import AstroForecastKit
+import Foundation
+import Testing
+@testable import AstroForecast
+
+@MainActor
+struct AddPlaceViewModelTests {
+    private func makeModel() throws -> (AddPlaceViewModel, StubFetcher) {
+        let h = try Harness()
+        return (AddPlaceViewModel(client: h.client, debounce: .zero), h.fetcher)
+    }
+
+    @Test func coordinateQuerySkipsSearch() async throws {
+        let (model, fetcher) = try makeModel()
+        model.query = "48,8566; 2,3522"
+        await model.update()
+        let coordinate = try #require(model.parsedCoordinate)
+        #expect(abs(coordinate.latitude - 48.8566) < 1e-9)
+        #expect(abs(coordinate.longitude - 2.3522) < 1e-9)
+        #expect(model.results.isEmpty)
+        #expect(fetcher.callCount == 0)
+    }
+
+    @Test func shortQueryNoSearch() async throws {
+        let (model, fetcher) = try makeModel()
+        model.query = "P"
+        await model.update()
+        #expect(model.parsedCoordinate == nil)
+        #expect(model.results.isEmpty)
+        #expect(fetcher.callCount == 0)
+    }
+
+    @Test func nameQuerySearches() async throws {
+        let (model, fetcher) = try makeModel()
+        model.query = "Paris"
+        await model.update()
+        #expect(!model.results.isEmpty)
+        #expect(model.parsedCoordinate == nil)
+        #expect(!model.searchFailed)
+        #expect(fetcher.callCount == 1)
+    }
+
+    @Test func offlineSearchSetsFailureWithoutResults() async throws {
+        let (model, fetcher) = try makeModel()
+        fetcher.setOffline(true)
+        model.query = "Paris"
+        await model.update()
+        #expect(model.searchFailed)
+        #expect(model.results.isEmpty)
+    }
+
+    @Test func changingQueryToCoordinateClearsResults() async throws {
+        let (model, _) = try makeModel()
+        model.query = "Paris"
+        await model.update()
+        model.query = "48.85 2.35"
+        await model.update()
+        #expect(model.results.isEmpty)
+        #expect(model.parsedCoordinate != nil)
+    }
+
+    @Test func staleSearchIsDropped() async throws {
+        let (model, fetcher) = try makeModel()
+        fetcher.setGating(true)
+        model.query = "Paris"
+        let first = Task { await model.update() }
+        try await waitUntil { fetcher.heldCount == 1 }
+        model.query = "P"
+        await model.update()
+        fetcher.releaseHeld()
+        await first.value
+        #expect(model.results.isEmpty)
+    }
+
+    @Test func placesFromResultAndCoordinate() throws {
+        let (model, _) = try makeModel()
+        let result = GeocodingResult(
+            id: 1, name: "Paris", admin1: "Île-de-France", country: "France",
+            coordinate: Coordinate(latitude: 48.85, longitude: 2.35)!
+        )
+        let fromResult = model.place(from: result)
+        #expect(fromResult.name == result.displayName)
+        #expect(fromResult.coordinate == result.coordinate)
+        #expect(!fromResult.isCurrentLocation)
+
+        let coordinate = Coordinate(latitude: 10, longitude: 20)!
+        #expect(model.place(from: coordinate, name: "  Dark site ").name == "Dark site")
+        #expect(model.place(from: coordinate, name: "  ").name == LocationProvider.formatted(coordinate))
+    }
+}

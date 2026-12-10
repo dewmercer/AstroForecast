@@ -8,8 +8,10 @@ final class AppModel {
     let places: PlaceStore
     let location: any LocationProviding
     let forecast: ForecastViewModel
+    let client: OpenMeteoClient
 
-    init(places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel) {
+    init(places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient) {
+        self.client = client
         self.places = places
         self.location = location
         self.forecast = forecast
@@ -28,7 +30,7 @@ final class AppModel {
         )
         self.init(
             places: places, location: LocationProvider(),
-            forecast: ForecastViewModel(client: client, places: places)
+            forecast: ForecastViewModel(client: client, places: places), client: client
         )
     }
 

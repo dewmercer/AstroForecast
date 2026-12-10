@@ -7,7 +7,6 @@ import SwiftUI
 /// shows the sidebar, with the place menu and buttons in the window toolbar.
 struct ForecastView: View {
     let model: AppModel
-    @State private var showingPlaces = false
     #if os(iOS)
     @State private var showingSettings = false
     #endif
@@ -31,8 +30,11 @@ struct ForecastView: View {
         @Bindable var model = model
         navigation
             .preferredColorScheme(.dark)
+            // The bindings clear the flags however a sheet is dismissed (Cancel, Done, Escape, a place added).
             .sheet(isPresented: $model.isAddingPlace) { AddPlaceView(model: model) }
-            .sheet(isPresented: $showingPlaces) { PlacesView(model: model) }
+            .sheet(isPresented: $model.isShowingPlaces, onDismiss: model.placesSheetDismissed) {
+                PlacesView(model: model)
+            }
             #if os(iOS)
             // The Mac has its Settings window (⌘,) instead.
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
@@ -305,7 +307,7 @@ struct ForecastView: View {
                 }
             }
             Button {
-                showingPlaces = true
+                model.isShowingPlaces = true
             } label: {
                 Label {
                     Text("Manage places…", comment: "Button: open the places list")

@@ -17,10 +17,10 @@ private final class DeniedLocation: LocationProviding {
 /// The entry points behind the Mac menu commands (File > New Place…, View > Refresh).
 @MainActor
 struct MacCommandsTests {
-    private func makeModel(_ h: Harness) -> AppModel {
+    private func makeModel(_ h: Harness, reloader: FakeWidgetReloader = FakeWidgetReloader()) -> AppModel {
         AppModel(
             places: h.places, location: DeniedLocation(), forecast: h.viewModel, client: h.client,
-            settings: h.settings, reloader: FakeWidgetReloader()
+            settings: h.settings, reloader: reloader
         )
     }
 
@@ -29,7 +29,8 @@ struct MacCommandsTests {
     @Test func refreshNowForcesReloadRespectingThrottle() async throws {
         let h = try Harness()
         h.places.add(h.london)
-        let model = makeModel(h)
+        let reloader = FakeWidgetReloader()
+        let model = makeModel(h, reloader: reloader)
         await model.forecast.load()
         #expect(h.fetcher.callCount == 2)  // forecast and air quality
 
@@ -39,6 +40,8 @@ struct MacCommandsTests {
         #expect(h.fetcher.callCount == 2)
         await model.refreshNow()
         #expect(h.fetcher.callCount == 4)
+        // The widgets pick up the newer shared cache.
+        #expect(reloader.count == 1)
 
         // Within the throttle: served from the cache just written.
         h.clock.advance(hours: 0.1)
@@ -56,5 +59,25 @@ struct MacCommandsTests {
         #expect(model.isAddingPlace == false)
         model.requestNewPlace()
         #expect(model.isAddingPlace == true)
+    }
+
+    /// ⌘N while the Places sheet is up closes it, then shows add-place once it has gone, since one
+    /// view can present only one sheet at a time.
+    @Test func requestNewPlaceWhilePlacesOpen() throws {
+        let model = makeModel(try Harness())
+        model.isShowingPlaces = true
+        model.requestNewPlace()
+        #expect(model.isShowingPlaces == false)
+        #expect(model.isAddingPlace == false)  // not yet: the Places sheet is still going away
+
+        model.placesSheetDismissed()
+        #expect(model.isAddingPlace == true)
+
+        // Closing Places by other routes shows nothing.
+        model.isAddingPlace = false
+        model.isShowingPlaces = true
+        model.isShowingPlaces = false
+        model.placesSheetDismissed()
+        #expect(model.isAddingPlace == false)
     }
 }

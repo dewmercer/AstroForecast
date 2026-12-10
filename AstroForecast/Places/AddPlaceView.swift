@@ -115,8 +115,17 @@ struct AddPlaceView: View {
                     .textInputAutocapitalization(.words)
                     #endif
                     .autocorrectionDisabled()
+                    #if os(macOS)
+                    // A Mac list footer stays on one line and truncates; as a row the hint wraps.
+                    coordinateHint
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    #endif
                 } footer: {
-                    Text("Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds.", comment: "Hint under the add-place search field")
+                    #if os(iOS)
+                    coordinateHint
+                    #endif
                 }
                 if let coordinate = search.parsedCoordinate {
                     coordinateSection(coordinate)
@@ -179,9 +188,14 @@ struct AddPlaceView: View {
         }
         #if os(macOS)
         // A Mac sheet sizes to its content, which a list doesn't give: room for the field and results.
-        .frame(width: 420, height: 480)
+        // About 420×480 in all, Cancel bar included, as the places sheet.
+        .frame(width: 420, height: 415)
         #endif
         .preferredColorScheme(.dark)
+    }
+
+    private var coordinateHint: Text {
+        Text("Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds.", comment: "Hint under the add-place search field")
     }
 
     private func coordinateSection(_ coordinate: Coordinate) -> some View {

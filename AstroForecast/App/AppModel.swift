@@ -161,9 +161,26 @@ final class AppModel {
 
     /// Whether the add-place sheet is up. Kept here so the Mac's File > New Place… command can show it.
     var isAddingPlace = false
+    /// Whether the places list sheet is up. The same view presents both sheets, and only one at a time.
+    var isShowingPlaces = false
+    /// Set when New Place was asked for while the places sheet was up: add-place follows once it has gone.
+    @ObservationIgnored private var addsPlaceAfterPlaces = false
 
-    /// File > New Place… (⌘N) and the place menu's "Add a place": shows the add-place sheet.
+    /// File > New Place… (⌘N) and the place menu's "Add a place": shows the add-place sheet. If the
+    /// places sheet is up, closes it first; `placesSheetDismissed()` then shows add-place.
     func requestNewPlace() {
+        if isShowingPlaces {
+            addsPlaceAfterPlaces = true
+            isShowingPlaces = false
+        } else {
+            isAddingPlace = true
+        }
+    }
+
+    /// Call when the places sheet has gone, by any route.
+    func placesSheetDismissed() {
+        guard addsPlaceAfterPlaces else { return }
+        addsPlaceAfterPlaces = false
         isAddingPlace = true
     }
 

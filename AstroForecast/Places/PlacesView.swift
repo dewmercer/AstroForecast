@@ -55,7 +55,8 @@ struct PlacesView: View {
             }
         }
         #if os(macOS)
-        .frame(width: 420, height: 480)
+        // About 420×480 in all: the sheet adds the Done bar (about 65 pt) below this.
+        .frame(width: 420, height: 415)
         #endif
         .preferredColorScheme(.dark)
     }

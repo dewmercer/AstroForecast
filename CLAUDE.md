@@ -4,14 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-AstroForecast is a newly initialized repository with no source code yet. Per the README, its purpose is to provide a forecast of seeing conditions for home astronomy.
-
-The `.gitignore` is the standard Xcode/Swift template, which suggests the intended stack is Swift/Xcode (likely an Apple-platform app), but nothing about the platform, architecture, or build tooling has been decided in code yet. Don't assume a structure. Ask, or follow whatever gets added.
+AstroForecast is an iPhone app (iOS 17+, SwiftUI) that forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle id `org.davemercer.astroforecast`.
 
 ## Commands
 
-None yet. Once a project (Xcode project, Swift package, etc.) is added, update this section with build, test, lint, and single-test commands.
+```sh
+# Kit (Foundation-only Swift package, runs on macOS)
+cd AstroForecastKit && swift test
+cd AstroForecastKit && swift test --filter SeeingModelTests   # one suite (Swift Testing)
+
+# App: AstroForecast.xcodeproj is generated from project.yml and git-ignored, so generate it first
+xcodegen generate
+xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
+  -destination 'platform=iOS Simulator,name=iPhone 17e' -quiet
+
+# Localization: every key must have fr, de, nl, pt-BR and es with matching format specifiers
+python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings
+python3 scripts/check-localizations.py --self-test
+```
+
+BGTaskScheduler does not run in the Simulator, so the background evening check can only be exercised on a device.
 
 ## Architecture
 
-Not yet established. Update this section once the codebase has meaningful structure.
+- `AstroForecastKit/`: local Swift package with Open-Meteo fetching and caching, astronomy (Meeus), the seeing, transparency and dew models, scoring, night assembly and the notification rule. It imports Foundation only (no UIKit, SwiftUI, CoreLocation, UserNotifications or BackgroundTasks) so watchOS, macOS and a later Windows port can reuse it.
+- `AstroForecast/`: the iOS app. It owns platform concerns: SwiftUI screens, view models, location, notifications, background refresh, settings and String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`).
+- Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
+- Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.

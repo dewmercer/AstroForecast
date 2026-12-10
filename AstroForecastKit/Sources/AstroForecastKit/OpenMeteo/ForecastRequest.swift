@@ -15,9 +15,7 @@ public enum ForecastRequest {
             levelPrefixes.map { "\($0)_\(level.rawValue)hPa" }
         }
         var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
-        components.queryItems = [
-            URLQueryItem(name: "latitude", value: String(coordinate.latitude)),
-            URLQueryItem(name: "longitude", value: String(coordinate.longitude)),
+        components.queryItems = coordinate.openMeteoQueryItems + [
             URLQueryItem(name: "timezone", value: "auto"),
             URLQueryItem(name: "forecast_days", value: "8"),
             URLQueryItem(name: "timeformat", value: "unixtime"),
@@ -25,5 +23,20 @@ public enum ForecastRequest {
             URLQueryItem(name: "hourly", value: (surfaceVariables + levelVariables).joined(separator: ",")),
         ]
         return components.url!
+    }
+}
+
+extension Coordinate {
+    /// `latitude` and `longitude` query items, rounded to 2 places (about 1 km)
+    /// so a precise location never leaves the device. POSIX `%.2f` avoids
+    /// locale separators and scientific notation.
+    var openMeteoQueryItems: [URLQueryItem] {
+        let posix = Locale(identifier: "en_US_POSIX")
+        let rounded = self.rounded(toPlaces: 2)
+        // `+ 0.0` turns -0.0 into 0.0 so a tiny negative value prints "0.00".
+        return [
+            URLQueryItem(name: "latitude", value: String(format: "%.2f", locale: posix, rounded.latitude + 0.0)),
+            URLQueryItem(name: "longitude", value: String(format: "%.2f", locale: posix, rounded.longitude + 0.0)),
+        ]
     }
 }

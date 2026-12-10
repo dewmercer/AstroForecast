@@ -2,11 +2,8 @@ import Foundation
 
 public enum AirQualityRequest {
     public static func url(for coordinate: Coordinate) -> URL {
-        let posix = Locale(identifier: "en_US_POSIX")
         var components = URLComponents(string: "https://air-quality-api.open-meteo.com/v1/air-quality")!
-        components.queryItems = [
-            URLQueryItem(name: "latitude", value: String(format: "%.4f", locale: posix, coordinate.latitude)),
-            URLQueryItem(name: "longitude", value: String(format: "%.4f", locale: posix, coordinate.longitude)),
+        components.queryItems = coordinate.openMeteoQueryItems + [
             URLQueryItem(name: "hourly", value: "aerosol_optical_depth"),
             URLQueryItem(name: "forecast_days", value: "5"),
             URLQueryItem(name: "timeformat", value: "unixtime"),

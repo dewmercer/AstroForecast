@@ -96,7 +96,8 @@ final class AppModel {
         // waiting for reverse geocoding; the name follows when it resolves.
         let interimName = places.current?.name ?? Formatters.coordinate(coordinate, format: settings.coordinateFormat)
         places.updateCurrentLocation(coordinate, name: interimName)
-        async let resolvedName = location.placeName(for: coordinate)
+        // Apple's reverse geocoder gets the same ~1 km precision as Open-Meteo, never the exact fix.
+        async let resolvedName = location.placeName(for: coordinate.rounded(toPlaces: 2))
         await forecast.load()
         // A failed lookup keeps the existing name rather than replacing it with coordinates.
         if let name = await resolvedName {

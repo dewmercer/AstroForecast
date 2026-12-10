@@ -18,6 +18,19 @@ struct ForecastDecodingTests {
         #expect(query.contains("wind_speed_250hPa"))
     }
 
+    @Test func coordinatesRoundedToTwoPlaces() throws {
+        let url = ForecastRequest.url(for: Coordinate(latitude: 51.507412, longitude: -0.127758)!)
+        let query = try #require(url.query)
+        #expect(query.contains("latitude=51.51&longitude=-0.13"))
+    }
+
+    @Test func tinyCoordinatesAvoidScientificNotation() throws {
+        let url = ForecastRequest.url(for: Coordinate(latitude: 0.00001, longitude: -0.00001)!)
+        let query = try #require(url.query)
+        #expect(query.contains("latitude=0.00&longitude=0.00&"))
+        #expect(!query.lowercased().contains("e-"))
+    }
+
     @Test func decodesLondonFixture() throws {
         let forecast = try OpenMeteoDecoder.forecast(from: fixture("forecast-london"))
         #expect(forecast.timeZone.identifier == "Europe/London")

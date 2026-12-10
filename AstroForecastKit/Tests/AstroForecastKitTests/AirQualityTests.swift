@@ -16,7 +16,20 @@ struct AirQualityTests {
         #expect(query.contains("forecast_days=5"))
         #expect(query.contains("timeformat=unixtime"))
         #expect(query.contains("timezone=auto"))
-        #expect(query.contains("latitude=51.5100"))
+        #expect(query.contains("latitude=51.51&"))
+    }
+
+    @Test func coordinatesRoundedToTwoPlaces() throws {
+        let url = AirQualityRequest.url(for: Coordinate(latitude: 51.507412, longitude: -0.127758)!)
+        let query = try #require(url.query)
+        #expect(query.contains("latitude=51.51&longitude=-0.13"))
+    }
+
+    @Test func tinyCoordinatesAvoidScientificNotation() throws {
+        let url = AirQualityRequest.url(for: Coordinate(latitude: 0.00001, longitude: -0.00001)!)
+        let query = try #require(url.query)
+        #expect(query.contains("latitude=0.00&longitude=0.00&"))
+        #expect(!query.lowercased().contains("e-"))
     }
 
     @Test func decodesAOD() throws {

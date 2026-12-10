@@ -16,6 +16,8 @@ private final class FakeLocation: LocationProviding {
     var holdsFixes = false
     var holdsNames = false
     private(set) var fixCount = 0
+    /// Every coordinate passed to `placeName(for:)`.
+    private(set) var geocodedCoordinates: [Coordinate] = []
     private var heldFixes: [CheckedContinuation<Void, Never>] = []
     private var heldNames: [CheckedContinuation<Void, Never>] = []
     var heldFixCount: Int { heldFixes.count }
@@ -30,6 +32,7 @@ private final class FakeLocation: LocationProviding {
     }
 
     func placeName(for coordinate: Coordinate) async -> String? {
+        geocodedCoordinates.append(coordinate)
         if holdsNames { await withCheckedContinuation { heldNames.append($0) } }
         return resolvedName
     }
@@ -70,6 +73,13 @@ struct AppModelTests {
             Issue.record("Expected loaded, got \(h.viewModel.state)")
             return
         }
+    }
+
+    /// Only the ~1 km rounded coordinate goes to Apple's reverse geocoder.
+    @Test func reverseGeocodingGetsTheRoundedCoordinate() async throws {
+        let (model, location, _) = try makeModel()
+        await model.refresh()
+        #expect(location.geocodedCoordinates == [Coordinate(latitude: 51.51, longitude: -0.13)!])
     }
 
     @Test func failedGeocodeKeepsExistingName() async throws {

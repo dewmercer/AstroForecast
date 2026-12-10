@@ -8,8 +8,10 @@ struct AppSettingsTests {
     private let suiteName = "AppSettingsTests-\(UUID().uuidString)"
     private var defaults: UserDefaults { UserDefaults(suiteName: suiteName)! }
 
-    private func makeSettings(locale: Locale = Locale(identifier: "en_GB")) -> AppSettings {
-        AppSettings(defaults: defaults, locale: locale)
+    private func makeSettings(
+        locale: Locale = Locale(identifier: "en_GB"), center: FakeNotificationCenter = FakeNotificationCenter()
+    ) -> AppSettings {
+        AppSettings(defaults: defaults, locale: locale, notificationCenter: center)
     }
 
     @Test func ruleDefaultsOff() {
@@ -84,16 +86,48 @@ struct AppSettingsTests {
     }
 
     @Test func enablingWithPermissionTurnsRuleOn() async {
-        let settings = makeSettings()
-        let granted = await settings.enableNotifications(center: FakeNotificationCenter(grants: true))
+        let settings = makeSettings(center: FakeNotificationCenter(grants: true))
+        let granted = await settings.enableNotifications()
         #expect(granted)
         #expect(settings.notificationRule.enabled)
     }
 
     @Test func deniedPermissionLeavesRuleOff() async {
-        let settings = makeSettings()
-        let granted = await settings.enableNotifications(center: FakeNotificationCenter(grants: false))
+        let settings = makeSettings(center: FakeNotificationCenter(grants: false))
+        let granted = await settings.enableNotifications()
         #expect(!granted)
         #expect(settings.notificationRule.enabled == false)
+    }
+
+    /// Any rule change withdraws the pending alert and forgets tonight's sent key, so the new rule
+    /// can alert tonight.
+    @Test(arguments: ["threshold", "off", "place", "score", "time"])
+    func ruleChangeWithdrawsTonightsAlert(change: String) {
+        let center = FakeNotificationCenter()
+        let settings = makeSettings(center: center)
+        settings.notificationRule = NotificationRule(enabled: true)
+        settings.recordSent("tonight")
+
+        switch change {
+        case "threshold": settings.notificationRule.threshold = .excellent
+        case "off": settings.notificationRule.enabled = false
+        case "place": settings.notificationRule.placeID = UUID()
+        case "score": settings.notificationRule.scoreKind = .planetary
+        default: settings.notificationRule.hour = 18
+        }
+
+        #expect(center.removedIdentifiers == ["tonight"])
+        #expect(settings.sentNightKeys.isEmpty)
+        #expect(makeSettings().sentNightKeys.isEmpty)
+    }
+
+    @Test func unchangedRuleKeepsSentKeys() {
+        let center = FakeNotificationCenter()
+        let settings = makeSettings(center: center)
+        settings.notificationRule = NotificationRule(enabled: true)
+        settings.recordSent("tonight")
+        settings.notificationRule = NotificationRule(enabled: true)
+        #expect(settings.sentNightKeys == ["tonight"])
+        #expect(center.removedIdentifiers.isEmpty)
     }
 }

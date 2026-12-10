@@ -1,6 +1,5 @@
 import AstroForecastKit
 import SwiftUI
-import UserNotifications
 
 /// Units, time display, the evening notification and About.
 struct SettingsView: View {
@@ -146,13 +145,13 @@ struct SettingsView: View {
             set: { isOn in
                 permissionDenied = false
                 guard isOn else {
+                    // AppSettings withdraws any pending alert.
                     settings.notificationRule.enabled = false
-                    UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
                     return
                 }
                 requestingPermission = true
                 Task {
-                    let granted = await settings.enableNotifications(center: UNUserNotificationCenter.current())
+                    let granted = await settings.enableNotifications()
                     requestingPermission = false
                     permissionDenied = !granted
                 }
@@ -169,8 +168,11 @@ struct SettingsView: View {
             },
             set: { date in
                 let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-                settings.notificationRule.hour = components.hour ?? 16
-                settings.notificationRule.minute = components.minute ?? 0
+                // One write, so the rule changes once.
+                var rule = settings.notificationRule
+                rule.hour = components.hour ?? rule.hour
+                rule.minute = components.minute ?? rule.minute
+                settings.notificationRule = rule
             }
         )
     }

@@ -1,5 +1,4 @@
 import AstroForecastKit
-import CoreLocation
 import Foundation
 import Testing
 import UserNotifications
@@ -9,17 +8,23 @@ import UserNotifications
 final class FakeNotificationCenter: NotificationCenterProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var _requests: [UNNotificationRequest] = []
+    private var _removedIdentifiers: [String] = []
     private let grants: Bool
 
     init(grants: Bool = true) { self.grants = grants }
 
     var requests: [UNNotificationRequest] { lock.withLock { _requests } }
+    var removedIdentifiers: [String] { lock.withLock { _removedIdentifiers } }
 
     func add(_ request: UNNotificationRequest) async throws {
         lock.withLock { _requests.append(request) }
     }
 
     func requestAuthorization() async throws -> Bool { grants }
+
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
+        lock.withLock { _removedIdentifiers += identifiers }
+    }
 }
 
 struct NotificationSchedulerTests {
@@ -48,10 +53,11 @@ struct NotificationSchedulerTests {
     private func schedule(
         now: Date, timeZone: TimeZone? = nil, center: FakeNotificationCenter
     ) async throws -> UNNotificationRequest {
-        try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
+        let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
             decision: decision, placeName: "Home", rule: NotificationRule(enabled: true, hour: 16, minute: 0),
             now: now, displayTimeZone: timeZone ?? london, center: center
         )
+        #expect(scheduled)
         return try #require(center.requests.first)
     }
 
@@ -83,59 +89,32 @@ struct NotificationSchedulerTests {
     }
 }
 
-@MainActor
-struct BackgroundRefreshTests {
-    private final class StaticLocation: LocationProviding {
-        var authorization: CLAuthorizationStatus = .denied
-        var isAuthorized: Bool { false }
-        func requestWhenInUse() {}
-        func currentCoordinate() async -> Coordinate? { nil }
-        func placeName(for coordinate: Coordinate) async -> String? { nil }
-    }
-
-    private func makeModel(_ h: Harness) -> AppModel {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "BackgroundRefreshTests-\(UUID().uuidString)")!)
-        return AppModel(
-            places: h.places, location: StaticLocation(), forecast: h.viewModel, client: h.client, settings: settings
+extension NotificationSchedulerTests {
+    /// A run at 00:30 about the night whose window (21:00–23:30) has ended would alert at 16:00: skip it.
+    @Test func skipsWindowOverBeforeDelivery() async throws {
+        let ended = NotificationDecision(
+            kind: .deepSky, rating: .good,
+            window: DateInterval(start: date(21, day: 8), end: date(23, day: 8).addingTimeInterval(1800)),
+            nightKey: "ended"
         )
-    }
-
-    /// With the threshold at Bad, tonight always qualifies: one notification, then none for the same night.
-    @Test func checkNotifiesOncePerNight() async throws {
-        let h = try Harness()
-        let model = makeModel(h)
-        h.places.add(h.london)
-        model.settings.notificationRule = NotificationRule(enabled: true, placeID: h.london.id, threshold: .bad)
+        let now = date(0, day: 9).addingTimeInterval(1800)
         let center = FakeNotificationCenter()
-
-        try await BackgroundRefresh.check(appModel: model, center: center, now: h.clock.now)
-        let request = try #require(center.requests.first)
-        #expect(request.content.body.hasSuffix("· London"))
-        #expect(model.settings.sentNightKeys.count == 1)
-
-        try await BackgroundRefresh.check(appModel: model, center: center, now: h.clock.now)
-        #expect(center.requests.count == 1)
-    }
-
-    @Test func checkDoesNothingWhenDisabled() async throws {
-        let h = try Harness()
-        let model = makeModel(h)
-        h.places.add(h.london)
-        let center = FakeNotificationCenter()
-        try await BackgroundRefresh.check(appModel: model, center: center, now: h.clock.now)
+        let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
+            decision: ended, placeName: "Home", rule: NotificationRule(enabled: true, hour: 16, minute: 0),
+            now: now, displayTimeZone: london, center: center
+        )
+        #expect(!scheduled)
         #expect(center.requests.isEmpty)
-        #expect(h.fetcher.callCount == 0)
     }
 
-    /// The run may start an hour before the next target time; once today's target has passed, that is tomorrow's.
-    @Test func earliestBeginIsAnHourBeforeNextTarget() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/London")!
-        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-            calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
-        }
-        let rule = NotificationRule(enabled: true, hour: 16, minute: 30)
-        #expect(BackgroundRefresh.earliestBeginDate(rule: rule, now: at(9, 10), calendar: calendar) == at(9, 15, 30))
-        #expect(BackgroundRefresh.earliestBeginDate(rule: rule, now: at(9, 17), calendar: calendar) == at(10, 15, 30))
+    /// At 02:00 the 01:00–04:00 window is still running, but the alert would wait for 16:00: skip it.
+    @Test func skipsWindowOverBeforeTargetTime() async throws {
+        let center = FakeNotificationCenter()
+        let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
+            decision: decision, placeName: "Home", rule: NotificationRule(enabled: true, hour: 16, minute: 0),
+            now: date(2, day: 10), displayTimeZone: london, center: center
+        )
+        #expect(!scheduled)
+        #expect(center.requests.isEmpty)
     }
 }

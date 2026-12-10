@@ -1,6 +1,7 @@
 import AstroForecastKit
 import Foundation
 import Observation
+import UserNotifications
 
 /// How times are shown: in each place's own time zone, or in UTC.
 enum TimeDisplay: String, CaseIterable {
@@ -30,8 +31,15 @@ final class AppSettings {
     var timeDisplay: TimeDisplay {
         didSet { defaults.set(timeDisplay.rawValue, forKey: Key.timeDisplay) }
     }
+    /// Any change (on/off, place, score, threshold, time) withdraws the pending alert and forgets the
+    /// nights already notified, so the new rule can alert tonight.
     var notificationRule: NotificationRule {
-        didSet { defaults.set(try? JSONEncoder().encode(notificationRule), forKey: Key.notificationRule) }
+        didSet {
+            guard notificationRule != oldValue else { return }
+            defaults.set(try? JSONEncoder().encode(notificationRule), forKey: Key.notificationRule)
+            notificationCenter.removePendingNotificationRequests(withIdentifiers: sentKeys)
+            sentKeys = []
+        }
     }
 
     /// Nights already notified, oldest first; only the latest `sentKeyLimit` are kept.
@@ -41,6 +49,7 @@ final class AppSettings {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let locale: Locale
+    @ObservationIgnored let notificationCenter: NotificationCenterProtocol
 
     private static let sentKeyLimit = 14
 
@@ -59,9 +68,13 @@ final class AppSettings {
         ("kmh", .kilometersPerHour), ("ms", .metersPerSecond), ("mph", .milesPerHour), ("kn", .knots),
     ]
 
-    init(defaults: UserDefaults = .standard, locale: Locale = .current) {
+    init(
+        defaults: UserDefaults = .standard, locale: Locale = .current,
+        notificationCenter: NotificationCenterProtocol = UNUserNotificationCenter.current()
+    ) {
         self.defaults = defaults
         self.locale = locale
+        self.notificationCenter = notificationCenter
         let temperatureKey = defaults.string(forKey: Key.temperatureUnit)
         temperatureUnit = Self.temperatureUnits.first { $0.key == temperatureKey }?.unit
         let speedKey = defaults.string(forKey: Key.speedUnit)
@@ -99,8 +112,8 @@ final class AppSettings {
     }
 
     /// Asks for notification permission and turns the rule on only if it is granted. Returns whether it was.
-    func enableNotifications(center: NotificationCenterProtocol) async -> Bool {
-        let granted = (try? await center.requestAuthorization()) ?? false
+    func enableNotifications() async -> Bool {
+        let granted = (try? await notificationCenter.requestAuthorization()) ?? false
         notificationRule.enabled = granted
         return granted
     }

@@ -6,6 +6,7 @@ import UserNotifications
 protocol NotificationCenterProtocol: Sendable {
     func add(_ request: UNNotificationRequest) async throws
     func requestAuthorization() async throws -> Bool
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String])
 }
 
 extension UNUserNotificationCenter: NotificationCenterProtocol {
@@ -21,22 +22,31 @@ struct NotificationScheduler {
     var locale: Locale = .current
 
     /// Delivers at today's `rule.hour:rule.minute` if that is still ahead of `now`, else immediately.
-    /// The body's times are in `displayTimeZone`. The night key is the request id, so a repeat replaces it.
+    /// Skips (returning false) when the window would be over by delivery, e.g. a run at 00:30 about
+    /// a night whose window has ended before the 16:00 alert. The body's times are in `displayTimeZone`.
+    /// The night key is the request id, so a repeat replaces it.
+    @discardableResult
     func scheduleIfNeeded(
         decision: NotificationDecision, placeName: String, rule: NotificationRule, now: Date,
         displayTimeZone: TimeZone, center: NotificationCenterProtocol
-    ) async throws {
+    ) async throws -> Bool {
+        // Today's target time, or nil (deliver now) once it has passed.
+        let target = calendar.date(bySettingHour: rule.hour, minute: rule.minute, second: 0, of: now)
+            .flatMap { $0 > now ? $0 : nil }
+        guard decision.window.end > (target ?? now) else { return false }
+
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Observing forecast", locale: locale, comment: "Title of the evening notification")
         content.body = body(decision: decision, placeName: placeName, timeZone: displayTimeZone)
         content.sound = .default
 
-        var trigger: UNCalendarNotificationTrigger?
-        if let target = calendar.date(bySettingHour: rule.hour, minute: rule.minute, second: 0, of: now), target > now {
-            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: target)
-            trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let trigger = target.map {
+            UNCalendarNotificationTrigger(
+                dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: $0), repeats: false
+            )
         }
         try await center.add(UNNotificationRequest(identifier: decision.nightKey, content: content, trigger: trigger))
+        return true
     }
 
     /// e.g. "Planetary: Good 01:00–04:00 · Home".

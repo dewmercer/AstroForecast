@@ -20,6 +20,7 @@ final class AppModel {
         self.places = places
         self.location = location
         self.forecast = forecast
+        forgetMissingAlertPlace()
     }
 
     /// The app's real dependencies: files in Application Support and Caches, CoreLocation, Open-Meteo,
@@ -39,6 +40,17 @@ final class AppModel {
             forecast: ForecastViewModel(client: client, places: places), client: client,
             settings: AppSettings()
         )
+    }
+
+    /// Deletes a saved place. An evening alert set for it falls back to the current location.
+    func deletePlace(id: UUID) {
+        places.delete(id: id)
+        forgetMissingAlertPlace()
+    }
+
+    private func forgetMissingAlertPlace() {
+        guard let id = settings.notificationRule.placeID, !places.saved.contains(where: { $0.id == id }) else { return }
+        settings.notificationRule.placeID = nil
     }
 
     /// True while `refresh()` runs.

@@ -11,20 +11,26 @@ enum BackgroundRefresh {
     /// How long before the target time the check may start, so the alert can be ready for it.
     static let lead: TimeInterval = 3600
 
-    private static let logger = Logger(subsystem: "org.davemercer.astroforecast", category: "BackgroundRefresh")
+    fileprivate static let logger = Logger(subsystem: "org.davemercer.astroforecast", category: "BackgroundRefresh")
 
     /// Registers the launch handler. Call once, before the app finishes launching.
     @MainActor static func register(appModel: AppModel) {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
+        let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
             // Delivered on the main queue, as requested above.
             MainActor.assumeIsolated {
                 handle(TaskCompletion(task), appModel: appModel)
             }
         }
+        if !registered {
+            // Fails when the id is missing from BGTaskSchedulerPermittedIdentifiers or is registered twice.
+            logger.fault("Could not register the evening check \(taskIdentifier, privacy: .public)")
+            assertionFailure("BGTaskScheduler.register failed for \(taskIdentifier)")
+        }
     }
 
     /// Asks iOS for the next check, or cancels it when notifications are off.
-    /// A new request replaces the pending one.
+    /// A new request replaces the pending one. Both the app (on going to the background) and the
+    /// check itself call this, and both get the same answer: see `earliestBeginDate`.
     static func scheduleNext(rule: NotificationRule, now: Date) {
         guard rule.enabled else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
@@ -39,10 +45,13 @@ enum BackgroundRefresh {
         }
     }
 
-    /// `lead` before the first target time (`rule.hour:rule.minute`, device zone) after `now`.
+    /// The start of the next lead hour that has not begun yet: `lead` before the first target time
+    /// (`rule.hour:rule.minute`, device zone) that is more than `lead` after `now`. So it is never in
+    /// the past, and a check that runs inside today's lead hour asks for tomorrow's.
     static func earliestBeginDate(rule: NotificationRule, now: Date, calendar: Calendar = .current) -> Date {
         let components = DateComponents(hour: rule.hour, minute: rule.minute, second: 0)
-        let target = calendar.nextDate(after: now, matching: components, matchingPolicy: .nextTime) ?? now
+        let after = now.addingTimeInterval(lead)
+        let target = calendar.nextDate(after: after, matching: components, matchingPolicy: .nextTime) ?? after
         return target.addingTimeInterval(-lead)
     }
 
@@ -65,18 +74,17 @@ enum BackgroundRefresh {
               )
         else { return }
         try Task.checkCancellation()
-        try await NotificationScheduler().scheduleIfNeeded(
+        let scheduled = try await NotificationScheduler().scheduleIfNeeded(
             decision: decision, placeName: place.name, rule: rule, now: now,
             displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
         )
-        settings.recordSent(decision.nightKey)
+        if scheduled { settings.recordSent(decision.nightKey) }
     }
 
     @MainActor private static func handle(_ completion: TaskCompletion, appModel: AppModel) {
-        // Reschedule first, so every path leaves a next check. Aiming past the current lead hour
-        // keeps a run just before the target time from asking for another run that same evening.
+        // Reschedule first, so every path leaves a next check.
         let now = Date()
-        scheduleNext(rule: appModel.settings.notificationRule, now: now.addingTimeInterval(lead))
+        scheduleNext(rule: appModel.settings.notificationRule, now: now)
 
         let work = Task { @MainActor in
             do {
@@ -107,6 +115,11 @@ private final class TaskCompletion: @unchecked Sendable {
             defer { completed = true }
             return !completed
         }
-        if first { task.setTaskCompleted(success: success) }
+        guard first else {
+            BackgroundRefresh.logger.info("Evening check already completed; ignoring success=\(success)")
+            return
+        }
+        BackgroundRefresh.logger.info("Evening check completed, success=\(success)")
+        task.setTaskCompleted(success: success)
     }
 }

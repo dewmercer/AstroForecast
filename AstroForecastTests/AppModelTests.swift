@@ -54,7 +54,10 @@ struct AppModelTests {
         let location = FakeLocation()
         return (AppModel(
             places: h.places, location: location, forecast: h.viewModel, client: h.client,
-            settings: AppSettings(defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!)
+            settings: AppSettings(
+                defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
+                notificationCenter: FakeNotificationCenter()
+            )
         ), location, h)
     }
 
@@ -107,5 +110,29 @@ struct AppModelTests {
         location.releaseFixes()
         await first.value
         #expect(location.fixCount == 2)
+    }
+
+    @Test func deletingTheAlertPlaceFallsBackToCurrentLocation() throws {
+        let (model, _, h) = try makeModel()
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        model.settings.notificationRule.placeID = h.london.id
+        model.deletePlace(id: h.paris.id)
+        #expect(model.settings.notificationRule.placeID == h.london.id)
+        model.deletePlace(id: h.london.id)
+        #expect(model.settings.notificationRule.placeID == nil)
+    }
+
+    @Test func missingAlertPlaceIsForgottenOnLoad() throws {
+        let h = try Harness()
+        let settings = AppSettings(
+            defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
+            notificationCenter: FakeNotificationCenter()
+        )
+        settings.notificationRule.placeID = UUID()
+        let model = AppModel(
+            places: h.places, location: FakeLocation(), forecast: h.viewModel, client: h.client, settings: settings
+        )
+        #expect(model.settings.notificationRule.placeID == nil)
     }
 }

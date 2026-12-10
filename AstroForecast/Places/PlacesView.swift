@@ -90,7 +90,7 @@ struct PlacesView: View {
 
     private func delete(_ place: Place) {
         let wasSelected = model.forecast.selectedPlace?.id == place.id
-        places.delete(id: place.id)
+        model.deletePlace(id: place.id)
         // The view model falls back to the default place; reload so the forecast follows.
         if wasSelected { Task { await model.forecast.load() } }
     }

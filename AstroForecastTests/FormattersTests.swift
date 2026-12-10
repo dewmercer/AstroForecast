@@ -1,0 +1,30 @@
+import Foundation
+import Testing
+@testable import AstroForecast
+
+struct FormattersTests {
+    private let gb = Locale(identifier: "en_GB")
+
+    @Test func zoneLabelHiddenForDeviceZone() {
+        let device = TimeZone(identifier: "Europe/London")!
+        #expect(Formatters.zoneLabelIfDifferent(device, device: device) == nil)
+    }
+
+    @Test func zoneLabelShownForOtherZone() {
+        let label = Formatters.zoneLabelIfDifferent(
+            TimeZone(identifier: "Asia/Tokyo")!, device: TimeZone(identifier: "Europe/London")!
+        )
+        #expect(label?.isEmpty == false)
+    }
+
+    @Test func timeUsesPlaceZone() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let date = try #require(utc.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 21)))
+        #expect(Formatters.time(date, in: TimeZone(identifier: "Asia/Tokyo")!, locale: gb) == "06:00")
+    }
+
+    @Test func speedConversion() {
+        #expect(Formatters.speed(10, unit: .kilometersPerHour, locale: gb) == "36 km/h")
+    }
+}

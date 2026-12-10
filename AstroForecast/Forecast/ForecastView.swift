@@ -1,0 +1,285 @@
+import AstroForecastKit
+import SwiftUI
+
+/// The main screen: "Is tonight worth setting up?" plus the following nights.
+struct ForecastView: View {
+    let model: AppModel
+    /// Hook for the places task, which replaces the placeholder sheet with a real "add a place" flow.
+    @State private var showingAddPlace = false
+    @Environment(\.openURL) private var openURL
+
+    private var forecast: ForecastViewModel { model.forecast }
+    private var location: LocationProvider { model.location }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) { placeMenu }
+                    ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
+                }
+        }
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $showingAddPlace) { AddPlacePlaceholder() }
+        .task {
+            if location.authorization == .notDetermined { location.requestWhenInUse() }
+        }
+        .onChange(of: location.isAuthorized) { _, isAuthorized in
+            if isAuthorized { Task { await model.refresh() } }
+        }
+        .onChange(of: forecast.selectedPlaceID) {
+            Task { await forecast.load() }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch forecast.state {
+        case .loading:
+            ProgressView { Text("Loading forecast…", comment: "Shown while the forecast loads") }
+        case .noPlace:
+            noPlaceView
+        case .failed(let error):
+            ContentUnavailableView {
+                Label {
+                    Text("Couldn’t load the forecast", comment: "Title when the forecast failed to load")
+                } icon: {
+                    Image(systemName: "icloud.slash")
+                }
+            } description: {
+                Text(Self.message(for: error))
+            } actions: {
+                Button {
+                    Task { await forecast.load() }
+                } label: {
+                    Text("Retry", comment: "Button: try loading the forecast again")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        case let .loaded(nights, fetchedAt, isStale):
+            nightList(nights, fetchedAt: fetchedAt, isStale: isStale)
+        }
+    }
+
+    private func nightList(_ nights: [NightForecast], fetchedAt: Date, isStale: Bool) -> some View {
+        List {
+            if isStale {
+                Section {
+                    Label {
+                        Text(
+                            "Offline — showing forecast from \(fetchedAt.formatted(.relative(presentation: .named)))",
+                            comment: "Banner when offline; the argument is a relative time like '2 hours ago'"
+                        )
+                    } icon: {
+                        Image(systemName: "wifi.slash")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                }
+            }
+            if let tonight = nights.first {
+                Section {
+                    NavigationLink {
+                        NightDetailView(night: tonight, isTonight: true)
+                    } label: {
+                        TonightCard(night: tonight)
+                    }
+                    .disabled(tonight.hours.isEmpty)
+                } footer: {
+                    if let zone = Formatters.zoneLabelIfDifferent(tonight.window.timeZone) {
+                        Text("Times are the place’s local time (\(zone)).", comment: "Shown when the place's time zone differs from the device's")
+                    }
+                }
+            }
+            if nights.count > 1 {
+                Section {
+                    ForEach(nights.dropFirst()) { night in
+                        NavigationLink {
+                            NightDetailView(night: night, isTonight: false)
+                        } label: {
+                            NightRow(night: night)
+                        }
+                        .disabled(night.hours.isEmpty)
+                    }
+                } header: {
+                    Text("Next nights", comment: "Header above the list of the following nights")
+                }
+            }
+        }
+        .refreshable { await forecast.load(forceRefresh: true) }
+    }
+
+    private var noPlaceView: some View {
+        ContentUnavailableView {
+            Label {
+                Text("Add a place or allow location", comment: "Title when there is no place to forecast")
+            } icon: {
+                Image(systemName: "location.slash")
+            }
+        } description: {
+            if location.authorization == .denied || location.authorization == .restricted {
+                Text("Location access is off. You can turn it on in Settings.", comment: "Shown when location permission was denied")
+            }
+        } actions: {
+            Button(action: requestLocation) {
+                Text("Allow location", comment: "Button: ask for location permission")
+            }
+            .buttonStyle(.borderedProminent)
+            Button {
+                showingAddPlace = true
+            } label: {
+                Text("Add a place", comment: "Button: add a saved place")
+            }
+        }
+    }
+
+    private var placeMenu: some View {
+        Menu {
+            Picker(selection: placeSelection) {
+                ForEach(allPlaces) { place in
+                    Label(place.name, systemImage: place.isCurrentLocation ? "location.fill" : "mappin")
+                        .tag(Optional(place.id))
+                }
+            } label: {
+                Text("Place", comment: "Accessibility label for the place picker")
+            }
+            Divider()
+            Button {
+                showingAddPlace = true
+            } label: {
+                Label {
+                    Text("Add a place", comment: "Button: add a saved place")
+                } icon: {
+                    Image(systemName: "plus")
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                if let place = forecast.selectedPlace {
+                    Text(verbatim: place.name)
+                } else {
+                    Text("No place", comment: "Place menu title when there is no place")
+                }
+                Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+            }
+            .font(.headline)
+            .foregroundStyle(.primary)
+        }
+    }
+
+    /// The 📍 button: jump to the current location.
+    private var currentLocationButton: some View {
+        Button {
+            if location.isAuthorized {
+                forecast.selectedPlaceID = model.places.current?.id
+                Task { await model.refresh() }
+            } else {
+                requestLocation()
+            }
+        } label: {
+            Label {
+                Text("Current location", comment: "Button: forecast for the current location")
+            } icon: {
+                Image(systemName: forecast.selectedPlace?.isCurrentLocation == true ? "location.fill" : "location")
+            }
+        }
+    }
+
+    private var allPlaces: [Place] {
+        [model.places.current].compactMap { $0 } + model.places.saved
+    }
+
+    private var placeSelection: Binding<UUID?> {
+        Binding(
+            get: { forecast.selectedPlace?.id },
+            set: { forecast.selectedPlaceID = $0 }
+        )
+    }
+
+    private func requestLocation() {
+        switch location.authorization {
+        case .notDetermined:
+            location.requestWhenInUse()
+        default:
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        }
+    }
+
+    private static func message(for error: OpenMeteoError) -> LocalizedStringResource {
+        switch error {
+        case .offlineNoCache:
+            LocalizedStringResource("You’re offline and there’s no saved forecast for this place yet.", comment: "Forecast error")
+        case .http(let status):
+            LocalizedStringResource("The forecast service returned an error (\(status)). Try again later.", comment: "Forecast error with HTTP status")
+        case .decoding:
+            LocalizedStringResource("The forecast data couldn’t be read. Try again later.", comment: "Forecast error")
+        }
+    }
+}
+
+/// Tonight's card: both scores with reasons and best windows, and the dark interval.
+private struct TonightCard: View {
+    let night: NightForecast
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: Formatters.nightTitle(night.window, isTonight: true))
+                    .font(.title3.weight(.bold))
+                Spacer()
+                if night.isLowConfidence { LowConfidenceCaption() }
+            }
+            Text(verbatim: DarknessText.text(night.window))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            if night.hours.isEmpty {
+                NoHoursCaption()
+            } else {
+                ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence,
+                          style: .full, timeZone: night.window.timeZone)
+                ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence,
+                          style: .full, timeZone: night.window.timeZone)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+/// How dark the night gets, e.g. "Dark 18:02–05:41".
+enum DarknessText {
+    static func text(_ window: NightWindow) -> String {
+        guard let interval = window.darkInterval, window.darkness != .none else {
+            return String(localized: "No darkness tonight", comment: "The sky never gets darker than civil twilight")
+        }
+        let times = Formatters.interval(interval, in: window.timeZone)
+        switch window.darkness {
+        case .astronomical:
+            return String(localized: "Dark \(times)", comment: "Astronomical darkness interval")
+        case .nautical, .none:
+            return String(localized: "No full darkness · nautical twilight \(times)", comment: "Only nautical darkness; interval")
+        }
+    }
+}
+
+/// Placeholder until the places task builds search and coordinate entry.
+private struct AddPlacePlaceholder: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView {
+                Label {
+                    Text("Adding places is coming soon", comment: "Placeholder for the add-place screen")
+                } icon: {
+                    Image(systemName: "mappin.and.ellipse")
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Text("Close", comment: "Button: close a sheet") }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}

@@ -1,0 +1,156 @@
+import AstroForecastKit
+import SwiftUI
+
+/// One of the later nights in the main list: both scores with their reasons.
+struct NightRow: View {
+    let night: NightForecast
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: Formatters.nightTitle(night.window, isTonight: false))
+                    .font(.headline)
+                Spacer()
+                if night.isLowConfidence {
+                    LowConfidenceCaption()
+                }
+            }
+            if night.hours.isEmpty {
+                NoHoursCaption()
+            } else {
+                ScoreLine(kind: .planetary, score: night.planetary, confidence: night.seeingConfidence)
+                ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+enum ScoreKind {
+    case planetary, deepSky
+
+    var name: LocalizedStringResource {
+        switch self {
+        case .planetary: LocalizedStringResource("Planetary", comment: "Score for planets, Moon and double stars")
+        case .deepSky: LocalizedStringResource("Deep sky", comment: "Score for galaxies, nebulae and clusters")
+        }
+    }
+}
+
+/// One score, faded when confidence is low.
+/// Compact: "Planetary ●●●●○ Turbulent air". Full adds the rating label and, below, the reason and best window.
+struct ScoreLine: View {
+    enum Style { case compact, full }
+
+    let kind: ScoreKind
+    let score: NightScore
+    let confidence: Confidence
+    var style = Style.compact
+    var timeZone: TimeZone = .current
+
+    @ScaledMetric(relativeTo: .body) private var nameWidth = 84.0
+    private let spacing = 10.0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: spacing) {
+                Text(kind.name)
+                    .frame(width: nameWidth, alignment: .leading)
+                RatingDots(rating: score.rating)
+                switch style {
+                case .compact:
+                    reason
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                case .full:
+                    Text(score.rating.label)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                }
+            }
+            if style == .full {
+                VStack(alignment: .leading, spacing: 2) {
+                    reason
+                    if let window = score.window {
+                        Text(
+                            "Best window \(Formatters.interval(window, in: timeZone))",
+                            comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+                        )
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.leading, nameWidth + spacing)
+            }
+        }
+        .opacity(confidence == .low ? 0.5 : 1)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(score.rating.label))
+    }
+
+    private var reason: Text {
+        Text(LimitingFactorText.text(score.limitingFactor))
+    }
+}
+
+/// Five dots, the first `rating` of them filled.
+struct RatingDots: View {
+    let rating: Rating
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(1...5, id: \.self) { index in
+                Circle()
+                    .fill(index <= rating.rawValue ? rating.color : Color.clear)
+                    .strokeBorder(index <= rating.rawValue ? rating.color : Color.secondary, lineWidth: 1.5)
+                    .frame(width: 10, height: 10)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("\(rating.rawValue) of 5", comment: "Rating dots, e.g. 4 of 5"))
+    }
+}
+
+struct LowConfidenceCaption: View {
+    var body: some View {
+        Text("Low confidence", comment: "Caption on nights 4–7, whose forecasts are less reliable")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+}
+
+struct NoHoursCaption: View {
+    var body: some View {
+        Text("No dark hours left to forecast", comment: "A night with no forecast hours")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+}
+
+extension NightForecast {
+    var isLowConfidence: Bool { confidence == .low || seeingConfidence == .low }
+}
+
+extension Rating {
+    var label: LocalizedStringResource {
+        switch self {
+        case .bad: LocalizedStringResource("Bad", comment: "Rating 1 of 5")
+        case .poor: LocalizedStringResource("Poor", comment: "Rating 2 of 5")
+        case .fair: LocalizedStringResource("Fair", comment: "Rating 3 of 5")
+        case .good: LocalizedStringResource("Good", comment: "Rating 4 of 5")
+        case .excellent: LocalizedStringResource("Excellent", comment: "Rating 5 of 5")
+        }
+    }
+
+    /// Bright, distinct hues that stay legible on a black background.
+    var color: Color {
+        switch self {
+        case .bad: Color(red: 1.0, green: 0.35, blue: 0.35)
+        case .poor: Color(red: 1.0, green: 0.62, blue: 0.25)
+        case .fair: Color(red: 1.0, green: 0.85, blue: 0.3)
+        case .good: Color(red: 0.45, green: 0.88, blue: 0.45)
+        case .excellent: Color(red: 0.35, green: 0.85, blue: 1.0)
+        }
+    }
+}

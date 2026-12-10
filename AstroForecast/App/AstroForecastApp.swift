@@ -7,8 +7,7 @@ struct AstroForecastApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // Placeholder until the forecast screens land.
-            Text(verbatim: "AstroForecast")
+            ForecastView(model: model)
         }
         // `initial: true` covers launch, since the scene starts out active.
         .onChange(of: scenePhase, initial: true) { _, phase in

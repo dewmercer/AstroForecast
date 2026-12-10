@@ -37,11 +37,11 @@ final class LocationProvider: NSObject {
         }
     }
 
-    /// The locality name for a coordinate, falling back to the formatted coordinate.
-    func placeName(for coordinate: Coordinate) async -> String {
+    /// The locality name for a coordinate, or nil when reverse geocoding fails.
+    func placeName(for coordinate: Coordinate) async -> String? {
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         let placemark = try? await geocoder.reverseGeocodeLocation(location).first
-        return placemark?.locality ?? placemark?.name ?? Self.formatted(coordinate)
+        return placemark?.locality ?? placemark?.name
     }
 
     static func formatted(_ coordinate: Coordinate) -> String {

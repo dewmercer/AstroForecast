@@ -23,12 +23,40 @@ final class AppModel {
         forecast = ForecastViewModel(client: client, places: places)
     }
 
-    /// Run on launch and whenever the scene becomes active.
+    /// True while `refresh()` runs.
+    @ObservationIgnored private var isRefreshing = false
+    /// Set when `refresh()` is called during a run, so one more pass follows instead of overlapping.
+    @ObservationIgnored private var refreshRequested = false
+
+    /// Run on launch, whenever the scene becomes active, and when location access is granted.
+    /// Calls made while a refresh is running are folded into a single follow-up pass.
     func refresh() async {
-        if location.isAuthorized, let coordinate = await location.currentCoordinate() {
-            let name = await location.placeName(for: coordinate)
+        guard !isRefreshing else {
+            refreshRequested = true
+            return
+        }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        repeat {
+            refreshRequested = false
+            await refreshOnce()
+        } while refreshRequested
+    }
+
+    private func refreshOnce() async {
+        guard location.isAuthorized, let coordinate = await location.currentCoordinate() else {
+            await forecast.load()
+            return
+        }
+        // Store the new coordinate under the existing name, so the forecast loads without
+        // waiting for reverse geocoding; the name follows when it resolves.
+        let interimName = places.current?.name ?? LocationProvider.formatted(coordinate)
+        places.updateCurrentLocation(coordinate, name: interimName)
+        async let resolvedName = location.placeName(for: coordinate)
+        await forecast.load()
+        // A failed lookup keeps the existing name rather than replacing it with coordinates.
+        if let name = await resolvedName {
             places.updateCurrentLocation(coordinate, name: name)
         }
-        await forecast.load()
     }
 }

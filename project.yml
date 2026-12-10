@@ -41,6 +41,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Emit .stringsdata so Xcode (or `xcstringstool sync`) can update Localizable.xcstrings.
+        SWIFT_EMIT_LOC_STRINGS: YES
 
   AstroForecastTests:
     type: bundle.unit-test

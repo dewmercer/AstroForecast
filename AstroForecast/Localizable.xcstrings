@@ -35,6 +35,193 @@
           }
         }
       }
+    },
+    "%@–%@" : {
+      "comment" : "A time range: start–end",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        }
+      }
+    },
+    "%lld of 5" : {
+      "comment" : "Rating dots, e.g. 4 of 5"
+    },
+    "Add a place" : {
+      "comment" : "Button: add a saved place"
+    },
+    "Add a place or allow location" : {
+      "comment" : "Title when there is no place to forecast"
+    },
+    "Adding places is coming soon" : {
+      "comment" : "Placeholder for the add-place screen"
+    },
+    "Allow location" : {
+      "comment" : "Button: ask for location permission"
+    },
+    "Bad" : {
+      "comment" : "Rating 1 of 5"
+    },
+    "Best window %@" : {
+      "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+    },
+    "Clear and steady" : {
+      "comment" : "No limiting factor: conditions are excellent"
+    },
+    "Close" : {
+      "comment" : "Button: close a sheet"
+    },
+    "Cloud" : {
+      "comment" : "Row: total cloud cover"
+    },
+    "Cloud %lld%%" : {
+      "comment" : "Limiting factor: total cloud cover percent"
+    },
+    "Couldn’t load the forecast" : {
+      "comment" : "Title when the forecast failed to load"
+    },
+    "Current location" : {
+      "comment" : "Button: forecast for the current location"
+    },
+    "Dark %@" : {
+      "comment" : "Astronomical darkness interval"
+    },
+    "Deep sky" : {
+      "comment" : "Score for galaxies, nebulae and clusters"
+    },
+    "Dew point (%@)" : {
+      "comment" : "Row: dew point; argument is the unit"
+    },
+    "Dew risk" : {
+      "comment" : "Row: hours when dew may form on optics"
+    },
+    "Excellent" : {
+      "comment" : "Rating 5 of 5"
+    },
+    "Fair" : {
+      "comment" : "Rating 3 of 5"
+    },
+    "Good" : {
+      "comment" : "Rating 4 of 5"
+    },
+    "Haze" : {
+      "comment" : "Limiting factor: poor transparency"
+    },
+    "High cloud" : {
+      "comment" : "Row: high cloud cover"
+    },
+    "Highlighted scores are each score’s best window. Shaded columns are twilight." : {
+      "comment" : "Night detail legend"
+    },
+    "Jet (%@)" : {
+      "comment" : "Row: jet stream speed; argument is the unit"
+    },
+    "Jet stream %@" : {
+      "comment" : "Limiting factor: jet stream speed, e.g. 'Jet stream 198 km/h'"
+    },
+    "Loading forecast…" : {
+      "comment" : "Shown while the forecast loads"
+    },
+    "Location access is off. You can turn it on in Settings." : {
+      "comment" : "Shown when location permission was denied"
+    },
+    "Low cloud" : {
+      "comment" : "Row: low cloud cover"
+    },
+    "Low confidence" : {
+      "comment" : "Caption on nights 4–7, whose forecasts are less reliable"
+    },
+    "Mid cloud" : {
+      "comment" : "Row: mid-level cloud cover"
+    },
+    "Moon %lld%%" : {
+      "comment" : "Limiting factor: moon up, percent illuminated"
+    },
+    "Moon alt." : {
+      "comment" : "Row: Moon altitude above the horizon"
+    },
+    "Moon lit" : {
+      "comment" : "Row: Moon illuminated fraction, when up"
+    },
+    "Next nights" : {
+      "comment" : "Header above the list of the following nights"
+    },
+    "No dark hours left to forecast" : {
+      "comment" : "A night with no forecast hours"
+    },
+    "No darkness tonight" : {
+      "comment" : "The sky never gets darker than civil twilight"
+    },
+    "No full darkness · nautical twilight %@" : {
+      "comment" : "Only nautical darkness; interval"
+    },
+    "No place" : {
+      "comment" : "Place menu title when there is no place"
+    },
+    "Offline — showing forecast from %@" : {
+      "comment" : "Banner when offline; the argument is a relative time like '2 hours ago'"
+    },
+    "Place" : {
+      "comment" : "Accessibility label for the place picker"
+    },
+    "Planetary" : {
+      "comment" : "Score for planets, Moon and double stars"
+    },
+    "Poor" : {
+      "comment" : "Rating 2 of 5"
+    },
+    "Retry" : {
+      "comment" : "Button: try loading the forecast again"
+    },
+    "Seeing" : {
+      "comment" : "Row: seeing rating 1–5"
+    },
+    "Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds." : {
+      "comment" : "Night detail legend"
+    },
+    "Temp (%@)" : {
+      "comment" : "Row: temperature; argument is the unit"
+    },
+    "The forecast data couldn’t be read. Try again later." : {
+      "comment" : "Forecast error"
+    },
+    "The forecast service returned an error (%lld). Try again later." : {
+      "comment" : "Forecast error with HTTP status"
+    },
+    "Times are the place’s local time (%@)." : {
+      "comment" : "Shown when the place's time zone differs from the device's"
+    },
+    "Tonight · %@" : {
+      "comment" : "Title of tonight's card"
+    },
+    "Transparency" : {
+      "comment" : "Row: transparency rating 1–5"
+    },
+    "Turbulent air" : {
+      "comment" : "Limiting factor: poor seeing"
+    },
+    "Twilight" : {
+      "comment" : "Limiting factor: the sky never gets fully dark"
+    },
+    "Wind (%@)" : {
+      "comment" : "Row: surface wind speed; argument is the unit"
+    },
+    "You’re offline and there’s no saved forecast for this place yet." : {
+      "comment" : "Forecast error"
+    },
+    "≈%@–%@″" : {
+      "comment" : "Seeing range in arcseconds",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "≈%1$@–%2$@″"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

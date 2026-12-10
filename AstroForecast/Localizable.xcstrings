@@ -1256,6 +1256,76 @@
         }
       }
     },
+    "Dew likely on optics: air near its dew point with light wind. Use a dew heater or shield." : {
+      "comment" : "Night detail legend for the dew row, shown when any hour has a dew risk",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tau auf der Optik wahrscheinlich: Luft nahe dem Taupunkt bei schwachem Wind. Taukappe oder Heizung verwenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probable rocío en la óptica: aire cerca de su punto de rocío con viento flojo. Usa una resistencia calefactora o un parasol antirrocío."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rosée probable sur l’optique : air proche de son point de rosée et vent faible. Utilisez une résistance chauffante ou un pare-buée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dauw op de optiek waarschijnlijk: lucht dicht bij het dauwpunt en weinig wind. Gebruik een dauwverwarming of dauwkap."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orvalho provável na óptica: ar perto do ponto de orvalho com vento fraco. Use um aquecedor ou para-orvalho."
+          }
+        }
+      }
+    },
+    "Dew on optics" : {
+      "comment" : "Row: hours when dew may form on optics",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tau auf der Optik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rocío en la óptica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rosée sur l’optique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dauw op de optiek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orvalho na óptica"
+          }
+        }
+      }
+    },
     "Dew point (%@)" : {
       "comment" : "Row: dew point; argument is the unit",
       "localizations" : {

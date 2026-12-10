@@ -90,7 +90,7 @@ struct NightDetailView: View {
     }
 
     private func columns(width: CGFloat) -> some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(night.hours) { hour in
                 column(hour, width: width)
             }
@@ -142,10 +142,7 @@ struct NightDetailView: View {
         case .moonIllumination:
             numberCell(hour.moonAltitude > 0 ? Formatters.percent(hour.moonIllumination) : nil)
         case .dew:
-            if hour.dewRisk {
-                Text(verbatim: "⚠")
-                    .accessibilityLabel(Text("Dew risk", comment: "Row: hours when dew may form on optics"))
-            }
+            DewCell(dewRisk: hour.dewRisk)
         }
     }
 
@@ -217,6 +214,16 @@ struct NightDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Highlighted scores are each score’s best window. Shaded columns are twilight.", comment: "Night detail legend")
             Text("Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds.", comment: "Night detail legend")
+            if night.hours.contains(where: \.dewRisk) {
+                Label {
+                    Text(
+                        "Dew likely on optics: air near its dew point with light wind. Use a dew heater or shield.",
+                        comment: "Night detail legend for the dew row, shown when any hour has a dew risk"
+                    )
+                } icon: {
+                    DewSymbol()
+                }
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -254,7 +261,7 @@ struct NightDetailView: View {
             Row(kind: .dewPoint, title: String(localized: "Dew point (\(temperature))", comment: "Row: dew point; argument is the unit")),
             Row(kind: .moonAltitude, title: String(localized: "Moon alt.", comment: "Row: Moon altitude above the horizon")),
             Row(kind: .moonIllumination, title: String(localized: "Moon lit", comment: "Row: Moon illuminated fraction, when up")),
-            Row(kind: .dew, title: String(localized: "Dew risk", comment: "Row: hours when dew may form on optics")),
+            Row(kind: .dew, title: String(localized: "Dew on optics", comment: "Row: hours when dew may form on optics")),
         ]
     }
 }
@@ -262,4 +269,27 @@ struct NightDetailView: View {
 private extension DateInterval {
     /// Whether the hour starting at `time` lies inside the interval.
     func containsHour(_ time: Date) -> Bool { time >= start && time < end }
+}
+
+/// The dew row's cell: the dew symbol in hours when dew may form on optics. It is a view either way,
+/// so the row keeps its height in every column.
+struct DewCell: View {
+    let dewRisk: Bool
+
+    var body: some View {
+        if dewRisk {
+            DewSymbol()
+                .accessibilityLabel(Text("Dew risk", comment: "Row: hours when dew may form on optics"))
+        } else {
+            Color.clear
+        }
+    }
+}
+
+/// A muted blue drop, marking dew on optics in the grid and its legend.
+struct DewSymbol: View {
+    var body: some View {
+        Image(systemName: "drop.fill")
+            .foregroundStyle(Color(red: 0.45, green: 0.62, blue: 0.85))
+    }
 }

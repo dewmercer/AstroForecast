@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- AstroForecast app icon, DARK variant (transparent background, iOS supplies the dark backdrop): "seeing". Left half: the star as turbulent air shows it
+       (smeared, twinkling, cyan-violet). Right half: the same star in steady air (crisp). -->
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#1c2470"/>
+      <stop offset="0.55" stop-color="#111847"/>
+      <stop offset="1" stop-color="#070b24"/>
+    </radialGradient>
+    <clipPath id="left"><rect x="0" y="0" width="512" height="1024"/></clipPath>
+    <clipPath id="right"><rect x="512" y="0" width="512" height="1024"/></clipPath>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9fdcff" stop-opacity="0.85"/>
+      <stop offset="0.35" stop-color="#5fb8ff" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#6a4cff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#5a3cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crispGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9fe6ff" stop-opacity="0.35"/>
+      <stop offset="0.4" stop-color="#5fa8ff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#5fa8ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="smear" x="-60%" y="-60%" width="220%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.018" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="64" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="24"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="crisp" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- one 4-point star, points up/down/left/right, spanning 196..828 -->
+    <path id="star" d="M512 196 C 542 414, 610 482, 828 512 C 610 542, 542 610, 512 828 C 482 610, 414 542, 196 512 C 414 482, 482 414, 512 196 Z"/>
+  </defs>
+
+
+  <!-- LEFT: turbulent air. The same star, swollen, smeared and doubled. -->
+  <g clip-path="url(#left)">
+    <circle cx="512" cy="512" r="300" fill="url(#halo)" filter="url(#blurL)"/>
+    <g filter="url(#smear)">
+      <use href="#star" fill="#9a7dff" opacity="0.95" transform="translate(-34 34) scale(1.06) translate(-30 -30)"/>
+      <use href="#star" fill="#4fd2ff" opacity="0.9" transform="translate(-10 -26) scale(1.06) translate(-30 -30)"/>
+      <circle cx="500" cy="512" r="84" fill="#bdeeff" opacity="0.9"/>
+    </g>
+  </g>
+
+  <!-- RIGHT: steady air. Pin-sharp star. -->
+  <g clip-path="url(#right)">
+    <circle cx="512" cy="512" r="260" fill="url(#crispGlow)"/>
+    <g filter="url(#crisp)" fill="#ffffff">
+      <use href="#star"/>
+      <circle cx="512" cy="512" r="34"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,112 @@
+import Foundation
+import Testing
+@testable import AstroForecastKit
+
+struct NightCalendarTests {
+    private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
+    private let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
+    private let newYork = Coordinate(latitude: 40.71, longitude: -74.01)!
+    private let paris = Coordinate(latitude: 48.86, longitude: 2.35)!
+
+    private func zone(_ identifier: String) -> TimeZone {
+        TimeZone(identifier: identifier)!
+    }
+
+    private func localDate(
+        _ year: Int, _ month: Int, _ day: Int, _ hour: Int, in timeZone: TimeZone
+    ) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+    }
+
+    @Test func londonMidsummerHasNoAstronomicalNight() {
+        let tz = zone("Europe/London")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 6, 21, 15, in: tz), count: 1, timeZone: tz, coordinate: london
+        )
+        #expect(nights.count == 1)
+        #expect(nights[0].darkness == .nautical)
+        #expect(nights[0].darkInterval != nil)
+    }
+
+    @Test func tromsoMidnightSun() {
+        let tz = zone("Europe/Oslo")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 6, 21, 15, in: tz), count: 1, timeZone: tz, coordinate: tromso
+        )
+        #expect(nights[0].darkness == .none)
+        #expect(nights[0].darkHours.isEmpty)
+        #expect(nights[0].darkInterval == nil)
+    }
+
+    @Test func tromsoPolarNight() {
+        let tz = zone("Europe/Oslo")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 12, 21, 15, in: tz), count: 1, timeZone: tz, coordinate: tromso
+        )
+        #expect(nights[0].darkness == .astronomical)
+        #expect(nights[0].darkHours.count == 24)
+    }
+
+    @Test func dstFallBackNewYork() {
+        let tz = zone("America/New_York")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 10, 31, 15, in: tz), count: 2, timeZone: tz, coordinate: newYork
+        )
+        #expect(nights.count == 2)
+        #expect(nights[0].end.timeIntervalSince(nights[0].start) == 25 * 3600)
+        #expect(nights[1].eveningDate == DateComponents(year: 2026, month: 11, day: 1))
+        #expect(nights[1].end.timeIntervalSince(nights[1].start) == 24 * 3600)
+        #expect(nights[1].start == localDate(2026, 11, 1, 12, in: tz))
+        // The repeated 01:00 hour appears twice, one real hour apart.
+        let hours = nights[0].darkHours
+        #expect(!hours.isEmpty)
+        for (previous, next) in zip(hours, hours.dropFirst()) {
+            #expect(next.timeIntervalSince(previous) == 3600)
+        }
+    }
+
+    @Test func dstSpringParis() {
+        let tz = zone("Europe/Paris")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 3, 28, 15, in: tz), count: 1, timeZone: tz, coordinate: paris
+        )
+        #expect(nights[0].end.timeIntervalSince(nights[0].start) == 23 * 3600)
+        #expect(nights[0].eveningDate.day == 28)
+    }
+
+    @Test func afterMidnightBelongsToPreviousEvening() {
+        let tz = zone("Europe/London")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 12, 10, 2, in: tz), count: 1, timeZone: tz, coordinate: london
+        )
+        #expect(nights[0].eveningDate == DateComponents(year: 2026, month: 12, day: 9))
+        #expect(nights[0].start == localDate(2026, 12, 9, 12, in: tz))
+    }
+
+    @Test func sevenNights() {
+        let tz = zone("Europe/London")
+        let nights = NightCalendar.nights(
+            containing: localDate(2026, 12, 10, 15, in: tz), count: 7, timeZone: tz, coordinate: london
+        )
+        #expect(nights.count == 7)
+        for (previous, next) in zip(nights, nights.dropFirst()) {
+            #expect(next.start == previous.end)
+        }
+    }
+
+    @Test func darkIntervalBracketsTheAstronomicalThreshold() throws {
+        let tz = zone("Europe/London")
+        let night = NightCalendar.nights(
+            containing: localDate(2026, 12, 10, 15, in: tz), count: 1, timeZone: tz, coordinate: london
+        )[0]
+        #expect(night.darkness == .astronomical)
+        let interval = try #require(night.darkInterval)
+        #expect(interval.start > night.start && interval.end < night.end)
+        #expect(Solar.altitude(at: interval.start.addingTimeInterval(120), coordinate: london) < -18)
+        #expect(Solar.altitude(at: interval.start.addingTimeInterval(-120), coordinate: london) > -18)
+        #expect(Solar.altitude(at: interval.end.addingTimeInterval(-120), coordinate: london) < -18)
+        #expect(Solar.altitude(at: interval.end.addingTimeInterval(120), coordinate: london) > -18)
+    }
+}

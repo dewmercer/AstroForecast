@@ -82,7 +82,7 @@ The background evening check uses BGTaskScheduler, which only runs on a real dev
 Issues and pull requests are welcome, especially:
 
 - seeing spot checks from your own observing;
-- corrections from native speakers. All translations are machine drafts awaiting review.
+- corrections from native speakers.
 
 ## Credits
 

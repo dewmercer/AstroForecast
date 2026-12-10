@@ -1,7 +1,7 @@
 import AstroForecastKit
 import SwiftUI
 
-// Rating display shared by the app and the widgets.
+// Rating display shared by the app, the widgets and the Apple Watch app.
 
 extension Rating {
     var label: LocalizedStringResource {
@@ -41,5 +41,30 @@ struct RatingDots: View {
         }
         .accessibilityElement()
         .accessibilityLabel(Text("\(rating.rawValue) of 5", comment: "Rating dots, e.g. 4 of 5"))
+    }
+}
+
+/// A small symbol for each score where its name does not fit: a ringed planet, or stars.
+struct KindGlyph: View {
+    let kind: NightScoreKind
+
+    var body: some View {
+        Image(systemName: kind == .planetary ? "circle.circle" : "sparkles")
+            .accessibilityLabel(Text(kind.name))
+    }
+}
+
+/// A score's glyph before its dots.
+struct KindDots: View {
+    let kind: NightScoreKind
+    let rating: Rating
+
+    var body: some View {
+        HStack(spacing: 3) {
+            KindGlyph(kind: kind)
+                .font(.system(size: 9))
+                .frame(width: 11)
+            RatingDots(rating: rating)
+        }
     }
 }

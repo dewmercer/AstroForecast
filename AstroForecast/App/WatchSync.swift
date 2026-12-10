@@ -101,8 +101,8 @@ extension AppModel {
                 return place
             },
             selectedPlaceID: settings.selectedPlaceID,
-            temperatureUnitKey: settings.temperatureUnit.flatMap(SharedSettingsReader.key(for:)),
-            speedUnitKey: settings.speedUnit.flatMap(SharedSettingsReader.key(for:)),
+            temperatureUnitKey: settings.temperatureUnit.flatMap(UnitKeys.key(for:)),
+            speedUnitKey: settings.speedUnit.flatMap(UnitKeys.key(for:)),
             timeDisplayUTC: settings.timeDisplay == .utc,
             ignoreMoonForDeepSky: settings.ignoreMoonForDeepSky
         )

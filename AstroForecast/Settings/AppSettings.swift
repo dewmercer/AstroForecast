@@ -9,11 +9,11 @@ import UserNotifications
 final class AppSettings {
     /// nil follows the region ("Automatic").
     var temperatureUnit: UnitTemperature? {
-        didSet { defaults.set(temperatureUnit.flatMap(SharedSettingsReader.key(for:)), forKey: Key.temperatureUnit) }
+        didSet { defaults.set(temperatureUnit.flatMap(UnitKeys.key(for:)), forKey: Key.temperatureUnit) }
     }
     /// nil follows the region ("Automatic"). Applies to surface wind and the jet stream.
     var speedUnit: UnitSpeed? {
-        didSet { defaults.set(speedUnit.flatMap(SharedSettingsReader.key(for:)), forKey: Key.speedUnit) }
+        didSet { defaults.set(speedUnit.flatMap(UnitKeys.key(for:)), forKey: Key.speedUnit) }
     }
     var coordinateFormat: CoordinateFormat {
         didSet { defaults.set(coordinateFormat.rawValue, forKey: Key.coordinateFormat) }
@@ -63,8 +63,8 @@ final class AppSettings {
     typealias Key = SettingsKey
 
     /// The units offered in Settings, with the keys they are saved under.
-    static let temperatureUnits = SharedSettingsReader.temperatureUnits
-    static let speedUnits = SharedSettingsReader.speedUnits
+    static let temperatureUnits = UnitKeys.temperatureUnits
+    static let speedUnits = UnitKeys.speedUnits
 
     init(
         defaults: UserDefaults = .standard, locale: Locale = .current,
@@ -73,8 +73,8 @@ final class AppSettings {
         self.defaults = defaults
         self.locale = locale
         self.notificationCenter = notificationCenter
-        temperatureUnit = SharedSettingsReader.temperatureUnit(forKey: defaults.string(forKey: Key.temperatureUnit))
-        speedUnit = SharedSettingsReader.speedUnit(forKey: defaults.string(forKey: Key.speedUnit))
+        temperatureUnit = UnitKeys.temperatureUnit(forKey: defaults.string(forKey: Key.temperatureUnit))
+        speedUnit = UnitKeys.speedUnit(forKey: defaults.string(forKey: Key.speedUnit))
         coordinateFormat = defaults.string(forKey: Key.coordinateFormat).flatMap(CoordinateFormat.init) ?? .decimal
         timeDisplay = defaults.string(forKey: Key.timeDisplay).flatMap(TimeDisplay.init) ?? .local
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
@@ -85,11 +85,11 @@ final class AppSettings {
     }
 
     var resolvedTemperatureUnit: UnitTemperature {
-        SharedSettingsReader.resolved(temperatureUnit, locale: locale)
+        UnitKeys.resolved(temperatureUnit, locale: locale)
     }
 
     var resolvedSpeedUnit: UnitSpeed {
-        SharedSettingsReader.resolved(speedUnit, locale: locale)
+        UnitKeys.resolved(speedUnit, locale: locale)
     }
 
     /// The zone to show a place's times in. Nights themselves are always computed in the place's zone.

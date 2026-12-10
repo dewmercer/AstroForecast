@@ -345,28 +345,3 @@ extension ScoreChoice {
         }
     }
 }
-
-/// A small symbol for each score where its name does not fit: a ringed planet, or stars.
-private struct KindGlyph: View {
-    let kind: NightScoreKind
-
-    var body: some View {
-        Image(systemName: kind == .planetary ? "circle.circle" : "sparkles")
-            .accessibilityLabel(Text(kind.name))
-    }
-}
-
-/// A score's glyph before its dots.
-private struct KindDots: View {
-    let kind: NightScoreKind
-    let rating: Rating
-
-    var body: some View {
-        HStack(spacing: 3) {
-            KindGlyph(kind: kind)
-                .font(.system(size: 9))
-                .frame(width: 11)
-            RatingDots(rating: rating)
-        }
-    }
-}

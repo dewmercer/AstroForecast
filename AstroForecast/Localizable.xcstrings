@@ -481,7 +481,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetário trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte."
+            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetas trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte."
           }
         }
       }
@@ -1363,38 +1363,7 @@
     },
     "E" : {
       "comment" : "Compass letter for east longitude",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "E"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "E"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "L"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Each score comes with a best window: the longest stretch of the night at or near its best, so a clear spell before dawn isn’t hidden by a cloudy evening." : {
       "comment" : "About: the best window",
@@ -2238,38 +2207,7 @@
     },
     "N" : {
       "comment" : "Compass letter for north latitude",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "N"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "N"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "N"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "N"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "N"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Name" : {
       "comment" : "Placeholder of the place name field",
@@ -2744,7 +2682,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Code source ouvert sous MIT License"
+            "value" : "Code source ouvert sous la MIT License"
           }
         },
         "nl" : {
@@ -2896,7 +2834,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Planetário"
+            "value" : "Planetas"
           }
         }
       }
@@ -3078,38 +3016,7 @@
     },
     "S" : {
       "comment" : "Compass letter for south latitude",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "S"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "S"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "S"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Z"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "S"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Score" : {
       "comment" : "Setting: which score triggers the alert",
@@ -3712,7 +3619,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zeiten in Ortszeit des Orts (%@)."
+            "value" : "Zeiten in Ortszeit (%@)."
           }
         },
         "es" : {
@@ -4023,38 +3930,7 @@
     },
     "W" : {
       "comment" : "Compass letter for west longitude",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "W"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "W"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Weather data by Open-Meteo.com" : {
       "comment" : "About: weather data attribution (link)",

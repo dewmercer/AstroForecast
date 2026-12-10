@@ -78,4 +78,4 @@ Night of 2026-12-10, fetched about 10:35 UTC that day. "Ours" is `SeeingModel` v
 | | 02:00 | 4 | 5 → 4 | 4 / 2, 1.53″ |
 | | 05:00 | 4 | 5 → 4 | 4 / 3, 1.42″ |
 
-Agreement: all three sources rank London (jet stream 50–60 m/s) worst and Denver best or joint best, so v1 is not inverted and the coefficients are unchanged. Ours reads about one step more pessimistic than both under a strong jet (London) and a step below Meteoblue at Denver.
+Agreement: all three sources rank London (jet stream 50–60 m/s) worst and Denver best or joint best, so v1 is not inverted and the coefficients are unchanged. Ours reads about one step more pessimistic than both under a strong jet (London) and 1–2 steps below Meteoblue at Denver.

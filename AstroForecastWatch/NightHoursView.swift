@@ -1,0 +1,47 @@
+import AstroForecastKit
+import SwiftUI
+
+/// A night's dark hours: each hour's time and cloud cover, beside its planetary and deep-sky dots.
+struct NightHoursView: View {
+    let night: NightForecast
+    let display: WatchDisplay
+    let isStale: Bool
+
+    var body: some View {
+        let timeZone = display.timeZone(for: night.window.timeZone)
+        List(night.hours) { hour in
+            HStack(alignment: .center, spacing: 4) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: Formatters.time(hour.time, in: timeZone))
+                        .font(.footnote.monospacedDigit().weight(.semibold))
+                    Label {
+                        Text(verbatim: Formatters.percent(hour.weather.cloudCover / 100))
+                    } icon: {
+                        Image(systemName: "cloud")
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Cloud", comment: "Row: total cloud cover"))
+                    .accessibilityValue(Text(verbatim: Formatters.percent(hour.weather.cloudCover / 100)))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 4) {
+                    dots(.planetary, hour.planetary.rating)
+                    dots(.deepSky, hour.deepSky.rating)
+                }
+                .opacity(isStale ? 0.4 : 1)
+            }
+        }
+        .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: false)))
+    }
+
+    private func dots(_ kind: NightScoreKind, _ rating: Rating) -> some View {
+        KindDots(kind: kind, rating: rating)
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(Text(rating.label))
+    }
+}

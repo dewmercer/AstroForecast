@@ -5,6 +5,7 @@ options:
   developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
 
 settings:
   base:
@@ -36,6 +37,9 @@ targets:
       - package: AstroForecastKit
       # The widgets: Home Screen and Lock Screen on iOS, desktop and Notification Center on the Mac.
       - target: AstroForecastWidgets
+      # The companion Apple Watch app, embedded in the iPhone app only (the Mac build has no watch).
+      - target: AstroForecastWatch
+        destinationFilters: [iOS]
     # The iOS Info.plist, generated from these properties. The Mac build uses AstroForecast/Info-macOS.plist
     # (INFOPLIST_FILE[sdk=macosx*] below), which has the same keys minus the iOS-only ones: background
     # modes and tasks, launch screen, orientations and scene manifest. Keep the shared keys in step.
@@ -125,6 +129,71 @@ targets:
         TARGETED_DEVICE_FAMILY[sdk=iphone*]: "1,2"
         SWIFT_EMIT_LOC_STRINGS: YES
 
+  # The Apple Watch app (watchOS 10, so it runs on a Series 4; the standard archs include arm64_32). It
+  # shows the places and settings the iPhone sends (WatchSnapshot), and fetches and scores the forecast
+  # itself, caching it in the watch App Group. The display helpers and String Catalog are the app's.
+  AstroForecastWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: AstroForecastWatch
+      - path: AstroForecast/Shared/DisplaySettings.swift
+      - path: AstroForecast/Forecast/LimitingFactorText.swift
+      - path: AstroForecast/Forecast/MoonText.swift
+      - path: AstroForecast/Forecast/RatingDisplay.swift
+      - path: AstroForecast/Settings/Formatters.swift
+      - path: AstroForecast/Localizable.xcstrings
+      # The London sample forecast, for the DEBUG-only `-AFWatchSample` launch argument and the watch
+      # tests (WatchSample). Left out of Release builds below.
+      - path: AstroForecast/Shared/Resources/sample-forecast.json
+        buildPhase: resources
+    dependencies:
+      - package: AstroForecastKit
+    info:
+      path: AstroForecastWatch/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: AstroForecast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: org.davemercer.astroforecast
+        # Places and settings come from the iPhone.
+        WKRunsIndependentlyOfCompanionApp: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watchkitapp
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 439DFSB44F
+        # The watch App Group: the snapshot and the forecast cache, shared with the complications.
+        CODE_SIGN_ENTITLEMENTS: AstroForecastWatch/AstroForecastWatch.entitlements
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: YES
+      configs:
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: sample-forecast.json
+
+  # Tests of the watch app's models, hosted in the watch app on a watch simulator.
+  AstroForecastWatchTests:
+    type: bundle.unit-test
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: AstroForecastWatchTests
+    dependencies:
+      - target: AstroForecastWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watchkitapp.tests
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 439DFSB44F
+        GENERATE_INFOPLIST_FILE: YES
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+
   AstroForecastTests:
     type: bundle.unit-test
     platform: auto
@@ -158,6 +227,18 @@ schemes:
     test:
       targets:
         - AstroForecastTests
+      gatherCoverageData: false
+    run:
+      config: Debug
+
+  AstroForecastWatch:
+    build:
+      targets:
+        AstroForecastWatch: all
+        AstroForecastWatchTests: [test]
+    test:
+      targets:
+        - AstroForecastWatchTests
       gatherCoverageData: false
     run:
       config: Debug

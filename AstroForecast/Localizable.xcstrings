@@ -3090,6 +3090,41 @@
         }
       }
     },
+    "Open AstroForecast on your iPhone" : {
+      "comment" : "Apple Watch: no places or settings have arrived from the iPhone yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast auf dem iPhone öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre AstroForecast en tu iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrez AstroForecast sur votre iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open AstroForecast op je iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o AstroForecast no seu iPhone"
+          }
+        }
+      }
+    },
     "Open AstroForecast to choose a place" : {
       "comment" : "Widget: there are no places to show",
       "localizations" : {

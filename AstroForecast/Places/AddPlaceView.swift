@@ -177,6 +177,10 @@ struct AddPlaceView: View {
                 } ?? ""
             }
         }
+        #if os(macOS)
+        // A Mac sheet sizes to its content, which a list doesn't give: room for the field and results.
+        .frame(width: 420, height: 480)
+        #endif
         .preferredColorScheme(.dark)
     }
 

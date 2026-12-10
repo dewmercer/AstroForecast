@@ -2,8 +2,14 @@ import AstroForecastKit
 import SwiftUI
 
 /// The saved places: rename, reorder and delete. The current location is shown read-only.
+/// On the Mac, a sheet with Mac list editing: select and press Delete, drag to reorder, double-click
+/// (or the context menu) to rename.
 struct PlacesView: View {
     let model: AppModel
+    #if os(macOS)
+    /// The selected saved places, for the Delete key and the context menu.
+    @State private var selection = Set<UUID>()
+    #endif
     /// The place being renamed. Only the alert's buttons clear it, so the confirm action never races the binding.
     @State private var renameTarget: Place?
     @State private var newName = ""
@@ -13,45 +19,7 @@ struct PlacesView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if let current = places.current {
-                    Section {
-                        Label(current.name, systemImage: "location.fill")
-                    } footer: {
-                        Text("Your current location can’t be renamed or removed.", comment: "Footer under the current location in the places list")
-                    }
-                }
-                Section {
-                    ForEach(places.saved) { place in
-                        Button { beginRename(place) } label: {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: place.name).foregroundStyle(.primary)
-                                Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .contentShape(Rectangle())
-                        #if os(iOS)
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) { delete(place) } label: {
-                                Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
-                            }
-                        }
-                        #endif
-                        .contextMenu {
-                            Button { beginRename(place) } label: {
-                                Label { Text("Rename", comment: "Button: rename a place") } icon: { Image(systemName: "pencil") }
-                            }
-                            Button(role: .destructive) { delete(place) } label: {
-                                Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
-                            }
-                        }
-                    }
-                    .onMove { places.move(from: $0, to: $1) }
-                    .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
-                }
-            }
+            list
             .overlay {
                 if places.saved.isEmpty && places.current == nil {
                     ContentUnavailableView {
@@ -86,7 +54,82 @@ struct PlacesView: View {
                 } label: { Text("Rename", comment: "Button: confirm renaming a place") }
             }
         }
+        #if os(macOS)
+        .frame(width: 420, height: 480)
+        #endif
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder private var list: some View {
+        #if os(iOS)
+        List {
+            currentSection
+            Section {
+                ForEach(places.saved) { place in
+                    Button { beginRename(place) } label: { row(place) }
+                        .buttonStyle(.plain)
+                        .contentShape(Rectangle())
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) { delete(place) } label: { deleteLabel }
+                        }
+                        .contextMenu {
+                            Button { beginRename(place) } label: { renameLabel }
+                            Button(role: .destructive) { delete(place) } label: { deleteLabel }
+                        }
+                }
+                .onMove { places.move(from: $0, to: $1) }
+                .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
+            }
+        }
+        #else
+        List(selection: $selection) {
+            currentSection
+            Section {
+                ForEach(places.saved) { place in
+                    row(place).tag(place.id)
+                }
+                .onMove { places.move(from: $0, to: $1) }
+            }
+        }
+        // Double-click (or Return) renames; the menu acts on the clicked row or the selection.
+        .contextMenu(forSelectionType: UUID.self) { ids in
+            if ids.count == 1, let place = savedPlace(ids.first) {
+                Button { beginRename(place) } label: { renameLabel }
+            }
+            if !ids.isEmpty {
+                Button(role: .destructive) { deleteSaved(ids) } label: { deleteLabel }
+            }
+        } primaryAction: { ids in
+            if ids.count == 1, let place = savedPlace(ids.first) { beginRename(place) }
+        }
+        .onDeleteCommand { deleteSaved(selection) }
+        #endif
+    }
+
+    @ViewBuilder private var currentSection: some View {
+        if let current = places.current {
+            Section {
+                Label(current.name, systemImage: "location.fill")
+            } footer: {
+                Text("Your current location can’t be renamed or removed.", comment: "Footer under the current location in the places list")
+            }
+        }
+    }
+
+    private func row(_ place: Place) -> some View {
+        VStack(alignment: .leading) {
+            Text(verbatim: place.name).foregroundStyle(.primary)
+            Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
+                .font(.subheadline).foregroundStyle(.secondary)
+        }
+    }
+
+    private var renameLabel: some View {
+        Label { Text("Rename", comment: "Button: rename a place") } icon: { Image(systemName: "pencil") }
+    }
+
+    private var deleteLabel: some View {
+        Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
     }
 
     private func beginRename(_ place: Place) {
@@ -100,4 +143,16 @@ struct PlacesView: View {
         // The view model falls back to the default place; reload so the forecast follows.
         if wasSelected { Task { await model.forecast.load() } }
     }
+
+    #if os(macOS)
+    private func savedPlace(_ id: UUID?) -> Place? {
+        places.saved.first { $0.id == id }
+    }
+
+    /// Deletes the saved places among `ids`; the current location's id is ignored.
+    private func deleteSaved(_ ids: Set<UUID>) {
+        places.saved.filter { ids.contains($0.id) }.forEach(delete)
+        selection.subtract(ids)
+    }
+    #endif
 }

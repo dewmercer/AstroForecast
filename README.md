@@ -10,7 +10,7 @@
   </tr>
 </table>
 
-<img src="docs/images/ipad-split.png" width="760" alt="iPad in landscape: the nights list beside tonight's hourly detail">
+<img src="docs/images/ipad-split.png" width="760" alt="iPad in landscape: the nights list beside a night's hourly detail">
 
 Every night gets two scores from 1 (Bad) to 5 (Excellent):
 

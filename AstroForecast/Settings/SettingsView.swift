@@ -68,7 +68,7 @@ struct SettingsView: View {
                 }
             }
             .onChange(of: settings.notificationRule) {
-                Task { await model.alertRuleChanged() }
+                model.alertRuleChanged()
             }
             .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
             .navigationBarTitleDisplayMode(.inline)

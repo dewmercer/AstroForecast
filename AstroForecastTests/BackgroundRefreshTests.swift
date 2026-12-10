@@ -80,17 +80,102 @@ struct BackgroundRefreshTests {
         model.settings.notificationRule = NotificationRule(
             enabled: true, placeID: h.london.id, threshold: .bad, hour: target.hour!, minute: target.minute!
         )
-        await model.alertRuleChanged(now: enabledAt)
+        await model.alertRuleChanged(now: enabledAt).value
         let first = try #require(center.pending.values.first)
         let trigger = try #require(first.trigger as? UNCalendarNotificationTrigger)
         #expect(trigger.dateComponents.hour == target.hour && trigger.dateComponents.minute == target.minute)
         #expect(model.settings.sentNightKeys == [first.identifier])
 
         model.settings.notificationRule.scoreKind = .deepSky
-        await model.alertRuleChanged(now: enabledAt.addingTimeInterval(300))
+        await model.alertRuleChanged(now: enabledAt.addingTimeInterval(300)).value
         #expect(center.pending.count == 1)
         #expect(center.pending[first.identifier] != nil)
         #expect(center.removedIdentifiers == [first.identifier])
         #expect(model.settings.sentNightKeys == [first.identifier])
+    }
+
+    /// A rule edited while the check is fetching leaves that check to the edit: the old rule
+    /// schedules nothing.
+    @Test func checkSkipsWhenRuleChangesDuringFetch() async throws {
+        let h = try Harness()
+        let center = FakeNotificationCenter()
+        let model = makeModel(h, center: center)
+        h.places.add(h.london)
+        model.settings.notificationRule = NotificationRule(enabled: true, placeID: h.london.id, threshold: .bad)
+        h.fetcher.setGating(true)
+        let check = Task { try await BackgroundRefresh.check(appModel: model, center: center, now: h.clock.now) }
+        try await waitUntil { h.fetcher.heldCount == 2 }
+        model.settings.notificationRule.scoreKind = .deepSky
+        h.fetcher.releaseHeld()
+        try await check.value
+        #expect(center.requests.isEmpty)
+        #expect(model.settings.sentNightKeys.isEmpty)
+    }
+
+    /// A rule edited while the alert is being added withdraws that alert and records nothing.
+    @Test func checkWithdrawsAlertWhenRuleChangesWhileAdding() async throws {
+        let h = try Harness()
+        let center = FakeNotificationCenter()
+        let model = makeModel(h, center: center)
+        h.places.add(h.london)
+        model.settings.notificationRule = NotificationRule(enabled: true, placeID: h.london.id, threshold: .bad)
+        center.setAfterAdd { model.settings.notificationRule.scoreKind = .deepSky }
+        try await BackgroundRefresh.check(appModel: model, center: center, now: h.clock.now)
+        #expect(center.requests.count == 1)
+        #expect(center.pending.isEmpty)
+        #expect(model.settings.sentNightKeys.isEmpty)
+    }
+
+    /// Turning the alert off while tonight's check is fetching schedules nothing.
+    @Test func disablingMidFetchSchedulesNothing() async throws {
+        let h = try Harness()
+        let center = FakeNotificationCenter()
+        let model = makeModel(h, center: center)
+        h.places.add(h.london)
+        h.fetcher.setGating(true)
+        model.settings.notificationRule = NotificationRule(enabled: true, placeID: h.london.id, threshold: .bad)
+        let enabling = model.alertRuleChanged(now: h.clock.now)
+        try await waitUntil { h.fetcher.heldCount == 2 }
+        model.settings.notificationRule.enabled = false
+        let disabling = model.alertRuleChanged(now: h.clock.now)
+        h.fetcher.setGating(false)
+        h.fetcher.releaseHeld()
+        await enabling.value
+        await disabling.value
+        #expect(center.requests.isEmpty)
+        #expect(model.settings.sentNightKeys.isEmpty)
+    }
+
+    /// Two quick edits of the time leave exactly one alert, at the second time.
+    @Test func rapidEditsLeaveOneAlertAtTheFinalTime() async throws {
+        let h = try Harness()
+        let center = FakeNotificationCenter()
+        let model = makeModel(h, center: center)
+        h.places.add(h.london)
+        let now = h.clock.now
+        func rule(after minutes: Double) -> (NotificationRule, DateComponents) {
+            let target = Calendar.current.dateComponents([.hour, .minute], from: now.addingTimeInterval(minutes * 60))
+            let rule = NotificationRule(
+                enabled: true, placeID: h.london.id, threshold: .bad, hour: target.hour!, minute: target.minute!
+            )
+            return (rule, target)
+        }
+        h.fetcher.setGating(true)
+        model.settings.notificationRule = rule(after: 30).0
+        let firstEdit = model.alertRuleChanged(now: now)
+        try await waitUntil { h.fetcher.heldCount == 2 }
+        let (finalRule, finalTarget) = rule(after: 45)
+        model.settings.notificationRule = finalRule
+        let secondEdit = model.alertRuleChanged(now: now)
+        h.fetcher.setGating(false)
+        h.fetcher.releaseHeld()
+        await firstEdit.value
+        await secondEdit.value
+
+        #expect(center.pending.count == 1)
+        let request = try #require(center.pending.values.first)
+        let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+        #expect(trigger.dateComponents.hour == finalTarget.hour && trigger.dateComponents.minute == finalTarget.minute)
+        #expect(model.settings.sentNightKeys == [request.identifier])
     }
 }

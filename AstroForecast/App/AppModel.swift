@@ -54,17 +54,33 @@ final class AppModel {
         settings.notificationRule.placeID = nil
     }
 
-    /// Call after the user turns the evening alert on or edits it. Runs tonight's check now, so a rule
-    /// set shortly before its time (e.g. at 15:30 for 16:00) still alerts tonight, then asks for the
-    /// next background check. The stale-alert guard and the sent-key dedupe apply as in the background.
-    func alertRuleChanged(now: Date = .now) async {
-        do {
-            try await BackgroundRefresh.check(appModel: self, center: settings.notificationCenter, now: now)
-        } catch {
-            Logger(subsystem: "org.davemercer.astroforecast", category: "AppModel")
-                .error("Tonight's check failed: \(error.localizedDescription, privacy: .public)")
-        }
+    /// The check started by the latest rule change.
+    @ObservationIgnored private var alertCheckTask: Task<Void, Never>?
+
+    /// Call after the user turns the evening alert on or off or edits it. Asks for the next background
+    /// check, then runs tonight's check now, so a rule set shortly before its time (e.g. at 15:30 for
+    /// 16:00) still alerts tonight. The stale-alert guard and the sent-key dedupe apply as in the
+    /// background. Each call cancels the previous call's check and waits for it to end, so only the
+    /// latest rule can schedule an alert. Returns the new check, for tests to await.
+    @discardableResult
+    func alertRuleChanged(now: Date = .now) -> Task<Void, Never> {
         BackgroundRefresh.scheduleNext(rule: settings.notificationRule, now: now)
+        let previous = alertCheckTask
+        previous?.cancel()
+        let task = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            do {
+                try await BackgroundRefresh.check(appModel: self, center: settings.notificationCenter, now: now)
+            } catch is CancellationError {
+                // A newer rule change took over.
+            } catch {
+                Logger(subsystem: "org.davemercer.astroforecast", category: "AppModel")
+                    .error("Tonight's check failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        alertCheckTask = task
+        return task
     }
 
     /// True while `refresh()` runs.

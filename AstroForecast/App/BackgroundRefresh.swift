@@ -68,17 +68,25 @@ enum BackgroundRefresh {
         let result = try await appModel.client.forecast(for: place.coordinate, forceRefresh: false)
         // A cached forecast served because the network failed is too old to alert on.
         guard !result.servedFromCacheAfterError else { throw URLError(.notConnectedToInternet) }
+        // The rule may have been edited or turned off during the fetch. That edit runs its own check.
+        try Task.checkCancellation()
+        guard settings.notificationRule == rule else { return }
         guard let tonight = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now).first,
               let decision = NotificationDecider.decide(
                   tonight: tonight, placeID: place.id, rule: rule, alreadySent: settings.sentNightKeys
               )
         else { return }
-        try Task.checkCancellation()
         let scheduled = try await NotificationScheduler().scheduleIfNeeded(
             decision: decision, placeName: place.name, rule: rule, now: now,
             displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
         )
-        if scheduled { settings.recordSent(decision.nightKey) }
+        guard scheduled else { return }
+        guard settings.notificationRule == rule else {
+            // Edited while adding: withdraw the alert made for the old rule and record nothing.
+            center.removePendingNotificationRequests(withIdentifiers: [decision.nightKey])
+            return
+        }
+        settings.recordSent(decision.nightKey)
     }
 
     @MainActor private static func handle(_ completion: TaskCompletion, appModel: AppModel) {

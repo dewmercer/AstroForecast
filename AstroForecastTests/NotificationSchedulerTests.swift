@@ -19,11 +19,17 @@ final class FakeNotificationCenter: NotificationCenterProtocol, @unchecked Senda
     /// Requests not yet removed; as in UNUserNotificationCenter, adding an existing id replaces it.
     var pending: [String: UNNotificationRequest] { lock.withLock { _pending } }
 
+    private var _afterAdd: (@MainActor @Sendable () -> Void)?
+    /// Runs once the request is pending but before `add` returns, as if it happened while adding.
+    func setAfterAdd(_ hook: (@MainActor @Sendable () -> Void)?) { lock.withLock { _afterAdd = hook } }
+
     func add(_ request: UNNotificationRequest) async throws {
-        lock.withLock {
+        let hook = lock.withLock {
             _requests.append(request)
             _pending[request.identifier] = request
+            return _afterAdd
         }
+        if let hook { await hook() }
     }
 
     func requestAuthorization() async throws -> Bool { grants }

@@ -46,7 +46,10 @@ struct ScoreLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: spacing) {
+                // One line, shrinking a little for longer names such as "ciel profond".
                 Text(kind.name)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(width: nameWidth, alignment: .leading)
                 RatingDots(rating: score.rating)
                 switch style {

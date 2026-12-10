@@ -9,7 +9,8 @@ final class AddPlaceViewModel {
     var query = ""
     private(set) var results: [GeocodingResult] = []
     private(set) var parsedCoordinate: Coordinate?
-    /// True when the text is only numbers and coordinate punctuation but isn't a valid coordinate.
+    /// True when the text is only numbers and coordinate punctuation, isn't a valid coordinate, and
+    /// the name search found nothing for it either.
     private(set) var coordinatesOutOfRange = false
     private(set) var isSearching = false
     /// True when the last search failed (offline or a bad response).
@@ -31,17 +32,20 @@ final class AddPlaceViewModel {
     }
 
     /// Call when `query` changes, from a task that is cancelled when it changes again. Waits for the
-    /// debounce, then parses or searches. A result for a query that is no longer current is dropped.
+    /// debounce, then parses or searches. Coordinate-like text that doesn't parse (a postcode such as
+    /// "SE1 4EE") is searched too, and is reported out of range only if the search finds nothing.
+    /// A result for a query that is no longer current is dropped.
     func update() async {
         let current = query.trimmingCharacters(in: .whitespacesAndNewlines)
         searchFailed = false
+        coordinatesOutOfRange = false
         parsedCoordinate = CoordinateParser.parse(current)
-        coordinatesOutOfRange = parsedCoordinate == nil && Self.looksLikeCoordinates(current)
-        guard parsedCoordinate == nil, !coordinatesOutOfRange, current.count >= Self.minimumQueryLength else {
+        guard parsedCoordinate == nil, current.count >= Self.minimumQueryLength else {
             results = []
             isSearching = false
             return
         }
+        let mayBeCoordinates = Self.looksLikeCoordinates(current)
 
         // Earlier results stay visible until the new ones arrive.
         isSearching = true
@@ -50,12 +54,15 @@ final class AddPlaceViewModel {
             let found = try await client.search(current, languageCode: languageCode)
             guard !Task.isCancelled, isCurrent(current) else { return }
             results = found
+            coordinatesOutOfRange = mayBeCoordinates && found.isEmpty
         } catch is CancellationError {
             return
         } catch {
             guard !Task.isCancelled, isCurrent(current) else { return }
             results = []
-            searchFailed = true
+            // Typed coordinates are better explained as out of range than as a failed search.
+            coordinatesOutOfRange = mayBeCoordinates
+            searchFailed = !mayBeCoordinates
         }
         isSearching = false
     }
@@ -141,6 +148,9 @@ struct AddPlaceView: View {
                                         Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
                                     }
                                 }
+                                // The whole row is tappable, not just the text.
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }
@@ -178,6 +188,8 @@ struct AddPlaceView: View {
                 } icon: {
                     Image(systemName: "mappin.and.ellipse")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
         }
     }

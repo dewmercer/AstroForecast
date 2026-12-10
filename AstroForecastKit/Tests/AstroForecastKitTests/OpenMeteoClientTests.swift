@@ -128,6 +128,14 @@ struct OpenMeteoClientTests {
         }
     }
 
+    @Test func httpErrorWithoutCacheThrowsHTTP() async throws {
+        let h = Harness()
+        h.fetcher.setFailAll(OpenMeteoError.http(503))
+        await #expect(throws: OpenMeteoError.http(503)) {
+            _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        }
+    }
+
     @Test func decodingFailureWithoutCacheThrowsDecoding() async throws {
         let h = Harness()
         h.fetcher.setGarbageForecast(true)

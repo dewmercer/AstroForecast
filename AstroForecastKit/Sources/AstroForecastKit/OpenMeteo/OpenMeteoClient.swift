@@ -66,7 +66,11 @@ public actor OpenMeteoClient {
             if let cached {
                 return ForecastResult(bundle: cached, servedFromCacheAfterError: true)
             }
-            throw (error as? OpenMeteoError) == .decoding ? OpenMeteoError.decoding : OpenMeteoError.offlineNoCache
+            switch error as? OpenMeteoError {
+            case .decoding: throw OpenMeteoError.decoding
+            case .http(let status): throw OpenMeteoError.http(status)
+            default: throw OpenMeteoError.offlineNoCache
+            }
         }
 
         let aerosol = (try? AirQualityDecoder.aerosolOpticalDepth(from: try await aerosolData)) ?? [:]

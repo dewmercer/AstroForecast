@@ -94,3 +94,19 @@ private func rating(_ h: WeatherHour) -> Rating { SeeingModel.estimate(h, previo
     let e = SeeingModel.estimate(h, previous: nil)
     #expect(abs(e.maxShear! - 3.75) < 0.01)
 }
+
+/// Shear is a vector difference: equal speeds blowing in opposite directions at adjacent levels
+/// shear far more than the same speeds blowing the same way.
+@Test func opposingWindsShearMoreThanAlignedWinds() throws {
+    let aligned = WeatherHour.fixture(jet: 10, shearProfile: 10)
+    var opposed = aligned
+    opposed.levels[.hPa500]!.windDirection = 90
+
+    let alignedEstimate = SeeingModel.estimate(aligned, previous: nil)
+    let opposedEstimate = SeeingModel.estimate(opposed, previous: nil)
+    let alignedShear = try #require(alignedEstimate.maxShear)
+    let opposedShear = try #require(opposedEstimate.maxShear)
+    #expect(alignedShear < 1e-9)
+    #expect(opposedShear > 3)  // past the point where the shear penalty starts
+    #expect(opposedEstimate.rating < alignedEstimate.rating)
+}

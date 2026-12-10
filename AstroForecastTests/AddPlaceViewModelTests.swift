@@ -88,13 +88,30 @@ struct AddPlaceViewModelTests {
         #expect(model.place(from: coordinate, name: "  ").name == Formatters.coordinate(coordinate, format: .decimal))
     }
 
-    @Test func outOfRangeNumbersShowErrorWithoutSearch() async throws {
+    /// Out-of-range numbers are still searched by name; with nothing found, the error shows.
+    @Test func outOfRangeNumbersShowErrorWhenSearchFindsNothing() async throws {
         let (model, fetcher) = try makeModel()
+        fetcher.setEmptySearch(true)
         model.query = "95, 200"
         await model.update()
         #expect(model.parsedCoordinate == nil)
         #expect(model.coordinatesOutOfRange)
-        #expect(fetcher.callCount == 0)
+        #expect(model.results.isEmpty)
+        #expect(fetcher.callCount == 1)
+    }
+
+    /// Coordinate-like text that is really a name or code (a UK postcode, a Swedish postal code)
+    /// gets its search results and no error.
+    @Test func coordinateLikeNamesStillSearch() async throws {
+        let (model, fetcher) = try makeModel()
+        for query in ["SE1 4EE", "123 45"] {
+            model.query = query
+            await model.update()
+            #expect(model.parsedCoordinate == nil)
+            #expect(!model.results.isEmpty)
+            #expect(!model.coordinatesOutOfRange)
+        }
+        #expect(fetcher.callCount == 2)
     }
 
     @Test func postalCodeSearches() async throws {

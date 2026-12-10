@@ -16,6 +16,7 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     private var _offline = false
     private var _callCount = 0
     private var _gating = false
+    private var _emptySearch = false
     private var _held: [CheckedContinuation<Void, Never>] = []
     private var _cancelledCount = 0
 
@@ -26,6 +27,8 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     var cancelledCount: Int { lock.withLock { _cancelledCount } }
 
     func setOffline(_ value: Bool) { lock.withLock { _offline = value } }
+    /// While on, place searches find nothing.
+    func setEmptySearch(_ value: Bool) { lock.withLock { _emptySearch = value } }
     /// While on, new requests wait until `releaseHeld()`.
     func setGating(_ value: Bool) { lock.withLock { _gating = value } }
 
@@ -38,7 +41,7 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     }
 
     func data(from url: URL) async throws -> Data {
-        let (offline, gating) = lock.withLock { _callCount += 1; return (_offline, _gating) }
+        let (offline, gating, emptySearch) = lock.withLock { _callCount += 1; return (_offline, _gating, _emptySearch) }
         if gating {
             await withCheckedContinuation { continuation in
                 lock.withLock { _held.append(continuation) }
@@ -52,7 +55,7 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
         switch url.host {
         case "api.open-meteo.com": return try fixture("forecast-london")
         case "air-quality-api.open-meteo.com": return try fixture("air-quality-london")
-        case "geocoding-api.open-meteo.com": return try fixture("geocoding-paris-fr")
+        case "geocoding-api.open-meteo.com": return emptySearch ? Data("{}".utf8) : try fixture("geocoding-paris-fr")
         default: throw URLError(.badURL)
         }
     }

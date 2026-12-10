@@ -69,7 +69,7 @@ public enum CoordinateParser {
         while i < chars.count {
             let c = chars[i]
             switch c {
-            case " ", "\t", "\n":
+            case _ where c.isWhitespace:  // includes pasted no-break and thin spaces
                 i += 1
             case "\u{00B0}": tokens.append(.mark(.degree)); i += 1
             case "'": tokens.append(.mark(.minute)); i += 1

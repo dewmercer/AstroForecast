@@ -66,8 +66,10 @@ struct NotificationSchedulerTests {
     }
 
     private func schedule(
-        now: Date, timeZone: TimeZone? = nil, center: FakeNotificationCenter
+        now: Date, timeZone: TimeZone? = nil, device: TimeZone? = nil, center: FakeNotificationCenter
     ) async throws -> UNNotificationRequest {
+        var calendar = calendar
+        if let device { calendar.timeZone = device }
         let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
             decision: decision, placeName: "Home", rule: NotificationRule(enabled: true, hour: 16, minute: 0),
             now: now, displayTimeZone: timeZone ?? london, center: center
@@ -96,11 +98,27 @@ struct NotificationSchedulerTests {
         #expect(request.content.body == "Planetary: Good 01:00–04:00 · Home")
     }
 
-    /// The window 01:00–04:00 London is 10:00–13:00 in Tokyo.
-    @Test func bodyUsesPlaceZone() async throws {
+    /// The window 01:00–04:00 London is 10:00–13:00 in Tokyo. Seen from a device in London, the
+    /// times carry Tokyo's abbreviation, as the app labels a place's zone.
+    @Test func bodyUsesPlaceZoneAndLabelsIt() async throws {
         let tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let request = try await schedule(now: date(10), timeZone: tokyo, center: FakeNotificationCenter())
+        let label = try #require(Formatters.zoneLabelIfDifferent(tokyo, device: london, at: decision.window.start))
+        #expect(request.content.body == "Planetary: Good 10:00–13:00 \(label) · Home")
+    }
+
+    /// A device in Tokyo showing a Tokyo place's times needs no label.
+    @Test func bodyOmitsLabelWhenZoneMatchesDevice() async throws {
+        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
+        let request = try await schedule(now: date(10), timeZone: tokyo, device: tokyo, center: FakeNotificationCenter())
         #expect(request.content.body == "Planetary: Good 10:00–13:00 · Home")
+    }
+
+    /// In UTC mode on a device in New York, the times are labelled UTC.
+    @Test func bodyLabelsUTC() async throws {
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let request = try await schedule(now: date(10), timeZone: .gmt, device: newYork, center: FakeNotificationCenter())
+        #expect(request.content.body == "Planetary: Good 01:00–04:00 UTC · Home")
     }
 }
 

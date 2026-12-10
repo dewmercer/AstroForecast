@@ -49,11 +49,15 @@ struct NotificationScheduler {
         return true
     }
 
-    /// e.g. "Planetary: Good 01:00–04:00 · Home".
+    /// e.g. "Planetary: Good 01:00–04:00 · Home". When the times are not in the device's zone they
+    /// carry its abbreviation, or "UTC", e.g. "Planetary: Good 10:00–13:00 GMT+9 · Home".
     private func body(decision: NotificationDecision, placeName: String, timeZone: TimeZone) -> String {
         let kind = localized(decision.kind == .deepSky ? NightScoreKind.deepSky.name : NightScoreKind.planetary.name)
         let rating = localized(decision.rating.label)
-        let window = Formatters.interval(decision.window, in: timeZone, locale: locale)
+        var window = Formatters.interval(decision.window, in: timeZone, locale: locale)
+        if let zone = Formatters.zoneLabelIfDifferent(timeZone, device: calendar.timeZone, at: decision.window.start) {
+            window += " " + (timeZone.identifier == TimeZone.gmt.identifier ? "UTC" : zone)
+        }
         return String(
             localized: "\(kind): \(rating) \(window) · \(placeName)", locale: locale,
             comment: "Evening notification: score, rating, best window and place, e.g. 'Planetary: Good 01:00–04:00 · Home'"

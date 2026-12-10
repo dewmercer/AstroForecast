@@ -20,6 +20,9 @@ private let accepted: [ParseCase] = [
     .init(input: "51°30'26\"N 0°7'39\"W", lat: 51.50722, lon: -0.1275),
     .init(input: "40°26′46″N 79°58′56″W", lat: 40.44611, lon: -79.98222),
     .init(input: "151.2093 E 33.8688 S", lat: -33.8688, lon: 151.2093),
+    // Pasted text: no-break space (U+00A0) and thin space (U+2009) as separators.
+    .init(input: "51.5074,\u{00A0}-0.1278", lat: 51.5074, lon: -0.1278),
+    .init(input: "40°\u{2009}26.767′\u{2009}N\u{00A0}79°\u{2009}58.933′\u{2009}W", lat: 40.44612, lon: -79.98222),
 ]
 
 private let rejected: [String] = [

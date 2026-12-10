@@ -97,6 +97,54 @@ struct ForecastBuilderTests {
         }
     }
 
+    private func localDay(_ date: Date, _ zone: TimeZone) -> DateComponents {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar.dateComponents([.year, .month, .day], from: date)
+    }
+
+    /// Between sunrise and noon, last night is over: the first night is this evening's.
+    @Test func morningFirstNightIsThisEvening() throws {
+        let (bundle, afternoon) = try londonBundle()
+        let now = afternoon.addingTimeInterval(-6 * 3600)  // 09:00 local
+        let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
+        #expect(nights.count == 7)
+        #expect(nights.first?.window.eveningDate == localDay(now, bundle.weather.timeZone))
+        #expect(nights.map(\.confidence) == [.normal, .normal, .normal, .low, .low, .low, .low])
+    }
+
+    /// Before dawn, the night in progress is still the first.
+    @Test func beforeDawnFirstNightIsTheCurrentOne() throws {
+        let (bundle, afternoon) = try londonBundle()
+        let now = afternoon.addingTimeInterval(-13 * 3600)  // 02:00 local
+        let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
+        #expect(nights.count == 7)
+        let yesterday = localDay(now.addingTimeInterval(-86_400), bundle.weather.timeZone)
+        #expect(nights.first?.window.eveningDate == yesterday)
+        #expect(nights.first?.hours.isEmpty == false)
+    }
+
+    /// In the afternoon, the first night is tonight.
+    @Test func afternoonFirstNightIsTonight() throws {
+        let (bundle, now) = try londonBundle()
+        let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
+        #expect(nights.first?.window.eveningDate == localDay(now, bundle.weather.timeZone))
+    }
+
+    /// Under the midnight sun no hour is dark, but in the afternoon the first night is still tonight.
+    @Test func midnightSunAfternoonKeepsTonight() throws {
+        let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
+        let zone = TimeZone(identifier: "Europe/Oslo")!
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let start = calendar.date(from: DateComponents(year: 2026, month: 6, day: 20))!
+        let bundle = ForecastBundle(weather: WeatherForecast(timeZone: zone, hours: []), aerosol: [:], fetchedAt: start)
+        let now = start.addingTimeInterval(15 * 3600)
+        let nights = ForecastBuilder.build(bundle, coordinate: tromso, now: now)
+        #expect(nights.count == 7)
+        #expect(nights.first?.window.eveningDate == localDay(now, zone))
+    }
+
     @Test func midnightSunNightIsBadForDeepSky() throws {
         let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
         let zone = TimeZone(identifier: "Europe/Oslo")!

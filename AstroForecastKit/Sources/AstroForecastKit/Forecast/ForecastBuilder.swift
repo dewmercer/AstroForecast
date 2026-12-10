@@ -8,9 +8,7 @@ public enum ForecastBuilder {
             bundle.weather.hours.map { ($0.time, $0) }, uniquingKeysWith: { first, _ in first }
         )
         let cutoff = now.addingTimeInterval(-3600)
-        let windows = NightCalendar.nights(
-            containing: now, count: nightCount, timeZone: bundle.weather.timeZone, coordinate: coordinate
-        )
+        let windows = upcomingNights(now: now, count: nightCount, timeZone: bundle.weather.timeZone, coordinate: coordinate)
         return windows.enumerated().map { index, window in
             let hours = window.darkHours.compactMap { time -> HourForecast? in
                 guard time >= cutoff, let weather = weatherByTime[time] else { return nil }
@@ -21,6 +19,20 @@ public enum ForecastBuilder {
             }
             return night(window: window, hours: hours, index: index)
         }
+    }
+
+    /// `count` nights starting with the one still to come or in progress. The noon-to-noon block
+    /// containing `now` is skipped once it is past its midnight with no dark hour left, so from
+    /// sunrise to noon the first night is the coming evening rather than the one just ended.
+    /// (The midnight check keeps a night with no dark hours, under the midnight sun, in the afternoon.)
+    private static func upcomingNights(
+        now: Date, count: Int, timeZone: TimeZone, coordinate: Coordinate
+    ) -> [NightWindow] {
+        let windows = NightCalendar.nights(containing: now, count: count + 1, timeZone: timeZone, coordinate: coordinate)
+        guard let first = windows.first else { return [] }
+        let midnight = first.start.addingTimeInterval(first.end.timeIntervalSince(first.start) / 2)
+        let isOver = now >= midnight && !first.darkHours.contains { $0 >= now }
+        return Array(windows.dropFirst(isOver ? 1 : 0).prefix(count))
     }
 
     private static func hourForecast(

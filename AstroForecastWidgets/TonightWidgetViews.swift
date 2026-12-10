@@ -141,7 +141,9 @@ private struct ScoreDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: entry.speedUnit))
+            // "Planetary · Cloud 59%": the score's name, then its reason.
+            (Text(kind.name).foregroundStyle(.secondary) + Text(verbatim: " · ")
+                + Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: entry.speedUnit)))
                 .font(.caption.weight(.medium))
             if let window = score.window, score.rating > .bad {
                 Text(verbatim: Formatters.bestWindow(window, in: entry.displayTimeZone(for: summary)))
@@ -165,8 +167,8 @@ private struct NextNightCell: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            RatingDots(rating: night.planetary.rating)
-            RatingDots(rating: night.deepSky.rating)
+            KindDots(kind: .planetary, rating: night.planetary.rating)
+            KindDots(kind: .deepSky, rating: night.deepSky.rating)
         }
         .opacity(isStale ? 0.4 : 1)
     }
@@ -194,7 +196,7 @@ private struct FreshnessText: View {
 
 // MARK: Lock Screen
 
-/// "Tonight" and the best window, then the dots for both scores.
+/// "Tonight" and the best window (or "Can’t update" when stale), then the dots for both scores.
 struct TonightRectangularView: View {
     let entry: TonightEntry
     let summary: TonightSummary
@@ -202,11 +204,16 @@ struct TonightRectangularView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                WidgetText.tonight
+                // Stale: "Can’t update" takes the heading's place, as there is no room beside it in every language.
+                (summary.isStale ? WidgetText.cantUpdate : WidgetText.tonight)
                     .font(.headline)
-                if let window = chosen.window, chosen.rating > .bad {
-                    Text(verbatim: Formatters.interval(window, in: entry.displayTimeZone(for: summary)))
-                        .font(.caption)
+                if !summary.isStale, let window = chosen.score.window, chosen.score.rating > .bad {
+                    // The glyph says whose best window it is.
+                    HStack(spacing: 2) {
+                        KindGlyph(kind: chosen.kind)
+                        Text(verbatim: Formatters.interval(window, in: entry.displayTimeZone(for: summary)))
+                    }
+                    .font(.caption)
                 }
             }
             .lineLimit(1)
@@ -218,11 +225,11 @@ struct TonightRectangularView: View {
     }
 
     /// The score whose best window is shown.
-    private var chosen: NightScore { entry.score.pick(from: summary.night) }
+    private var chosen: (kind: NightScoreKind, score: NightScore) { entry.score.pick(from: summary.night) }
 
     private func row(_ kind: NightScoreKind, _ score: NightScore) -> some View {
         HStack(spacing: 6) {
-            RatingDots(rating: score.rating)
+            KindDots(kind: kind, rating: score.rating)
                 .opacity(summary.isStale ? 0.4 : 1)
             Text(kind.name)
                 .font(.caption)
@@ -239,16 +246,17 @@ struct TonightCircularView: View {
     let summary: TonightSummary
 
     var body: some View {
-        let rating = entry.score.pick(from: summary.night).rating
+        let chosen = entry.score.pick(from: summary.night)
+        let rating = chosen.score.rating
         Gauge(value: Double(rating.rawValue), in: 1...5) {
-            Image(systemName: "sparkles")
+            KindGlyph(kind: chosen.kind)
         } currentValueLabel: {
             Text(verbatim: "\(rating.rawValue)")
         }
         .gaugeStyle(.accessoryCircular)
         .opacity(summary.isStale ? 0.4 : 1)
-        .accessibilityLabel(WidgetText.tonight)
-        .accessibilityValue(Text(rating.label))
+        .accessibilityLabel(WidgetText.tonight + Text(verbatim: ", ") + Text(chosen.kind.name))
+        .accessibilityValue(summary.isStale ? WidgetText.cantUpdate : Text(rating.label))
     }
 }
 
@@ -257,9 +265,14 @@ struct TonightInlineView: View {
     let summary: TonightSummary
 
     var body: some View {
-        let planetary = String(localized: summary.night.planetary.rating.label)
-        let deepSky = String(localized: summary.night.deepSky.rating.label)
-        Text("Tonight: \(planetary) / \(deepSky)", comment: "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'")
+        if summary.isStale {
+            let status = String(localized: "Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
+            Text("Tonight: \(status)", comment: "Lock Screen widget: tonight's status when there is no current forecast, e.g. 'Tonight: Can’t update'")
+        } else {
+            let planetary = String(localized: summary.night.planetary.rating.label)
+            let deepSky = String(localized: summary.night.deepSky.rating.label)
+            Text("Tonight: \(planetary) / \(deepSky)", comment: "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'")
+        }
     }
 }
 
@@ -310,11 +323,37 @@ private enum WidgetText {
 
 extension ScoreChoice {
     /// The score shown when only one fits: the chosen one, or the better of the two for "Both".
-    func pick(from night: NightForecast) -> NightScore {
+    func pick(from night: NightForecast) -> (kind: NightScoreKind, score: NightScore) {
         switch self {
-        case .planetary: night.planetary
-        case .deepSky: night.deepSky
-        case .both: night.deepSky.rating >= night.planetary.rating ? night.deepSky : night.planetary
+        case .planetary: (.planetary, night.planetary)
+        case .deepSky: (.deepSky, night.deepSky)
+        case .both:
+            night.deepSky.rating >= night.planetary.rating ? (.deepSky, night.deepSky) : (.planetary, night.planetary)
+        }
+    }
+}
+
+/// A small symbol for each score where its name does not fit: a ringed planet, or stars.
+private struct KindGlyph: View {
+    let kind: NightScoreKind
+
+    var body: some View {
+        Image(systemName: kind == .planetary ? "circle.circle" : "sparkles")
+            .accessibilityLabel(Text(kind.name))
+    }
+}
+
+/// A score's glyph before its dots.
+private struct KindDots: View {
+    let kind: NightScoreKind
+    let rating: Rating
+
+    var body: some View {
+        HStack(spacing: 3) {
+            KindGlyph(kind: kind)
+                .font(.system(size: 9))
+                .frame(width: 11)
+            RatingDots(rating: rating)
         }
     }
 }

@@ -3,7 +3,7 @@ import Foundation
 /// What a glance surface (the widget) shows: tonight's night, the two after it, and how fresh the data is.
 public struct TonightSummary: Sendable, Equatable {
     /// Cached data older than this, after a failed fetch, counts as stale.
-    private static let staleAfter: TimeInterval = 6 * 3600
+    public static let staleAfter: TimeInterval = 6 * 3600
 
     public let placeID: UUID
     public let placeName: String
@@ -23,5 +23,11 @@ public struct TonightSummary: Sendable, Equatable {
             placeID: place.id, placeName: place.name, timeZone: night.window.timeZone,
             night: night, nextNights: Array(following.prefix(2)), fetchedAt: fetchedAt,
             isStale: fetchFailed && now.timeIntervalSince(fetchedAt) > staleAfter)
+    }
+
+    /// The same summary, shown as stale: for when the forecast outlives `staleAfter` before a reload.
+    public func markedStale() -> TonightSummary {
+        TonightSummary(placeID: placeID, placeName: placeName, timeZone: timeZone, night: night,
+                       nextNights: nextNights, fetchedAt: fetchedAt, isStale: true)
     }
 }

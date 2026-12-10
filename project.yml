@@ -9,6 +9,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # The app and the widgets share one version.
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
     SWIFT_STRICT_CONCURRENCY: complete
 
 packages:
@@ -21,6 +24,8 @@ targets:
     platform: iOS
     sources:
       - path: AstroForecast
+        # The widgets' sample forecast (placeholders and gallery) is not needed in the app.
+        excludes: ["Shared/Resources/**"]
     dependencies:
       - package: AstroForecastKit
       - target: AstroForecastWidgets
@@ -29,6 +34,8 @@ targets:
       properties:
         CFBundleDevelopmentRegion: en
         CFBundleDisplayName: AstroForecast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         NSLocationWhenInUseUsageDescription: Used to forecast observing conditions where you are.
         UIBackgroundModes: [fetch]
@@ -69,9 +76,6 @@ targets:
       - path: AstroForecast/Forecast/RatingDisplay.swift
       - path: AstroForecast/Settings/Formatters.swift
       - path: AstroForecast/Localizable.xcstrings
-      # Sample nights for the widget gallery and placeholders.
-      - path: AstroForecastTests/Fixtures/forecast-london.json
-        buildPhase: resources
     dependencies:
       - package: AstroForecastKit
     info:
@@ -79,6 +83,8 @@ targets:
       properties:
         CFBundleDevelopmentRegion: en
         CFBundleDisplayName: AstroForecast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

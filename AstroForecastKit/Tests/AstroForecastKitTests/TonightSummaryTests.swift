@@ -74,4 +74,14 @@ struct TonightSummaryTests {
         #expect(summary.timeZone.identifier == "Australia/Sydney")
         #expect(summary.placeID == p.id && summary.placeName == "Sydney")
     }
+
+    /// Once the cache passes the stale age, a summary can be shown as stale without rebuilding it.
+    @Test func markedStaleChangesOnlyTheFlag() throws {
+        let fresh = try #require(make([night(day: 0), night(day: 1)]))
+        let stale = fresh.markedStale()
+        #expect(stale.isStale && !fresh.isStale)
+        #expect(stale.night == fresh.night && stale.nextNights == fresh.nextNights)
+        #expect(stale.fetchedAt == fresh.fetchedAt && stale.placeID == fresh.placeID)
+        #expect(TonightSummary.staleAfter == 6 * 3600)
+    }
 }

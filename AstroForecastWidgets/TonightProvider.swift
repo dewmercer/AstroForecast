@@ -44,7 +44,14 @@ struct TonightProvider: AppIntentTimelineProvider {
            let first = WidgetSchedule.reloadDates(after: now, night: summary.night, timeZone: summary.timeZone).first {
             next = first
         }
-        return Timeline(entries: [entry], policy: .after(next))
+        // A later entry turns the forecast stale (or ends the night) if WidgetKit defers the reload.
+        let entries = TonightEntryContent.timelineEntries(for: entry.content, now: now).map {
+            TonightEntry(
+                date: $0.date, content: $0.content, score: entry.score, speedUnit: entry.speedUnit,
+                timeDisplay: entry.timeDisplay
+            )
+        }
+        return Timeline(entries: entries, policy: .after(next))
     }
 
     private func entry(for configuration: TonightIntent, now: Date) async -> TonightEntry {
@@ -100,13 +107,13 @@ struct WidgetStorage {
 }
 
 extension TonightEntry {
-    /// Sample nights for the gallery and placeholders: the bundled London forecast, mid-afternoon on its
-    /// first day, as in the app's tests.
+    /// Sample nights for the gallery and placeholders: the bundled London forecast
+    /// (`sample-forecast.json`), mid-afternoon on its first day, as in the app's tests.
     static let sample: TonightEntry = {
         let settings = SharedSettingsReader(defaults: UserDefaults())
         let place = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
         var content = TonightEntryContent.unavailable
-        if let url = Bundle.main.url(forResource: "forecast-london", withExtension: "json"),
+        if let url = Bundle.main.url(forResource: "sample-forecast", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let weather = try? OpenMeteoDecoder.forecast(from: data),
            let first = weather.hours.first?.time {

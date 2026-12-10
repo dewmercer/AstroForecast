@@ -15,7 +15,7 @@ struct TonightProviderTests {
 
     private func content(
         places: (current: Place?, saved: [Place]), settings: SharedSettingsReader,
-        bundle: ForecastBundle? = nil, servedFromCacheAfterError: Bool = false
+        bundle: ForecastBundle? = nil, servedFromCacheAfterError: Bool = false, now: Date = MoonlitLondon.afternoon
     ) async -> TonightEntryContent {
         await TonightEntryContent.makeContent(
             choice: .sameAsApp, places: places, settings: settings,
@@ -23,7 +23,7 @@ struct TonightProviderTests {
                 guard let bundle else { throw URLError(.notConnectedToInternet) }
                 return (bundle, servedFromCacheAfterError: servedFromCacheAfterError)
             },
-            now: MoonlitLondon.afternoon
+            now: now
         )
     }
 
@@ -64,5 +64,65 @@ struct TonightProviderTests {
             return
         }
         #expect(summary.isStale)
+    }
+
+    @Test func contentUnavailableWhenFetchFailsWithoutCache() async {
+        let result = await content(places: (nil, [london]), settings: migratedSettings(TestStorage()))
+        #expect(result == .unavailable)
+    }
+
+    @Test func contentNotStaleWhenFailedFetchServedRecentCache() async {
+        let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon.addingTimeInterval(-5 * 3600))
+        let result = await content(
+            places: (nil, [london]), settings: migratedSettings(TestStorage()), bundle: bundle,
+            servedFromCacheAfterError: true
+        )
+        guard case let .summary(summary) = result else {
+            Issue.record("Expected a summary, got \(result)")
+            return
+        }
+        #expect(!summary.isStale)
+    }
+
+    // MARK: Timeline entries
+
+    private func summary(fetchedAt: Date, now: Date) async throws -> TonightSummary {
+        let result = await content(
+            places: (nil, [london]), settings: migratedSettings(TestStorage()),
+            bundle: MoonlitLondon.bundle(fetchedAt: fetchedAt), now: now
+        )
+        guard case let .summary(summary) = result else { throw TimelineTestError.noSummary }
+        return summary
+    }
+
+    private enum TimelineTestError: Error { case noSummary }
+
+    /// A fresh forecast turns stale 6 hours after it was fetched, even if WidgetKit defers the reload.
+    @Test func timelineTurnsStaleSixHoursAfterTheFetch() async throws {
+        let now = MoonlitLondon.afternoon
+        let fresh = try await summary(fetchedAt: now, now: now)
+        let entries = TonightEntryContent.timelineEntries(for: .summary(fresh), now: now)
+        #expect(entries.map(\.date) == [now, now.addingTimeInterval(6 * 3600)])
+        #expect(entries.map(\.content) == [.summary(fresh), .summary(fresh.markedStale())])
+    }
+
+    /// When the night ends before the forecast would turn stale, the last entry says there is no forecast.
+    @Test func timelineEndsAtDawn() async throws {
+        let afternoon = MoonlitLondon.afternoon
+        let first = try await summary(fetchedAt: afternoon, now: afternoon)
+        let dawn = try #require(first.night.hours.last?.time).addingTimeInterval(3600)
+        let now = dawn.addingTimeInterval(-2 * 3600)
+        let late = try await summary(fetchedAt: now, now: now)
+        #expect(late.night.id == first.night.id)
+        let entries = TonightEntryContent.timelineEntries(for: .summary(late), now: now)
+        #expect(entries.map(\.date) == [now, dawn])
+        #expect(entries.map(\.content) == [.summary(late), .unavailable])
+    }
+
+    @Test func timelineHasOneEntryWithoutAFreshSummary() async throws {
+        let now = MoonlitLondon.afternoon
+        let stale = try await summary(fetchedAt: now.addingTimeInterval(-7 * 3600), now: now).markedStale()
+        #expect(TonightEntryContent.timelineEntries(for: .summary(stale), now: now).map(\.content) == [.summary(stale)])
+        #expect(TonightEntryContent.timelineEntries(for: .chooseAPlace, now: now).map(\.date) == [now])
     }
 }

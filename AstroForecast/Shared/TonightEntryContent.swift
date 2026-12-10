@@ -34,4 +34,19 @@ enum TonightEntryContent: Equatable, Sendable {
         ) else { return .unavailable }
         return .summary(summary)
     }
+
+    /// The timeline's entries: `content` now and, for a fresh summary, a second entry at the earlier of
+    /// dawn and the time the forecast turns stale, so a deferred reload never leaves old data looking
+    /// current. That entry shows the summary as stale or, once the night is over, no forecast.
+    static func timelineEntries(
+        for content: TonightEntryContent, now: Date
+    ) -> [(date: Date, content: TonightEntryContent)] {
+        let current = [(date: now, content: content)]
+        guard case let .summary(summary) = content, !summary.isStale else { return current }
+        let staleAt = summary.fetchedAt.addingTimeInterval(TonightSummary.staleAfter)
+        let dawn = summary.night.hours.last.map { $0.time.addingTimeInterval(3600) } ?? summary.night.window.end
+        let expiry = min(staleAt, dawn)
+        guard expiry > now else { return current }
+        return current + [(date: expiry, content: dawn <= staleAt ? .unavailable : .summary(summary.markedStale()))]
+    }
 }

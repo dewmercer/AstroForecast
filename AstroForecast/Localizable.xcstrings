@@ -4319,6 +4319,41 @@
         }
       }
     },
+    "Tonight: %@" : {
+      "comment" : "Lock Screen widget: tonight's status when there is no current forecast, e.g. 'Tonight: Can’t update'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noche: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette nuit : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noite: %@"
+          }
+        }
+      }
+    },
     "Tonight: %@ / %@" : {
       "comment" : "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'",
       "localizations" : {

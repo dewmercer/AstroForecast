@@ -23,6 +23,21 @@ enum Formatters {
         window.duration < 2 * 3600
     }
 
+    /// "Best window 01:00–04:00", flagged "(1 h only)" when the window is short.
+    static func bestWindow(_ window: DateInterval, in timeZone: TimeZone, locale: Locale = .current) -> String {
+        let interval = interval(window, in: timeZone, locale: locale)
+        if isShortWindow(window) {
+            return String(
+                localized: "Best window \(interval) (1\u{00A0}h only)", locale: locale,
+                comment: "A score's best stretch of hours when it is only about an hour, e.g. 'Best window 07:00–08:00 (1\u{00A0}h only)'"
+            )
+        }
+        return String(
+            localized: "Best window \(interval)", locale: locale,
+            comment: "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+        )
+    }
+
     /// The night's evening date, e.g. "Tue 9 Dec", prefixed with "Tonight" for the first night.
     static func nightTitle(_ window: NightWindow, isTonight: Bool, locale: Locale = .current) -> String {
         var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)

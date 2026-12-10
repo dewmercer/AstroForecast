@@ -11,18 +11,43 @@ final class AppModel {
     let forecast: ForecastViewModel
     let client: OpenMeteoClient
     let settings: AppSettings
+    @ObservationIgnored private let reloader: any WidgetReloading
 
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
-        settings: AppSettings
+        settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader()
     ) {
         self.client = client
         self.settings = settings
         self.places = places
         self.location = location
         self.forecast = forecast
+        self.reloader = reloader
         forecast.scoringOptions = settings.scoringOptions
         forgetMissingAlertPlace()
+        reloadWidgetsOnChange()
+    }
+
+    /// Reloads the widgets whenever a place or a setting they show changes, however it was changed
+    /// (a Settings binding, the places list or a refresh). Observation fires once per registration,
+    /// so each change registers again.
+    private func reloadWidgetsOnChange() {
+        withObservationTracking {
+            _ = places.saved
+            _ = places.current
+            _ = settings.speedUnit
+            _ = settings.temperatureUnit
+            _ = settings.timeDisplay
+            _ = settings.ignoreMoonForDeepSky
+            _ = settings.selectedPlaceID
+        } onChange: { [weak self] in
+            // Runs before the change lands; reload and observe again once it has.
+            Task { @MainActor in
+                guard let self else { return }
+                self.reloader.reloadAll()
+                self.reloadWidgetsOnChange()
+            }
+        }
     }
 
     /// The app's real dependencies: files and settings in the App Group (shared with the widgets),
@@ -32,7 +57,7 @@ final class AppModel {
         let places = PlaceStore(fileURL: storage.support.appendingPathComponent(SharedStorageMigration.placesFileName))
         let client = OpenMeteoClient(
             fetcher: URLSessionFetcher(),
-            cache: ForecastCache(directory: storage.caches.appendingPathComponent("forecasts", isDirectory: true))
+            cache: ForecastCache(directory: AppGroup.forecastCacheDirectory(in: storage.caches))
         )
         let settings = AppSettings(defaults: storage.defaults)
         self.init(
@@ -55,15 +80,14 @@ final class AppModel {
         guard let group = AppGroup.containerURL(fileManager: fileManager), let groupDefaults = AppGroup.defaults()
         else { return local }
 
-        let library = group.appendingPathComponent("Library", isDirectory: true)
-        let groupSupport = library.appendingPathComponent("Application Support", isDirectory: true)
+        let groupSupport = AppGroup.supportDirectory(in: group)
         let migration = SharedStorageMigration(
             oldDefaults: .standard, newDefaults: groupDefaults, oldSupport: support, newSupport: groupSupport,
             fileManager: fileManager
         )
         migration.runIfNeeded()
         guard migration.hasRun else { return local }
-        return (groupSupport, library.appendingPathComponent("Caches", isDirectory: true), groupDefaults)
+        return (groupSupport, AppGroup.cachesDirectory(in: group), groupDefaults)
     }
 
     /// Deletes a saved place. An evening alert set for it falls back to the current location.
@@ -133,6 +157,8 @@ final class AppModel {
             refreshRequested = false
             await refreshOnce()
         } while refreshRequested
+        // The shared forecast cache may be newer now.
+        reloader.reloadAll()
     }
 
     private func refreshOnce() async {

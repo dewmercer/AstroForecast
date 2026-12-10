@@ -3,27 +3,17 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// How times are shown: in each place's own time zone, or in UTC.
-enum TimeDisplay: String, CaseIterable {
-    case local, utc
-}
-
-/// How coordinates are shown: 51.51°, -0.13° or 51°30′27″N, 0°07′40″W.
-enum CoordinateFormat: String, CaseIterable {
-    case decimal, degreesMinutesSeconds
-}
-
 /// The user's display and notification choices, saved in `UserDefaults` on every change.
 /// Views read units and the display time zone from here and nowhere else.
 @MainActor @Observable
 final class AppSettings {
     /// nil follows the region ("Automatic").
     var temperatureUnit: UnitTemperature? {
-        didSet { defaults.set(temperatureUnit.flatMap(Self.key(for:)), forKey: Key.temperatureUnit) }
+        didSet { defaults.set(temperatureUnit.flatMap(SharedSettingsReader.key(for:)), forKey: Key.temperatureUnit) }
     }
     /// nil follows the region ("Automatic"). Applies to surface wind and the jet stream.
     var speedUnit: UnitSpeed? {
-        didSet { defaults.set(speedUnit.flatMap(Self.key(for:)), forKey: Key.speedUnit) }
+        didSet { defaults.set(speedUnit.flatMap(SharedSettingsReader.key(for:)), forKey: Key.speedUnit) }
     }
     var coordinateFormat: CoordinateFormat {
         didSet { defaults.set(coordinateFormat.rawValue, forKey: Key.coordinateFormat) }
@@ -70,27 +60,11 @@ final class AppSettings {
     private static let sentKeyLimit = 14
 
     /// The keys the settings are saved under. `SharedStorageMigration` copies all of them.
-    enum Key {
-        static let temperatureUnit = "temperatureUnit"
-        static let speedUnit = "speedUnit"
-        static let coordinateFormat = "coordinateFormat"
-        static let timeDisplay = "timeDisplay"
-        static let ignoreMoonForDeepSky = "ignoreMoonForDeepSky"
-        static let notificationRule = "notificationRule"
-        static let sentNightKeys = "sentNightKeys"
-        static let selectedPlaceID = "selectedPlaceID"
-
-        static let all = [
-            temperatureUnit, speedUnit, coordinateFormat, timeDisplay, ignoreMoonForDeepSky, notificationRule,
-            sentNightKeys, selectedPlaceID,
-        ]
-    }
+    typealias Key = SettingsKey
 
     /// The units offered in Settings, with the keys they are saved under.
-    static let temperatureUnits: [(key: String, unit: UnitTemperature)] = [("C", .celsius), ("F", .fahrenheit)]
-    static let speedUnits: [(key: String, unit: UnitSpeed)] = [
-        ("kmh", .kilometersPerHour), ("ms", .metersPerSecond), ("mph", .milesPerHour), ("kn", .knots),
-    ]
+    static let temperatureUnits = SharedSettingsReader.temperatureUnits
+    static let speedUnits = SharedSettingsReader.speedUnits
 
     init(
         defaults: UserDefaults = .standard, locale: Locale = .current,
@@ -99,10 +73,8 @@ final class AppSettings {
         self.defaults = defaults
         self.locale = locale
         self.notificationCenter = notificationCenter
-        let temperatureKey = defaults.string(forKey: Key.temperatureUnit)
-        temperatureUnit = Self.temperatureUnits.first { $0.key == temperatureKey }?.unit
-        let speedKey = defaults.string(forKey: Key.speedUnit)
-        speedUnit = Self.speedUnits.first { $0.key == speedKey }?.unit
+        temperatureUnit = SharedSettingsReader.temperatureUnit(forKey: defaults.string(forKey: Key.temperatureUnit))
+        speedUnit = SharedSettingsReader.speedUnit(forKey: defaults.string(forKey: Key.speedUnit))
         coordinateFormat = defaults.string(forKey: Key.coordinateFormat).flatMap(CoordinateFormat.init) ?? .decimal
         timeDisplay = defaults.string(forKey: Key.timeDisplay).flatMap(TimeDisplay.init) ?? .local
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
@@ -113,19 +85,16 @@ final class AppSettings {
     }
 
     var resolvedTemperatureUnit: UnitTemperature {
-        temperatureUnit ?? Formatters.defaultTemperatureUnit(for: locale)
+        SharedSettingsReader.resolved(temperatureUnit, locale: locale)
     }
 
     var resolvedSpeedUnit: UnitSpeed {
-        speedUnit ?? Formatters.defaultSpeedUnit(for: locale)
+        SharedSettingsReader.resolved(speedUnit, locale: locale)
     }
 
     /// The zone to show a place's times in. Nights themselves are always computed in the place's zone.
     func displayTimeZone(for placeTimeZone: TimeZone) -> TimeZone {
-        switch timeDisplay {
-        case .local: placeTimeZone
-        case .utc: .gmt
-        }
+        timeDisplay.timeZone(for: placeTimeZone)
     }
 
     /// How the forecast and the evening check score hours.
@@ -153,13 +122,5 @@ final class AppSettings {
         let granted = (try? await notificationCenter.requestAuthorization()) ?? false
         notificationRule.enabled = granted
         return granted
-    }
-
-    private static func key(for unit: UnitTemperature) -> String? {
-        temperatureUnits.first { $0.unit == unit }?.key
-    }
-
-    private static func key(for unit: UnitSpeed) -> String? {
-        speedUnits.first { $0.unit == unit }?.key
     }
 }

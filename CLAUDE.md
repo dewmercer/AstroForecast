@@ -34,5 +34,6 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 
 - `AstroForecastKit/`: local Swift package with Open-Meteo fetching and caching, astronomy (Meeus), the seeing, transparency and dew models, scoring, night assembly and the notification rule. It imports Foundation only (no UIKit, SwiftUI, CoreLocation, UserNotifications or BackgroundTasks) so watchOS, macOS and a later Windows port can reuse it.
 - `AstroForecast/`: the iOS app. It owns platform concerns: SwiftUI screens, view models, location, notifications, background refresh, settings and String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`).
+- `AstroForecastWidgets/`: the iOS widget extension (Home Screen small and medium; Lock Screen rectangular, circular and inline). It compiles `AstroForecast/Shared`, the display helpers it needs and the same `Localizable.xcstrings`, and reads places and settings from the App Group read-only.
 - Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
 - Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.

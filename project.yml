@@ -23,6 +23,7 @@ targets:
       - path: AstroForecast
     dependencies:
       - package: AstroForecastKit
+      - target: AstroForecastWidgets
     info:
       path: AstroForecast/Info.plist
       properties:
@@ -55,6 +56,41 @@ targets:
         # Emit .stringsdata so Xcode (or `xcstringstool sync`) can update Localizable.xcstrings.
         SWIFT_EMIT_LOC_STRINGS: YES
 
+  # Home Screen and Lock Screen widgets. They read places and settings from the App Group and share
+  # its forecast cache. The display helpers and the String Catalog are compiled into both targets.
+  AstroForecastWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AstroForecastWidgets
+      - path: AstroForecast/Shared
+      - path: AstroForecast/Forecast/LimitingFactorText.swift
+      - path: AstroForecast/Forecast/MoonText.swift
+      - path: AstroForecast/Forecast/RatingDisplay.swift
+      - path: AstroForecast/Settings/Formatters.swift
+      - path: AstroForecast/Localizable.xcstrings
+      # Sample nights for the widget gallery and placeholders.
+      - path: AstroForecastTests/Fixtures/forecast-london.json
+        buildPhase: resources
+    dependencies:
+      - package: AstroForecastKit
+    info:
+      path: AstroForecastWidgets/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: AstroForecast
+        CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.widgets
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 439DFSB44F
+        CODE_SIGN_ENTITLEMENTS: AstroForecastWidgets/AstroForecastWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_EMIT_LOC_STRINGS: YES
+
   AstroForecastTests:
     type: bundle.unit-test
     platform: iOS
@@ -74,6 +110,7 @@ schemes:
     build:
       targets:
         AstroForecast: all
+        AstroForecastWidgets: all
         AstroForecastTests: [test]
     test:
       targets:

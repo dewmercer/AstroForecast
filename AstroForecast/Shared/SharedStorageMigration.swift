@@ -42,7 +42,7 @@ struct SharedStorageMigration {
                 .error("Could not copy places: \(error.localizedDescription, privacy: .public)")
             return
         }
-        for key in AppSettings.Key.all where newDefaults.object(forKey: key) == nil {
+        for key in SettingsKey.all where newDefaults.object(forKey: key) == nil {
             if let value = oldDefaults.object(forKey: key) { newDefaults.set(value, forKey: key) }
         }
         newDefaults.set(true, forKey: Self.flagKey)

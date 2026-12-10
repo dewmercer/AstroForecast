@@ -1,0 +1,39 @@
+import AstroForecastKit
+import Foundation
+import Testing
+@testable import AstroForecast
+
+@MainActor
+struct SharedSettingsReaderTests {
+    /// What the app writes, the widget's read-only reader reads back, "Automatic" units included.
+    @Test func readerMatchesAppSettings() {
+        let storage = TestStorage()
+        let locale = Locale(identifier: "en_US")
+        let settings = AppSettings(defaults: storage.defaults, locale: locale, notificationCenter: FakeNotificationCenter())
+
+        let automatic = SharedSettingsReader(defaults: storage.defaults, locale: locale)
+        #expect(automatic.speedUnit == settings.resolvedSpeedUnit)
+        #expect(automatic.speedUnit == .milesPerHour)
+        #expect(automatic.temperatureUnit == settings.resolvedTemperatureUnit)
+        #expect(automatic.temperatureUnit == .fahrenheit)
+        #expect(automatic.timeDisplay == .local)
+        #expect(automatic.ignoreMoonForDeepSky == false)
+        #expect(automatic.selectedPlaceID == nil)
+
+        let id = UUID()
+        settings.speedUnit = .knots
+        settings.temperatureUnit = .celsius
+        settings.timeDisplay = .utc
+        settings.ignoreMoonForDeepSky = true
+        settings.selectedPlaceID = id
+
+        let reader = SharedSettingsReader(defaults: storage.defaults, locale: locale)
+        #expect(reader.speedUnit == settings.resolvedSpeedUnit)
+        #expect(reader.speedUnit == .knots)
+        #expect(reader.temperatureUnit == settings.resolvedTemperatureUnit)
+        #expect(reader.temperatureUnit == .celsius)
+        #expect(reader.timeDisplay == settings.timeDisplay)
+        #expect(reader.ignoreMoonForDeepSky == settings.ignoreMoonForDeepSky)
+        #expect(reader.selectedPlaceID == id)
+    }
+}

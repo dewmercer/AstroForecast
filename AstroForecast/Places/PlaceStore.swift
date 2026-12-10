@@ -12,16 +12,10 @@ final class PlaceStore {
 
     @ObservationIgnored private let fileURL: URL
 
-    private struct Snapshot: Codable {
-        var saved: [Place]
-        var current: Place?
-    }
-
     init(fileURL: URL) {
         self.fileURL = fileURL
         // A missing or unreadable file (including out-of-range coordinates) starts empty.
-        if let data = try? Data(contentsOf: fileURL),
-           let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) {
+        if let snapshot = PlacesSnapshot.read(from: fileURL) {
             saved = snapshot.saved
             current = snapshot.current
         }
@@ -65,7 +59,7 @@ final class PlaceStore {
 
     private func persist() {
         do {
-            let data = try JSONEncoder().encode(Snapshot(saved: saved, current: current))
+            let data = try JSONEncoder().encode(PlacesSnapshot(saved: saved, current: current))
             try FileManager.default.createDirectory(
                 at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true
             )

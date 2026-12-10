@@ -21,4 +21,21 @@ enum AppGroup {
     static func defaults() -> UserDefaults? {
         UserDefaults(suiteName: identifier)
     }
+
+    /// `<container>/Library/Application Support`, where `places.json` lives.
+    static func supportDirectory(in container: URL) -> URL {
+        container.appendingPathComponent("Library", isDirectory: true)
+            .appendingPathComponent("Application Support", isDirectory: true)
+    }
+
+    /// `<container>/Library/Caches`. The forecast cache is its `forecasts` folder.
+    static func cachesDirectory(in container: URL) -> URL {
+        container.appendingPathComponent("Library", isDirectory: true)
+            .appendingPathComponent("Caches", isDirectory: true)
+    }
+
+    /// The forecast cache's folder inside a caches directory.
+    static func forecastCacheDirectory(in caches: URL) -> URL {
+        caches.appendingPathComponent("forecasts", isDirectory: true)
+    }
 }

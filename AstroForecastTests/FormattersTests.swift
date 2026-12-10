@@ -18,6 +18,14 @@ struct FormattersTests {
         #expect(Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 2 * 3600 - 1)))
     }
 
+    @Test func bestWindowFlagsShortWindows() {
+        let start = Date(timeIntervalSince1970: 3600)
+        #expect(Formatters.bestWindow(DateInterval(start: start, duration: 3 * 3600), in: .gmt, locale: gb)
+            == "Best window 01:00–04:00")
+        #expect(Formatters.bestWindow(DateInterval(start: start, duration: 3600), in: .gmt, locale: gb)
+            == "Best window 01:00–02:00 (1\u{00A0}h only)")
+    }
+
     @Test func zoneLabelHiddenForDeviceZone() {
         let device = TimeZone(identifier: "Europe/London")!
         #expect(Formatters.zoneLabelIfDifferent(device, device: device) == nil)

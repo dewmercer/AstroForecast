@@ -661,6 +661,41 @@
         }
       }
     },
+    "Both" : {
+      "comment" : "Widget setting: show the better of the two scores",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les deux"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beide"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Button: dismiss without saving",
       "localizations" : {
@@ -692,6 +727,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Can’t update" : {
+      "comment" : "Widget: the forecast could not be fetched and the one shown is old (or there is none)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktualisierung fehlgeschlagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mise à jour impossible"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bijwerken mislukt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível atualizar"
           }
         }
       }
@@ -2915,6 +2985,76 @@
         }
       }
     },
+    "Open AstroForecast to choose a place" : {
+      "comment" : "Widget: there are no places to show",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast öffnen, um einen Ort zu wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre AstroForecast para elegir un lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrez AstroForecast pour choisir un lieu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open AstroForecast om een locatie te kiezen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o AstroForecast para escolher um local"
+          }
+        }
+      }
+    },
+    "Open AstroForecast to set up" : {
+      "comment" : "Widget: the app has not been opened since the update",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast öffnen, um es einzurichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre AstroForecast para configurarlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrez AstroForecast pour le configurer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open AstroForecast om het in te stellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o AstroForecast para configurar"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "comment" : "Button: open the app's page in the Settings app",
       "localizations" : {
@@ -3408,6 +3548,41 @@
     "S" : {
       "comment" : "Compass letter for south latitude",
       "shouldTranslate" : false
+    },
+    "Same as app" : {
+      "comment" : "Widget setting: show the place selected in the app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wie in der App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Igual que en la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comme dans l’app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zelfde als app"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Igual ao app"
+          }
+        }
+      }
     },
     "Score" : {
       "comment" : "Setting: which score triggers the alert",
@@ -4074,6 +4249,41 @@
         }
       }
     },
+    "Tonight" : {
+      "comment" : "Widget title: tonight's observing conditions",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noite"
+          }
+        }
+      }
+    },
     "Tonight · %@" : {
       "comment" : "Title of tonight's card",
       "localizations" : {
@@ -4105,6 +4315,111 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta noite · %@"
+          }
+        }
+      }
+    },
+    "Tonight: %@ / %@" : {
+      "comment" : "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht: %@ / %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noche: %@ / %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette nuit : %@ / %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht: %@ / %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noite: %@ / %@"
+          }
+        }
+      }
+    },
+    "Tonight’s Sky" : {
+      "comment" : "Widget name in the widget gallery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Himmel heute Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El cielo de esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le ciel de cette nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De hemel vannacht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O céu desta noite"
+          }
+        }
+      }
+    },
+    "Tonight’s planetary and deep-sky ratings, and when they are best." : {
+      "comment" : "Widget description in the widget gallery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Planeten- und Deep-Sky-Bewertung für heute Nacht und wann sie am besten sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las puntuaciones de planetas y cielo profundo de esta noche, y cuándo son mejores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les notes planétaire et ciel profond de cette nuit, et quand elles sont au mieux."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De beoordelingen voor planeten en deep sky van vannacht, en wanneer ze het best zijn."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As notas de planetas e céu profundo desta noite, e quando estão no melhor."
           }
         }
       }
@@ -4529,6 +4844,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você está sem conexão e ainda não há previsão salva para este local."
+          }
+        }
+      }
+    },
+    "as of %@" : {
+      "comment" : "Widget: when the forecast was fetched, e.g. 'as of 16:05'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stand %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mis à jour %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bijgewerkt %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atualizado %@"
           }
         }
       }

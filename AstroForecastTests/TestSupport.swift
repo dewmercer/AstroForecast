@@ -161,3 +161,10 @@ extension NightForecast {
         return false
     }
 }
+
+/// Counts widget reloads instead of asking WidgetKit.
+@MainActor
+final class FakeWidgetReloader: WidgetReloading {
+    private(set) var count = 0
+    func reloadAll() { count += 1 }
+}

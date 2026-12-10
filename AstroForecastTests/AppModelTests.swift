@@ -52,7 +52,7 @@ private final class FakeLocation: LocationProviding {
 
 @MainActor
 struct AppModelTests {
-    private func makeModel() throws -> (AppModel, FakeLocation, Harness) {
+    private func makeModel(reloader: FakeWidgetReloader = FakeWidgetReloader()) throws -> (AppModel, FakeLocation, Harness) {
         let h = try Harness()
         let location = FakeLocation()
         return (AppModel(
@@ -60,8 +60,33 @@ struct AppModelTests {
             settings: AppSettings(
                 defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
                 notificationCenter: FakeNotificationCenter()
-            )
+            ),
+            reloader: reloader
         ), location, h)
+    }
+
+    /// The widgets reload after each refresh and whenever a place or a setting they show changes.
+    @Test func widgetsReloadAfterRefreshAndPlaceAndSettingsChanges() async throws {
+        let reloader = FakeWidgetReloader()
+        let (model, location, h) = try makeModel(reloader: reloader)
+        location.authorization = .denied
+        await model.refresh()
+        #expect(reloader.count == 1)
+
+        h.places.add(h.paris)
+        try await waitUntil { reloader.count == 2 }
+        h.places.rename(id: h.paris.id, to: "Paname")
+        try await waitUntil { reloader.count == 3 }
+        model.settings.speedUnit = .knots
+        try await waitUntil { reloader.count == 4 }
+        model.settings.timeDisplay = .utc
+        try await waitUntil { reloader.count == 5 }
+        model.settings.ignoreMoonForDeepSky = true
+        try await waitUntil { reloader.count == 6 }
+        model.settings.selectedPlaceID = h.paris.id
+        try await waitUntil { reloader.count == 7 }
+        model.deletePlace(id: h.paris.id)
+        try await waitUntil { reloader.count >= 8 }
     }
 
     @Test func refreshStoresLocationAndGeocodedName() async throws {

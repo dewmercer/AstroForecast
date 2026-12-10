@@ -16,6 +16,13 @@ final class ForecastViewModel {
     /// `nil` selects the current location if there is one, else the first saved place.
     var selectedPlaceID: UUID?
     private(set) var state: State = .loading
+    /// Changing the options rebuilds the nights on screen from the forecast already loaded, without a fetch.
+    var scoringOptions = ScoringOptions() {
+        didSet {
+            guard scoringOptions != oldValue else { return }
+            rebuild()
+        }
+    }
 
     @ObservationIgnored private let client: OpenMeteoClient
     @ObservationIgnored private let places: PlaceStore
@@ -24,6 +31,8 @@ final class ForecastViewModel {
     @ObservationIgnored private var currentLoad: Task<Void, Never>?
     /// The place whose nights `state` holds, when it is `.loaded`.
     @ObservationIgnored private var loadedPlaceID: UUID?
+    /// The forecast and coordinate those nights were built from.
+    @ObservationIgnored private var loadedSource: (bundle: ForecastBundle, coordinate: Coordinate)?
 
     init(client: OpenMeteoClient, places: PlaceStore, now: @escaping () -> Date = Date.init) {
         self.client = client
@@ -58,11 +67,12 @@ final class ForecastViewModel {
         if !isShowing(place) { state = .loading }
 
         let newState: State
+        var source: (bundle: ForecastBundle, coordinate: Coordinate)?
         do {
             let result = try await client.forecast(for: place.coordinate, forceRefresh: forceRefresh)
-            let nights = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now())
+            source = (result.bundle, place.coordinate)
             newState = .loaded(
-                nights: nights, fetchedAt: result.bundle.fetchedAt,
+                nights: nights(from: result.bundle, coordinate: place.coordinate), fetchedAt: result.bundle.fetchedAt,
                 isStale: result.servedFromCacheAfterError
             )
         } catch let error as OpenMeteoError {
@@ -73,6 +83,19 @@ final class ForecastViewModel {
         guard !Task.isCancelled else { return }
         state = newState
         loadedPlaceID = place.id
+        loadedSource = source
+    }
+
+    /// Rebuilds the loaded nights with the current options. A load in flight builds with them too.
+    private func rebuild() {
+        guard case let .loaded(_, fetchedAt, isStale) = state, let source = loadedSource else { return }
+        state = .loaded(
+            nights: nights(from: source.bundle, coordinate: source.coordinate), fetchedAt: fetchedAt, isStale: isStale
+        )
+    }
+
+    private func nights(from bundle: ForecastBundle, coordinate: Coordinate) -> [NightForecast] {
+        ForecastBuilder.build(bundle, coordinate: coordinate, now: now(), options: scoringOptions)
     }
 
     private func isShowing(_ place: Place) -> Bool {

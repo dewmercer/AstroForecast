@@ -121,6 +121,28 @@ struct AppSettingsTests {
         #expect(makeSettings().sentNightKeys.isEmpty)
     }
 
+    @Test func ignoreMoonDefaultsOffAndPersists() {
+        let settings = makeSettings()
+        #expect(settings.ignoreMoonForDeepSky == false)
+        #expect(settings.scoringOptions == ScoringOptions(ignoreMoon: false))
+        settings.ignoreMoonForDeepSky = true
+        let reloaded = makeSettings()
+        #expect(reloaded.ignoreMoonForDeepSky)
+        #expect(reloaded.scoringOptions == ScoringOptions(ignoreMoon: true))
+    }
+
+    /// Ignoring the Moon can change tonight's deep-sky score, so it withdraws the pending alert like a rule edit.
+    @Test func ignoreMoonChangeWithdrawsTonightsAlert() {
+        let center = FakeNotificationCenter()
+        let settings = makeSettings(center: center)
+        settings.notificationRule = NotificationRule(enabled: true)
+        settings.recordSent("tonight")
+        settings.ignoreMoonForDeepSky = true
+        #expect(center.removedIdentifiers == ["tonight"])
+        #expect(settings.sentNightKeys.isEmpty)
+        #expect(makeSettings().sentNightKeys.isEmpty)
+    }
+
     @Test func unchangedRuleKeepsSentKeys() {
         let center = FakeNotificationCenter()
         let settings = makeSettings(center: center)

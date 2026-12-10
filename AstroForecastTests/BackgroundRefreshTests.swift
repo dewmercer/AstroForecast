@@ -94,6 +94,31 @@ struct BackgroundRefreshTests {
         #expect(model.settings.sentNightKeys == [first.identifier])
     }
 
+    /// The alert follows the Moon setting: under a full Moon a deep-sky Excellent rule does not alert,
+    /// and ignoring the Moon re-runs tonight's check, which now alerts, from the cached forecast.
+    @Test func ignoringTheMoonRechecksTonight() async throws {
+        let h = try MoonlitLondon.harness()
+        let center = FakeNotificationCenter()
+        let model = makeModel(h, center: center)
+        h.places.add(h.london)
+        let now = h.clock.now
+        let target = Calendar.current.dateComponents([.hour, .minute], from: now.addingTimeInterval(1800))
+        model.settings.notificationRule = NotificationRule(
+            enabled: true, placeID: h.london.id, scoreKind: .deepSky, threshold: .excellent,
+            hour: target.hour!, minute: target.minute!
+        )
+        await model.alertRuleChanged(now: now).value
+        #expect(center.requests.isEmpty)
+
+        model.settings.ignoreMoonForDeepSky = true
+        await model.scoringOptionsChanged(now: now).value
+        #expect(h.viewModel.scoringOptions == ScoringOptions(ignoreMoon: true))
+        let request = try #require(center.pending.values.first)
+        #expect(request.content.body.contains("Excellent"))
+        #expect(model.settings.sentNightKeys == [request.identifier])
+        #expect(h.fetcher.callCount == 0)
+    }
+
     /// A rule edited while the check is fetching leaves that check to the edit: the old rule
     /// schedules nothing.
     @Test func checkSkipsWhenRuleChangesDuringFetch() async throws {

@@ -60,6 +60,7 @@ enum BackgroundRefresh {
     @MainActor static func check(appModel: AppModel, center: NotificationCenterProtocol, now: Date) async throws {
         let settings = appModel.settings
         let rule = settings.notificationRule
+        let options = settings.scoringOptions
         guard rule.enabled else { return }
         let places = appModel.places
         guard let place = rule.placeID.flatMap({ id in places.saved.first { $0.id == id } }) ?? places.current else {
@@ -68,10 +69,12 @@ enum BackgroundRefresh {
         let result = try await appModel.client.forecast(for: place.coordinate, forceRefresh: false)
         // A cached forecast served because the network failed is too old to alert on.
         guard !result.servedFromCacheAfterError else { throw URLError(.notConnectedToInternet) }
-        // The rule may have been edited or turned off during the fetch. That edit runs its own check.
+        // The rule or the scoring may have changed during the fetch. That change runs its own check.
         try Task.checkCancellation()
-        guard settings.notificationRule == rule else { return }
-        guard let tonight = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now).first,
+        guard settings.notificationRule == rule, settings.scoringOptions == options else { return }
+        guard let tonight = ForecastBuilder.build(
+                  result.bundle, coordinate: place.coordinate, now: now, options: options
+              ).first,
               let decision = NotificationDecider.decide(
                   tonight: tonight, placeID: place.id, rule: rule, alreadySent: settings.sentNightKeys
               )
@@ -81,7 +84,7 @@ enum BackgroundRefresh {
             displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
         )
         guard scheduled else { return }
-        guard settings.notificationRule == rule else {
+        guard settings.notificationRule == rule, settings.scoringOptions == options else {
             // Edited while adding: withdraw the alert made for the old rule and record nothing.
             center.removePendingNotificationRequests(withIdentifiers: [decision.nightKey])
             return

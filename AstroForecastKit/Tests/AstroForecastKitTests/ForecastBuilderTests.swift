@@ -165,3 +165,65 @@ struct ForecastBuilderTests {
         #expect(night.deepSky.limitingFactor == .twilight)
     }
 }
+
+/// Ignoring the Moon for deep sky, around the full Moon of 24 December 2026 in London.
+struct IgnoreMoonTests {
+    private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
+    private let zone = TimeZone(identifier: "Europe/London")!
+
+    /// Clear, dry, calm hours from noon on 23 December, with the afternoon as `now`.
+    private func moonlitBundle() -> (ForecastBundle, Date) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let start = calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!
+        let hours = (0..<48).map { offset in
+            WeatherHour(time: start.addingTimeInterval(Double(offset) * 3600), temperature: 5, dewPoint: -5,
+                        relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: 30000,
+                        cloudCover: 0, cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
+        }
+        let bundle = ForecastBundle(weather: WeatherForecast(timeZone: zone, hours: hours), aerosol: [:], fetchedAt: start)
+        return (bundle, start.addingTimeInterval(3 * 3600))
+    }
+
+    @Test func moonLimitsDeepSkyUnlessIgnored() throws {
+        let (bundle, now) = moonlitBundle()
+        let withMoon = try #require(ForecastBuilder.build(bundle, coordinate: london, now: now).first)
+        let ignoring = try #require(ForecastBuilder.build(
+            bundle, coordinate: london, now: now, options: ScoringOptions(ignoreMoon: true)
+        ).first)
+        #expect(ignoring.hours.map(\.time) == withMoon.hours.map(\.time))
+
+        // An hour with the Sun below −18° and a bright Moon up.
+        let index = try #require(withMoon.hours.firstIndex { $0.sunAltitude < -18 && $0.moonAltitude > 20 })
+        let moonlit = withMoon.hours[index], dark = ignoring.hours[index]
+        guard case .moon = moonlit.deepSky.limitingFactor else {
+            Issue.record("Expected the Moon to limit deep sky, got \(moonlit.deepSky)")
+            return
+        }
+        #expect(dark.deepSky == Score(rating: .excellent, limitingFactor: .none))
+        #expect(dark.deepSky.rating > moonlit.deepSky.rating)
+        // The Moon itself is still reported.
+        #expect(dark.moonAltitude == moonlit.moonAltitude)
+        #expect(dark.moonIllumination == moonlit.moonIllumination)
+
+        // Night scores: no hour and no night is limited by the Moon, and the night rates higher.
+        guard case .moon = withMoon.deepSky.limitingFactor else {
+            Issue.record("Expected the night limited by the Moon, got \(withMoon.deepSky)")
+            return
+        }
+        for hour in ignoring.hours {
+            if case .moon = hour.deepSky.limitingFactor { Issue.record("Moon factor at \(hour.time)") }
+        }
+        #expect(ignoring.deepSky.rating > withMoon.deepSky.rating)
+        #expect(ignoring.deepSky.window == BestWindow.find(ignoring.hours.map { ($0.time, $0.deepSky.rating) })?.interval)
+        #expect(ignoring.moonIlluminationAtMidnight == withMoon.moonIlluminationAtMidnight)
+
+        // Planetary is unaffected.
+        #expect(ignoring.hours.map(\.planetary) == withMoon.hours.map(\.planetary))
+        #expect(ignoring.planetary == withMoon.planetary)
+    }
+
+    @Test func defaultOptionsKeepTheMoon() {
+        #expect(ScoringOptions().ignoreMoon == false)
+    }
+}

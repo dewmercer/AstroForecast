@@ -20,6 +20,16 @@ public struct Score: Sendable, Equatable {
     }
 }
 
+/// Choices that change how hours are scored.
+public struct ScoringOptions: Sendable, Equatable {
+    /// Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.
+    public var ignoreMoon: Bool
+
+    public init(ignoreMoon: Bool = false) {
+        self.ignoreMoon = ignoreMoon
+    }
+}
+
 public enum Scoring {
     public static func cloudCap(_ totalCloud: Double) -> Rating {
         if totalCloud >= 80 { return .bad }
@@ -28,14 +38,16 @@ public enum Scoring {
         return .excellent
     }
 
+    /// Darkness from the Sun (twilight band) and, unless `ignoreMoon`, the Moon: a Moon above the
+    /// horizon costs up to four steps by illumination. Ignoring the Moon leaves the twilight band only.
     public static func darkness(sunAltitude: Double, moonAltitude: Double,
-                                moonIllumination: Double) -> (Rating, LimitingFactor) {
+                                moonIllumination: Double, ignoreMoon: Bool = false) -> (Rating, LimitingFactor) {
         let sun: Rating
         if sunAltitude >= -6 { sun = .bad }
         else if sunAltitude >= -12 { sun = .poor }
         else if sunAltitude >= -18 { sun = .fair }
         else { sun = .excellent }
-        if moonAltitude > 0 {
+        if !ignoreMoon, moonAltitude > 0 {
             let penalty = Int((moonIllumination * 4).rounded())
             let rating = sun - penalty
             if rating < sun {

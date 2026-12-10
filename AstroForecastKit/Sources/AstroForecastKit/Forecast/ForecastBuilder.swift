@@ -2,7 +2,8 @@ import Foundation
 
 public enum ForecastBuilder {
     public static func build(
-        _ bundle: ForecastBundle, coordinate: Coordinate, now: Date, nightCount: Int = 7
+        _ bundle: ForecastBundle, coordinate: Coordinate, now: Date, nightCount: Int = 7,
+        options: ScoringOptions = ScoringOptions()
     ) -> [NightForecast] {
         let weatherByTime = Dictionary(
             bundle.weather.hours.map { ($0.time, $0) }, uniquingKeysWith: { first, _ in first }
@@ -14,7 +15,7 @@ public enum ForecastBuilder {
                 guard time >= cutoff, let weather = weatherByTime[time] else { return nil }
                 return hourForecast(
                     weather, previous: weatherByTime[time.addingTimeInterval(-3600)],
-                    aerosol: bundle.aerosol[time], coordinate: coordinate
+                    aerosol: bundle.aerosol[time], coordinate: coordinate, options: options
                 )
             }
             return night(window: window, hours: hours, index: index)
@@ -36,7 +37,8 @@ public enum ForecastBuilder {
     }
 
     private static func hourForecast(
-        _ weather: WeatherHour, previous: WeatherHour?, aerosol: Double?, coordinate: Coordinate
+        _ weather: WeatherHour, previous: WeatherHour?, aerosol: Double?, coordinate: Coordinate,
+        options: ScoringOptions
     ) -> HourForecast {
         let time = weather.time
         let seeing = SeeingModel.estimate(weather, previous: previous)
@@ -44,7 +46,9 @@ public enum ForecastBuilder {
         let sun = Solar.altitude(at: time, coordinate: coordinate)
         let moon = Lunar.altitude(at: time, coordinate: coordinate)
         let illumination = Lunar.illumination(at: time)
-        let darkness = Scoring.darkness(sunAltitude: sun, moonAltitude: moon, moonIllumination: illumination)
+        let darkness = Scoring.darkness(
+            sunAltitude: sun, moonAltitude: moon, moonIllumination: illumination, ignoreMoon: options.ignoreMoon
+        )
         return HourForecast(
             time: time, weather: weather, seeing: seeing, transparency: transparency,
             dewRisk: DewModel.isRisk(weather), sunAltitude: sun, moonAltitude: moon,

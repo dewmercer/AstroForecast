@@ -127,6 +127,43 @@ struct ForecastViewModelTests {
         #expect(isStale)
     }
 
+    /// Ignoring the Moon rebuilds the nights on screen from the loaded forecast without a fetch, even
+    /// once the cache is too old to be served.
+    @Test func scoringOptionsRebuildWithoutFetching() async throws {
+        let h = try MoonlitLondon.harness()
+        h.places.add(h.london)
+        await h.viewModel.load()
+        guard case let .loaded(before, fetchedAt, false) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        let moonlit = try #require(before.first)
+        #expect(moonlit.deepSkyLimitedByMoon)
+        #expect(h.fetcher.callCount == 0)  // served from the cache
+
+        h.clock.advance(hours: 2)  // the cache is now stale: going through the client would fetch
+        h.viewModel.scoringOptions = ScoringOptions(ignoreMoon: true)
+        guard case let .loaded(after, rebuiltFetchedAt, false) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        #expect(h.fetcher.callCount == 0)
+        #expect(rebuiltFetchedAt == fetchedAt)
+        let dark = try #require(after.first)
+        #expect(!dark.deepSkyLimitedByMoon)
+        #expect(dark.deepSky.rating > moonlit.deepSky.rating)
+        // The Moon rows are still there.
+        #expect(dark.hours.contains { $0.moonAltitude > 0 && $0.moonIllumination > 0.9 })
+
+        h.viewModel.scoringOptions = ScoringOptions(ignoreMoon: false)
+        guard case let .loaded(restored, _, _) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        #expect(restored.first?.deepSkyLimitedByMoon == true)
+        #expect(h.fetcher.callCount == 0)
+    }
+
     @Test func defaultSelectionPrefersCurrentLocation() async throws {
         let h = try Harness()
         h.places.add(Place(name: "Nowhere", coordinate: Coordinate(latitude: 0, longitude: 0)!))

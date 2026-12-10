@@ -21,6 +21,13 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
     #expect(d == Score(rating: .poor, limitingFactor: .moon(illuminationPercent: 78)))
 }
 
+@Test func ignoredMoonLeavesTwilightOnly() {
+    let dark = Scoring.darkness(sunAltitude: -30, moonAltitude: 20, moonIllumination: 0.78, ignoreMoon: true)
+    #expect(dark == (.excellent, .none))
+    let twilight = Scoring.darkness(sunAltitude: -15, moonAltitude: 20, moonIllumination: 1, ignoreMoon: true)
+    #expect(twilight == (.fair, .twilight))
+}
+
 @Test func moonBelowHorizonIgnored() {
     let dark = Scoring.darkness(sunAltitude: -30, moonAltitude: -5, moonIllumination: 1)
     let d = Scoring.deepSky(cloud: 0, transparency: .excellent, darkness: dark)

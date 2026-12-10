@@ -57,6 +57,17 @@ struct SettingsView: View {
                     Text("Local shows each place’s own time.", comment: "Footer of the time display setting")
                 }
 
+                Section {
+                    Toggle(isOn: $settings.ignoreMoonForDeepSky) {
+                        Text("Ignore the Moon for deep sky", comment: "Toggle: score deep sky without the Moon's light")
+                    }
+                } footer: {
+                    Text(
+                        "For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible.",
+                        comment: "Footer of the ignore-the-Moon setting"
+                    )
+                }
+
                 notificationsSection
 
                 Section {
@@ -69,6 +80,9 @@ struct SettingsView: View {
             }
             .onChange(of: settings.notificationRule) {
                 model.alertRuleChanged()
+            }
+            .onChange(of: settings.ignoreMoonForDeepSky) {
+                model.scoringOptionsChanged()
             }
             .navigationTitle(Text("Settings", comment: "Title of the settings screen"))
             .navigationBarTitleDisplayMode(.inline)

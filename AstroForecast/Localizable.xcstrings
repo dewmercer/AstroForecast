@@ -451,37 +451,37 @@
         }
       }
     },
-    "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, transparency and darkness, including how bright the Moon is and how long it is up." : {
+    "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings." : {
       "comment" : "About: the two scores",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast gibt jeder Nacht zwei Bewertungen von 1 (Schlecht) bis 5 (Ausgezeichnet). Planeten bewertet die Ruhe der Luft, das „Seeing“, das Planeten, Mond und Doppelsterne scharf zeigt. Deep-Sky bewertet Wolken, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er am Himmel steht."
+            "value" : "AstroForecast gibt jeder Nacht zwei Bewertungen von 1 (Schlecht) bis 5 (Ausgezeichnet). Planeten bewertet die Ruhe der Luft, das „Seeing“, das Planeten, Mond und Doppelsterne scharf zeigt. Deep-Sky bewertet Wolken, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er am Himmel steht. In den Einstellungen kannst du den Mond für Deep-Sky ignorieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast da a cada noche dos puntuaciones de 1 (Malo) a 5 (Excelente). Planetario se refiere a la estabilidad del aire, el «seeing» que hace nítidos los planetas, la Luna y las estrellas dobles. Cielo profundo se refiere a las nubes, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte."
+            "value" : "AstroForecast da a cada noche dos puntuaciones de 1 (Malo) a 5 (Excelente). Planetario se refiere a la estabilidad del aire, el «seeing» que hace nítidos los planetas, la Luna y las estrellas dobles. Cielo profundo se refiere a las nubes, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte. En Ajustes puedes ignorar la Luna para cielo profundo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast attribue à chaque nuit deux notes de 1 (Mauvais) à 5 (Excellent). Planétaire concerne la stabilité de l’air, le « seeing » qui rend nets les planètes, la Lune et les étoiles doubles. Ciel profond concerne les nuages, la transparence et l’obscurité, y compris la luminosité de la Lune et la durée pendant laquelle elle est levée."
+            "value" : "AstroForecast attribue à chaque nuit deux notes de 1 (Mauvais) à 5 (Excellent). Planétaire concerne la stabilité de l’air, le « seeing » qui rend nets les planètes, la Lune et les étoiles doubles. Ciel profond concerne les nuages, la transparence et l’obscurité, y compris la luminosité de la Lune et la durée pendant laquelle elle est levée. Dans Réglages, vous pouvez ignorer la Lune pour le ciel profond."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast geeft elke nacht twee scores van 1 (Slecht) tot 5 (Uitstekend). Planeten gaat over de rust van de lucht, de ‘seeing’ die planeten, de maan en dubbelsterren scherp maakt. Deep-sky gaat over bewolking, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is."
+            "value" : "AstroForecast geeft elke nacht twee scores van 1 (Slecht) tot 5 (Uitstekend). Planeten gaat over de rust van de lucht, de ‘seeing’ die planeten, de maan en dubbelsterren scherp maakt. Deep-sky gaat over bewolking, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is. In Instellingen kun je de maan negeren voor deep-sky."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetas trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte."
+            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetas trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte. Nos Ajustes, você pode ignorar a Lua para o céu profundo."
           }
         }
       }
@@ -1540,6 +1540,41 @@
         }
       }
     },
+    "For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible." : {
+      "comment" : "Footer of the ignore-the-Moon setting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für Schmalbandaufnahmen oder wenn der Mond hinter Bäumen oder Gebäuden stehen wird. Die Mondzeilen bleiben sichtbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para astrofotografía de banda estrecha o cuando la Luna vaya a quedar detrás de árboles o edificios. Las filas de la Luna siguen visibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour l’imagerie en bande étroite ou quand la Lune sera cachée par des arbres ou des bâtiments. Les lignes de la Lune restent affichées."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voor smalbandfotografie of als de maan achter bomen of gebouwen zal staan. De maanrijen blijven zichtbaar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para astrofotografia em banda estreita ou quando a Lua estiver atrás de árvores ou prédios. As linhas da Lua continuam visíveis."
+          }
+        }
+      }
+    },
     "Forecasts get less certain further ahead. From the fourth night on they are faded and marked low confidence." : {
       "comment" : "About: confidence fades after night 3",
       "localizations" : {
@@ -1711,6 +1746,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "As notas destacadas são a melhor janela de cada nota. As colunas sombreadas são crepúsculo."
+          }
+        }
+      }
+    },
+    "Ignore the Moon for deep sky" : {
+      "comment" : "Toggle: score deep sky without the Moon's light",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond bei Deep-Sky ignorieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ignorar la Luna en cielo profundo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ignorer la Lune pour le ciel profond"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan negeren voor deep-sky"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ignorar a Lua no céu profundo"
           }
         }
       }

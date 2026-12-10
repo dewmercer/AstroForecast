@@ -145,4 +145,15 @@ struct AppModelTests {
         )
         #expect(model.settings.notificationRule.placeID == nil)
     }
+
+    @Test func forecastStartsWithTheSavedScoringOptions() throws {
+        let h = try Harness()
+        let settings = AppSettings(
+            defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
+            notificationCenter: FakeNotificationCenter()
+        )
+        settings.ignoreMoonForDeepSky = true
+        _ = AppModel(places: h.places, location: FakeLocation(), forecast: h.viewModel, client: h.client, settings: settings)
+        #expect(h.viewModel.scoringOptions == ScoringOptions(ignoreMoon: true))
+    }
 }

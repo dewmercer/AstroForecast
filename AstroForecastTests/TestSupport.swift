@@ -85,23 +85,58 @@ struct Harness {
     let fetcher = StubFetcher()
     let clock: Clock
     let places: PlaceStore
+    let cache: ForecastCache
     let client: OpenMeteoClient
     let viewModel: ForecastViewModel
     let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
     let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
 
-    init() throws {
-        // Mid-afternoon of the fixture's first day, as in the Kit's ForecastBuilderTests.
+    /// `now` defaults to mid-afternoon of the fixture's first day, as in the Kit's ForecastBuilderTests.
+    init(now: Date? = nil) throws {
         let firstHour = try OpenMeteoDecoder.forecast(from: fixture("forecast-london")).hours[0].time
-        let clock = Clock(firstHour.addingTimeInterval(15 * 3600))
+        let clock = Clock(now ?? firstHour.addingTimeInterval(15 * 3600))
         self.clock = clock
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("AFTests-\(UUID().uuidString)")
         places = PlaceStore(fileURL: root.appendingPathComponent("places.json"))
-        let client = OpenMeteoClient(
-            fetcher: fetcher, cache: ForecastCache(directory: root.appendingPathComponent("forecasts")),
-            now: { clock.now }
-        )
+        let cache = ForecastCache(directory: root.appendingPathComponent("forecasts"))
+        self.cache = cache
+        let client = OpenMeteoClient(fetcher: fetcher, cache: cache, now: { clock.now })
         self.client = client
         viewModel = ForecastViewModel(client: client, places: places, now: { clock.now })
+    }
+}
+
+/// Two days of clear, calm hours in London from noon on 23 December 2026, the eve of a full Moon,
+/// so the Moon limits deep sky all night. Afternoon on the 23rd is a sensible `now`.
+enum MoonlitLondon {
+    static let start: Date = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        return calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!
+    }()
+    static let afternoon = start.addingTimeInterval(3 * 3600)
+
+    static func bundle(fetchedAt: Date) -> ForecastBundle {
+        let hours = (0..<48).map { offset in
+            WeatherHour(time: start.addingTimeInterval(Double(offset) * 3600), temperature: 5, dewPoint: -5,
+                        relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: 30000,
+                        cloudCover: 0, cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
+        }
+        let weather = WeatherForecast(timeZone: TimeZone(identifier: "Europe/London")!, hours: hours)
+        return ForecastBundle(weather: weather, aerosol: [:], fetchedAt: fetchedAt)
+    }
+
+    /// A harness at `afternoon` whose cache holds a fresh moonlit forecast for London.
+    @MainActor static func harness() throws -> Harness {
+        let h = try Harness(now: afternoon)
+        try h.cache.save(bundle(fetchedAt: afternoon), for: h.london.coordinate)
+        return h
+    }
+}
+
+extension NightForecast {
+    var deepSkyLimitedByMoon: Bool {
+        if case .moon = deepSky.limitingFactor { return true }
+        return false
     }
 }

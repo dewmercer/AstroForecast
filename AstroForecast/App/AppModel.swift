@@ -21,6 +21,7 @@ final class AppModel {
         self.places = places
         self.location = location
         self.forecast = forecast
+        forecast.scoringOptions = settings.scoringOptions
         forgetMissingAlertPlace()
     }
 
@@ -81,6 +82,15 @@ final class AppModel {
         }
         alertCheckTask = task
         return task
+    }
+
+    /// Call after the user changes how hours are scored (ignoring the Moon). Rebuilds the forecast on
+    /// screen from the loaded data, without a fetch, then re-runs tonight's check as a rule edit does,
+    /// since tonight's deep-sky score may have changed. Returns the check, for tests to await.
+    @discardableResult
+    func scoringOptionsChanged(now: Date = .now) -> Task<Void, Never> {
+        forecast.scoringOptions = settings.scoringOptions
+        return alertRuleChanged(now: now)
     }
 
     /// True while `refresh()` runs.

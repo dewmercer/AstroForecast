@@ -31,14 +31,22 @@ final class AppSettings {
     var timeDisplay: TimeDisplay {
         didSet { defaults.set(timeDisplay.rawValue, forKey: Key.timeDisplay) }
     }
+    /// Rate deep sky by twilight alone, e.g. for narrowband imaging. Off by default. Like a rule edit,
+    /// a change withdraws the pending alert and forgets the nights already notified.
+    var ignoreMoonForDeepSky: Bool {
+        didSet {
+            guard ignoreMoonForDeepSky != oldValue else { return }
+            defaults.set(ignoreMoonForDeepSky, forKey: Key.ignoreMoonForDeepSky)
+            withdrawAlerts()
+        }
+    }
     /// Any change (on/off, place, score, threshold, time) withdraws the pending alert and forgets the
     /// nights already notified, so the new rule can alert tonight.
     var notificationRule: NotificationRule {
         didSet {
             guard notificationRule != oldValue else { return }
             defaults.set(try? JSONEncoder().encode(notificationRule), forKey: Key.notificationRule)
-            notificationCenter.removePendingNotificationRequests(withIdentifiers: sentKeys)
-            sentKeys = []
+            withdrawAlerts()
         }
     }
 
@@ -58,6 +66,7 @@ final class AppSettings {
         static let speedUnit = "speedUnit"
         static let coordinateFormat = "coordinateFormat"
         static let timeDisplay = "timeDisplay"
+        static let ignoreMoonForDeepSky = "ignoreMoonForDeepSky"
         static let notificationRule = "notificationRule"
         static let sentNightKeys = "sentNightKeys"
     }
@@ -81,6 +90,7 @@ final class AppSettings {
         speedUnit = Self.speedUnits.first { $0.key == speedKey }?.unit
         coordinateFormat = defaults.string(forKey: Key.coordinateFormat).flatMap(CoordinateFormat.init) ?? .decimal
         timeDisplay = defaults.string(forKey: Key.timeDisplay).flatMap(TimeDisplay.init) ?? .local
+        ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()
         sentKeys = defaults.stringArray(forKey: Key.sentNightKeys) ?? []
@@ -102,9 +112,20 @@ final class AppSettings {
         }
     }
 
+    /// How the forecast and the evening check score hours.
+    var scoringOptions: ScoringOptions {
+        ScoringOptions(ignoreMoon: ignoreMoonForDeepSky)
+    }
+
     // MARK: Notifications
 
     var sentNightKeys: Set<String> { Set(sentKeys) }
+
+    /// Withdraws the pending alert and forgets the nights already notified, so tonight is checked afresh.
+    private func withdrawAlerts() {
+        notificationCenter.removePendingNotificationRequests(withIdentifiers: sentKeys)
+        sentKeys = []
+    }
 
     func recordSent(_ nightKey: String) {
         guard !sentKeys.contains(nightKey) else { return }

@@ -81,8 +81,8 @@ struct ScoreLine: View {
                 let interval = Formatters.interval(window, in: timeZone)
                 if Formatters.isShortWindow(window) {
                     Text(
-                        "Best window \(interval) (1 h only)",
-                        comment: "A score's best stretch of hours when it is only about an hour, e.g. 'Best window 07:00–08:00 (1 h only)'"
+                        "Best window \(interval) (1\u{00A0}h only)",
+                        comment: "A score's best stretch of hours when it is only about an hour, e.g. 'Best window 07:00–08:00 (1\u{00A0}h only)'"
                     )
                 } else {
                     Text(

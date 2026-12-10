@@ -18,9 +18,11 @@ struct TonightWidgetView: View {
         case let .summary(summary):
             switch family {
             case .systemMedium: TonightMediumView(entry: entry, summary: summary)
+            #if os(iOS)
             case .accessoryRectangular: TonightRectangularView(entry: entry, summary: summary)
             case .accessoryCircular: TonightCircularView(entry: entry, summary: summary)
             case .accessoryInline: TonightInlineView(summary: summary)
+            #endif
             default: TonightSmallView(entry: entry, summary: summary)
             }
         case .setUp:
@@ -196,6 +198,8 @@ private struct FreshnessText: View {
 
 // MARK: Lock Screen
 
+#if os(iOS)
+
 /// "Tonight" and the best window (or "Can’t update" when stale), then the dots for both scores.
 struct TonightRectangularView: View {
     let entry: TonightEntry
@@ -275,6 +279,7 @@ struct TonightInlineView: View {
         }
     }
 }
+#endif
 
 // MARK: Messages and shared pieces
 
@@ -285,6 +290,7 @@ private struct TonightMessageView: View {
 
     var body: some View {
         switch family {
+        #if os(iOS)
         case .accessoryCircular:
             Image(systemName: "moon.stars")
                 .font(.title2)
@@ -297,6 +303,7 @@ private struct TonightMessageView: View {
                 message.font(.caption).lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        #endif
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: "moon.stars")

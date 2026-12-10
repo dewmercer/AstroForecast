@@ -125,4 +125,11 @@ struct TonightProviderTests {
         #expect(TonightEntryContent.timelineEntries(for: .summary(stale), now: now).map(\.content) == [.summary(stale)])
         #expect(TonightEntryContent.timelineEntries(for: .chooseAPlace, now: now).map(\.date) == [now])
     }
+
+    /// The app carries the widget extension on every platform: iPhone, iPad and the Mac.
+    @Test func appEmbedsTheWidgetExtension() throws {
+        let plugIns = try #require(Bundle.main.builtInPlugInsURL)
+        let widgets = plugIns.appendingPathComponent("AstroForecastWidgets.appex")
+        #expect(FileManager.default.fileExists(atPath: widgets.path))
+    }
 }

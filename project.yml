@@ -34,9 +34,8 @@ targets:
         excludes: ["Shared/Resources/**", "Info-macOS.plist"]
     dependencies:
       - package: AstroForecastKit
-      # The widget extension is iOS only for now; the Mac app doesn't embed it.
+      # The widgets: Home Screen and Lock Screen on iOS, desktop and Notification Center on the Mac.
       - target: AstroForecastWidgets
-        destinationFilters: [iOS]
     # The iOS Info.plist, generated from these properties. The Mac build uses AstroForecast/Info-macOS.plist
     # (INFOPLIST_FILE[sdk=macosx*] below), which has the same keys minus the iOS-only ones: background
     # modes and tasks, launch screen, orientations and scene manifest. Keep the shared keys in step.
@@ -83,11 +82,16 @@ targets:
         # Emit .stringsdata so Xcode (or `xcstringstool sync`) can update Localizable.xcstrings.
         SWIFT_EMIT_LOC_STRINGS: YES
 
-  # Home Screen and Lock Screen widgets. They read places and settings from the App Group and share
-  # its forecast cache. The display helpers and the String Catalog are compiled into both targets.
+  # Home Screen and Lock Screen widgets, and on the Mac desktop and Notification Center widgets (small
+  # and medium). They read places and settings from the App Group and share its forecast cache. The
+  # display helpers and the String Catalog are compiled into both targets.
   AstroForecastWidgets:
     type: app-extension
-    platform: iOS
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    deploymentTarget:
+      iOS: "17.0"
+      macOS: "14.0"
     sources:
       - path: AstroForecastWidgets
       - path: AstroForecast/Shared
@@ -114,7 +118,11 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
         CODE_SIGN_ENTITLEMENTS: AstroForecastWidgets/AstroForecastWidgets.entitlements
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # The Mac: sandboxed (as every Mac widget must be), with the network and the team-prefixed App Group.
+        CODE_SIGN_ENTITLEMENTS[sdk=macosx*]: AstroForecastWidgets/AstroForecastWidgets-macOS.entitlements
+        ARCHS[sdk=macosx*]: arm64
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        TARGETED_DEVICE_FAMILY[sdk=iphone*]: "1,2"
         SWIFT_EMIT_LOC_STRINGS: YES
 
   AstroForecastTests:

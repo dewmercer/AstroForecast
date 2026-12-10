@@ -53,7 +53,7 @@ struct LunarTests {
         #expect(!moon.isUpAllNight && !moon.isDownAllNight)
     }
 
-    /// Bisection pins each event to within a minute of the +0.125° crossing.
+    /// Bisection pins each event to within a minute of the `Lunar.horizonAltitude` (about −0.83° topocentric) crossing.
     @Test func eventsAreWithinAMinuteOfTheCrossing() {
         let moon = Lunar.riseAndSet(in: night(2026, 1, 4, in: "Europe/London"), coordinate: london)
         for event in moon.events {

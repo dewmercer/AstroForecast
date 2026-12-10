@@ -57,11 +57,11 @@ public enum ForecastBuilder {
         )
     }
 
-    private static func nightScore(_ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>) -> NightScore {
+    static func nightScore(_ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>) -> NightScore {
         guard let best = BestWindow.find(hours.map { ($0.time, $0[keyPath: score].rating) }) else {
             return NightScore(rating: .bad, window: nil, limitingFactor: .none)
         }
-        let factors = hours.filter { best.interval.contains($0.time) }.map { $0[keyPath: score].limitingFactor }
+        let factors = hours.filter { $0.time >= best.interval.start && $0.time < best.interval.end }.map { $0[keyPath: score].limitingFactor }
         return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
     }
 

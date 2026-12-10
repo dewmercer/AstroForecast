@@ -38,10 +38,27 @@ struct ForecastBuilderTests {
     @Test func confidenceBands() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
-        for (index, night) in nights.enumerated() {
-            #expect(night.confidence == (index < 3 ? .normal : .low))
-            #expect(night.seeingConfidence == (index < 2 ? .normal : .low))
+        #expect(nights.map(\.confidence) == [.normal, .normal, .normal, .low, .low, .low, .low])
+        #expect(nights.map(\.seeingConfidence) == [.normal, .normal, .low, .low, .low, .low, .low])
+    }
+
+    @Test func limitingFactorIgnoresHourAtWindowEnd() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let weather = WeatherHour(time: t0, temperature: 5, dewPoint: 0, relativeHumidity: 50,
+                                  windSpeed10m: 1, windGusts10m: 2, visibility: nil, cloudCover: 0,
+                                  cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
+        let seeing = SeeingEstimate(rating: .good, arcseconds: 1...2, jetStreamSpeed: nil, maxShear: nil)
+        func hour(_ offset: Double, _ rating: Rating, _ factor: LimitingFactor) -> HourForecast {
+            let score = Score(rating: rating, limitingFactor: factor)
+            return HourForecast(time: t0.addingTimeInterval(offset * 3600), weather: weather, seeing: seeing,
+                                transparency: .good, dewRisk: false, sunAltitude: -30, moonAltitude: -10,
+                                moonIllumination: 0, planetary: score, deepSky: score)
         }
+        // Window is hours 0-1 (tie, earliest factor wins); hour 2 sits exactly at the window's end.
+        let hours = [hour(0, .good, .seeing), hour(1, .good, .transparency), hour(2, .poor, .transparency)]
+        let score = ForecastBuilder.nightScore(hours, \.planetary)
+        #expect(score.window == DateInterval(start: t0, duration: 7200))
+        #expect(score.limitingFactor == .seeing)
     }
 
     @Test func nightRatingEqualsBestWindowRating() throws {

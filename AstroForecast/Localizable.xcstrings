@@ -4,9 +4,39 @@
     "%@ (build %@)" : {
       "comment" : "App version and build number, e.g. '1.0 (build 3)'",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (Build %2$@)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ (build %2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (compilación %2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (build %2$@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (build %2$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ (build %2$@)"
           }
         }
@@ -15,9 +45,39 @@
     "%@, %@" : {
       "comment" : "A coordinate in degrees, minutes and seconds: latitude, longitude",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -26,9 +86,39 @@
     "%@: %@ %@ · %@" : {
       "comment" : "Evening notification: score, rating, best window and place, e.g. 'Planetary: Good 01:00–04:00 · Home'",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@ %3$@ · %4$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@: %2$@ %3$@ · %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@ %3$@ · %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ : %2$@ %3$@ · %4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@ %3$@ · %4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@: %2$@ %3$@ · %4$@"
           }
         }
@@ -37,9 +127,39 @@
     "%@°%@′%@″%@" : {
       "comment" : "Degrees, minutes, seconds and compass letter, e.g. 51°30′27″N",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@°%2$@′%3$@″%4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@°%2$@′%3$@″%4$@"
           }
         }
@@ -83,365 +203,4105 @@
     "%@–%@" : {
       "comment" : "A time range: start–end",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@–%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@–%2$@"
           }
         }
       }
     },
     "%lld of 5" : {
-      "comment" : "Rating dots, e.g. 4 of 5"
+      "comment" : "Rating dots, e.g. 4 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld von 5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld de 5"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld sur 5"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld van 5"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld de 5"
+          }
+        }
+      }
     },
     "About" : {
-      "comment" : "Settings row: open the About screen\nTitle of the About screen"
+      "comment" : "Settings row: open the About screen\nTitle of the About screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Über"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acerca de"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À propos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Over"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sobre"
+          }
+        }
+      }
     },
     "Add a place" : {
-      "comment" : "Button: add a saved place\nTitle of the add-place screen"
+      "comment" : "Button: add a saved place\nTitle of the add-place screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ort hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añadir lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajouter un lieu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locatie toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicionar local"
+          }
+        }
+      }
     },
     "Add a place or allow location" : {
-      "comment" : "Title when there is no place to forecast"
+      "comment" : "Title when there is no place to forecast",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Füge einen Ort hinzu oder erlaube den Standortzugriff"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade un lugar o permite el acceso a la ubicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoutez un lieu ou autorisez la localisation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voeg een locatie toe of geef toegang tot je locatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicione um local ou permita a localização"
+          }
+        }
+      }
     },
     "Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API." : {
-      "comment" : "About: air quality attribution"
+      "comment" : "About: air quality attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luftqualität: enthält modifizierte Informationen des Copernicus Atmosphere Monitoring Service, über die Open-Meteo Air Quality API."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calidad del aire: contiene información modificada del Copernicus Atmosphere Monitoring Service, a través de la API Open-Meteo Air Quality."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qualité de l’air : contient des informations modifiées du Copernicus Atmosphere Monitoring Service, via l’API Open-Meteo Air Quality."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luchtkwaliteit: bevat gewijzigde informatie van de Copernicus Atmosphere Monitoring Service, via de Open-Meteo Air Quality API."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qualidade do ar: contém informações modificadas do Copernicus Atmosphere Monitoring Service, via API Open-Meteo Air Quality."
+          }
+        }
+      }
     },
     "Allow location" : {
-      "comment" : "Button: ask for location permission"
+      "comment" : "Button: ask for location permission",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Standort erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Permitir ubicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Autoriser la localisation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locatie toestaan"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Permitir localização"
+          }
+        }
+      }
     },
     "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, transparency and darkness, including how bright the Moon is and how long it is up." : {
-      "comment" : "About: the two scores"
+      "comment" : "About: the two scores",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast gibt jeder Nacht zwei Bewertungen von 1 (Schlecht) bis 5 (Ausgezeichnet). Planeten bewertet die Ruhe der Luft, das „Seeing“, das Planeten, Mond und Doppelsterne scharf zeigt. Deep-Sky bewertet Wolken, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er am Himmel steht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast da a cada noche dos puntuaciones de 1 (Malo) a 5 (Excelente). Planetario se refiere a la estabilidad del aire, el «seeing» que hace nítidos los planetas, la Luna y las estrellas dobles. Cielo profundo se refiere a las nubes, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast attribue à chaque nuit deux notes de 1 (Mauvais) à 5 (Excellent). Planétaire concerne la stabilité de l’air, le « seeing » qui rend nets les planètes, la Lune et les étoiles doubles. Ciel profond concerne les nuages, la transparence et l’obscurité, y compris la luminosité de la Lune et la durée pendant laquelle elle est levée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AstroForecast geeft elke nacht twee scores van 1 (Slecht) tot 5 (Uitstekend). Planeten gaat over de rust van de lucht, de ‘seeing’ die planeten, de maan en dubbelsterren scherp maakt. Deep-sky gaat over bewolking, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O AstroForecast dá a cada noite duas notas de 1 (Ruim) a 5 (Excelente). Planetário trata da estabilidade do ar, o “seeing” que deixa nítidos os planetas, a Lua e as estrelas duplas. Céu profundo trata de nuvens, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte."
+          }
+        }
+      }
     },
     "At least" : {
-      "comment" : "Setting: the lowest rating that triggers the alert"
+      "comment" : "Setting: the lowest rating that triggers the alert",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindestens"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al menos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Au moins"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minstens"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pelo menos"
+          }
+        }
+      }
     },
     "Automatic (region)" : {
-      "comment" : "Unit choice: follow the device's region"
+      "comment" : "Unit choice: follow the device's region",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch (Region)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático (región)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatique (région)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch (regio)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático (região)"
+          }
+        }
+      }
     },
     "Bad" : {
-      "comment" : "Rating 1 of 5"
+      "comment" : "Rating 1 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schlecht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Malo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mauvais"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Slecht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ruim"
+          }
+        }
+      }
     },
     "Best window %@" : {
-      "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'"
+      "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bestes Zeitfenster %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mejor franja %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meilleur créneau %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste periode %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melhor janela %@"
+          }
+        }
+      }
     },
     "Cancel" : {
-      "comment" : "Button: dismiss without saving"
+      "comment" : "Button: dismiss without saving",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancelar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annuler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annuleer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancelar"
+          }
+        }
+      }
     },
     "City, place or coordinates" : {
-      "comment" : "Placeholder of the add-place search field"
+      "comment" : "Placeholder of the add-place search field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stadt, Ort oder Koordinaten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ciudad, lugar o coordenadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ville, lieu ou coordonnées"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stad, plaats of coördinaten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cidade, local ou coordenadas"
+          }
+        }
+      }
     },
     "Clear and dark" : {
-      "comment" : "Deep-sky score with no limiting factor"
+      "comment" : "Deep-sky score with no limiting factor",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klar und dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Despejado y oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clair et sombre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Helder en donker"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limpo e escuro"
+          }
+        }
+      }
     },
     "Clear and steady" : {
-      "comment" : "Planetary score with no limiting factor"
+      "comment" : "Planetary score with no limiting factor",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klar und ruhig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Despejado y estable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clair et stable"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Helder en rustig"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limpo e estável"
+          }
+        }
+      }
     },
     "Cloud" : {
-      "comment" : "Row: total cloud cover"
+      "comment" : "Row: total cloud cover",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wolken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nubes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuages"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bewolking"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuvens"
+          }
+        }
+      }
     },
     "Cloud %lld%%" : {
-      "comment" : "Limiting factor: total cloud cover percent"
+      "comment" : "Limiting factor: total cloud cover percent",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wolken %lld %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nubes %lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuages %lld %%"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bewolking %lld%%"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuvens %lld%%"
+          }
+        }
+      }
     },
     "Coordinates" : {
-      "comment" : "Setting: coordinate format"
+      "comment" : "Setting: coordinate format",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koordinaten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordenadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordonnées"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coördinaten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordenadas"
+          }
+        }
+      }
     },
     "Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds." : {
-      "comment" : "Hint under the add-place search field"
+      "comment" : "Hint under the add-place search field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koordinaten können dezimal (48.86, 2.35) oder in Grad, Minuten, Sekunden angegeben werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las coordenadas pueden ser decimales (48.86, 2.35) o en grados, minutos y segundos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les coordonnées peuvent être décimales (48.86, 2.35) ou en degrés, minutes, secondes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coördinaten mogen decimaal zijn (48.86, 2.35) of in graden, minuten, seconden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As coordenadas podem ser decimais (48.86, 2.35) ou em graus, minutos e segundos."
+          }
+        }
+      }
     },
     "Coordinates out of range" : {
-      "comment" : "Shown when typed coordinates are not valid"
+      "comment" : "Shown when typed coordinates are not valid",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koordinaten außerhalb des gültigen Bereichs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordenadas fuera de rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordonnées hors limites"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coördinaten buiten bereik"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coordenadas fora do intervalo"
+          }
+        }
+      }
     },
     "Couldn’t load the forecast" : {
-      "comment" : "Title when the forecast failed to load"
+      "comment" : "Title when the forecast failed to load",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersage konnte nicht geladen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo cargar la previsión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de charger les prévisions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kan de voorspelling niet laden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível carregar a previsão"
+          }
+        }
+      }
     },
     "Couldn’t search — check your connection" : {
-      "comment" : "Shown when the place search failed"
+      "comment" : "Shown when the place search failed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suche fehlgeschlagen – prüfe deine Verbindung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo buscar — comprueba tu conexión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recherche impossible — vérifiez votre connexion"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zoeken mislukt — controleer je verbinding"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível pesquisar — verifique sua conexão"
+          }
+        }
+      }
     },
     "Current location" : {
-      "comment" : "Alert place: the last known location\nButton: forecast for the current location"
+      "comment" : "Alert place: the last known location\nButton: forecast for the current location",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktueller Standort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Position actuelle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Huidige locatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Localização atual"
+          }
+        }
+      }
     },
     "Dark %@" : {
-      "comment" : "Astronomical darkness interval"
+      "comment" : "Astronomical darkness interval",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dunkel %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oscuro %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obscurité %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Donker %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escuro %@"
+          }
+        }
+      }
     },
     "Data sources" : {
-      "comment" : "About section: data sources and attribution"
+      "comment" : "About section: data sources and attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datenquellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuentes de datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sources des données"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gegevensbronnen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fontes de dados"
+          }
+        }
+      }
     },
     "Decimal" : {
-      "comment" : "Coordinate format: decimal degrees"
+      "comment" : "Coordinate format: decimal degrees",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dezimal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decimal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Décimal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decimaal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decimal"
+          }
+        }
+      }
     },
     "Deep sky" : {
-      "comment" : "Score for galaxies, nebulae and clusters"
+      "comment" : "Score for galaxies, nebulae and clusters",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deep-Sky"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cielo profundo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ciel profond"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deep-sky"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Céu profundo"
+          }
+        }
+      }
     },
     "Degrees, minutes, seconds" : {
-      "comment" : "Coordinate format: degrees, minutes, seconds"
+      "comment" : "Coordinate format: degrees, minutes, seconds",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Grad, Minuten, Sekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Grados, minutos, segundos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Degrés, minutes, secondes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graden, minuten, seconden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graus, minutos, segundos"
+          }
+        }
+      }
     },
     "Delete" : {
-      "comment" : "Button: delete a place"
+      "comment" : "Button: delete a place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Supprimer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verwijder"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apagar"
+          }
+        }
+      }
     },
     "Dew point (%@)" : {
-      "comment" : "Row: dew point; argument is the unit"
+      "comment" : "Row: dew point; argument is the unit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Taupunkt (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Punto de rocío (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Point de rosée (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dauwpunt (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponto de orvalho (%@)"
+          }
+        }
+      }
     },
     "Dew risk" : {
-      "comment" : "Row: hours when dew may form on optics"
+      "comment" : "Row: hours when dew may form on optics",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Taugefahr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riesgo de rocío"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Risque de rosée"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dauwrisico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Risco de orvalho"
+          }
+        }
+      }
     },
     "Done" : {
-      "comment" : "Button: close settings\nButton: close the places list"
+      "comment" : "Button: close settings\nButton: close the places list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fertig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gereed"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "E" : {
-      "comment" : "Compass letter for east longitude"
+      "comment" : "Compass letter for east longitude",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "E"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "E"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L"
+          }
+        }
+      }
     },
     "Each score comes with a best window: the longest stretch of the night at or near its best, so a clear spell before dawn isn’t hidden by a cloudy evening." : {
-      "comment" : "About: the best window"
+      "comment" : "About: the best window",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu jeder Bewertung gibt es ein bestes Zeitfenster: den längsten Abschnitt der Nacht, in dem sie ihren Bestwert erreicht oder fast erreicht. So geht eine klare Phase vor der Morgendämmerung nicht hinter einem bewölkten Abend verloren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada puntuación incluye una mejor franja: el tramo más largo de la noche en su mejor nivel o cerca de él, para que un rato despejado antes del amanecer no quede oculto por una tarde nublada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chaque note s’accompagne d’un meilleur créneau : la plus longue période de la nuit où elle est à son meilleur niveau ou presque, pour qu’une éclaircie avant l’aube ne soit pas masquée par une soirée nuageuse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bij elke score hoort een beste periode: het langste deel van de nacht waarin de score op of vlak bij zijn best is, zodat een heldere periode voor zonsopkomst niet wegvalt achter een bewolkte avond."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada nota vem com uma melhor janela: o trecho mais longo da noite em que ela está no melhor nível ou perto dele, para que um período limpo antes do amanhecer não fique escondido por uma noite nublada."
+          }
+        }
+      }
     },
     "Either" : {
-      "comment" : "Alert score: planetary or deep sky"
+      "comment" : "Alert score: planetary or deep sky",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine von beiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’une ou l’autre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Een van beide"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qualquer uma"
+          }
+        }
+      }
     },
     "Evening alert" : {
-      "comment" : "Toggle: notify when tonight looks good"
+      "comment" : "Toggle: notify when tonight looks good",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abendhinweis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aviso nocturno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alerte du soir"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avondmelding"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alerta noturno"
+          }
+        }
+      }
     },
     "Excellent" : {
-      "comment" : "Rating 5 of 5"
+      "comment" : "Rating 5 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgezeichnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Excelente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Excellent"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uitstekend"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Excelente"
+          }
+        }
+      }
     },
     "Fair" : {
-      "comment" : "Rating 3 of 5"
+      "comment" : "Rating 3 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mittel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Regular"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Moyen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redelijk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Razoável"
+          }
+        }
+      }
     },
     "Forecasts get less certain further ahead. From the fourth night on they are faded and marked low confidence." : {
-      "comment" : "About: confidence fades after night 3"
+      "comment" : "About: confidence fades after night 3",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersagen werden mit zunehmendem Abstand unsicherer. Ab der vierten Nacht werden sie blasser dargestellt und als „Geringe Zuverlässigkeit“ markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las previsiones son menos seguras cuanto más lejanas. A partir de la cuarta noche aparecen atenuadas y marcadas como «Baja confianza»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les prévisions deviennent moins sûres à mesure qu’elles portent loin. À partir de la quatrième nuit, elles sont estompées et marquées « Confiance faible »."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voorspellingen worden onzekerder naarmate ze verder vooruit liggen. Vanaf de vierde nacht worden ze vervaagd en gemarkeerd als ‘Lage betrouwbaarheid’."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As previsões ficam menos certas quanto mais distantes. A partir da quarta noite, elas aparecem esmaecidas e marcadas como “Baixa confiança”."
+          }
+        }
+      }
     },
     "Good" : {
-      "comment" : "Rating 4 of 5"
+      "comment" : "Rating 4 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bueno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bon"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Goed"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bom"
+          }
+        }
+      }
     },
     "Haze" : {
-      "comment" : "Limiting factor: poor transparency"
+      "comment" : "Limiting factor: poor transparency",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dunst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bruma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brume"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nevel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Névoa"
+          }
+        }
+      }
     },
     "High cloud" : {
-      "comment" : "Row: high cloud cover"
+      "comment" : "Row: high cloud cover",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hohe Wolken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nubes altas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuages hauts"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoge bewolking"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuvens altas"
+          }
+        }
+      }
     },
     "Highlighted scores are each score’s best window. Shaded columns are twilight." : {
-      "comment" : "Night detail legend"
+      "comment" : "Night detail legend",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hervorgehobene Werte zeigen das beste Zeitfenster jeder Bewertung. Schattierte Spalten sind Dämmerung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las puntuaciones resaltadas son la mejor franja de cada puntuación. Las columnas sombreadas son crepúsculo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les notes surlignées forment le meilleur créneau de chaque note. Les colonnes ombrées correspondent au crépuscule."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gemarkeerde scores vormen de beste periode van elke score. Gearceerde kolommen zijn schemering."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As notas destacadas são a melhor janela de cada nota. As colunas sombreadas são crepúsculo."
+          }
+        }
+      }
     },
     "Jet (%@)" : {
-      "comment" : "Row: jet stream speed; argument is the unit"
+      "comment" : "Row: jet stream speed; argument is the unit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jet (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chorro (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jet (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jet (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jato (%@)"
+          }
+        }
+      }
     },
     "Jet stream %@" : {
-      "comment" : "Limiting factor: jet stream speed, in the chosen speed unit, e.g. 'Jet stream 198 km/h'"
+      "comment" : "Limiting factor: jet stream speed, in the chosen speed unit, e.g. 'Jet stream 198 km/h'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetstream %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chorro %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jet-stream %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetstream %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jato %@"
+          }
+        }
+      }
     },
     "Licensed under CC BY 4.0" : {
-      "comment" : "About: data license (link)"
+      "comment" : "About: data license (link)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lizenziert unter CC BY 4.0"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con licencia CC BY 4.0"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sous licence CC BY 4.0"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gelicentieerd onder CC BY 4.0"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Licenciado sob CC BY 4.0"
+          }
+        }
+      }
     },
     "Loading forecast…" : {
-      "comment" : "Shown while the forecast loads"
+      "comment" : "Shown while the forecast loads",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersage wird geladen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cargando previsión…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chargement des prévisions…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voorspelling laden…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carregando previsão…"
+          }
+        }
+      }
     },
     "Local" : {
-      "comment" : "Time display: each place's own time"
+      "comment" : "Time display: each place's own time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ortszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Local"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokaal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Local"
+          }
+        }
+      }
     },
     "Local shows each place’s own time." : {
-      "comment" : "Footer of the time display setting"
+      "comment" : "Footer of the time display setting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„Ortszeit“ zeigt die Zeit des jeweiligen Orts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Local» muestra la hora propia de cada lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "« Locale » affiche l’heure propre à chaque lieu."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "‘Lokaal’ toont de eigen tijd van elke locatie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Local” mostra o horário de cada local."
+          }
+        }
+      }
     },
     "Location access is off. You can turn it on in Settings." : {
-      "comment" : "Shown when location permission was denied"
+      "comment" : "Shown when location permission was denied",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Standortzugriff ist deaktiviert. Du kannst ihn in den Einstellungen aktivieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El acceso a la ubicación está desactivado. Puedes activarlo en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’accès à la localisation est désactivé. Vous pouvez l’activer dans Réglages."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locatietoegang staat uit. Je kunt het aanzetten in Instellingen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O acesso à localização está desativado. Você pode ativá-lo em Ajustes."
+          }
+        }
+      }
     },
     "Low cloud" : {
-      "comment" : "Row: low cloud cover"
+      "comment" : "Row: low cloud cover",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiefe Wolken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nubes bajas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuages bas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lage bewolking"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuvens baixas"
+          }
+        }
+      }
     },
     "Low confidence" : {
-      "comment" : "Caption on nights 4–7, whose forecasts are less reliable"
+      "comment" : "Caption on nights 4–7, whose forecasts are less reliable",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geringe Zuverlässigkeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja confianza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confiance faible"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lage betrouwbaarheid"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baixa confiança"
+          }
+        }
+      }
     },
     "Manage places…" : {
-      "comment" : "Button: open the places list"
+      "comment" : "Button: open the places list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orte verwalten …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gestionar lugares…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gérer les lieux…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beheer locaties…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gerenciar locais…"
+          }
+        }
+      }
     },
     "Mid cloud" : {
-      "comment" : "Row: mid-level cloud cover"
+      "comment" : "Row: mid-level cloud cover",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mittelhohe Wolken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nubes medias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuages moyens"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Middelhoge bewolking"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuvens médias"
+          }
+        }
+      }
     },
     "Moon %lld%%" : {
-      "comment" : "Limiting factor: moon up, percent illuminated"
+      "comment" : "Limiting factor: moon up, percent illuminated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond %lld %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna %lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune %lld %%"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan %lld%%"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua %lld%%"
+          }
+        }
+      }
     },
     "Moon alt." : {
-      "comment" : "Row: Moon altitude above the horizon"
+      "comment" : "Row: Moon altitude above the horizon",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mondhöhe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alt. Luna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haut. Lune"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maanhoogte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alt. Lua"
+          }
+        }
+      }
     },
     "Moon lit" : {
-      "comment" : "Row: Moon illuminated fraction, when up"
+      "comment" : "Row: Moon illuminated fraction, when up",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond beleuchtet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna iluminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune éclairée"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan verlicht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua iluminada"
+          }
+        }
+      }
     },
     "N" : {
-      "comment" : "Compass letter for north latitude"
+      "comment" : "Compass letter for north latitude",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N"
+          }
+        }
+      }
     },
     "Name" : {
-      "comment" : "Placeholder of the place name field"
+      "comment" : "Placeholder of the place name field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nom"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Naam"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nome"
+          }
+        }
+      }
     },
     "Next nights" : {
-      "comment" : "Header above the list of the following nights"
+      "comment" : "Header above the list of the following nights",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nächste Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próximas noches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuits suivantes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volgende nachten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próximas noites"
+          }
+        }
+      }
     },
     "No dark hours left to forecast" : {
-      "comment" : "A night with no forecast hours"
+      "comment" : "A night with no forecast hours",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine dunklen Stunden mehr in der Vorhersage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No quedan horas oscuras que pronosticar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plus d’heures sombres à prévoir"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen donkere uren meer om te voorspellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não restam horas escuras para prever"
+          }
+        }
+      }
     },
     "No darkness" : {
-      "comment" : "On this night the sky never gets darker than civil twilight"
+      "comment" : "On this night the sky never gets darker than civil twilight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine Dunkelheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin oscuridad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas d’obscurité"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen duisternis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem escuridão"
+          }
+        }
+      }
     },
     "No darkness tonight" : {
-      "comment" : "Tonight the sky never gets darker than civil twilight"
+      "comment" : "Tonight the sky never gets darker than civil twilight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht keine Dunkelheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin oscuridad esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas d’obscurité cette nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht geen duisternis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem escuridão esta noite"
+          }
+        }
+      }
     },
     "No full darkness · nautical twilight %@" : {
-      "comment" : "Only nautical darkness; interval"
+      "comment" : "Only nautical darkness; interval",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine volle Dunkelheit · nautische Dämmerung %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin oscuridad total · crepúsculo náutico %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de nuit noire · crépuscule nautique %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen volledige duisternis · nautische schemering %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem escuridão total · crepúsculo náutico %@"
+          }
+        }
+      }
     },
     "No place" : {
-      "comment" : "Place menu title when there is no place"
+      "comment" : "Place menu title when there is no place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Ort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun lieu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen locatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum local"
+          }
+        }
+      }
     },
     "No places yet" : {
-      "comment" : "Empty places list"
+      "comment" : "Empty places list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noch keine Orte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay lugares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun lieu pour l’instant"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nog geen locaties"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum local ainda"
+          }
+        }
+      }
     },
     "Notifications" : {
-      "comment" : "Settings section: notifications"
+      "comment" : "Settings section: notifications",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitteilungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notificaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notifications"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meldingen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notificações"
+          }
+        }
+      }
     },
     "Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings." : {
-      "comment" : "Shown when notification permission was denied"
+      "comment" : "Shown when notification permission was denied",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitteilungen sind für AstroForecast deaktiviert. Erlaube Mitteilungen in den Einstellungen, um den Abendhinweis zu erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las notificaciones están desactivadas para AstroForecast. Para recibir el aviso nocturno, permite las notificaciones en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les notifications sont désactivées pour AstroForecast. Pour recevoir l’alerte du soir, autorisez les notifications dans Réglages."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meldingen staan uit voor AstroForecast. Sta meldingen toe in Instellingen om de avondmelding te krijgen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As notificações estão desativadas para o AstroForecast. Para receber o alerta noturno, permita as notificações em Ajustes."
+          }
+        }
+      }
     },
     "Observing forecast" : {
-      "comment" : "Title of the evening notification"
+      "comment" : "Title of the evening notification",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beobachtungsvorhersage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsión de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prévisions d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Waarneemvoorspelling"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsão de observação"
+          }
+        }
+      }
     },
     "Offline — showing forecast from %@" : {
-      "comment" : "Banner when offline; the argument is a relative time like '2 hours ago'"
+      "comment" : "Banner when offline; the argument is a relative time like '2 hours ago'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Offline — Vorhersage aktualisiert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin conexión — previsión actualizada %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hors ligne — prévisions mises à jour %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Offline — voorspelling bijgewerkt %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem conexão — previsão atualizada %@"
+          }
+        }
+      }
     },
     "Open Settings" : {
-      "comment" : "Button: open the app's page in the Settings app"
+      "comment" : "Button: open the app's page in the Settings app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir Réglages"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Instellingen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir Ajustes"
+          }
+        }
+      }
     },
     "Open source under the MIT License" : {
-      "comment" : "About: license of the app's source code"
+      "comment" : "About: license of the app's source code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Source unter der MIT License"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código abierto bajo la MIT License"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Code source ouvert sous MIT License"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open source onder de MIT License"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código aberto sob a MIT License"
+          }
+        }
+      }
     },
     "Place" : {
-      "comment" : "Accessibility label for the place picker\nSetting: which place the alert is for"
+      "comment" : "Accessibility label for the place picker\nSetting: which place the alert is for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lieu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Local"
+          }
+        }
+      }
     },
     "Place search: Open-Meteo Geocoding API, based on GeoNames data, CC BY 4.0." : {
-      "comment" : "About: geocoding attribution"
+      "comment" : "About: geocoding attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ortssuche: Open-Meteo Geocoding API, basierend auf Daten von GeoNames, CC BY 4.0."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de lugares: Open-Meteo Geocoding API, basada en datos de GeoNames, CC BY 4.0."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recherche de lieux : Open-Meteo Geocoding API, d’après les données GeoNames, CC BY 4.0."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locaties zoeken: Open-Meteo Geocoding API, gebaseerd op gegevens van GeoNames, CC BY 4.0."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Busca de locais: Open-Meteo Geocoding API, com base em dados do GeoNames, CC BY 4.0."
+          }
+        }
+      }
     },
     "Places" : {
-      "comment" : "Title of the places list"
+      "comment" : "Title of the places list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lugares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lieux"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locaties"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locais"
+          }
+        }
+      }
     },
     "Planetary" : {
-      "comment" : "Score for planets, Moon and double stars"
+      "comment" : "Score for planets, Moon and double stars",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planeten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planetario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planétaire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planeten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planetário"
+          }
+        }
+      }
     },
     "Poor" : {
-      "comment" : "Rating 2 of 5"
+      "comment" : "Rating 2 of 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mäßig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deficiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Médiocre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Matig"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fraco"
+          }
+        }
+      }
     },
     "Privacy statement" : {
-      "comment" : "About: link to the privacy statement"
+      "comment" : "About: link to the privacy statement",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datenschutzerklärung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Declaración de privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déclaration de confidentialité"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacyverklaring"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Declaração de privacidade"
+          }
+        }
+      }
     },
     "Rename" : {
-      "comment" : "Button: confirm renaming a place\nButton: rename a place"
+      "comment" : "Button: confirm renaming a place\nButton: rename a place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Umbenennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renombrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renommer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wijzig naam"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renomear"
+          }
+        }
+      }
     },
     "Rename place" : {
-      "comment" : "Title of the rename alert"
+      "comment" : "Title of the rename alert",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ort umbenennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renombrar lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renommer le lieu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wijzig naam van locatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Renomear local"
+          }
+        }
+      }
     },
     "Retry" : {
-      "comment" : "Button: try loading the forecast again"
+      "comment" : "Button: try loading the forecast again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réessayer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probeer opnieuw"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tentar novamente"
+          }
+        }
+      }
     },
     "S" : {
-      "comment" : "Compass letter for south latitude"
+      "comment" : "Compass letter for south latitude",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Z"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S"
+          }
+        }
+      }
     },
     "Score" : {
-      "comment" : "Setting: which score triggers the alert"
+      "comment" : "Setting: which score triggers the alert",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bewertung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puntuación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Note"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Score"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nota"
+          }
+        }
+      }
     },
     "Seeing" : {
-      "comment" : "Row: seeing rating 1–5"
+      "comment" : "Row: seeing rating 1–5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing"
+          }
+        }
+      }
     },
     "Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds." : {
-      "comment" : "Night detail legend"
+      "comment" : "Night detail legend",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing ist eine Vorhersageschätzung. Tippe auf einen Seeing-Wert, um seinen wahrscheinlichen Bereich in Bogensekunden zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El seeing es una estimación de pronóstico. Toca un valor de seeing para ver su rango probable en segundos de arco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le seeing est une estimation prévisionnelle. Touchez une valeur de seeing pour voir sa plage probable en secondes d’arc."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing is een geschatte voorspelling. Tik op een seeingwaarde voor het waarschijnlijke bereik in boogseconden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O seeing é uma estimativa de previsão. Toque em um valor de seeing para ver sua faixa provável em segundos de arco."
+          }
+        }
+      }
     },
     "Seeing is estimated from the jet-stream speed, the wind shear between altitude layers, how the temperature is layered, and the surface wind. Stronger winds and shear mean more turbulent air." : {
-      "comment" : "About: how seeing is estimated"
+      "comment" : "About: how seeing is estimated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Seeing wird aus der Geschwindigkeit des Jetstreams, der Windscherung zwischen den Höhenschichten, der Temperaturschichtung und dem Bodenwind geschätzt. Stärkerer Wind und stärkere Scherung bedeuten unruhigere Luft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El seeing se estima a partir de la velocidad de la corriente en chorro, la cizalladura del viento entre capas de altitud, la estratificación de la temperatura y el viento en superficie. Vientos y cizalladura más fuertes significan aire más turbulento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le seeing est estimé à partir de la vitesse du jet-stream, du cisaillement du vent entre les couches d’altitude, de la stratification de la température et du vent en surface. Des vents et un cisaillement plus forts signifient un air plus turbulent."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing wordt geschat uit de snelheid van de jetstream, de windschering tussen luchtlagen op verschillende hoogten, de temperatuuropbouw en de wind aan het oppervlak. Sterkere wind en schering betekenen turbulentere lucht."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O seeing é estimado a partir da velocidade da corrente de jato, do cisalhamento do vento entre camadas de altitude, da estratificação da temperatura e do vento na superfície. Ventos e cisalhamento mais fortes significam ar mais turbulento."
+          }
+        }
+      }
     },
     "Settings" : {
-      "comment" : "Button: open settings\nTitle of the settings screen"
+      "comment" : "Button: open settings\nTitle of the settings screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réglages"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instellingen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajustes"
+          }
+        }
+      }
     },
     "Source code" : {
-      "comment" : "About: link to the source code"
+      "comment" : "About: link to the source code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quellcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código fuente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Code source"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broncode"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código-fonte"
+          }
+        }
+      }
     },
     "Speed" : {
-      "comment" : "Setting: speed unit for wind and jet stream"
+      "comment" : "Setting: speed unit for wind and jet stream",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geschwindigkeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Velocidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vitesse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Snelheid"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Velocidade"
+          }
+        }
+      }
     },
     "Speed applies to both surface wind and the jet stream." : {
-      "comment" : "Footer of the units section"
+      "comment" : "Footer of the units section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Geschwindigkeit gilt für Bodenwind und Jetstream."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La velocidad se aplica al viento en superficie y a la corriente en chorro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La vitesse s’applique au vent en surface et au jet-stream."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Snelheid geldt voor zowel de wind aan het oppervlak als de jetstream."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A velocidade vale para o vento na superfície e para a corrente de jato."
+          }
+        }
+      }
     },
     "Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms." : {
-      "comment" : "About: astronomy attribution"
+      "comment" : "About: astronomy attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sonnen- und Mondpositionen berechnet mit Algorithmen aus Jean Meeus, Astronomical Algorithms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posiciones del Sol y la Luna calculadas con algoritmos de Jean Meeus, Astronomical Algorithms."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Positions du Soleil et de la Lune calculées avec les algorithmes de Jean Meeus, Astronomical Algorithms."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posities van zon en maan berekend met algoritmen uit Jean Meeus, Astronomical Algorithms."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posições do Sol e da Lua calculadas com algoritmos de Jean Meeus, Astronomical Algorithms."
+          }
+        }
+      }
     },
     "Temp (%@)" : {
-      "comment" : "Row: temperature; argument is the unit"
+      "comment" : "Row: temperature; argument is the unit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temp. (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temp. (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temp. (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temp. (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temp. (%@)"
+          }
+        }
+      }
     },
     "Temperature" : {
-      "comment" : "Setting: temperature unit"
+      "comment" : "Setting: temperature unit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temperatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temperatura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Température"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temperatuur"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temperatura"
+          }
+        }
+      }
     },
     "The forecast data couldn’t be read. Try again later." : {
-      "comment" : "Forecast error"
+      "comment" : "Forecast error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Vorhersagedaten konnten nicht gelesen werden. Versuche es später erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudieron leer los datos de la previsión. Inténtalo de nuevo más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données de prévision sont illisibles. Réessayez plus tard."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De voorspellingsgegevens konden niet worden gelezen. Probeer het later opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível ler os dados da previsão. Tente novamente mais tarde."
+          }
+        }
+      }
     },
     "The forecast service returned an error (%lld). Try again later." : {
-      "comment" : "Forecast error with HTTP status"
+      "comment" : "Forecast error with HTTP status",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Vorhersagedienst hat einen Fehler gemeldet (%lld). Versuche es später erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El servicio de previsión devolvió un error (%lld). Inténtalo de nuevo más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le service de prévisions a renvoyé une erreur (%lld). Réessayez plus tard."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De voorspellingsdienst gaf een fout (%lld). Probeer het later opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O serviço de previsão retornou um erro (%lld). Tente novamente mais tarde."
+          }
+        }
+      }
     },
     "These scores are a forecast heuristic, not a measurement. Use them to decide whether a night is worth setting up for, then trust what you see at the eyepiece." : {
-      "comment" : "About: heuristic caveat"
+      "comment" : "About: heuristic caveat",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Bewertungen sind eine Vorhersage-Heuristik, keine Messung. Nutze sie, um zu entscheiden, ob sich der Aufbau in einer Nacht lohnt, und vertraue dann dem, was du im Okular siehst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estas puntuaciones son una estimación heurística, no una medición. Úsalas para decidir si merece la pena montar el equipo una noche y luego fíate de lo que ves por el ocular."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ces notes sont une estimation heuristique, pas une mesure. Utilisez-les pour décider si une nuit vaut la peine de sortir le matériel, puis fiez-vous à ce que vous voyez à l’oculaire."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze scores zijn een heuristische voorspelling, geen meting. Gebruik ze om te beslissen of een nacht de moeite waard is om op te bouwen, en vertrouw daarna op wat je in het oculair ziet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essas notas são uma estimativa heurística, não uma medição. Use-as para decidir se vale a pena montar o equipamento numa noite e, depois, confie no que você vê na ocular."
+          }
+        }
+      }
     },
     "Time" : {
-      "comment" : "Setting: when the alert is delivered"
+      "comment" : "Setting: when the alert is delivered",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uhrzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heure"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tijd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Horário"
+          }
+        }
+      }
     },
     "Time display" : {
-      "comment" : "Setting: show times in local time or UTC"
+      "comment" : "Setting: show times in local time or UTC",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeitanzeige"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar horas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Affichage de l’heure"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tijdweergave"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exibição do horário"
+          }
+        }
+      }
     },
     "Times are UTC." : {
-      "comment" : "Shown when the Time display setting is UTC"
+      "comment" : "Shown when the Time display setting is UTC",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeiten in UTC."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Horas en UTC."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heures en UTC."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tijden zijn in UTC."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Horários em UTC."
+          }
+        }
+      }
     },
     "Times are the place’s local time (%@)." : {
-      "comment" : "Shown when the place's time zone differs from the device's"
+      "comment" : "Shown when the place's time zone differs from the device's",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeiten in Ortszeit des Orts (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Horas locales del lugar (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heures locales du lieu (%@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tijden zijn de lokale tijd van de locatie (%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Horários no fuso local do lugar (%@)."
+          }
+        }
+      }
     },
     "Tonight · %@" : {
-      "comment" : "Title of tonight's card"
+      "comment" : "Title of tonight's card",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute Nacht · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noche · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette nuit · %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vannacht · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta noite · %@"
+          }
+        }
+      }
     },
     "Transparency" : {
-      "comment" : "Row: transparency rating 1–5"
+      "comment" : "Row: transparency rating 1–5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparence"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparantie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparência"
+          }
+        }
+      }
     },
     "Turbulent air" : {
-      "comment" : "Limiting factor: poor seeing"
+      "comment" : "Limiting factor: poor seeing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unruhige Luft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aire turbulento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Air turbulent"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onrustige lucht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ar turbulento"
+          }
+        }
+      }
     },
     "Twilight" : {
-      "comment" : "Limiting factor: the sky is not dark enough"
+      "comment" : "Limiting factor: the sky is not dark enough",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dämmerung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crepúsculo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crépuscule"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schemering"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crepúsculo"
+          }
+        }
+      }
     },
     "UTC" : {
-      "comment" : "Time display: Coordinated Universal Time"
+      "comment" : "Time display: Coordinated Universal Time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "UTC"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "UTC"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "UTC"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "UTC"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "UTC"
+          }
+        }
+      }
     },
     "Units" : {
-      "comment" : "Settings section: units"
+      "comment" : "Settings section: units",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einheiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unidades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unités"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eenheden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unidades"
+          }
+        }
+      }
     },
     "Use coordinates" : {
-      "comment" : "Button: save a place at the typed coordinates"
+      "comment" : "Button: save a place at the typed coordinates",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koordinaten verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar coordenadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utiliser les coordonnées"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gebruik coördinaten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar coordenadas"
+          }
+        }
+      }
     },
     "Version" : {
-      "comment" : "About: app version row"
+      "comment" : "About: app version row",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Versie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Versão"
+          }
+        }
+      }
     },
     "W" : {
-      "comment" : "Compass letter for west longitude"
+      "comment" : "Compass letter for west longitude",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O"
+          }
+        }
+      }
     },
     "Weather data by Open-Meteo.com" : {
-      "comment" : "About: weather data attribution (link)"
+      "comment" : "About: weather data attribution (link)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wetterdaten von Open-Meteo.com"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datos meteorológicos de Open-Meteo.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Données météo par Open-Meteo.com"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Weergegevens van Open-Meteo.com"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dados meteorológicos por Open-Meteo.com"
+          }
+        }
+      }
     },
     "What it does and how" : {
-      "comment" : "About section: explanation of the scores"
+      "comment" : "About section: explanation of the scores",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Was die App macht und wie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hace la app y cómo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce que fait l’app et comment"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wat de app doet en hoe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O que o app faz e como"
+          }
+        }
+      }
     },
     "Wind (%@)" : {
-      "comment" : "Row: surface wind speed; argument is the unit"
+      "comment" : "Row: surface wind speed; argument is the unit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wind (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viento (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vent (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wind (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vento (%@)"
+          }
+        }
+      }
     },
     "Your current location can’t be renamed or removed." : {
-      "comment" : "Footer under the current location in the places list"
+      "comment" : "Footer under the current location in the places list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein aktueller Standort kann nicht umbenannt oder entfernt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu ubicación actual no se puede renombrar ni eliminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Votre position actuelle ne peut être ni renommée ni supprimée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je huidige locatie kan niet worden hernoemd of verwijderd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sua localização atual não pode ser renomeada nem removida."
+          }
+        }
+      }
     },
     "You’re offline and there’s no saved forecast for this place yet." : {
-      "comment" : "Forecast error"
+      "comment" : "Forecast error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du bist offline und für diesen Ort ist noch keine Vorhersage gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estás sin conexión y aún no hay ninguna previsión guardada para este lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vous êtes hors ligne et aucune prévision n’est encore enregistrée pour ce lieu."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je bent offline en er is nog geen opgeslagen voorspelling voor deze locatie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está sem conexão e ainda não há previsão salva para este local."
+          }
+        }
+      }
     },
     "iOS decides exactly when background checks run, so this alert may arrive earlier or later than the time you choose." : {
-      "comment" : "Footer of the notifications section"
+      "comment" : "Footer of the notifications section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS entscheidet, wann genau Hintergrundprüfungen laufen. Dieser Hinweis kann daher früher oder später als zur gewählten Zeit kommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS decide exactamente cuándo se ejecutan las comprobaciones en segundo plano, así que este aviso puede llegar antes o después de la hora que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS décide du moment exact des vérifications en arrière-plan ; cette alerte peut donc arriver plus tôt ou plus tard que l’heure choisie."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS bepaalt precies wanneer controles op de achtergrond plaatsvinden, dus deze melding kan eerder of later komen dan de tijd die je kiest."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O iOS decide exatamente quando as verificações em segundo plano ocorrem, por isso este alerta pode chegar antes ou depois do horário escolhido."
+          }
+        }
+      }
     },
     "≈%@–%@″" : {
       "comment" : "Seeing range in arcseconds",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "≈%1$@–%2$@″"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "≈%1$@–%2$@″"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "≈%1$@–%2$@″"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "≈%1$@–%2$@″"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "≈%1$@–%2$@″"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "≈%1$@–%2$@″"
           }
         }

@@ -13,11 +13,11 @@ namespace AstroForecast.ViewModels;
 /// The per-user Task Scheduler task that runs `AstroForecast.exe --evening-check` daily.
 public interface IScheduledTaskService
 {
-    /// Creates or replaces the daily task at this local time.
-    void Schedule(int hour, int minute);
+    /// Creates or replaces the daily task at this local time; false when it failed.
+    bool Schedule(int hour, int minute);
 
-    /// Deletes the task; nothing happens when there is none.
-    void Remove();
+    /// Deletes the task (nothing happens when there is none); false when it failed.
+    bool Remove();
 }
 
 /// A notification to show: its text, and the night link it opens.
@@ -132,20 +132,26 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         var window = formats.Range(decision.Window, zone);
         if (zone == DateTimeZone.Utc) window += " UTC";
         else if (zone.GetUtcOffset(Core.Astronomy.NightCalendar.ToInstant(decision.Window.Start)) != _display.DeviceOffset(Core.Astronomy.NightCalendar.ToInstant(decision.Window.Start)))
-            window += " " + zone.Id;
+            window += " " + Formats.ZoneLabel(zone, Core.Astronomy.NightCalendar.ToInstant(decision.Window.Start));
         var kind = scores.KindName(decision.Kind == ScoreKind.DeepSky ? NightScoreKind.DeepSky : NightScoreKind.Planetary);
         return text.T("%@: %@ %@ · %@", kind, scores.RatingLabel(decision.Rating), window, place.Name);
     }
 }
 
 /// The evening alert's settings: on/off, place, score, threshold and time. Turning it on, or changing the time,
-/// (re)creates the scheduled task; turning it off deletes it.
+/// (re)creates the scheduled task; turning it off deletes it. schtasks.exe is slow, so the task is updated on a
+/// background thread, one change at a time, each making the task match the settings as they are by then.
 public sealed class AlertSettingsViewModel : ObservableObject
 {
     private readonly AppStore _store;
     private readonly IScheduledTaskService _tasks;
     private readonly IStrings _strings;
     private readonly DisplayContext _display;
+    /// Where `SchedulingError` changes are raised: the UI thread that created the view model.
+    private readonly SynchronizationContext? _context = SynchronizationContext.Current;
+    private readonly object _gate = new();
+    private Task _queue = Task.CompletedTask;
+    private string? _schedulingError;
 
     public AlertSettingsViewModel(AppStore store, IScheduledTaskService tasks, IStrings strings, DisplayContext? display = null)
     {
@@ -211,11 +217,47 @@ public sealed class AlertSettingsViewModel : ObservableObject
         set => Change(r => r with { Hour = Math.Clamp(value.Hours, 0, 23), Minute = Math.Clamp(value.Minutes, 0, 59) }, reschedule: true);
     }
 
-    /// Makes the scheduled task match the settings, e.g. at startup.
+    /// Why the last change to the scheduled task failed, or null.
+    public string? SchedulingError { get => _schedulingError; private set => SetProperty(ref _schedulingError, value); }
+
+    /// Makes the scheduled task match the settings, e.g. at startup, in the background (see `WhenScheduled`).
     public void Sync()
     {
-        if (Rule.Enabled) _tasks.Schedule(Rule.Hour, Rule.Minute);
-        else _tasks.Remove();
+        lock (_gate) _queue = _queue.ContinueWith(_ => Apply(), TaskScheduler.Default).Unwrap();
+    }
+
+    /// Completes when every queued change to the task has been made.
+    public Task WhenScheduled()
+    {
+        lock (_gate) return _queue;
+    }
+
+    private Task Apply()
+    {
+        var rule = Rule;
+        bool succeeded;
+        try
+        {
+            succeeded = rule.Enabled ? _tasks.Schedule(rule.Hour, rule.Minute) : _tasks.Remove();
+        }
+        catch (Exception)
+        {
+            succeeded = false;
+        }
+        var error = succeeded ? null
+            : _strings["Couldn’t set up the evening alert in Task Scheduler. Try again, or check that Task Scheduler is running."];
+        if (_context is null)
+        {
+            SchedulingError = error;
+            return Task.CompletedTask;
+        }
+        var done = new TaskCompletionSource();
+        _context.Post(_ =>
+        {
+            SchedulingError = error;
+            done.SetResult();
+        }, null);
+        return done.Task;
     }
 
     private void Change(Func<NotificationRule, NotificationRule> change, bool reschedule)

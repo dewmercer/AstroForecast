@@ -28,6 +28,9 @@ public sealed partial class MainWindow : Window
     private readonly AppStore _store;
     private readonly IStrings _strings;
     private bool _updatingPicker, _dialogOpen;
+    /// The picker's rows as last built, so a store change that leaves the places alone (picking one, a setting)
+    /// only moves the selection instead of rebuilding the items mid-selection.
+    private List<string> _pickerRows = [];
     /// The place whose forecast is loaded or loading, to tell a place change (reload) from a settings change (rebuild).
     private Place? _shownPlace;
 
@@ -205,10 +208,17 @@ public sealed partial class MainWindow : Window
     /// The place picker lists the current location first, then the saved places, then "Manage places…".
     private void UpdatePlaces()
     {
+        var places = _store.AllPlaces;
+        var rows = places.Select(p => $"{p.Id}|{p.IsCurrentLocation}|{p.Name}").ToList();
+        if (rows.SequenceEqual(_pickerRows) && PlacePicker.Items.Count > 0)
+        {
+            SelectShownPlace();
+            return;
+        }
+        _pickerRows = rows;
         _updatingPicker = true;
         try
         {
-            var places = _store.AllPlaces;
             PlacePicker.Items.Clear();
             foreach (var place in places)
                 PlacePicker.Items.Add(new ComboBoxItem { Content = place.IsCurrentLocation ? "⌖  " + place.Name : place.Name, Tag = place.Id });

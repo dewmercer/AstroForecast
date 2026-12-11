@@ -13,12 +13,43 @@ internal sealed class FakeTaskService : IScheduledTaskService
     public (int Hour, int Minute)? Scheduled;
     public int Removals;
 
-    public void Schedule(int hour, int minute) => Scheduled = (hour, minute);
+    public bool Schedule(int hour, int minute)
+    {
+        Scheduled = (hour, minute);
+        return true;
+    }
 
-    public void Remove()
+    public bool Remove()
     {
         Scheduled = null;
         Removals++;
+        return true;
+    }
+}
+
+/// Takes a moment per call, records the calling thread, and can fail.
+internal sealed class SlowTaskService : IScheduledTaskService
+{
+    public (int Hour, int Minute)? Scheduled;
+    public int LastThread;
+    public bool Fails;
+
+    public bool Schedule(int hour, int minute)
+    {
+        Thread.Sleep(20);
+        LastThread = Environment.CurrentManagedThreadId;
+        if (Fails) return false;
+        Scheduled = (hour, minute);
+        return true;
+    }
+
+    public bool Remove()
+    {
+        Thread.Sleep(20);
+        LastThread = Environment.CurrentManagedThreadId;
+        if (Fails) return false;
+        Scheduled = null;
+        return true;
     }
 }
 
@@ -125,6 +156,55 @@ public class AlertTests
         Assert.NotNull(await a.RunAsync());
     }
 
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(9, " GMT · London")]   // a PC in Tokyo: London's times are labelled, as on the iPhone
+    public async Task EveningCheck_LabelsTimesInAnotherZoneByOffset(int pcOffsetHours, string? suffix)
+    {
+        var a = new AlertHarness(pcOffsetHours: pcOffsetHours);
+        var alert = await a.RunAsync();
+        Assert.NotNull(alert);
+        Assert.DoesNotContain("Europe/", alert!.Body);
+        if (suffix is null) Assert.DoesNotContain("GMT", alert.Body);
+        else Assert.EndsWith(suffix, alert.Body);
+    }
+
+    [Theory]
+    [InlineData("Asia/Tokyo", "GMT+9")]
+    [InlineData("Asia/Kolkata", "GMT+5:30")]
+    [InlineData("America/Sao_Paulo", "GMT-3")]
+    [InlineData("Europe/London", "GMT")]
+    public void ZoneLabel_IsTheGmtOffset(string zone, string label)
+    {
+        var winter = NodaTime.Instant.FromUtc(2026, 12, 10, 12, 0);
+        Assert.Equal(label, Formats.ZoneLabel(NodaTime.DateTimeZoneProviders.Tzdb[zone], winter));
+    }
+
+    [Fact]
+    public async Task AlertSettings_SchedulesOffTheCallerInOrderAndReportsFailures()
+    {
+        var h = new Harness();
+        var tasks = new SlowTaskService();
+        var alert = new AlertSettingsViewModel(h.Store, tasks, new SourceStrings());
+        alert.Enabled = true;
+        alert.Enabled = false;
+        alert.Enabled = true;          // a quick toggle: the last state wins
+        await alert.WhenScheduled();
+        Assert.Equal((16, 0), tasks.Scheduled);
+        Assert.NotEqual(Environment.CurrentManagedThreadId, tasks.LastThread);
+        Assert.Null(alert.SchedulingError);
+
+        tasks.Fails = true;
+        alert.Time = new TimeSpan(20, 0, 0);
+        await alert.WhenScheduled();
+        Assert.Equal("Couldn’t set up the evening alert in Task Scheduler. Try again, or check that Task Scheduler is running.",
+            alert.SchedulingError);
+        tasks.Fails = false;
+        alert.Sync();
+        await alert.WhenScheduled();
+        Assert.Null(alert.SchedulingError);
+    }
+
     [Fact]
     public void SentNightKeys_SurviveAnotherProcessWritingSettings()
     {
@@ -181,16 +261,18 @@ public class AlertTests
     }
 
     [Fact]
-    public void AlertSettings_TogglesScheduledTask()
+    public async Task AlertSettings_TogglesScheduledTask()
     {
         var h = new Harness();
         var tasks = new FakeTaskService();
         var alert = new AlertSettingsViewModel(h.Store, tasks, new SourceStrings());
 
         alert.Enabled = true;
+        await alert.WhenScheduled();
         Assert.Equal((16, 0), tasks.Scheduled);
 
         alert.Time = new TimeSpan(21, 30, 0);
+        await alert.WhenScheduled();
         Assert.Equal((21, 30), tasks.Scheduled);
         Assert.Equal(21, h.Store.Settings.NotificationRule.Hour);
         Assert.Equal(30, h.Store.Settings.NotificationRule.Minute);
@@ -201,15 +283,20 @@ public class AlertTests
         Assert.Equal(new NotificationRule(true, Harness.London.Id, ScoreKind.DeepSky, Rating.Excellent, 21, 30), h.Store.Settings.NotificationRule);
 
         alert.Enabled = false;
+        await alert.WhenScheduled();
         Assert.Null(tasks.Scheduled);
         Assert.Equal(1, tasks.Removals);
 
         // Startup re-registers the task when the alert is on (the app may have moved), and removes a stale one when off.
         var fresh = new FakeTaskService { Scheduled = (9, 0) };
-        new AlertSettingsViewModel(h.Store, fresh, new SourceStrings()).Sync();
+        var startup = new AlertSettingsViewModel(h.Store, fresh, new SourceStrings());
+        startup.Sync();
+        await startup.WhenScheduled();
         Assert.Null(fresh.Scheduled);
         h.Store.UpdateSettings(s => s with { NotificationRule = s.NotificationRule with { Enabled = true } });
-        new AlertSettingsViewModel(h.Store, fresh, new SourceStrings()).Sync();
+        startup = new AlertSettingsViewModel(h.Store, fresh, new SourceStrings());
+        startup.Sync();
+        await startup.WhenScheduled();
         Assert.Equal((21, 30), fresh.Scheduled);
     }
 

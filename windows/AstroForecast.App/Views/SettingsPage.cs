@@ -109,6 +109,22 @@ internal sealed class SettingsPage : BackPage
             });
         }
 
+        // A failed change to the Task Scheduler task, shown until a later change succeeds.
+        var failure = new InfoBar { IsClosable = false, Severity = InfoBarSeverity.Error };
+        void ShowFailure()
+        {
+            failure.Message = alert.SchedulingError ?? "";
+            failure.IsOpen = alert.SchedulingError is not null;
+        }
+        ShowFailure();
+        System.ComponentModel.PropertyChangedEventHandler failureChanged = (_, e) =>
+        {
+            if (e.PropertyName is nameof(AlertSettingsViewModel.SchedulingError) or "" or null) ShowFailure();
+        };
+        alert.PropertyChanged += failureChanged;
+        failure.Unloaded += (_, _) => alert.PropertyChanged -= failureChanged;
+        section.Children.Add(failure);
+
         var enabled = new ToggleSwitch { IsOn = alert.Enabled, OnContent = "", OffContent = "", MinWidth = 0 };
         section.Children.Add(Cards.Card("", s["Evening alert"], s["The alert only fires while the PC is on and you’re signed in."], enabled));
 

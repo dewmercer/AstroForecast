@@ -7,7 +7,7 @@ namespace AstroForecast.App.Services;
 /// Creates and deletes the per-user "Astro Forecast Evening Check" task with schtasks.exe (no admin rights needed).
 internal sealed class ScheduledTaskService : IScheduledTaskService
 {
-    public void Schedule(int hour, int minute)
+    public bool Schedule(int hour, int minute)
     {
         var executable = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "AstroForecast.exe");
         var user = Environment.UserDomainName + "\\" + Environment.UserName;
@@ -16,8 +16,13 @@ internal sealed class ScheduledTaskService : IScheduledTaskService
         try
         {
             File.WriteAllText(xml, EveningTaskXml.Build(hour, minute, executable, user, today), Encoding.Unicode);
-            Run("/Create", "/F", "/TN", EveningTaskXml.TaskName, "/XML", xml);
+            var created = Run("/Create", "/F", "/TN", EveningTaskXml.TaskName, "/XML", xml) == 0;
             RemoveLegacy();
+            return created;
+        }
+        catch (IOException)
+        {
+            return false;
         }
         finally
         {
@@ -25,10 +30,12 @@ internal sealed class ScheduledTaskService : IScheduledTaskService
         }
     }
 
-    public void Remove()
+    public bool Remove()
     {
-        if (Run("/Query", "/TN", EveningTaskXml.TaskName) == 0) Run("/Delete", "/F", "/TN", EveningTaskXml.TaskName);
+        var removed = Run("/Query", "/TN", EveningTaskXml.TaskName) != 0
+            || Run("/Delete", "/F", "/TN", EveningTaskXml.TaskName) == 0;
         RemoveLegacy();
+        return removed;
     }
 
     /// The task under the app's old name, from a version before the rename.

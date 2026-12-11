@@ -94,6 +94,32 @@ differences:
   same way as above, and may show a local Windows notification. Turning the
   alert off, or uninstalling, removes the task.
 
+## Android
+
+The Android app handles the same information in the same way, with these
+differences:
+
+- **Location.** It asks for approximate location only (Android's "coarse"
+  location, about 1–3 km), once, on first launch. Coordinates are rounded to 2
+  decimal places before they are used or stored. It doesn't look up the name
+  of your current place, so it contacts no service other than Open-Meteo: only
+  the forecast, air-quality and geocoding requests in the table above. If you
+  don't allow location, you can still search for and save places.
+- **Storage.** Places, settings, the observing log and the forecast cache are
+  files in the app's private storage on your phone, which other apps can't
+  read. Uninstalling the app deletes them.
+- **Backup.** If Android backup is on, your places, settings and observing log
+  (not the forecast cache) are included in your phone's backup to your own
+  Google account, so they come back on a new phone. The developer can't see
+  that backup.
+- **Background work.** The evening alert and the Home Screen widgets use
+  Android's WorkManager to fetch the forecast in the background, in the same
+  way as above: once a day for the alert, if it's on, and about every 2 hours
+  while a widget is on your Home Screen. The alert is a local notification;
+  nothing is sent to a notification server.
+- **Sharing.** Sharing a night hands its text and picture to the app you pick;
+  nothing is sent until you send it there.
+
 ## Children
 
 The app is not directed at children and collects no information from anyone,

@@ -1,6 +1,6 @@
 # Astro Forecast
 
-**Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
+**Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 <table>
   <tr>
@@ -56,6 +56,26 @@ There is also a Windows app, for friends without an Apple device. It runs on Win
 **The evening alert** is a Windows notification. Turning it on adds a task, "Astro Forecast Evening Check", to Task Scheduler, which checks tonight at the time you choose. It only fires while the PC is on and you're signed in; if the PC was off at that time, it fires soon after you sign in, as long as tonight's best window hasn't ended.
 
 The Windows app is C# and WinUI 3 (Windows App SDK). Its forecast engine is a port of the Swift one, checked against it by parity tests. See [Building](#building).
+
+## Android
+
+There is also an Android app, for friends with Android phones and tablets. It runs on Android 8.0 or later and has the same forecast, nights list, hourly detail with What's up, places, settings, observing log, sharing, six languages, an optional evening alert and two Home Screen widgets ("Tonight" and "Next nights"). On tablets and unfolded foldables the nights list and the selected night sit side by side. It has no watch app or Lock Screen widgets, and the observing log stays on the phone (no iCloud).
+
+<table>
+  <tr>
+    <td><img src="docs/images/android-nights.png" width="250" alt="Android: tonight's planetary and deep-sky scores above the next nights"></td>
+    <td><img src="docs/images/android-night.png" width="250" alt="Android night detail: both scores and the hourly grid"></td>
+    <td><img src="docs/images/android-settings.png" width="250" alt="Android settings: units, time, score and the evening alert"></td>
+  </tr>
+</table>
+
+**Getting it.** The app isn't on Google Play. Ask the person who shared Astro Forecast with you for `AstroForecast-<version>.apk` (it's attached to the GitHub release). Open it on your phone; the first time, Android asks you to allow your browser or file manager to **install unknown apps**: allow it, go back and tap **Install**. Updates install the same way, over the top, keeping your places and settings.
+
+**"Unsafe app blocked" or "Scan app".** Google Play Protect may warn about an app it hasn't seen from Play. Choose **More details**, then **Install anyway** (or **Scan app**, then install). The APK is signed with the same key for every release, so updates install over earlier versions.
+
+**The evening alert** is a normal Android notification. Android may hold the check back a little to save battery, so it can arrive a few minutes after the time you choose.
+
+The Android app is Kotlin, Jetpack Compose and Material 3. Its forecast engine is a port of the Swift one, checked against it by the same parity fixtures as the Windows app. See [Building](#building).
 
 ## How the forecast works
 
@@ -128,6 +148,19 @@ python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --ch
 dotnet publish windows/AstroForecast.App -c Release -r win-x64 --self-contained -p:Platform=x64 -o publish/AstroForecast
 ```
 
+### Android
+
+Requirements: JDK 21, the Android SDK (Android Studio installs both) and Python 3, which generates the string resources from the String Catalogs during the build.
+
+```sh
+cd android
+./gradlew test lint                 # engine, view models and app unit tests, and lint
+./gradlew :app:assembleDebug        # debug APK in app/build/outputs/apk/debug/
+./gradlew :app:releaseApk           # signed release APK: app/build/dist/AstroForecast-<version>.apk
+```
+
+The release build signs with the key named in `android/keystore.properties` (git-ignored; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and stops if the file is missing. Keep that keystore and its passwords backed up: every update must be signed with the same key. The [Android workflow](.github/workflows/android.yml) runs the tests and lint and builds a debug APK on every push that touches `android/`.
+
 ### Project layout
 
 - `AstroForecastKit/`: the forecast engine. It fetches and caches Open-Meteo data, computes astronomy, runs the seeing, transparency and dew models, scores each night and decides notifications. It imports only Foundation, so future watchOS, macOS and Windows versions can share it.
@@ -135,9 +168,10 @@ dotnet publish windows/AstroForecast.App -c Release -r win-x64 --self-contained 
 - `AstroForecastWidgets/`: the WidgetKit extension (Home Screen, Lock Screen, Mac desktop and Notification Center widgets).
 - `AstroForecastWatch/` and `AstroForecastWatchComplications/`: the Apple Watch app and its watch-face complications (watchOS 10.0 or later).
 - `windows/`: the Windows app. `AstroForecast.Core` is the C# port of the Kit, kept in step with it by parity tests against fixtures the Swift code exports (`windows/Parity`); `AstroForecast.ViewModels` holds the screens' logic; `AstroForecast.App` is the WinUI 3 app; `installer/` is the Inno Setup script; `Strings/Windows.xcstrings` holds the Windows-only strings.
+- `android/`: the Android app. `core` is the Kotlin port of the Kit (pure JVM, checked by the parity fixtures in `windows/Parity`); `viewmodels` holds the screens' logic; `app` is the Compose app, with the evening alert (WorkManager) and the Glance widgets; `Strings/Android.xcstrings` holds the Android-only strings.
 - `design/icon/`: the app icon sources (SVG).
 - `docs/`: the seeing algorithm, the design spec and the implementation plan.
-- `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one; `xcstrings-to-resw.py` turns the String Catalogs into the Windows app's `.resw` resources.
+- `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one; `xcstrings-to-resw.py` and `xcstrings-to-android.py` turn the String Catalogs into the Windows app's `.resw` and the Android app's `strings.xml` resources.
 
 ## Contributing
 
@@ -152,6 +186,13 @@ Issues and pull requests are welcome, especially:
 - Air quality: contains modified Copernicus Atmosphere Monitoring Service information.
 - Place search: Open-Meteo Geocoding API, based on [GeoNames](https://www.geonames.org/) data (CC BY 4.0).
 - Sun and Moon positions: algorithms from Jean Meeus, *Astronomical Algorithms*.
+
+The Android app is built with these open-source libraries, all under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Its About screen lists them too.
+
+- [Kotlin standard library](https://github.com/JetBrains/kotlin), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) and [JetBrains Java Annotations](https://github.com/JetBrains/java-annotations): JetBrains s.r.o. and contributors.
+- [Jetpack Compose](https://developer.android.com/jetpack/compose) (UI, Foundation, Material 3) and [AndroidX](https://developer.android.com/jetpack/androidx) (Core, Activity, Lifecycle, WorkManager, Glance and their support libraries): The Android Open Source Project.
+- [Guava ListenableFuture](https://github.com/google/guava): Google LLC.
+- [JSpecify annotations](https://jspecify.dev): the JSpecify Authors.
 
 ## License
 

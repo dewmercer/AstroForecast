@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Astro Forecast is an iPhone, iPad and Mac app (plus a Windows app in `windows/`) (iOS 17+ and macOS 14+, SwiftUI; a split view on iPad at regular width; the Mac build is native Apple silicon only, arm64) with Home Screen, Lock Screen and Mac desktop widgets, plus a companion Apple Watch app (watchOS 10+) with complications. It forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle ids: iPhone/iPad `org.davemercer.astroforecast.ios`, Mac `org.davemercer.astroforecast.mac`, watch `org.davemercer.astroforecast.ios.watch` (widgets and complications nest under their app). The iCloud key-value store (observing log) stays pinned to `$(TeamIdentifierPrefix)org.davemercer.astroforecast` in both app entitlements so the iPhone, iPad and Mac share it; App Group ids are unchanged.
+Astro Forecast is an iPhone, iPad and Mac app (plus a Windows app in `windows/` and an Android app in `android/`) (iOS 17+ and macOS 14+, SwiftUI; a split view on iPad at regular width; the Mac build is native Apple silicon only, arm64) with Home Screen, Lock Screen and Mac desktop widgets, plus a companion Apple Watch app (watchOS 10+) with complications. It forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle ids: iPhone/iPad `org.davemercer.astroforecast.ios`, Mac `org.davemercer.astroforecast.mac`, watch `org.davemercer.astroforecast.ios.watch` (widgets and complications nest under their app). The iCloud key-value store (observing log) stays pinned to `$(TeamIdentifierPrefix)org.davemercer.astroforecast` in both app entitlements so the iPhone, iPad and Mac share it; App Group ids are unchanged.
 
 ## Commands
 
@@ -48,11 +48,22 @@ swift run --package-path AstroForecastKit ParityExport export windows/Parity   #
 scripts/record-parity-inputs.sh   # dev only, hits the network: re-record parity inputs, then re-export
 ```
 
+```sh
+# Android (Gradle; JDK 21 and the Android SDK; the build generates strings.xml from the catalogs with python3)
+cd android && ./gradlew test lint
+cd android && ./gradlew :core:test --tests '*ParityTest*'     # one test class (JUnit 5)
+cd android && ./gradlew :app:assembleDebug
+cd android && ./gradlew :app:releaseApk   # signed with android/keystore.properties (git-ignored, never commit or print it)
+python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings android/Strings/Android.xcstrings
+```
+
+Android CI is `.github/workflows/android.yml` (ubuntu-latest, the same plain-git checkout): string checks, then `./gradlew test lint assembleDebug`. Release APKs are built and signed only on the owner's Mac.
+
 Windows CI is `.github/workflows/windows.yml` (windows-latest): it checks out with plain git because the repo uses SHA-256 object ids (actions/checkout can't), generates the strings, runs the tests, publishes the app and builds the Inno Setup installer. Read results with `gh run watch` and `gh run view --log-failed`; the artifacts are the zip and `AstroForecast-Setup-<version>-x64.exe`.
 
 BGTaskScheduler does not run in the Simulator, so the background evening check can only be exercised on a device.
 
-README screenshots live in `docs/images/`: iPhone and iPad screens, `mac-window.png`, `widgets.png` and `watch.png`. Retake them, in English (en_GB, 24-hour), iPhone 17 Pro Max and iPad Pro 11-inch (M5) simulators, dark mode, whenever a change alters what they show. The Mac window is a window-only capture (`screencapture -l`) of a Debug build, dark mode. The widgets image is rendered from the real widget views. `watch.png` is the Tonight screen on the watchOS 10.5 Series 4 simulator, captured with `xcrun simctl io <udid> screenshot` and the DEBUG `-AFWatchSample` London seed (add `-AppleLanguages "(en-GB)" -AppleLocale en_GB` for 24-hour times). Use London as the place in every shot (`xcrun simctl location <device> set 51.5072,-0.1276` in the simulators), never your real location. Never commit the temporary launch hooks used to take them.
+README screenshots live in `docs/images/`: iPhone and iPad screens, `mac-window.png`, `widgets.png` and `watch.png`. Retake them, in English (en_GB, 24-hour), iPhone 17 Pro Max and iPad Pro 11-inch (M5) simulators, dark mode, whenever a change alters what they show. The Mac window is a window-only capture (`screencapture -l`) of a Debug build, dark mode. The widgets image is rendered from the real widget views. `watch.png` is the Tonight screen on the watchOS 10.5 Series 4 simulator, captured with `xcrun simctl io <udid> screenshot` and the DEBUG `-AFWatchSample` London seed (add `-AppleLanguages "(en-GB)" -AppleLocale en_GB` for 24-hour times). The Android screenshots (`docs/images/android-{nights,night,settings}.png`) come from the phone emulator, en-GB, 24-hour, dark mode. Use London as the place in every shot (`xcrun simctl location <device> set 51.5072,-0.1276` in the simulators), never your real location. Never commit the temporary launch hooks used to take them.
 
 Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TEAM` in `project.yml`).
 
@@ -69,6 +80,7 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 - Deep links: `astroforecast://night?place=…&date=…`, used by the widgets.
 - Mac: the Mac build uses the hand-kept `AstroForecast/Info-macOS.plist` (the iOS one is generated from `project.yml`); `scripts/check-mac-infoplist.py` catches drift. It has no evening alert. The app icon sources are in `design/icon/`.
 - `windows/`: the Windows app (WinUI 3, .NET 8, unpackaged, per-user Inno Setup installer). `AstroForecast.Core` (Kit port), `AstroForecast.ViewModels` (testable screen logic), `AstroForecast.App` (WinUI; not in the .sln). Data lives in `%LOCALAPPDATA%\AstroForecast`; the evening alert is a Task Scheduler task running `AstroForecast.exe --evening-check`. Windows-only strings go in `windows/Strings/Windows.xcstrings` (all five languages); C# looks strings up by their catalog key. `windows/CHECKLIST-*.md` are the hand-test checklists for testers on a PC.
-- Windows engine parity: scoring changes in the Kit must be ported to `windows/AstroForecast.Core` in the same commit; regenerate parity fixtures with `swift run --package-path AstroForecastKit ParityExport export windows/Parity` (see `windows/Parity/README.md`).
+- `android/`: the Android app (Kotlin, Compose, Material 3; minSdk 26). `core` (Kit port, pure JVM), `viewmodels` (screen logic, StateFlow), `app` (Compose screens, WorkManager evening alert, Glance widgets, adaptive two-pane layout at 840 dp). Android-only strings go in `android/Strings/Android.xcstrings` (all five languages); Compose looks strings up by catalog key through `LocalText`. Deep links use the same `astroforecast://night` scheme. `android/CHECKLIST.md` is the hand-test checklist.
+- Engine parity: scoring changes in the Kit must be ported to `windows/AstroForecast.Core` (C#) and `android/core` (Kotlin) in the same commit; regenerate parity fixtures with `swift run --package-path AstroForecastKit ParityExport export windows/Parity` (see `windows/Parity/README.md`).
 - Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
 - Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.

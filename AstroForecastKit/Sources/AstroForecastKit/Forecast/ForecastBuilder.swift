@@ -18,7 +18,9 @@ public enum ForecastBuilder {
                     aerosol: bundle.aerosol[time], coordinate: coordinate, options: options
                 )
             }
-            return night(window: window, hours: hours, index: index, coordinate: coordinate)
+            let spreads = hours.compactMap { bundle.cloudSpread[$0.time] }
+            let spread = spreads.isEmpty ? nil : spreads.reduce(0, +) / Double(spreads.count)
+            return night(window: window, hours: hours, index: index, coordinate: coordinate, cloudSpread: spread)
         }
     }
 
@@ -66,8 +68,10 @@ public enum ForecastBuilder {
     }
 
     private static func night(
-        window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate
+        window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate, cloudSpread: Double?
     ) -> NightForecast {
+        // Later nights are less certain; so is any night the global models disagree on.
+        let disagree = (cloudSpread ?? 0) >= ModelSpread.disagreement
         let deepSky = window.darkness == .none
             ? NightScore(rating: .bad, window: nil, limitingFactor: .twilight)
             : nightScore(hours, \.deepSky)
@@ -76,10 +80,11 @@ public enum ForecastBuilder {
             hours: hours,
             planetary: nightScore(hours, \.planetary),
             deepSky: deepSky,
-            confidence: index < 3 ? .normal : .low,
-            seeingConfidence: index < 2 ? .normal : .low,
+            confidence: index < 3 && !disagree ? .normal : .low,
+            seeingConfidence: index < 2 && !disagree ? .normal : .low,
             moonIlluminationAtMidnight: Lunar.illumination(at: window.start.addingTimeInterval(12 * 3600)),
-            moon: Lunar.riseAndSet(in: DateInterval(start: window.start, end: window.end), coordinate: coordinate)
+            moon: Lunar.riseAndSet(in: DateInterval(start: window.start, end: window.end), coordinate: coordinate),
+            cloudSpread: cloudSpread
         )
     }
 

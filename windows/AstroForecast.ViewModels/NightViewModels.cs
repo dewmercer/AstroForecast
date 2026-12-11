@@ -48,7 +48,8 @@ public sealed class NightCardViewModel
         Planetary = p.Line(night, NightScoreKind.Planetary);
         DeepSky = p.Line(night, NightScoreKind.DeepSky);
         IsLowConfidence = night.Confidence == Confidence.Low || night.SeeingConfidence == Confidence.Low;
-        LowConfidenceText = IsLowConfidence ? p.Text["Low confidence"] : null;
+        LowConfidenceText = !IsLowConfidence ? null
+            : night.ModelsDisagree ? p.Text["Models disagree"] : p.Text["Low confidence"];
         NoHoursText = night.Hours.Count == 0 ? p.Text["No dark hours left to forecast"] : null;
         TimeZoneNote = isTonight ? p.Formats.TimeZoneNote(night.Window.TimeZone, p.Settings.TimeDisplay, p.Now) : null;
     }
@@ -104,8 +105,9 @@ public sealed class NightDetailViewModel
         MoonLine = p.Scores.MoonDetail(night.Moon, zone);
         Planetary = p.Line(night, NightScoreKind.Planetary);
         DeepSky = p.Line(night, NightScoreKind.DeepSky);
-        LowConfidenceText = night.Confidence == Confidence.Low || night.SeeingConfidence == Confidence.Low
-            ? p.Text["Low confidence"] : null;
+        LowConfidenceText = night.ModelsDisagree && night.CloudSpread is { } spread
+            ? p.Text.T("The weather models disagree on cloud: %lld points apart on average.", (int)Math.Round(spread))
+            : night.Confidence == Confidence.Low || night.SeeingConfidence == Confidence.Low ? p.Text["Low confidence"] : null;
         TimeZoneNote = p.Formats.TimeZoneNote(night.Window.TimeZone, p.Settings.TimeDisplay, p.Now);
         Rows = RowsFor(p.Text, p.SpeedUnit, p.TemperatureUnit)
             .Select(r => r with { IsFaded = Fades(r.Kind, night) }).ToList();

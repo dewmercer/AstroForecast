@@ -23,6 +23,8 @@ private final class StubFetcher: HTTPFetching, @unchecked Sendable {
         }
         if let failAll { throw failAll }
         switch url.host {
+        case "api.open-meteo.com" where url.query?.contains("hourly=cloud_cover&") == true:
+            return Data(Self.spread.utf8)
         case "api.open-meteo.com":
             return garbage ? Data("not json".utf8) : try Self.fixture("forecast-london")
         case "air-quality-api.open-meteo.com":
@@ -34,6 +36,12 @@ private final class StubFetcher: HTTPFetching, @unchecked Sendable {
             throw URLError(.badURL)
         }
     }
+
+    /// Three models' cloud cover for the fixture's first two hours: 10/30/70 (spread 60), then 50/50/null (0).
+    static let spread = """
+    {"timezone":"Europe/London","hourly":{"time":[1765497600,1765501200],
+     "cloud_cover_ecmwf_ifs025":[10,50],"cloud_cover_gfs_seamless":[30,50],"cloud_cover_icon_seamless":[70,null]}}
+    """
 
     static func fixture(_ name: String) throws -> Data {
         let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
@@ -67,7 +75,7 @@ struct OpenMeteoClientTests {
     @Test func firstFetchPopulatesCache() async throws {
         let h = Harness()
         let result = try await h.client.forecast(for: h.london, forceRefresh: false)
-        #expect(h.fetcher.callCount == 2)
+        #expect(h.fetcher.callCount == 3)
         #expect(!result.servedFromCacheAfterError)
         #expect(!result.bundle.aerosol.isEmpty)
         #expect(h.cache.load(for: h.london) == result.bundle)
@@ -78,7 +86,7 @@ struct OpenMeteoClientTests {
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
         h.clock.advance(minutes: 30)
         let result = try await h.client.forecast(for: h.london, forceRefresh: false)
-        #expect(h.fetcher.callCount == 2)
+        #expect(h.fetcher.callCount == 3)
         #expect(!result.servedFromCacheAfterError)
     }
 
@@ -87,7 +95,7 @@ struct OpenMeteoClientTests {
         let first = try await h.client.forecast(for: h.london, forceRefresh: false)
         h.clock.advance(minutes: 61)
         let second = try await h.client.forecast(for: h.london, forceRefresh: false)
-        #expect(h.fetcher.callCount == 4)
+        #expect(h.fetcher.callCount == 6)
         #expect(second.bundle.fetchedAt > first.bundle.fetchedAt)
     }
 
@@ -96,10 +104,10 @@ struct OpenMeteoClientTests {
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
         h.clock.advance(minutes: 5)
         _ = try await h.client.forecast(for: h.london, forceRefresh: true)
-        #expect(h.fetcher.callCount == 2)
+        #expect(h.fetcher.callCount == 3)
         h.clock.advance(minutes: 6)
         _ = try await h.client.forecast(for: h.london, forceRefresh: true)
-        #expect(h.fetcher.callCount == 4)
+        #expect(h.fetcher.callCount == 6)
     }
 
     @Test func airQualityFailureIsNonFatal() async throws {
@@ -166,13 +174,15 @@ struct OpenMeteoClientTests {
     @Test func modelsAreFetchedAndCachedSeparately() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, model: .bestMatch, forceRefresh: false)
-        #expect(h.fetcher.callCount == 2)
+        #expect(h.fetcher.callCount == 3)
         let gfs = try await h.client.forecast(for: h.london, model: .gfs, forceRefresh: false)
-        #expect(h.fetcher.callCount == 4)
-        #expect(h.fetcher.calls.last { $0.host == "api.open-meteo.com" }?.query?.contains("models=gfs_seamless") == true)
+        #expect(h.fetcher.callCount == 6)
+        #expect(h.fetcher.calls.last {
+            $0.host == "api.open-meteo.com" && $0.query?.contains("hourly=cloud_cover&") == false
+        }?.query?.contains("models=gfs_seamless") == true)
         #expect(h.cache.load(for: h.london, model: .gfs) == gfs.bundle)
         _ = try await h.client.forecast(for: h.london, model: .bestMatch, forceRefresh: false)
-        #expect(h.fetcher.callCount == 4)
+        #expect(h.fetcher.callCount == 6)
         // Best match keeps the cache file earlier versions wrote.
         #expect(h.cache.load(for: h.london) != nil)
     }
@@ -190,5 +200,17 @@ struct OpenMeteoClientTests {
         await #expect(throws: OpenMeteoError.http(503)) {
             _ = try await h.client.search("Paris", languageCode: "fr")
         }
+    }
+
+    /// The three global models' cloud cover comes in a small request of its own, and its spread is cached
+    /// with the forecast; its failure, like the air quality's, costs only the spread.
+    @Test func cloudSpreadIsFetchedAndCached() async throws {
+        let h = Harness()
+        let result = try await h.client.forecast(for: h.london, forceRefresh: false)
+        let spreadURL = try #require(h.fetcher.calls.first { $0.query?.contains("hourly=cloud_cover&") == true })
+        #expect(spreadURL.query?.contains("models=ecmwf_ifs025,gfs_seamless,icon_seamless") == true)
+        #expect(result.bundle.cloudSpread == [Date(timeIntervalSince1970: 1765497600): 60,
+                                              Date(timeIntervalSince1970: 1765501200): 0])
+        #expect(h.cache.load(for: h.london)?.cloudSpread == result.bundle.cloudSpread)
     }
 }

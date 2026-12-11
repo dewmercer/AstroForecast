@@ -36,6 +36,19 @@ public static class AirQualityRequest
         + "&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime&timezone=auto";
 }
 
+/// Port of OpenMeteo/ModelSpread.swift: how far ECMWF, GFS and ICON disagree on cloud, by hour.
+public static class ModelSpread
+{
+    public static readonly WeatherModel[] Models = [WeatherModel.Ecmwf, WeatherModel.Gfs, WeatherModel.Icon];
+    /// A night whose dark hours average at least this many points of spread is low confidence.
+    public const double Disagreement = 40;
+
+    public static string Url(Coordinate coordinate) =>
+        "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinate)
+        + "&hourly=cloud_cover&models=" + string.Join(",", Models.Select(m => m.Id()))
+        + "&forecast_days=8&timeformat=unixtime&timezone=auto";
+}
+
 public static class GeocodingRequest
 {
     /// Unlike the Kit's URLComponents, `&`, `=` and `+` in the query are escaped too, so they reach the server as typed.

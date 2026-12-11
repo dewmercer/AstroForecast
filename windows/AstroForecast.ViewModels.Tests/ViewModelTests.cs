@@ -20,7 +20,8 @@ internal sealed class FixtureFetcher : IHttpFetcher
     public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
     {
         Calls++;
-        if (new Uri(url).Host == "api.open-meteo.com") ForecastUrls.Add(url);
+        // The models' cloud spread comes from the same host; only the forecast requests are recorded.
+        if (new Uri(url).Host == "api.open-meteo.com" && !url.Contains("hourly=cloud_cover&")) ForecastUrls.Add(url);
         if (Offline) return Task.FromException<byte[]>(new HttpRequestException("offline"));
         return Task.FromResult(new Uri(url).Host == "air-quality-api.open-meteo.com" ? Read("air-quality-london") : Read("forecast-london"));
     }

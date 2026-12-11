@@ -12,7 +12,7 @@ struct NightRow: View {
                     .font(.headline)
                 Spacer()
                 if night.isLowConfidence {
-                    LowConfidenceCaption()
+                    LowConfidenceCaption(modelsDisagree: night.modelsDisagree)
                 }
             }
             if night.hours.isEmpty {
@@ -112,11 +112,20 @@ struct ScoreNameColumn: View {
     }
 }
 
+/// "Low confidence" on later nights, or "Models disagree" when the global models' cloud forecasts differ.
 struct LowConfidenceCaption: View {
+    var modelsDisagree = false
+
     var body: some View {
-        Text("Low confidence", comment: "Caption on nights 4–7, whose forecasts are less reliable")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        Group {
+            if modelsDisagree {
+                Text("Models disagree", comment: "Caption on a night whose weather models forecast very different cloud")
+            } else {
+                Text("Low confidence", comment: "Caption on nights 4–7, whose forecasts are less reliable")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
 

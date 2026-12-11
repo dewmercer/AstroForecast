@@ -60,10 +60,16 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
     public var moonIlluminationAtMidnight: Double
     /// Moon rises and sets across the whole noon-to-noon window.
     public var moon: MoonNight
+    /// The global models' mean cloud spread over the dark hours, in percentage points (`ModelSpread`); nil
+    /// when unknown.
+    public var cloudSpread: Double?
+
+    /// The models disagree enough on cloud that the night is low confidence.
+    public var modelsDisagree: Bool { (cloudSpread ?? 0) >= ModelSpread.disagreement }
 
     public init(window: NightWindow, hours: [HourForecast], planetary: NightScore, deepSky: NightScore,
                 confidence: Confidence, seeingConfidence: Confidence, moonIlluminationAtMidnight: Double,
-                moon: MoonNight) {
+                moon: MoonNight, cloudSpread: Double? = nil) {
         self.window = window
         self.hours = hours
         self.planetary = planetary
@@ -72,6 +78,7 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
         self.seeingConfidence = seeingConfidence
         self.moonIlluminationAtMidnight = moonIlluminationAtMidnight
         self.moon = moon
+        self.cloudSpread = cloudSpread
     }
 }
 

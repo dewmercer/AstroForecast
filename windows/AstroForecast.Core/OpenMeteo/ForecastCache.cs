@@ -47,13 +47,16 @@ public sealed class ForecastCache(string directory)
         [property: JsonPropertyName("timeZone")] string TimeZone,
         [property: JsonPropertyName("hours")] List<HourDto> Hours,
         [property: JsonPropertyName("aerosol")] List<double[]> Aerosol,
-        [property: JsonPropertyName("fetchedAt")] double FetchedAt)
+        [property: JsonPropertyName("fetchedAt")] double FetchedAt,
+        // Absent in files cached before the spread was fetched.
+        [property: JsonPropertyName("cloudSpread")] List<double[]>? CloudSpread = null)
     {
         public static BundleDto From(ForecastBundle b) => new(
             b.Weather.TimeZone.Id,
             b.Weather.Hours.Select(HourDto.From).ToList(),
             b.Aerosol.OrderBy(p => p.Key).Select(p => new[] { p.Key, p.Value }).ToList(),
-            b.FetchedAt);
+            b.FetchedAt,
+            b.Spread.OrderBy(p => p.Key).Select(p => new[] { p.Key, p.Value }).ToList());
 
         public ForecastBundle? ToBundle()
         {
@@ -61,7 +64,8 @@ public sealed class ForecastCache(string directory)
             return new ForecastBundle(
                 new WeatherForecast(zone, Hours.Select(h => h.ToHour()).ToList()),
                 Aerosol.ToDictionary(pair => pair[0], pair => pair[1]),
-                FetchedAt);
+                FetchedAt,
+                (CloudSpread ?? []).ToDictionary(pair => pair[0], pair => pair[1]));
         }
     }
 

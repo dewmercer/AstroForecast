@@ -63,11 +63,15 @@ public sealed record WeatherForecast(DateTimeZone TimeZone, IReadOnlyList<Weathe
 }
 
 /// A fetched forecast with its aerosol optical depth by hour and when it was fetched.
-public sealed record ForecastBundle(WeatherForecast Weather, IReadOnlyDictionary<double, double> Aerosol, double FetchedAt)
+public sealed record ForecastBundle(WeatherForecast Weather, IReadOnlyDictionary<double, double> Aerosol, double FetchedAt,
+    IReadOnlyDictionary<double, double>? CloudSpread = null)
 {
+    /// How far the global models disagree on cloud, by hour (`ModelSpread`); empty when unknown.
+    public IReadOnlyDictionary<double, double> Spread => CloudSpread ?? new Dictionary<double, double>();
+
     public bool Equals(ForecastBundle? other) =>
         other is not null && FetchedAt == other.FetchedAt && Weather.Equals(other.Weather)
-        && Equality.SameDictionary(Aerosol, other.Aerosol);
+        && Equality.SameDictionary(Aerosol, other.Aerosol) && Equality.SameDictionary(Spread, other.Spread);
 
     public override int GetHashCode() => HashCode.Combine(FetchedAt, Weather, Aerosol.Count);
 }

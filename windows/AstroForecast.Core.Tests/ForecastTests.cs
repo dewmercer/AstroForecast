@@ -117,6 +117,22 @@ public class ForecastBuilderTests
     }
 
     /// Two cloudless, calm London days with no AOD, from noon on 23 December 2026.
+    /// Nights the global models disagree on (a mean cloud spread of 40 points or more) are low confidence, for
+    /// both scores; a close agreement leaves the confidence as it was.
+    [Fact]
+    public void ModelDisagreementLowersConfidence()
+    {
+        var (plain, now) = ClearBundle();
+        var first = ForecastBuilder.Build(plain, London, now)[0];
+        Assert.True(first.Confidence == Confidence.Normal && first.SeeingConfidence == Confidence.Normal && first.CloudSpread is null);
+        ForecastBundle WithSpread(double value) => plain with { CloudSpread = plain.Weather.Hours.ToDictionary(h => h.Time, _ => value) };
+        var split = ForecastBuilder.Build(WithSpread(55), London, now)[0];
+        Assert.True(split.Confidence == Confidence.Low && split.SeeingConfidence == Confidence.Low);
+        Assert.True(split.CloudSpread == 55 && split.ModelsDisagree);
+        var close = ForecastBuilder.Build(WithSpread(15), London, now)[0];
+        Assert.True(close.Confidence == Confidence.Normal && close.CloudSpread == 15 && !close.ModelsDisagree);
+    }
+
     private static (ForecastBundle Bundle, double Now) ClearBundle()
     {
         var start = Local(2026, 12, 23, 12, zone: "Europe/London");

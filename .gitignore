@@ -89,3 +89,5 @@ android/app/src/main/res/xml/locales_config.xml
 *.keystore
 # Release signing credentials (never commit)
 android/keystore.properties
+
+**/.DS_Store

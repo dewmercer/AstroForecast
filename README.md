@@ -36,6 +36,7 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Apple Watch and complications.** A watch app shows tonight, the next nights and an hourly list for each night, and watch-face complications (circular, corner, rectangular and inline) show tonight's ratings. It runs on watchOS 10 or later, including the Series 4. The iPhone sends your places and settings to the watch, which fetches the forecast itself. The one-line complication shows ratings as n/5.
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
 - **Your choice of weather model.** Open-Meteo's best match by default, or ECMWF, GFS, ICON, the UK Met Office, Météo-France or GEM; gaps in a model's data are filled from best match.
+- **Share a night.** Send a picture of a night's forecast, with a text summary, from the share button.
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
 ## Windows

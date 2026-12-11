@@ -73,6 +73,17 @@ struct ForecastView: View {
                     .navigationDestination(for: NightForecast.ID.self) { id in
                         if case let .loaded(nights, _, _) = forecast.state, let night = nights.first(where: { $0.id == id }) {
                             NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                                #if os(iOS)
+                                .toolbar {
+                                    if let place = forecast.selectedPlace {
+                                        ToolbarItem(placement: .topBarTrailing) {
+                                            ShareNightButton(
+                                                night: night, isTonight: night.id == nights.first?.id, placeName: place.name
+                                            )
+                                        }
+                                    }
+                                }
+                                #endif
                         } else {
                             // The night is gone (or not loaded): pop back to the list.
                             Color.clear.onAppear { forecast.pushedNightID = nil }
@@ -95,6 +106,7 @@ struct ForecastView: View {
                     ToolbarItem(placement: .topBarLeading) { settingsButton }
                     ToolbarItem(placement: .principal) { placeMenu }
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
+                    ToolbarItem(placement: .topBarTrailing) { shareButton }
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -113,6 +125,7 @@ struct ForecastView: View {
         ToolbarItemGroup(placement: .primaryAction) {
             currentLocationButton
             refreshButton
+            shareButton
         }
     }
     #else
@@ -126,6 +139,7 @@ struct ForecastView: View {
             settingsButton
             currentLocationButton
             refreshButton
+            shareButton
         }
         .labelStyle(.iconOnly)
         .padding(.horizontal, 20)
@@ -133,6 +147,14 @@ struct ForecastView: View {
         .background(.bar)
     }
     #endif
+
+    /// Shares the night on screen: the selected one in the split view (iPad, Mac), tonight in the iPhone's list.
+    @ViewBuilder private var shareButton: some View {
+        if case let .loaded(nights, _, _) = forecast.state, let place = forecast.selectedPlace,
+           let night = usesSplitView ? forecast.shownNight : nights.first {
+            ShareNightButton(night: night, isTonight: night.id == nights.first?.id, placeName: place.name)
+        }
+    }
 
     /// iPad and Mac, where pull to refresh is awkward with a pointer (and does nothing on the Mac):
     /// the same forced reload, ⌘R. On the Mac, View > Refresh holds the shortcut.
@@ -239,7 +261,7 @@ struct ForecastView: View {
             if let tonight = nights.first {
                 Section {
                     nightLink(tonight, isTonight: true) {
-                        TonightCard(night: tonight).hoverHighlight()
+                        NightCard(night: tonight).hoverHighlight()
                     }
                     .disabled(tonight.hours.isEmpty)
                 } footer: {
@@ -409,8 +431,11 @@ struct ForecastView: View {
 }
 
 /// Tonight's card: both scores with reasons and best windows, the dark interval and, when it is up while dark, the Moon.
-private struct TonightCard: View {
+/// A night's card: its title, darkness and Moon, and both scores in full. Tonight's on the main screen; any
+/// night's in a shared image.
+struct NightCard: View {
     let night: NightForecast
+    var isTonight = true
     @Environment(AppSettings.self) private var settings
 
     private var timeZone: TimeZone { settings.displayTimeZone(for: night.window.timeZone) }
@@ -418,13 +443,13 @@ private struct TonightCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: Formatters.nightTitle(night.window, isTonight: true))
+                Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight))
                     .font(.title3.weight(.bold))
                 Spacer()
                 if night.isLowConfidence { LowConfidenceCaption() }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: DarknessText.text(night.window, isTonight: true, timeZone: timeZone))
+                Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
                 if let moon = MoonText.tonight(night.moon, dark: night.window.darkInterval, timeZone: timeZone) {
                     Text(verbatim: moon)
                 }

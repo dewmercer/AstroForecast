@@ -36,6 +36,41 @@
         }
       }
     },
+    "Android may hold the check back to save battery, so the alert can arrive a little after the time you choose.": {
+      "comment": "Footer of the evening alert settings",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Android peut retarder la vérification pour économiser la batterie : l’alerte peut arriver un peu après l’heure choisie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Android kann die Prüfung zum Akkusparen etwas zurückhalten, daher kann der Hinweis etwas nach der gewählten Uhrzeit kommen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Android kan de controle uitstellen om de batterij te sparen, dus de melding kan iets na de gekozen tijd komen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Android pode adiar a verificação para economizar bateria, então o alerta pode chegar um pouco depois do horário escolhido."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Android puede retrasar la comprobación para ahorrar batería, así que el aviso puede llegar un poco después de la hora elegida."
+          }
+        }
+      }
+    },
     "Back": {
       "comment": "Button: leave Settings or About",
       "localizations": {

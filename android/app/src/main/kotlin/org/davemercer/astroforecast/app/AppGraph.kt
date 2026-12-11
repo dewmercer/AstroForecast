@@ -2,6 +2,7 @@ package org.davemercer.astroforecast.app
 
 import android.content.Context
 import android.text.format.DateFormat
+import org.davemercer.astroforecast.app.alert.WorkAlertScheduler
 import org.davemercer.astroforecast.core.openmeteo.ForecastCache
 import org.davemercer.astroforecast.core.openmeteo.OpenMeteoClient
 import org.davemercer.astroforecast.core.openmeteo.UrlConnectionFetcher
@@ -22,6 +23,7 @@ class AppGraph(context: Context) {
     val cache = ForecastCache(File(app.cacheDir, "forecast"))
     val client = OpenMeteoClient(UrlConnectionFetcher(), cache)
     val strings: Strings = ResourceStrings({ app.resources }, app.packageName)
+    val scheduler = WorkAlertScheduler(app)
 
     /** The phone's language, 12/24-hour setting and time zone, read now (they can change while the app runs). */
     fun display(): DisplayContext =

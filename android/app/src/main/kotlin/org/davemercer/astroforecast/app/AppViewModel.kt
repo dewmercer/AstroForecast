@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import org.davemercer.astroforecast.core.widget.NightLink
 import org.davemercer.astroforecast.app.location.LocationProvider
 import org.davemercer.astroforecast.viewmodels.AddPlaceViewModel
+import org.davemercer.astroforecast.viewmodels.AlertSettingsViewModel
 import org.davemercer.astroforecast.viewmodels.DisplayContext
 import org.davemercer.astroforecast.viewmodels.LogViewModel
 import org.davemercer.astroforecast.viewmodels.PlacesViewModel
@@ -45,6 +46,8 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
         push(Screen.LogEditor)
     }
 
+    val alert = AlertSettingsViewModel(graph.store, graph.scheduler, graph.strings, display)
+
     /** A fresh add-place search each time the screen opens. */
     fun addPlace() = AddPlaceViewModel(graph.client, graph.strings, display, graph.store)
 
@@ -63,6 +66,8 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
 
     init {
         nights.load()
+        // The app may have been updated or the phone's clock or zone changed: make the schedule match the settings.
+        alert.sync()
         // A change of place, location or weather model loads; any other change (units, Bortle, ignoring the Moon)
         // rebuilds from the forecast already loaded.
         viewModelScope.launch {

@@ -42,6 +42,111 @@
         }
       }
     },
+    "%@ · peak %@ · up to %lld an hour" : {
+      "comment" : "What's up: an active meteor shower, the date of its peak, and its hourly rate at best",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · Maximum %2$@ · bis zu %3$lld pro Stunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · máximo %2$@ · hasta %3$lld por hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · pic %2$@ · jusqu’à %3$lld par heure"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · piek %2$@ · tot %3$lld per uur"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · pico %2$@ · até %3$lld por hora"
+          }
+        }
+      }
+    },
+    "%@ · peak tonight · up to %lld an hour" : {
+      "comment" : "What's up: a meteor shower that peaks tonight, and its hourly rate at best",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · Maximum heute Nacht · bis zu %2$lld pro Stunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · máximo esta noche · hasta %2$lld por hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · pic cette nuit · jusqu’à %2$lld par heure"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · piek vannacht · tot %2$lld per uur"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · pico esta noite · até %2$lld por hora"
+          }
+        }
+      }
+    },
+    "%@ · up %@ · highest %@ at %@" : {
+      "comment" : "What's up: a planet, when it is well up, and its highest altitude and when",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · sichtbar %2$@ · am höchsten %3$@ um %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · visible %2$@ · máxima altura %3$@ a las %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · visible %2$@ · au plus haut %3$@ à %4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · zichtbaar %2$@ · hoogste stand %3$@ om %4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · visível %2$@ · mais alto %3$@ às %4$@"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "comment" : "A coordinate in degrees, minutes and seconds: latitude, longitude",
       "localizations" : {
@@ -1746,6 +1851,41 @@
         }
       }
     },
+    "Draconids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Draconiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dracónidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Draconides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Draconiden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dracônidas"
+          }
+        }
+      }
+    },
     "E" : {
       "comment" : "Compass letter for east longitude",
       "shouldTranslate" : false
@@ -1816,6 +1956,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qualquer uma"
+          }
+        }
+      }
+    },
+    "Eta Aquariids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eta-Aquariiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eta Acuáridas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Êta Aquarides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eta Aquariden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eta Aquáridas"
           }
         }
       }
@@ -1991,6 +2166,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As previsões ficam menos certas quanto mais distantes. A partir da quarta noite, elas aparecem esmaecidas e marcadas como “Baixa confiança”."
+          }
+        }
+      }
+    },
+    "Geminids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geminiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gemínidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Géminides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geminiden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geminídeas"
           }
         }
       }
@@ -2275,6 +2485,76 @@
         }
       }
     },
+    "Jupiter" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jupiter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Júpiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jupiter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jupiter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Júpiter"
+          }
+        }
+      }
+    },
+    "Leonids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leoniden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leónidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Léonides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leoniden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leônidas"
+          }
+        }
+      }
+    },
     "Licensed under CC BY 4.0" : {
       "comment" : "About: data license (link)",
       "localizations" : {
@@ -2520,6 +2800,41 @@
         }
       }
     },
+    "Lyrids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lyriden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Líridas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lyrides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lyriden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Líridas"
+          }
+        }
+      }
+    },
     "Manage places…" : {
       "comment" : "Button: open the places list",
       "localizations" : {
@@ -2551,6 +2866,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerenciar locais…"
+          }
+        }
+      }
+    },
+    "Mars" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mars"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mars"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mars"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marte"
+          }
+        }
+      }
+    },
+    "Mercury" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Merkur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mercurio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mercure"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mercurius"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mercúrio"
           }
         }
       }
@@ -2841,6 +3226,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome"
+          }
+        }
+      }
+    },
+    "Neptune" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neptun"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neptuno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neptune"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neptunus"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Netuno"
           }
         }
       }
@@ -3160,6 +3580,41 @@
         }
       }
     },
+    "No planets well up in the dark hours" : {
+      "comment" : "What's up: no planet is at least 10° high while it is dark",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine Planeten hoch genug in den dunklen Stunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún planeta a buena altura en las horas oscuras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune planète bien haute pendant les heures sombres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen planeten hoog genoeg in de donkere uren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum planeta bem alto nas horas escuras"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "comment" : "Settings section: notifications",
       "localizations" : {
@@ -3475,6 +3930,41 @@
         }
       }
     },
+    "Orionids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orioniden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oriónidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orionides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orioniden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orionídeas"
+          }
+        }
+      }
+    },
     "Out of date" : {
       "comment" : "Apple Watch inline complication: the forecast could not be updated and the one shown is old (short)",
       "localizations" : {
@@ -3506,6 +3996,76 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Desatualizado"
+          }
+        }
+      }
+    },
+    "Partial lunar eclipse · %@" : {
+      "comment" : "What's up: a partial lunar eclipse and its span",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partielle Mondfinsternis · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eclipse lunar parcial · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Éclipse partielle de Lune · %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gedeeltelijke maansverduistering · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eclipse lunar parcial · %@"
+          }
+        }
+      }
+    },
+    "Perseids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perseiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perseidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perséides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perseïden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perseidas"
           }
         }
       }
@@ -3755,6 +4315,41 @@
         }
       }
     },
+    "Quadrantids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadrantiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuadrántidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadrantides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadrantiden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadrântidas"
+          }
+        }
+      }
+    },
     "Rapid cooling" : {
       "comment" : "Limiting factor: the surface air is cooling fast, which unsettles the seeing",
       "localizations" : {
@@ -3965,6 +4560,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Igual ao app"
+          }
+        }
+      }
+    },
+    "Saturn" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saturn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saturno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saturne"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saturnus"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saturno"
           }
         }
       }
@@ -4210,6 +4840,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código-fonte"
+          }
+        }
+      }
+    },
+    "Southern Delta Aquariids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Südliche Delta-Aquariiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Delta Acuáridas del Sur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Delta Aquarides du Sud"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zuidelijke Delta Aquariden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Delta Aquáridas do Sul"
           }
         }
       }
@@ -4879,6 +5544,41 @@
         }
       }
     },
+    "Total lunar eclipse · %@ · totality %@" : {
+      "comment" : "What's up: a total lunar eclipse, its partial phases' span, then totality",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totale Mondfinsternis · %1$@ · Totalität %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eclipse lunar total · %1$@ · totalidad %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Éclipse totale de Lune · %1$@ · totalité %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totale maansverduistering · %1$@ · totaliteit %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eclipse lunar total · %1$@ · totalidade %2$@"
+          }
+        }
+      }
+    },
     "Transparency" : {
       "comment" : "Row: transparency rating 1–5",
       "localizations" : {
@@ -5054,6 +5754,76 @@
         }
       }
     },
+    "Uranus" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uranus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uranus"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uranus"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urano"
+          }
+        }
+      }
+    },
+    "Ursids" : {
+      "comment" : "Meteor shower",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ursiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Úrsidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ursides"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ursiden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ursídeas"
+          }
+        }
+      }
+    },
     "Use coordinates" : {
       "comment" : "Button: save a place at the typed coordinates",
       "localizations" : {
@@ -5085,6 +5855,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar coordenadas"
+          }
+        }
+      }
+    },
+    "Venus" : {
+      "comment" : "Planet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Venus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Venus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vénus"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Venus"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vênus"
           }
         }
       }
@@ -5229,6 +6034,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como o app funciona"
+          }
+        }
+      }
+    },
+    "What's up" : {
+      "comment" : "Heading: planets, meteor showers and eclipses on a night",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Am Himmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En el cielo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dans le ciel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aan de hemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No céu"
           }
         }
       }

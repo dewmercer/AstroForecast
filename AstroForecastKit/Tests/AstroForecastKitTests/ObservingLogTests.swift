@@ -39,4 +39,37 @@ struct ObservingLogTests {
         let entry = try #require(ObservingLog.decode(Data(json.utf8)))
         #expect(entry.placeName == "Home" && entry.notes.isEmpty && entry.targets.isEmpty && entry.seeing == nil)
     }
+
+    private func tombstone(_ id: UUID, at deleted: TimeInterval) -> LogTombstone {
+        LogTombstone(id: id, deleted: Date(timeIntervalSince1970: deleted))
+    }
+
+    /// A deletion beats every copy edited before it; an edit after it brings the entry back.
+    @Test func deletionsBeatEarlierEdits() {
+        let a = UUID(), b = UUID()
+        let now = Date(timeIntervalSince1970: 1_000)
+        let resolved = ObservingLog.resolve(
+            entries: [entry(a, day: 1, modified: 100), entry(b, day: 2, modified: 300)],
+            tombstones: [tombstone(a, at: 200), tombstone(b, at: 200)], now: now)
+        #expect(resolved.entries.map(\.id) == [b])
+        #expect(resolved.tombstones.map(\.id) == [a])
+    }
+
+    /// Tombstones are kept for `tombstoneLifetime`, then dropped; of two, the later deletion is kept.
+    @Test func oldTombstonesExpire() {
+        let a = UUID(), b = UUID()
+        let now = Date(timeIntervalSince1970: ObservingLog.tombstoneLifetime + 500)
+        let resolved = ObservingLog.resolve(
+            entries: [], tombstones: [tombstone(a, at: 100), tombstone(b, at: 400), tombstone(b, at: 600)], now: now)
+        #expect(resolved.tombstones == [tombstone(b, at: 600)])
+    }
+
+    /// A sync key holds an entry or a tombstone.
+    @Test func recordsRoundTrip() throws {
+        let e = entry(day: 1, modified: 5)
+        let t = tombstone(UUID(), at: 9)
+        #expect(ObservingLog.decodeRecord(try #require(ObservingLog.encode(e))) == .entry(e))
+        #expect(ObservingLog.decodeRecord(try #require(ObservingLog.encode(t))) == .deleted(t))
+        #expect(ObservingLog.decode(try #require(ObservingLog.encode(t))) == nil)
+    }
 }

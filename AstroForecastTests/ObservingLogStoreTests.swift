@@ -43,8 +43,40 @@ struct ObservingLogStoreTests {
 
         store.delete(id: new.id)
         #expect(store.entries.isEmpty)
-        #expect(cloud.values.isEmpty)
+        // iCloud keeps a tombstone, so devices that still have the entry delete it too.
+        let record = ObservingLog.decodeRecord(try #require(cloud.values[ObservingLog.key(for: new.id)]))
+        #expect(record == .deleted(LogTombstone(id: new.id, deleted: Date(timeIntervalSince1970: 500))))
         #expect(ObservingLogStore(fileURL: file, cloud: nil).entries.isEmpty)
+    }
+
+    /// A device that was offline when an entry was deleted elsewhere drops it at launch instead of re-sending it.
+    @Test func deletionWhileOfflineSticks() throws {
+        let storage = TestStorage()
+        let file = storage.root.appendingPathComponent("log.json")
+        let kept = entry(modified: 100)
+        ObservingLogStore(fileURL: file, cloud: nil).save(kept)  // modified "now", so later than 100
+        let saved = try #require(ObservingLogStore(fileURL: file, cloud: nil).entries.first)
+
+        let cloud = FakeKeyValueStore()
+        let deleted = LogTombstone(id: kept.id, deleted: saved.modified.addingTimeInterval(60))
+        cloud.values[ObservingLog.key(for: kept.id)] = ObservingLog.encode(deleted)
+        let store = ObservingLogStore(fileURL: file, cloud: cloud, now: { saved.modified.addingTimeInterval(120) })
+        #expect(store.entries.isEmpty)
+        #expect(ObservingLog.decodeRecord(try #require(cloud.values[ObservingLog.key(for: kept.id)])) == .deleted(deleted))
+        // And the deletion is remembered on this device, so a stale copy arriving later stays deleted.
+        put(saved, in: cloud)
+        store.cloudChanged(keys: [ObservingLog.key(for: kept.id)])
+        #expect(store.entries.isEmpty)
+    }
+
+    /// Expired tombstones are removed from iCloud.
+    @Test func expiredTombstonesAreCleared() {
+        let cloud = FakeKeyValueStore()
+        let id = UUID()
+        cloud.values[ObservingLog.key(for: id)] = ObservingLog.encode(LogTombstone(id: id, deleted: Date(timeIntervalSince1970: 0)))
+        _ = ObservingLogStore(fileURL: nil, cloud: cloud,
+                              now: { Date(timeIntervalSince1970: ObservingLog.tombstoneLifetime + 1) })
+        #expect(cloud.values.isEmpty)
     }
 
     /// At launch the local log and iCloud's are merged both ways.
@@ -80,6 +112,13 @@ struct ObservingLogStoreTests {
         store.cloudChanged(keys: [ObservingLog.key(for: id)])
         #expect(store.entries.map(\.notes) == ["theirs"])
 
+        cloud.values[ObservingLog.key(for: id)] = ObservingLog.encode(
+            LogTombstone(id: id, deleted: saved.modified.addingTimeInterval(20)))
+        store.cloudChanged(keys: [ObservingLog.key(for: id)])
+        #expect(store.entries.isEmpty)
+
+        // An older version deletes by removing the key.
+        store.save(entry(id, notes: "again"))
         cloud.values[ObservingLog.key(for: id)] = nil
         store.cloudChanged(keys: [ObservingLog.key(for: id)])
         #expect(store.entries.isEmpty)

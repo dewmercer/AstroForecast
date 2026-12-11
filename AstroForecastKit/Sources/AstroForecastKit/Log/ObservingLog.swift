@@ -58,10 +58,37 @@ public struct LogEntry: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// A deleted entry, remembered so other devices delete their copies instead of syncing them back.
+public struct LogTombstone: Codable, Equatable, Sendable {
+    public var id: UUID
+    public var deleted: Date
+
+    public init(id: UUID, deleted: Date) {
+        self.id = id
+        self.deleted = deleted
+    }
+}
+
+/// What a sync key holds: an entry, or the tombstone of a deleted one.
+public enum LogRecord: Equatable, Sendable {
+    case entry(LogEntry)
+    case deleted(LogTombstone)
+
+    public var id: UUID {
+        switch self {
+        case let .entry(entry): entry.id
+        case let .deleted(tombstone): tombstone.id
+        }
+    }
+}
+
 /// The log's storage format and merge rule, shared by local files and iCloud sync. Each entry syncs under its own
-/// key ("log.<id>"), as JSON with dates in seconds since 1970.
+/// key ("log.<id>"), as JSON with dates in seconds since 1970; a deleted entry's key holds its tombstone.
 public enum ObservingLog {
     public static let keyPrefix = "log."
+
+    /// How long a deletion is remembered: a device offline for longer can bring a deleted entry back.
+    public static let tombstoneLifetime: TimeInterval = 90 * 86_400
 
     public static func key(for id: UUID) -> String { keyPrefix + id.uuidString }
 
@@ -74,6 +101,40 @@ public enum ObservingLog {
     public static func decode(_ data: Data) -> LogEntry? { try? decoder.decode(LogEntry.self, from: data) }
     public static func encode(_ entries: [LogEntry]) -> Data? { try? encoder.encode(entries) }
     public static func decodeAll(_ data: Data) -> [LogEntry]? { try? decoder.decode([LogEntry].self, from: data) }
+    public static func encode(_ tombstone: LogTombstone) -> Data? { try? encoder.encode(tombstone) }
+    public static func encode(_ tombstones: [LogTombstone]) -> Data? { try? encoder.encode(tombstones) }
+    public static func decodeTombstones(_ data: Data) -> [LogTombstone]? {
+        try? decoder.decode([LogTombstone].self, from: data)
+    }
+
+    /// An entry, else a tombstone (which lacks an entry's required fields), else nil.
+    public static func decodeRecord(_ data: Data) -> LogRecord? {
+        if let entry = decode(data) { return .entry(entry) }
+        return (try? decoder.decode(LogTombstone.self, from: data)).map(LogRecord.deleted)
+    }
+
+    /// Entries and tombstones from any number of copies, resolved: the later edit of each entry and the later
+    /// deletion of each id win; a deletion removes every copy edited at or before it, and an edit after it keeps
+    /// the entry (and drops the tombstone). Tombstones older than `tombstoneLifetime` are dropped.
+    public static func resolve(entries: [LogEntry], tombstones: [LogTombstone], now: Date)
+        -> (entries: [LogEntry], tombstones: [LogTombstone]) {
+        let live = merged(entries, [])
+        var deletions: [UUID: LogTombstone] = [:]
+        for tombstone in tombstones where now.timeIntervalSince(tombstone.deleted) <= tombstoneLifetime {
+            if let existing = deletions[tombstone.id], existing.deleted >= tombstone.deleted { continue }
+            deletions[tombstone.id] = tombstone
+        }
+        var kept: [LogEntry] = []
+        for entry in live {
+            if let tombstone = deletions[entry.id] {
+                if tombstone.deleted >= entry.modified { continue }
+                deletions[entry.id] = nil
+            }
+            kept.append(entry)
+        }
+        let remaining = deletions.values.sorted { $0.id.uuidString < $1.id.uuidString }
+        return (kept, remaining)
+    }
 
     /// Every entry from both lists once: of two copies the later edit wins (on a tie, the first list's).
     /// Newest observation first.

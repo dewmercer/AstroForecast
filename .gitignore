@@ -65,3 +65,6 @@ fastlane/test_output
 *.xcodeproj
 .build/
 .swiftpm/
+# Windows (.NET) build output
+windows/**/bin/
+windows/**/obj/

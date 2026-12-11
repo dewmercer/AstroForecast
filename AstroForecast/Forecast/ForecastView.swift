@@ -142,9 +142,10 @@ struct ForecastView: View {
     /// with the status bar and has room for only one item beside the sidebar button, so they sit
     /// in a row of their own above the nights.
     private var sidebarHeader: some View {
-        HStack(spacing: 20) {
-            placeMenu.tint(.primary)
-            Spacer()
+        // Five buttons leave the place name little room in portrait: it truncates rather than wrap.
+        HStack(spacing: 16) {
+            placeMenu.tint(.primary).layoutPriority(1)
+            Spacer(minLength: 4)
             settingsButton
             logButton
             currentLocationButton
@@ -152,7 +153,7 @@ struct ForecastView: View {
             shareButton
         }
         .labelStyle(.iconOnly)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.bar)
     }
@@ -363,7 +364,7 @@ struct ForecastView: View {
         } label: {
             #if os(iOS)
             HStack(spacing: 4) {
-                placeMenuTitle
+                placeMenuTitle.lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption.weight(.semibold))
             }
             .font(.headline)

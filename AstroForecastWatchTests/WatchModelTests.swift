@@ -1,6 +1,7 @@
 import AstroForecastKit
 import Foundation
 import Testing
+import WatchConnectivity
 @testable import AstroForecastWatch
 
 /// Always fails, as when the watch is offline.
@@ -245,5 +246,94 @@ struct WatchModelTests {
         // The same forecast again (from the cache) leaves the complications alone.
         await model.refresh(snapshot: WatchSample.snapshot)
         #expect(reloads.value == 1)
+    }
+}
+
+/// A `WCSession` stand-in for the receiver: the test sets its state.
+private final class FakeReceivingSession: WatchReceivingSession, @unchecked Sendable {
+    private let lock = NSLock()
+    private var state: WCSessionActivationState = .notActivated
+    private var pending = true
+    var activationState: WCSessionActivationState {
+        get { lock.withLock { state } }
+        set { lock.withLock { state = newValue } }
+    }
+    var hasContentPending: Bool {
+        get { lock.withLock { pending } }
+        set { lock.withLock { pending = newValue } }
+    }
+}
+
+private final class Finished: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.withLock { value } }
+    func set() { lock.withLock { value = true } }
+}
+
+@MainActor
+struct WatchSessionReceiverTests {
+    private let paris: WatchSnapshot = {
+        var snapshot = WatchSample.snapshot
+        snapshot.saved = [Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)]
+        return snapshot
+    }()
+
+    /// Contexts delivered one after another on WCSession's queue are applied in that order.
+    @Test func appliesSnapshotsInOrder() async throws {
+        let store = WatchStore(fileURL: nil)
+        let session = FakeReceivingSession()
+        session.activationState = .activated
+        session.hasContentPending = false
+        let receiver = WatchSessionReceiver(store: store, session: session)
+        let first = try WatchSample.snapshot.encoded()
+        let second = try paris.encoded()
+        await Task.detached {
+            for _ in 0..<50 {
+                receiver.deliver(first)
+                receiver.deliver(second)
+            }
+        }.value
+        await receiver.finishDeliveries()
+        #expect(store.snapshot == paris)
+    }
+
+    /// The WatchConnectivity background task: it waits for activation and for the pending content, and
+    /// returns only once the snapshot is applied, saved and the complications reloaded.
+    @Test func backgroundTaskWaitsUntilSnapshotApplied() async throws {
+        let reloads = ReloadCounter()
+        let file = try temporaryDirectory().appendingPathComponent("snapshot.json")
+        let store = WatchStore(fileURL: file, complications: reloads.reloader)
+        let session = FakeReceivingSession()
+        let receiver = WatchSessionReceiver(store: store, session: session)
+
+        let finished = Finished()
+        let task = Task.detached {
+            await receiver.finishDeliveries(pollInterval: .milliseconds(5))
+            finished.set()
+        }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!finished.isSet)  // not activated yet
+
+        session.activationState = .activated
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!finished.isSet)  // content still pending
+
+        let context = try paris.encoded()
+        await Task.detached {
+            receiver.deliver(context)
+            session.hasContentPending = false
+        }.value
+        await task.value
+        #expect(store.snapshot == paris)
+        #expect(WatchStore(fileURL: file).snapshot == paris)
+        #expect(reloads.value == 1)
+        #expect(reloads.recommendations == 1)
+    }
+
+    /// Without a session (unsupported, or the DEBUG sample) there is nothing to wait for.
+    @Test func backgroundTaskWithoutSessionReturns() async {
+        let receiver = WatchSessionReceiver(store: WatchStore(fileURL: nil), session: nil)
+        await receiver.finishDeliveries()
     }
 }

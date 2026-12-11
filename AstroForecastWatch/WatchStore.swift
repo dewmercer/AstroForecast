@@ -58,18 +58,35 @@ final class WatchStore {
     }
 }
 
-/// Receives the iPhone's application context and hands it to the store. The context already received
-/// is read at activation too, so one sent before the app launched is not missed.
+/// The parts of `WCSession` the receiver waits on. Injected, so tests can drive them.
+protocol WatchReceivingSession: AnyObject {
+    var activationState: WCSessionActivationState { get }
+    var hasContentPending: Bool { get }
+}
+
+extension WCSession: WatchReceivingSession {}
+
+/// Receives the iPhone's application context and hands it to the store, in the order received. The
+/// context already received is read at activation too, so one sent before the app launched is not missed.
 final class WatchSessionReceiver: NSObject, WCSessionDelegate, @unchecked Sendable {
     private let store: WatchStore
+    private let session: (any WatchReceivingSession)?
 
+    /// Uses `session` as given, without making itself its delegate or activating it.
     @MainActor
-    init(store: WatchStore) {
+    init(store: WatchStore, session: (any WatchReceivingSession)?) {
         self.store = store
+        self.session = session
         super.init()
-        guard WCSession.isSupported() else { return }
-        WCSession.default.delegate = self
-        WCSession.default.activate()
+    }
+
+    /// The default `WCSession`, if supported, with this receiver as its delegate.
+    @MainActor
+    convenience init(store: WatchStore) {
+        let session = WCSession.isSupported() ? WCSession.default : nil
+        self.init(store: store, session: session)
+        session?.delegate = self
+        session?.activate()
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
@@ -80,9 +97,29 @@ final class WatchSessionReceiver: NSObject, WCSessionDelegate, @unchecked Sendab
         deliver(applicationContext)
     }
 
-    private func deliver(_ context: [String: Any]) {
+    /// Applies a context on the main queue. The queue is FIFO, so contexts are applied in the order
+    /// they arrive and a newer one is never overwritten by an older one.
+    func deliver(_ context: [String: Any]) {
         guard let snapshot = WatchSnapshot(context: context) else { return }
         let store = self.store
-        Task { @MainActor in store.apply(snapshot) }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { store.apply(snapshot) }
+        }
+    }
+
+    /// For the WatchConnectivity background task: returns once the session is activated, has no more
+    /// content to deliver, and every context delivered so far has been applied (saved, and the
+    /// complications reloaded). Gives up after `timeout`, so the task always ends.
+    func finishDeliveries(pollInterval: Duration = .milliseconds(100), timeout: Duration = .seconds(20)) async {
+        guard let session else { return }
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: timeout)
+        while session.activationState != .activated || session.hasContentPending, clock.now < deadline {
+            try? await Task.sleep(for: pollInterval)
+        }
+        // Behind every apply already queued by `deliver`.
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            DispatchQueue.main.async { continuation.resume() }
+        }
     }
 }

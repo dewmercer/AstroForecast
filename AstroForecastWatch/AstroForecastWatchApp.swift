@@ -27,8 +27,14 @@ struct AstroForecastWatchApp: App {
     }
 
     var body: some Scene {
+        let receiver = receiver
         WindowGroup {
             WatchRootView(store: store, model: model)
+        }
+        // Woken for iPhone data while not running: stay up until the new snapshot is applied, saved
+        // and the complications reloaded, so the watch face follows the phone.
+        .backgroundTask(.watchConnectivity) {
+            await receiver?.finishDeliveries()
         }
     }
 

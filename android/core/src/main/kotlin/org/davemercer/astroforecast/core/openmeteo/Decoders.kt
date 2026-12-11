@@ -1,7 +1,6 @@
 package org.davemercer.astroforecast.core.openmeteo
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -183,9 +182,6 @@ internal object JsonRead {
             throw OpenMeteoException.decoding("Malformed Open-Meteo response", e)
         }
     }
-
-    /** Each element of a top-level array, or the single object: multi-place requests answer with an array. */
-    fun elements(root: JsonElement): List<JsonObject> = if (root is JsonArray) root.map { it.jsonObject } else listOf(root.jsonObject)
 
     fun nullableDouble(element: JsonElement): Double? = if (element is JsonNull) null else element.jsonPrimitive.double
 }

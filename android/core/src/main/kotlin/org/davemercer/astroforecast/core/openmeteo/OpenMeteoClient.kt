@@ -1,0 +1,162 @@
+package org.davemercer.astroforecast.core.openmeteo
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
+import org.davemercer.astroforecast.core.models.Coordinate
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URI
+
+/** Fetches a URL's body; throws [OpenMeteoException] with failure Http on a non-2xx status. */
+interface HttpFetcher {
+    suspend fun get(url: String): ByteArray
+}
+
+/** [HttpFetcher] over `HttpURLConnection`: no third-party HTTP library, nothing sent but the request itself. */
+class UrlConnectionFetcher(private val userAgent: String = "AstroForecast-Android/1.0") : HttpFetcher {
+    override suspend fun get(url: String): ByteArray = withContext(Dispatchers.IO) {
+        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 20_000
+            connection.readTimeout = 20_000
+            connection.setRequestProperty("User-Agent", userAgent)
+            val status = connection.responseCode
+            if (status !in 200..299) throw OpenMeteoException.http(status)
+            connection.inputStream.use { it.readBytes() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+/**
+ * Port of OpenMeteo/OpenMeteoClient.swift via OpenMeteoClient.cs: a fresh cache is served without fetching; on
+ * failure a cached bundle is served flagged [ForecastResult.servedFromCacheAfterError]; air quality and the model
+ * spread failing are never fatal.
+ */
+class OpenMeteoClient(
+    private val fetcher: HttpFetcher,
+    private val cache: ForecastCache,
+    private val now: () -> Double = { System.currentTimeMillis() / 1000.0 },
+) {
+    companion object {
+        /** Cache younger than this is served without fetching. */
+        const val FRESHNESS = 3600.0
+        /** Cache younger than this is served even when a manual refresh is requested. */
+        const val MANUAL_REFRESH = 600.0
+        /** How many places one combined request asks for at most. */
+        const val PREFETCH_BATCH = 10
+    }
+
+    /** The forecast from [model] (best match filling its gaps), cached per model. */
+    suspend fun forecast(coordinate: Coordinate, model: WeatherModel = WeatherModel.BestMatch, forceRefresh: Boolean = false): ForecastResult {
+        val cached = cache.load(coordinate, model)
+        if (cached != null && isFresh(cached, if (forceRefresh) MANUAL_REFRESH else FRESHNESS)) return ForecastResult(cached, false)
+
+        return supervisorScope {
+            val weatherTask = async { fetcher.get(ForecastRequest.url(coordinate, model)) }
+            val aerosolTask = async { fetcher.get(AirQualityRequest.url(coordinate)) }
+            val spreadTask = async { fetcher.get(ModelSpread.url(coordinate)) }
+
+            val weather = try {
+                OpenMeteoDecoder.forecast(weatherTask.await(), model)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aerosolTask.cancel()
+                spreadTask.cancel()
+                if (cached != null) return@supervisorScope ForecastResult(cached, true)
+                throw if (e is OpenMeteoException && (e.failure == OpenMeteoException.Failure.Http || e.failure == OpenMeteoException.Failure.Decoding)) {
+                    e
+                } else {
+                    OpenMeteoException(OpenMeteoException.Failure.OfflineNoCache, cause = e)
+                }
+            }
+            val aerosol = optional(aerosolTask, AirQualityDecoder::aerosolOpticalDepth)
+            val spread = optional(spreadTask, ModelSpread::cloudSpread)
+
+            val bundle = ForecastBundle(weather, aerosol, now(), spread)
+            try {
+                cache.save(bundle, coordinate, model)
+            } catch (e: IOException) {
+                // A cache that cannot be written only costs a refetch next time.
+            }
+            ForecastResult(bundle, false)
+        }
+    }
+
+    /**
+     * Warms the cache for these places, skipping fresh ones and fetching the rest in one request per endpoint.
+     * Best effort: a failure leaves the caches as they were.
+     */
+    suspend fun prefetch(coordinates: List<Coordinate>, model: WeatherModel = WeatherModel.BestMatch) {
+        val seen = HashSet<Coordinate>()
+        val stale = coordinates.filter { c ->
+            if (!seen.add(c.forecastGrid)) return@filter false
+            val cached = cache.load(c, model) ?: return@filter true
+            !isFresh(cached, FRESHNESS)
+        }
+        if (stale.size == 1) {
+            try {
+                forecast(stale[0], model, false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Best effort.
+            }
+            return
+        }
+        for (batch in stale.chunked(PREFETCH_BATCH)) fetchTogether(batch, model)
+    }
+
+    suspend fun search(query: String, languageCode: String): List<GeocodingResult> =
+        GeocodingDecoder.results(fetcher.get(GeocodingRequest.url(query, languageCode)))
+
+    private fun isFresh(bundle: ForecastBundle, limit: Double): Boolean {
+        val age = now() - bundle.fetchedAt
+        return age >= 0 && age < limit
+    }
+
+    private suspend fun <T> optional(task: Deferred<ByteArray>, decode: (ByteArray) -> Map<Double, T>): Map<Double, T> = try {
+        decode(task.await())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    private suspend fun fetchTogether(coordinates: List<Coordinate>, model: WeatherModel) = supervisorScope {
+        val weatherTask = async { parts(ForecastRequest.url(coordinates, model), coordinates.size) }
+        val aerosolTask = async { parts(AirQualityRequest.url(coordinates), coordinates.size) }
+        val spreadTask = async { parts(ModelSpread.url(coordinates), coordinates.size) }
+        val weather = weatherTask.await() ?: return@supervisorScope
+        val aerosol = aerosolTask.await()
+        val spread = spreadTask.await()
+        val fetchedAt = now()
+        for (i in coordinates.indices) {
+            try {
+                val forecast = OpenMeteoDecoder.forecast(weather[i], model)
+                val aod = aerosol?.let { runCatching { AirQualityDecoder.aerosolOpticalDepth(it[i]) }.getOrNull() } ?: emptyMap()
+                val cloud = spread?.let { runCatching { ModelSpread.cloudSpread(it[i]) }.getOrNull() } ?: emptyMap()
+                cache.save(ForecastBundle(forecast, aod, fetchedAt, cloud), coordinates[i], model)
+            } catch (e: Exception) {
+                // That place refetches when it is shown.
+            }
+        }
+    }
+
+    /** A combined response's places, each as the bytes of a single-place response; null on any failure. */
+    private suspend fun parts(url: String, count: Int): List<ByteArray>? = try {
+        val root = JsonRead.parse(fetcher.get(url)) { it }
+        val elements = if (root is kotlinx.serialization.json.JsonArray) root else null
+        if (elements == null || elements.size != count) null else elements.map { it.toString().toByteArray() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+}

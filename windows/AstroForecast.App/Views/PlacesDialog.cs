@@ -1,0 +1,132 @@
+using System.ComponentModel;
+using AstroForecast.ViewModels;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AstroForecast.App.Views;
+
+/// Manage places: the current location, then saved places with rename, move and delete. "Add a place" closes this
+/// dialog and asks the window to open the add-place dialog (WinUI shows one dialog at a time).
+internal sealed class PlacesDialog : ContentDialog
+{
+    private readonly PlacesViewModel _places;
+    private readonly IStrings _s;
+    private readonly StackPanel _list = new() { Spacing = 0 };
+    private readonly StackPanel _location = new() { Spacing = 8, Margin = new Thickness(0, 0, 0, 12) };
+
+    public bool AddRequested { get; private set; }
+
+    public PlacesDialog(PlacesViewModel places, IStrings strings, XamlRoot root)
+    {
+        _places = places;
+        _s = strings;
+        XamlRoot = root;
+        Title = strings["Places"];
+        PrimaryButtonText = strings["Add a place"];
+        CloseButtonText = strings["Done"];
+        DefaultButton = ContentDialogButton.Close;
+        PrimaryButtonClick += (_, _) => AddRequested = true;
+
+        var content = new StackPanel { MinWidth = 440 };
+        content.Children.Add(_location);
+        content.Children.Add(new ScrollViewer { Content = _list, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        Content = content;
+
+        PropertyChangedEventHandler changed = (_, _) => Build();
+        places.PropertyChanged += changed;
+        Closed += (_, _) => places.PropertyChanged -= changed;
+        Build();
+    }
+
+    private void Build()
+    {
+        _location.Children.Clear();
+        if (_places.LocationMessage is { } message)
+        {
+            _location.Children.Add(new InfoBar
+            {
+                IsOpen = true,
+                IsClosable = false,
+                Severity = InfoBarSeverity.Informational,
+                Message = message,
+                ActionButton = OpenLocationSettings(),
+            });
+        }
+
+        _list.Children.Clear();
+        if (_places.Rows.Count == 0)
+        {
+            _list.Children.Add(ScoreLineView.Secondary(_s["No places yet"], 14));
+            return;
+        }
+        foreach (var row in _places.Rows) _list.Children.Add(Row(row));
+    }
+
+    private Button OpenLocationSettings()
+    {
+        var button = new Button { Content = _s["Open Settings"] };
+        button.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+        return button;
+    }
+
+    private FrameworkElement Row(PlaceRowViewModel row)
+    {
+        var grid = new Grid { ColumnSpacing = 8, Padding = new Thickness(12, 8, 8, 8) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        grid.Children.Add(new FontIcon
+        {
+            Glyph = row.IsCurrentLocation ? "" : "",
+            FontSize = 16,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(new TextBlock { Text = row.Name, TextTrimming = TextTrimming.CharacterEllipsis });
+        text.Children.Add(ScoreLineView.Secondary(row.IsCurrentLocation
+            ? row.Detail + " · " + _s["Your current location can’t be renamed or removed."]
+            : row.Detail, 12));
+        Grid.SetColumn(text, 1);
+        grid.Children.Add(text);
+
+        if (row.CanEdit)
+        {
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+            var rename = Cards.IconButton("", _s["Rename"], (_, _) => { });
+            rename.Flyout = RenameFlyout(row);
+            actions.Children.Add(rename);
+            actions.Children.Add(Cards.IconButton("", _s["Move up"], (_, _) => _places.MoveUp(row.Id), row.CanMoveUp));
+            actions.Children.Add(Cards.IconButton("", _s["Move down"], (_, _) => _places.MoveDown(row.Id), row.CanMoveDown));
+            actions.Children.Add(Cards.IconButton("", _s["Delete"], (_, _) => _places.Delete(row.Id)));
+            Grid.SetColumn(actions, 2);
+            grid.Children.Add(actions);
+        }
+        return Cards.Frame(grid);
+    }
+
+    private Flyout RenameFlyout(PlaceRowViewModel row)
+    {
+        var flyout = new Flyout();
+        var box = new TextBox { Text = row.Name, Header = _s["Rename place"], PlaceholderText = _s["Name"], MinWidth = 260 };
+        var save = new Button { Content = _s["Rename"], Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+        void Commit()
+        {
+            _places.Rename(row.Id, box.Text);
+            flyout.Hide();
+        }
+        save.Click += (_, _) => Commit();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key != Windows.System.VirtualKey.Enter) return;
+            e.Handled = true;
+            Commit();
+        };
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(box);
+        panel.Children.Add(save);
+        flyout.Content = panel;
+        flyout.Opened += (_, _) => { box.Focus(FocusState.Programmatic); box.SelectAll(); };
+        return flyout;
+    }
+}

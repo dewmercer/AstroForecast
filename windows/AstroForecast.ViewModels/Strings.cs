@@ -23,10 +23,11 @@ public sealed class CatalogStrings(IReadOnlyDictionary<string, string> table) : 
     public string this[string key] => table.TryGetValue(key, out var value) && value.Length > 0 ? value : key;
 }
 
-/// Fills Apple format specifiers: `%@`, `%lld`/`%ld`/`%d`, positional `%1$@`, and `%%`.
+/// Fills Apple format specifiers (`%@`, `%lld`/`%ld`/`%d`, positional `%1$@`, `%%`) and the `{0}` placeholders the
+/// generated .resw files use.
 public static partial class AppleFormat
 {
-    [GeneratedRegex(@"%(?:(\d+)\$)?(@|lld|ld|llu|lu|d|i|u|%)")]
+    [GeneratedRegex(@"%(?:(\d+)\$)?(@|lld|ld|llu|lu|d|i|u|%)|\{(\d+)\}")]
     private static partial Regex Specifier();
 
     public static string Apply(string format, params object[] args) => Apply(CultureInfo.CurrentCulture, format, args);
@@ -37,7 +38,8 @@ public static partial class AppleFormat
         return Specifier().Replace(format, match =>
         {
             if (match.Groups[2].Value == "%") return "%";
-            var index = match.Groups[1].Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) - 1 : next++;
+            var index = match.Groups[3].Success ? int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture)
+                : match.Groups[1].Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) - 1 : next++;
             return index >= 0 && index < args.Length ? Convert.ToString(args[index], culture) ?? "" : "";
         });
     }
@@ -51,4 +53,12 @@ public sealed class Text(IStrings strings, CultureInfo culture)
     public string this[string key] => strings[key];
 
     public string T(string key, params object[] args) => AppleFormat.Apply(Culture, strings[key], args);
+}
+
+/// The .resw resource name for a catalog key: keys hold spaces, dots and symbols that resource names can't, so each is
+/// named by a hash. scripts/xcstrings-to-resw.py computes the same names.
+public static class StringKey
+{
+    public static string Name(string key) =>
+        "S_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..16].ToLowerInvariant();
 }

@@ -1,3 +1,4 @@
+using AstroForecast.App.Services;
 using AstroForecast.Core.OpenMeteo;
 using AstroForecast.ViewModels;
 using Microsoft.UI.Xaml;
@@ -18,9 +19,11 @@ public partial class App : Application
     {
         var store = new AppStore(DataDirectory);
         var client = new OpenMeteoClient(new HttpClientFetcher(), new ForecastCache(Path.Combine(DataDirectory, "Cache")));
-        IStrings strings = new SourceStrings();
+        IStrings strings = new ResourceStrings();
         var nights = new NightsViewModel(client, store, strings);
-        _window = new MainWindow(nights, store, strings);
+        var places = new PlacesViewModel(store, new WindowsLocationService(), strings);
+        var settings = new SettingsViewModel(store, strings);
+        _window = new MainWindow(nights, places, settings, () => new AddPlaceViewModel(client, strings, null, store), store, strings);
         _window.Activate();
     }
 }

@@ -52,7 +52,15 @@ public sealed class AppStore
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        Converters =
+        {
+            new UnitKeyConverter<TemperatureUnit>([("C", TemperatureUnit.Celsius), ("F", TemperatureUnit.Fahrenheit)]),
+            new UnitKeyConverter<SpeedUnit>([
+                ("kmh", SpeedUnit.KilometersPerHour), ("ms", SpeedUnit.MetersPerSecond),
+                ("mph", SpeedUnit.MilesPerHour), ("kn", SpeedUnit.Knots),
+            ]),
+            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
+        },
     };
 
     public AppStore(string directory)
@@ -190,4 +198,24 @@ public sealed class AppStore
     }
 
     private sealed record PlacesFile(List<Place>? Saved, Place? Current);
+}
+
+/// Units as the Apple apps' `UnitKeys` ("C", "F", "kmh", "ms", "mph", "kn"). An unknown key reads as Automatic.
+internal sealed class UnitKeyConverter<T>((string Key, T Unit)[] keys) : JsonConverter<T?> where T : struct, Enum
+{
+    public override bool HandleNull => true;
+
+    public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType != JsonTokenType.String) { reader.Skip(); return null; }
+        var key = reader.GetString();
+        foreach (var (k, unit) in keys) if (k == key) return unit;
+        return null;
+    }
+
+    public override void Write(Utf8JsonWriter writer, T? value, JsonSerializerOptions options)
+    {
+        if (value is { } unit && keys.FirstOrDefault(k => k.Unit.Equals(unit)).Key is { } key) writer.WriteStringValue(key);
+        else writer.WriteNullValue();
+    }
 }

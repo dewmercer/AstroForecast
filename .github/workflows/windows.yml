@@ -5,11 +5,15 @@ on:
   push:
     paths:
       - "windows/**"
+      - "scripts/**"
+      - "AstroForecast/Localizable.xcstrings"
       - "AstroForecastKit/**"
       - ".github/workflows/windows.yml"
   pull_request:
     paths:
       - "windows/**"
+      - "scripts/**"
+      - "AstroForecast/Localizable.xcstrings"
       - "AstroForecastKit/**"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
@@ -36,6 +40,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+
+      - name: Check and generate the string resources
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          python scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings windows/Strings/Windows.xcstrings
+          python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \
+            AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings
 
       - name: Test Core and ViewModels
         run: dotnet test windows/AstroForecast.sln -c Release --logger "console;verbosity=normal"

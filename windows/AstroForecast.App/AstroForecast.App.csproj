@@ -16,6 +16,9 @@
     <SelfContained>true</SelfContained>
     <!-- Generated XAML code and the SDK's own targets warn; the libraries keep warnings as errors. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>1.0.0</Version>
     <Product>AstroForecast</Product>
   </PropertyGroup>

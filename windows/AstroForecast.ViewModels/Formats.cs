@@ -110,6 +110,24 @@ public sealed class Formats(Text text, DisplayContext display)
     /// "≈1.0–1.5″".
     public string Arcseconds(double min, double max) => text.T("≈%@–%@″", min.ToString("0.0", Culture), max.ToString("0.0", Culture));
 
+    /// "51.51°, -0.13°" or "51°30′26″N, 0°07′39″W", as the Mac's `Formatters.coordinate`.
+    public string Coordinate(Core.Models.Coordinate coordinate, CoordinateFormat format)
+    {
+        if (format == CoordinateFormat.Decimal)
+            return text.T("%@°, %@°", coordinate.Latitude.ToString("0.00", Culture), coordinate.Longitude.ToString("0.00", Culture));
+        return text.T("%@, %@",
+            Dms(coordinate.Latitude, coordinate.Latitude < 0 ? text["S"] : text["N"]),
+            Dms(coordinate.Longitude, coordinate.Longitude < 0 ? text["W"] : text["E"]));
+    }
+
+    /// One component rounded to the nearest second, so 59.6″ carries into the minutes.
+    private string Dms(double value, string hemisphere)
+    {
+        var total = (long)Math.Round(Math.Abs(value) * 3600, MidpointRounding.AwayFromZero);
+        return text.T("%@°%@′%@″%@", (total / 3600).ToString("0", Culture), (total / 60 % 60).ToString("00", Culture),
+            (total % 60).ToString("00", Culture), hemisphere);
+    }
+
     public SpeedUnit Resolve(SpeedUnit? unit) => unit ?? display.DefaultSpeedUnit;
     public TemperatureUnit Resolve(TemperatureUnit? unit) => unit ?? display.DefaultTemperatureUnit;
 

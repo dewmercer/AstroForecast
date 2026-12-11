@@ -12,10 +12,9 @@ Thank you for testing on your PC. This checks the window, the nights list and th
 
 ## Check
 
-- [ ] **London shows real data.** Add London as a place (the **Add a place** button; until Task 6 lands, the place
-      list comes from `%LOCALAPPDATA%\AstroForecast\places.json`). The list shows seven nights, tonight first, with
-      both scores, reasons and best windows. Compare one night with the iPhone or Mac app: the ratings, the best
-      windows and the reasons should match.
+- [ ] **London shows real data.** Press **Ctrl+N** (or **Add a place**), type `London` and pick London, England.
+      The list shows seven nights, tonight first, with both scores, reasons and best windows. Compare one night with
+      the iPhone or Mac app: the ratings, the best windows and the reasons should match.
 - [ ] **Night detail.** Selecting a later night shows its detail on the right: the title, darkness and Moon lines,
       both scores in full and the hourly grid. Nights 4–7 say "Low confidence" and their grid rows are faded.
 - [ ] **Hourly grid scrolling.** Make the window narrow until the grid no longer fits: it scrolls sideways, with the

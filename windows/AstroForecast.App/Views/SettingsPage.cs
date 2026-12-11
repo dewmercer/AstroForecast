@@ -1,0 +1,141 @@
+using System.Reflection;
+using AstroForecast.ViewModels;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+
+namespace AstroForecast.App.Views;
+
+/// A page in the window's content area with a back button and a title.
+internal abstract class BackPage : UserControl
+{
+    public event EventHandler? BackRequested;
+
+    protected BackPage(IStrings strings, string title)
+    {
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 0, 0, 8) };
+        header.Children.Add(Cards.IconButton("", strings["Back"], (_, _) => BackRequested?.Invoke(this, EventArgs.Empty)));
+        header.Children.Add(new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        Body.Children.Add(header);
+        Content = new ScrollViewer
+        {
+            Content = new Grid { Children = { Body }, Padding = new Thickness(32, 8, 32, 32) },
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        KeyboardAccelerators.Add(Accelerator(Windows.System.VirtualKey.Escape));
+        KeyboardAccelerators.Add(Accelerator(Windows.System.VirtualKey.Back, Windows.System.VirtualKeyModifiers.Menu));
+    }
+
+    protected StackPanel Body { get; } = new() { MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Stretch };
+
+    private Microsoft.UI.Xaml.Input.KeyboardAccelerator Accelerator(Windows.System.VirtualKey key,
+        Windows.System.VirtualKeyModifiers modifiers = Windows.System.VirtualKeyModifiers.None)
+    {
+        var accelerator = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            BackRequested?.Invoke(this, EventArgs.Empty);
+        };
+        return accelerator;
+    }
+}
+
+/// Settings: units, time display, coordinates, the Moon option, places and About.
+internal sealed class SettingsPage : BackPage
+{
+    public event EventHandler? ManagePlacesRequested;
+    public event EventHandler? AboutRequested;
+
+    public SettingsPage(SettingsViewModel settings, IStrings s) : base(s, s["Settings"])
+    {
+        Body.Children.Add(Cards.Section(s["Units"]));
+        Body.Children.Add(Cards.Card("", s["Temperature"], null,
+            Cards.Choice(settings.TemperatureOptions.Select(o => (o.Label, o.Value)).ToList(), settings.TemperatureUnit, v => settings.TemperatureUnit = v)));
+        Body.Children.Add(Cards.Card("", s["Speed"], s["Speed applies to both surface wind and the jet stream."],
+            Cards.Choice(settings.SpeedOptions.Select(o => (o.Label, o.Value)).ToList(), settings.SpeedUnit, v => settings.SpeedUnit = v)));
+
+        Body.Children.Add(Cards.Section(s["Time"]));
+        Body.Children.Add(Cards.Card("", s["Time display"], s["Local shows each place’s own time."],
+            Cards.Choice(settings.TimeOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), settings.TimeDisplay, v => settings.TimeDisplay = v)));
+        Body.Children.Add(Cards.Card("", s["Coordinates"], null,
+            Cards.Choice(settings.CoordinateOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), settings.CoordinateFormat, v => settings.CoordinateFormat = v)));
+
+        Body.Children.Add(Cards.Section(s["Deep sky"]));
+        var moon = new ToggleSwitch { IsOn = settings.IgnoreMoonForDeepSky, OnContent = "", OffContent = "", MinWidth = 0 };
+        moon.Toggled += (_, _) => settings.IgnoreMoonForDeepSky = moon.IsOn;
+        Body.Children.Add(Cards.Card("", s["Ignore the Moon for deep sky"],
+            s["For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible."], moon));
+
+        Body.Children.Add(Cards.Section(s["Places"]));
+        var manage = new Button { Content = s["Manage places…"] };
+        manage.Click += (_, _) => ManagePlacesRequested?.Invoke(this, EventArgs.Empty);
+        Body.Children.Add(Cards.Card("", s["Places"], null, manage));
+
+        Body.Children.Add(Cards.Section(s["About"]));
+        var about = new Button { Content = s["About AstroForecast"] };
+        about.Click += (_, _) => AboutRequested?.Invoke(this, EventArgs.Empty);
+        Body.Children.Add(Cards.Card("", "AstroForecast", AboutPage.VersionText(s), about));
+    }
+}
+
+/// What the scores mean, the data sources with their licences, and the version.
+internal sealed class AboutPage : BackPage
+{
+    public AboutPage(IStrings s) : base(s, s["About AstroForecast"])
+    {
+        Body.Children.Add(Cards.Section(s["What it does and how"]));
+        var how = new StackPanel { Spacing = 12, Padding = new Thickness(16) };
+        foreach (var key in new[]
+                 {
+                     "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings.",
+                     "Each score comes with a best window: the longest stretch of the night at or near its best, so a clear spell before dawn isn’t hidden by a cloudy evening.",
+                     "Seeing is estimated from the jet-stream speed, the wind shear between altitude layers, how the temperature is layered, and the surface wind. Stronger winds and shear mean more turbulent air.",
+                     "Forecasts get less certain further ahead. From the fourth night on they are faded and marked low confidence.",
+                     "These scores are a forecast heuristic, not a measurement. Use them to decide whether a night is worth setting up for, then trust what you see at the eyepiece.",
+                 })
+            how.Children.Add(new TextBlock { Text = s[key], TextWrapping = TextWrapping.Wrap });
+        Body.Children.Add(Cards.Frame(how));
+
+        Body.Children.Add(Cards.Section(s["Data sources"]));
+        var sources = new StackPanel { Spacing = 10, Padding = new Thickness(16) };
+        sources.Children.Add(Linked(s["Weather data by Open-Meteo.com"], "https://open-meteo.com/",
+            s["Licensed under CC BY 4.0"], "https://creativecommons.org/licenses/by/4.0/"));
+        sources.Children.Add(Plain(s["Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API."]));
+        sources.Children.Add(Plain(s["Place search: Open-Meteo Geocoding API, based on GeoNames data, CC BY 4.0."]));
+        sources.Children.Add(Plain(s["Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms."]));
+        Body.Children.Add(Cards.Frame(sources));
+
+        Body.Children.Add(Cards.Section(s["Version"]));
+        var version = new StackPanel { Spacing = 6, Padding = new Thickness(16) };
+        version.Children.Add(Plain(VersionText(s)));
+        version.Children.Add(Plain(s["Open source under the MIT License"]));
+        Body.Children.Add(Cards.Frame(version));
+    }
+
+    /// "1.0.0 (build 1a2b3c4)": the version, and the commit CI built it from when known.
+    public static string VersionText(IStrings s)
+    {
+        var assembly = typeof(AboutPage).Assembly;
+        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "1.0.0";
+        var parts = informational.Split('+', 2);
+        var build = parts.Length > 1 ? parts[1][..Math.Min(7, parts[1].Length)] : null;
+        return build is null ? parts[0] : AppleFormat.Apply(s["%@ (build %@)"], parts[0], build);
+    }
+
+    private static TextBlock Plain(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
+
+    private static TextBlock Linked(string text, string url, string licence, string licenceUrl)
+    {
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var link = new Hyperlink { NavigateUri = new Uri(url) };
+        link.Inlines.Add(new Run { Text = text });
+        block.Inlines.Add(link);
+        block.Inlines.Add(new Run { Text = " · " });
+        var licenceLink = new Hyperlink { NavigateUri = new Uri(licenceUrl) };
+        licenceLink.Inlines.Add(new Run { Text = licence });
+        block.Inlines.Add(licenceLink);
+        return block;
+    }
+}

@@ -40,7 +40,7 @@
         </Grid>
 
         <!-- Nights on the left, the selected night on the right. -->
-        <Grid x:Name="Content" Grid.Row="1">
+        <Grid x:Name="MainContent" Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="400" MinWidth="320" />
                 <ColumnDefinition Width="*" />
@@ -97,5 +97,8 @@
                         Click="OnMessageAction" />
             </StackPanel>
         </Grid>
+
+        <!-- Settings and About replace the nights while open. -->
+        <Grid x:Name="PageHost" Grid.Row="1" Visibility="Collapsed" />
     </Grid>
 </Window>

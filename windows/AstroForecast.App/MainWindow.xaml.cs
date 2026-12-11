@@ -1,30 +1,41 @@
 using System.ComponentModel;
+using AstroForecast.App.Views;
+using AstroForecast.Core.Models;
 using AstroForecast.ViewModels;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
+using Windows.System;
 
 namespace AstroForecast.App;
 
 /// The main window: Mica, a custom title bar with the place picker, Refresh and Settings, the nights list and the
-/// selected night's detail. Texts come from `IStrings` so they follow the String Catalogs.
+/// selected night's detail; Settings and About replace the nights while open. Texts come from `IStrings` so they
+/// follow the String Catalogs.
 public sealed partial class MainWindow : Window
 {
+    private const string ManageTag = "manage";
     private readonly NightsViewModel _nights;
+    private readonly PlacesViewModel _places;
+    private readonly SettingsViewModel _settings;
+    private readonly Func<AddPlaceViewModel> _addPlace;
     private readonly AppStore _store;
     private readonly IStrings _strings;
-    private bool _updatingPicker;
+    private bool _updatingPicker, _dialogOpen;
+    /// The place whose forecast is loaded or loading, to tell a place change (reload) from a settings change (rebuild).
+    private Place? _shownPlace;
 
-    /// Raised by the "Add a place" button in the no-place state and by Settings; the places UI handles it.
-    public event EventHandler? AddPlaceRequested;
-    public event EventHandler? SettingsRequested;
-
-    public MainWindow(NightsViewModel nights, AppStore store, IStrings strings)
+    public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings,
+        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings)
     {
         _nights = nights;
+        _places = places;
+        _settings = settings;
+        _addPlace = addPlace;
         _store = store;
         _strings = strings;
         InitializeComponent();
@@ -41,8 +52,10 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumWidth = 760;
             presenter.PreferredMinimumHeight = 540;
         }
+        var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AstroForecast.ico");
+        if (File.Exists(icon)) AppWindow.SetIcon(icon);
 
-        ToolTipService.SetToolTip(RefreshButton, strings["Refresh"]);
+        ToolTipService.SetToolTip(RefreshButton, strings["Refresh"] + " (F5)");
         ToolTipService.SetToolTip(SettingsButton, strings["Settings"]);
         AutomationName(RefreshButton, strings["Refresh"]);
         AutomationName(SettingsButton, strings["Settings"]);
@@ -50,21 +63,39 @@ public sealed partial class MainWindow : Window
         LoadingText.Text = strings["Loading forecast…"];
         NoDarkHoursText.Text = strings["No dark hours tonight"];
 
+        Accelerator(VirtualKey.N, VirtualKeyModifiers.Control, () => _ = AddPlaceAsync());
+        Accelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => _ = LoadAsync(true));
+        Accelerator(VirtualKey.R, VirtualKeyModifiers.Control, () => _ = LoadAsync(true));
+
         _nights.PropertyChanged += OnNightsChanged;
-        _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(UpdatePlaces);
+        _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(OnStoreChanged);
         Root.Loaded += async (_, _) =>
         {
             UpdatePlaces();
             UpdateState();
-            await LoadAsync(false);
+            var startup = LoadAsync(false);
+            await _places.RefreshLocationAsync();  // A new fix reloads through OnStoreChanged.
+            await startup;
         };
     }
 
     private static void AutomationName(UIElement element, string name) =>
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(element, name);
 
+    private void Accelerator(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
+    {
+        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            action();
+        };
+        Root.KeyboardAccelerators.Add(accelerator);
+    }
+
     private async Task LoadAsync(bool forceRefresh)
     {
+        _shownPlace = _store.SelectedPlace;
         try
         {
             await _nights.LoadAsync(forceRefresh);
@@ -73,6 +104,16 @@ public sealed partial class MainWindow : Window
         {
             // The view model turns fetch failures into states; anything else leaves the screen as it was.
         }
+    }
+
+    /// A different place, or the current location moving, reloads; anything else (units, time display, the Moon
+    /// option, renames) rebuilds the nights already loaded.
+    private void OnStoreChanged()
+    {
+        UpdatePlaces();
+        var selected = _store.SelectedPlace;
+        if (selected?.Id != _shownPlace?.Id || selected?.Coordinate != _shownPlace?.Coordinate) _ = LoadAsync(false);
+        else _nights.Rebuild();
     }
 
     private void OnNightsChanged(object? sender, PropertyChangedEventArgs e)
@@ -128,7 +169,7 @@ public sealed partial class MainWindow : Window
                 ShowMessage("", _strings["Couldn’t load the forecast"], _nights.ErrorMessage ?? "", _strings["Retry"]);
                 break;
             case NightsState.NoPlace:
-                ShowMessage("", _strings["Add a place or allow location"], "", _strings["Add a place"]);
+                ShowMessage("", _strings["Add a place or allow location"], _places.LocationMessage ?? "", _strings["Add a place"]);
                 break;
             default:
                 MessagePanel.Visibility = Visibility.Collapsed;
@@ -146,7 +187,7 @@ public sealed partial class MainWindow : Window
         MessagePanel.Visibility = Visibility.Visible;
     }
 
-    /// The place picker lists the current location first, then the saved places.
+    /// The place picker lists the current location first, then the saved places, then "Manage places…".
     private void UpdatePlaces()
     {
         _updatingPicker = true;
@@ -156,10 +197,10 @@ public sealed partial class MainWindow : Window
             PlacePicker.Items.Clear();
             foreach (var place in places)
                 PlacePicker.Items.Add(new ComboBoxItem { Content = place.IsCurrentLocation ? "⌖  " + place.Name : place.Name, Tag = place.Id });
+            PlacePicker.Items.Add(new ComboBoxItem { Content = _strings["Manage places…"], Tag = ManageTag });
             var selected = _store.SelectedPlace;
             PlacePicker.SelectedIndex = selected is null ? -1 : places.ToList().FindIndex(p => p.Id == selected.Id);
             PlacePicker.PlaceholderText = _strings["No place"];
-            PlacePicker.IsEnabled = places.Count > 0;
         }
         finally
         {
@@ -169,16 +210,15 @@ public sealed partial class MainWindow : Window
 
     private async void OnPlacePicked(object sender, SelectionChangedEventArgs e)
     {
-        if (_updatingPicker || PlacePicker.SelectedItem is not ComboBoxItem { Tag: Guid id }) return;
-        if (id == _store.SelectedPlace?.Id) return;
-        try
+        if (_updatingPicker || PlacePicker.SelectedItem is not ComboBoxItem item) return;
+        if (Equals(item.Tag, ManageTag))
         {
-            await _nights.SelectPlaceAsync(id);
+            UpdatePlaces();  // Put the picker back on the place shown.
+            await ManagePlacesAsync();
+            return;
         }
-        catch (Exception)
-        {
-            // States cover load failures.
-        }
+        if (item.Tag is not Guid id || id == _store.SelectedPlace?.Id) return;
+        _store.SelectedPlaceId = id;  // Reloads through OnStoreChanged.
     }
 
     private void OnNightSelected(object sender, SelectionChangedEventArgs e)
@@ -193,14 +233,74 @@ public sealed partial class MainWindow : Window
 
     private async void OnRefresh(object sender, RoutedEventArgs e) => await LoadAsync(true);
 
-    private void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+    private void OnSettings(object sender, RoutedEventArgs e) => ShowSettings();
 
     private async void OnMessageAction(object sender, RoutedEventArgs e)
     {
-        if (_nights.State == NightsState.NoPlace) AddPlaceRequested?.Invoke(this, EventArgs.Empty);
+        if (_nights.State == NightsState.NoPlace) await AddPlaceAsync();
         else await LoadAsync(false);
     }
 
-    /// Reloads the screen after a settings change, without a fetch.
-    public void Rebuild() => _nights.Rebuild();
+    private void ShowSettings()
+    {
+        var page = new SettingsPage(_settings, _strings);
+        page.ManagePlacesRequested += async (_, _) => await ManagePlacesAsync();
+        page.AboutRequested += (_, _) =>
+        {
+            var about = new AboutPage(_strings);
+            about.BackRequested += (_, _) => ShowSettings();
+            ShowPage(about);
+        };
+        page.BackRequested += (_, _) => HidePage();
+        ShowPage(page);
+    }
+
+    private void ShowPage(BackPage page)
+    {
+        PageHost.Children.Clear();
+        PageHost.Children.Add(page);
+        PageHost.Visibility = Visibility.Visible;
+        MainContent.Visibility = Visibility.Collapsed;
+    }
+
+    private void HidePage()
+    {
+        PageHost.Children.Clear();
+        PageHost.Visibility = Visibility.Collapsed;
+        MainContent.Visibility = Visibility.Visible;
+    }
+
+    private async Task ManagePlacesAsync()
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        bool add;
+        try
+        {
+            _ = _places.RefreshLocationAsync();
+            var dialog = new PlacesDialog(_places, _strings, Root.XamlRoot);
+            await dialog.ShowAsync();
+            add = dialog.AddRequested;
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+        if (add) await AddPlaceAsync();
+    }
+
+    private async Task AddPlaceAsync()
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            await new AddPlaceDialog(_addPlace(), _strings, Root.XamlRoot).ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+        if (PageHost.Visibility == Visibility.Visible && _store.SelectedPlace?.Id != _shownPlace?.Id) HidePage();
+    }
 }

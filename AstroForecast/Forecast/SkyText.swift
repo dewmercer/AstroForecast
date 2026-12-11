@@ -13,6 +13,15 @@ enum SkyText {
                       comment: "What's up: a planet, when it is well up, and its highest altitude and when")
     }
 
+    /// "M31 · galaxy · highest 80° at 19:40"
+    static func deepSky(_ visible: DeepSkyVisibility, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
+        let kind = localized(visible.object.type.name, locale)
+        let height = Formatters.degrees(visible.highestAltitude, locale: locale)
+        let time = Formatters.time(visible.highestAt, in: timeZone, locale: locale)
+        return String(localized: "\(visible.object.id) · \(kind) · highest \(height) at \(time)", locale: locale,
+                      comment: "What's up: a deep-sky object's catalogue number, its kind, and its highest altitude and when")
+    }
+
     /// "Geminids · peak Mon 14 Dec · up to 150 an hour", or "peak tonight" on the night of the peak.
     static func shower(_ active: ActiveShower, evening: DateComponents, locale: Locale = DisplayClock.shared.locale) -> String {
         let name = localized(active.shower.name, locale)
@@ -59,6 +68,19 @@ extension Planet {
     }
 }
 
+extension DeepSkyType {
+    var name: LocalizedStringResource {
+        switch self {
+        case .galaxy: LocalizedStringResource("galaxy", comment: "What's up: a kind of deep-sky object")
+        case .globularCluster: LocalizedStringResource("globular cluster", comment: "What's up: a kind of deep-sky object")
+        case .openCluster: LocalizedStringResource("open cluster", comment: "What's up: a kind of deep-sky object")
+        case .nebula: LocalizedStringResource("nebula", comment: "What's up: a kind of deep-sky object")
+        case .planetaryNebula: LocalizedStringResource("planetary nebula", comment: "What's up: a kind of deep-sky object")
+        case .supernovaRemnant: LocalizedStringResource("supernova remnant", comment: "What's up: a kind of deep-sky object")
+        }
+    }
+}
+
 extension MeteorShower {
     var name: LocalizedStringResource {
         switch self {
@@ -99,6 +121,9 @@ struct SkySection: View {
                 }
                 ForEach(sky.showers, id: \.shower) { shower in
                     row("sparkles", SkyText.shower(shower, evening: evening))
+                }
+                ForEach(sky.deepSky, id: \.object.id) { visible in
+                    row("hurricane", SkyText.deepSky(visible, timeZone: timeZone))
                 }
             }
             .font(.subheadline)

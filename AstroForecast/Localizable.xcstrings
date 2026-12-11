@@ -42,6 +42,41 @@
         }
       }
     },
+    "%@ · %@ · highest %@ at %@" : {
+      "comment" : "What's up: a deep-sky object's catalogue number, its kind, and its highest altitude and when",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · am höchsten %3$@ um %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · máxima altura %3$@ a las %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · au plus haut %3$@ à %4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · hoogste stand %3$@ om %4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · mais alto %3$@ às %4$@"
+          }
+        }
+      }
+    },
     "%@ · peak %@ · up to %lld an hour" : {
       "comment" : "What's up: an active meteor shower, the date of its peak, and its hourly rate at best",
       "localizations" : {
@@ -7578,6 +7613,76 @@
         }
       }
     },
+    "galaxy" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Galaxie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "galaxia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "galaxie"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sterrenstelsel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "galáxia"
+          }
+        }
+      }
+    },
+    "globular cluster" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kugelsternhaufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cúmulo globular"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "amas globulaire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bolhoop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "aglomerado globular"
+          }
+        }
+      }
+    },
     "iOS decides exactly when background checks run, so this alert may arrive earlier or later than the time you choose." : {
       "comment" : "Footer of the notifications section",
       "localizations" : {
@@ -7609,6 +7714,111 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O iOS decide exatamente quando as verificações em segundo plano ocorrem, por isso este alerta pode chegar antes ou depois do horário escolhido."
+          }
+        }
+      }
+    },
+    "nebula" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nebel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nebulosa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nébuleuse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nevel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nebulosa"
+          }
+        }
+      }
+    },
+    "open cluster" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "offener Sternhaufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cúmulo abierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "amas ouvert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "open sterrenhoop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "aglomerado aberto"
+          }
+        }
+      }
+    },
+    "planetary nebula" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "planetarischer Nebel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nebulosa planetaria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nébuleuse planétaire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "planetaire nevel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nebulosa planetária"
           }
         }
       }
@@ -7679,6 +7889,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "se põe %@"
+          }
+        }
+      }
+    },
+    "supernova remnant" : {
+      "comment" : "What's up: a kind of deep-sky object",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Supernova-Überrest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "remanente de supernova"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "rémanent de supernova"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "supernovarest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "remanescente de supernova"
           }
         }
       }

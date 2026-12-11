@@ -115,4 +115,25 @@ struct SkyTonightTests {
         #expect(SkyTonight.compute(window: night(2026, 3, 2), coordinate: london).lunarEclipse == nil)
         #expect(SkyTonight.compute(window: night(2026, 3, 3), coordinate: london).lunarEclipse == nil)
     }
+
+    /// A December night in London: the Andromeda Galaxy and the Orion Nebula are up; a far-southern cluster isn't.
+    /// At most ten objects, the brightest, in the order they are highest.
+    @Test func deepSkyObjectsWellUpTonight() throws {
+        let london = Coordinate(latitude: 51.5072, longitude: -0.1276)!
+        let zone = TimeZone(identifier: "Europe/London")!
+        let window = try #require(NightCalendar.nights(
+            containing: Date(timeIntervalSince1970: 1_797_000_000), count: 1, timeZone: zone, coordinate: london).first)
+        let sky = SkyTonight.compute(window: window, coordinate: london)
+        let ids = sky.deepSky.map(\.object.id)
+        #expect(ids.contains("M31") && ids.contains("M42") && ids.contains("M45"))
+        #expect(!ids.contains("M7"))
+        #expect(sky.deepSky.count <= SkyTonight.deepSkyLimit)
+        let andromeda = try #require(sky.deepSky.first { $0.object.id == "M31" })
+        // Transit altitude: 90 − 51.5 + 41.3.
+        #expect(abs(andromeda.highestAltitude - 79.8) < 0.6)
+        #expect(sky.deepSky.allSatisfy { $0.highestAltitude >= SkyTonight.deepSkyMinimumAltitude })
+        #expect(sky.deepSky.map(\.highestAt) == sky.deepSky.map(\.highestAt).sorted())
+        #expect(DeepSkyCatalog.objects.count >= 40)
+        #expect(Set(DeepSkyCatalog.objects.map(\.id)).count == DeepSkyCatalog.objects.count)
+    }
 }

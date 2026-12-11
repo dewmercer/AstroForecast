@@ -5,7 +5,7 @@ namespace AstroForecast.ViewModels;
 
 // Port of the Apple app's SkyText.swift.
 
-public enum SkyLineKind { Eclipse, Planet, Shower, Nothing }
+public enum SkyLineKind { Eclipse, Planet, Shower, DeepSky, Nothing }
 
 /// A line of the "What's up" section.
 public sealed record SkyLine(SkyLineKind Kind, string Text);
@@ -20,8 +20,24 @@ public sealed class SkyText(Text text, Formats formats)
         if (sky.Planets.Count == 0) lines.Add(new(SkyLineKind.Nothing, text["No planets well up in the dark hours"]));
         lines.AddRange(sky.Planets.Select(p => new SkyLine(SkyLineKind.Planet, Planet(p, zone))));
         lines.AddRange(sky.Showers.Select(s => new SkyLine(SkyLineKind.Shower, Shower(s, evening))));
+        lines.AddRange(sky.DeepSky.Select(d => new SkyLine(SkyLineKind.DeepSky, DeepSky(d, zone))));
         return lines;
     }
+
+    /// "M31 · galaxy · highest 80° at 19:40"
+    public string DeepSky(DeepSkyVisibility visible, DateTimeZone zone) =>
+        text.T("%@ · %@ · highest %@ at %@", visible.Object.Id, text[Name(visible.Object.Type)],
+            formats.Degrees(visible.HighestAltitude), formats.Time(visible.HighestAt, zone));
+
+    public static string Name(DeepSkyType type) => type switch
+    {
+        DeepSkyType.Galaxy => "galaxy",
+        DeepSkyType.GlobularCluster => "globular cluster",
+        DeepSkyType.OpenCluster => "open cluster",
+        DeepSkyType.Nebula => "nebula",
+        DeepSkyType.PlanetaryNebula => "planetary nebula",
+        _ => "supernova remnant",
+    };
 
     /// "Jupiter · up 21:10–06:20 · highest 52° at 04:40"
     public string Planet(PlanetVisibility planet, DateTimeZone zone) =>

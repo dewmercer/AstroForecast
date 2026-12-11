@@ -105,6 +105,7 @@ public sealed class NightDetailView : UserControl
                     {
                         SkyLineKind.Eclipse => "\uE708",
                         SkyLineKind.Shower => "\uE734",
+                        SkyLineKind.DeepSky => "\uE909",
                         _ => "\uE7B5",
                     },
                     FontSize = 14,

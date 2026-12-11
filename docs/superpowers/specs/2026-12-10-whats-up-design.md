@@ -29,3 +29,16 @@ showers and lunar eclipses.
 The watch app gets a "What's up" page after the nights (the last vertical page): the same lines as the phone, from
 the same `SkyText`, for the place and night the watch shows. Tonight's sky is computed once per forecast load
 (`WatchForecast.sky`), not on every redraw. The complications are unchanged.
+
+## Deep-sky objects (2026-12-11)
+
+What's up also lists deep-sky objects from a curated set of 50 bright Messier objects (`DeepSkyCatalog`, J2000
+positions; the C# list is generated from the Swift one). My calls:
+
+- An object counts when it reaches 30° within the dark span (planets need 10°): faint, extended objects drown
+  lower down. Nights that never get nautically dark list none.
+- At most the 10 brightest by magnitude, then shown in the order they are highest. Line: "M31 · galaxy · highest
+  80° at 19:40", with the kind translated; the catalogue number is not, and common names are left out to keep
+  the strings few.
+- Listed after the showers, on the phone, iPad, Mac and Windows. Not on the watch, to keep its page short.
+- Not done: the Moon's glow or the Bortle class hiding faint objects; choosing objects by the user's equipment.

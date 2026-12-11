@@ -85,6 +85,19 @@ public class SkyTests
         return NightCalendar.Nights(noon, 1, LondonZone, London)[0];
     }
 
+    /// The same objects, heights and times as the Kit for this night (see SkyTests.swift).
+    [Fact]
+    public void DeepSkyObjectsMatchTheKit()
+    {
+        var sky = SkyTonight.Compute(Night(2026, 12, 10), London);
+        Assert.Equal(["M39", "M31", "M33", "M45", "M42", "M37", "M35", "M48", "M44", "M13"], sky.DeepSky.Select(d => d.Object.Id));
+        var andromeda = sky.DeepSky[1];
+        Assert.Equal(79.76, andromeda.HighestAltitude, 2);
+        Assert.Equal(1796930700, andromeda.HighestAt);
+        Assert.Equal(1796968312, sky.DeepSky[^1].HighestAt, 0);
+        Assert.Equal(50, DeepSkyCatalog.Objects.Count);
+    }
+
     [Fact]
     public void PlanetsUpOnADecemberNight()
     {

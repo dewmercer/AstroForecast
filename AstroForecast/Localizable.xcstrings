@@ -381,6 +381,41 @@
         }
       }
     },
+    "%lld of %lld nights within one step" : {
+      "comment" : "Observing log: nights where the forecast was at most one rating off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld von %lld Nächten höchstens eine Stufe daneben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld de %lld noches con un nivel de diferencia como máximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld nuits sur %lld à un cran près"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld van %lld nachten binnen één stap"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld de %lld noites com até um nível de diferença"
+          }
+        }
+      }
+    },
     "%lld of 5" : {
       "comment" : "Rating dots, e.g. 4 of 5",
       "localizations" : {
@@ -2096,6 +2131,41 @@
         }
       }
     },
+    "Deep sky vs your transparency" : {
+      "comment" : "Observing log: the deep-sky forecast compared with the transparency you rated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deep Sky und deine Transparenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cielo profundo y tu transparencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ciel profond et votre transparence"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deep-sky en jouw transparantie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Céu profundo e a sua transparência"
+          }
+        }
+      }
+    },
     "Degrees, minutes, seconds" : {
       "comment" : "Coordinate format: degrees, minutes, seconds",
       "localizations" : {
@@ -2621,6 +2691,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para astrofotografia em banda estreita ou quando a Lua estiver atrás de árvores ou prédios. As linhas da Lua continuam visíveis."
+          }
+        }
+      }
+    },
+    "Forecast vs what you saw" : {
+      "comment" : "Observing log: heading of the forecast's track record",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersage und Beobachtung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsión y observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prévisions et observations"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verwachting en waarneming"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsão e observação"
           }
         }
       }
@@ -5120,6 +5225,41 @@
         }
       }
     },
+    "Planetary vs your seeing" : {
+      "comment" : "Observing log: the planetary forecast compared with the seeing you rated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planeten und dein Seeing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planetario y tu seeing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planétaire et votre turbulence observée"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planetair en jouw seeing"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planetário e o seu seeing"
+          }
+        }
+      }
+    },
     "Poor" : {
       "comment" : "Rating 2 of 5",
       "localizations" : {
@@ -6135,6 +6275,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível ler os dados da previsão. Tente novamente mais tarde."
+          }
+        }
+      }
+    },
+    "The forecast ran high by %@ steps on average." : {
+      "comment" : "Observing log: the forecast rated nights better than you did",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Vorhersage lag im Schnitt %@ Stufen zu hoch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La previsión fue %@ niveles demasiado alta de media."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les prévisions étaient trop optimistes de %@ cran en moyenne."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De verwachting lag gemiddeld %@ stappen te hoog."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A previsão ficou %@ níveis acima, em média."
+          }
+        }
+      }
+    },
+    "The forecast ran low by %@ steps on average." : {
+      "comment" : "Observing log: the forecast rated nights worse than you did",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Vorhersage lag im Schnitt %@ Stufen zu niedrig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La previsión fue %@ niveles demasiado baja de media."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les prévisions étaient trop pessimistes de %@ cran en moyenne."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De verwachting lag gemiddeld %@ stappen te laag."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A previsão ficou %@ níveis abaixo, em média."
           }
         }
       }

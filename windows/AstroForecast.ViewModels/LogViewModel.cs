@@ -66,7 +66,11 @@ public sealed class LogViewModel : ObservableObject
         _strings = strings;
         _settings = settings;
         _display = display ?? DisplayContext.Current;
-        _log.Changed += (_, _) => OnPropertyChanged(nameof(Rows));
+        _log.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(Accuracy));
+        };
         var text = new Text(strings, _display.Culture);
         var scores = new ScoreText(text, new Formats(text, _display));
         RatingOptions =
@@ -85,6 +89,32 @@ public sealed class LogViewModel : ObservableObject
             return _log.Entries.Select(e => new LogRowViewModel(e.Id, Date(e.Date, formats), e.PlaceName, Seen(e, text),
                 Forecast(e, text), e.Targets.Length > 0 ? e.Targets : null)).ToList();
         }
+    }
+
+    /// "Forecast vs what you saw": per score, its title, "6 of 9 nights within one step" and, when the forecast
+    /// leans one way, how far.
+    public string AccuracyHeading => _strings["Forecast vs what you saw"];
+
+    public IReadOnlyList<IReadOnlyList<string>> Accuracy
+    {
+        get
+        {
+            var text = new Text(_strings, _display.Culture);
+            return LogAccuracy.Compute(_log.Entries).Select(a => AccuracyLines(a, text)).ToList();
+        }
+    }
+
+    public static IReadOnlyList<string> AccuracyLines(LogAccuracy accuracy, Text text)
+    {
+        var lines = new List<string>
+        {
+            accuracy.Kind == AccuracyKind.Planetary ? text["Planetary vs your seeing"] : text["Deep sky vs your transparency"],
+            text.T("%lld of %lld nights within one step", accuracy.WithinOne, accuracy.Count),
+        };
+        var steps = Math.Abs(accuracy.Bias).ToString("0.0", text.Culture);
+        if (accuracy.RunsHigh) lines.Add(text.T("The forecast ran high by %@ steps on average.", steps));
+        else if (accuracy.RunsLow) lines.Add(text.T("The forecast ran low by %@ steps on average.", steps));
+        return lines;
     }
 
     public LogEntry? Entry(Guid id) => _log.Entries.FirstOrDefault(e => e.Id == id);

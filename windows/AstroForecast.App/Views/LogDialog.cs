@@ -46,6 +46,19 @@ internal sealed class LogDialog : ContentDialog
             _list.Children.Add(ScoreLineView.Secondary(_s["Log a night to compare what you saw with the forecast."], 14));
             return;
         }
+        var accuracy = _log.Accuracy;
+        if (accuracy.Count > 0)
+        {
+            _list.Children.Add(new TextBlock { Text = _log.AccuracyHeading, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+            foreach (var lines in accuracy)
+            {
+                var panel = new StackPanel { Spacing = 2, Padding = new Thickness(12, 8, 12, 8) };
+                panel.Children.Add(new TextBlock { Text = lines[0], FontWeight = FontWeights.SemiBold });
+                foreach (var line in lines.Skip(1)) panel.Children.Add(new TextBlock { Text = line, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                _list.Children.Add(Cards.Frame(panel));
+            }
+            _list.Children.Add(new Border { Height = 8 });
+        }
         foreach (var row in rows) _list.Children.Add(Row(row));
     }
 

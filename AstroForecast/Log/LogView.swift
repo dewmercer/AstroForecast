@@ -57,6 +57,21 @@ struct LogView: View {
 
     private var list: some View {
         List {
+            let accuracy = LogAccuracy.compute(log.entries)
+            if !accuracy.isEmpty {
+                Section {
+                    ForEach(accuracy, id: \.kind) { item in
+                        VStack(alignment: .leading, spacing: 3) {
+                            let lines = LogText.accuracy(item)
+                            Text(verbatim: lines[0]).font(.headline)
+                            ForEach(lines.dropFirst(), id: \.self) { Text(verbatim: $0).font(.subheadline) }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text("Forecast vs what you saw", comment: "Observing log: heading of the forecast's track record")
+                }
+            }
             ForEach(log.entries) { entry in
                 Button { editing = entry } label: { LogRow(entry: entry) }
                     .buttonStyle(.plain)
@@ -125,6 +140,28 @@ enum LogText {
         let p = localized(planetary.label, locale), d = localized(deepSky.label, locale)
         return String(localized: "Forecast: Planetary \(p) · Deep sky \(d)", locale: locale,
                       comment: "Observing log: the night's forecast when the entry was made")
+    }
+
+    /// "Planetary vs your seeing", "6 of 9 nights within one step", and, when the forecast leans one way, "The
+    /// forecast ran high by 0.8 steps on average."
+    static func accuracy(_ accuracy: LogAccuracy, locale: Locale = DisplayClock.shared.locale) -> [String] {
+        var lines = [accuracy.kind == .planetary
+            ? String(localized: "Planetary vs your seeing", locale: locale,
+                     comment: "Observing log: the planetary forecast compared with the seeing you rated")
+            : String(localized: "Deep sky vs your transparency", locale: locale,
+                     comment: "Observing log: the deep-sky forecast compared with the transparency you rated")]
+        let within = accuracy.withinOne, count = accuracy.count
+        lines.append(String(localized: "\(within) of \(count) nights within one step", locale: locale,
+                            comment: "Observing log: nights where the forecast was at most one rating off"))
+        let steps = abs(accuracy.bias).formatted(.number.precision(.fractionLength(1)).locale(locale))
+        if accuracy.runsHigh {
+            lines.append(String(localized: "The forecast ran high by \(steps) steps on average.", locale: locale,
+                                comment: "Observing log: the forecast rated nights better than you did"))
+        } else if accuracy.runsLow {
+            lines.append(String(localized: "The forecast ran low by \(steps) steps on average.", locale: locale,
+                                comment: "Observing log: the forecast rated nights worse than you did"))
+        }
+        return lines
     }
 
     private static func localized(_ resource: LocalizedStringResource, _ locale: Locale) -> String {

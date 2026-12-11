@@ -1,0 +1,191 @@
+package org.davemercer.astroforecast.core.openmeteo
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.davemercer.astroforecast.core.models.Coordinate
+import java.time.DateTimeException
+import java.time.ZoneId
+
+// Ports of OpenMeteoDecoder.swift, AirQualityDecoder, ModelSpread and GeocodingDecoder via Decoders.cs.
+
+class OpenMeteoException(val failure: Failure, val statusCode: Int? = null, message: String? = null, cause: Throwable? = null) :
+    Exception(message ?: (statusCode?.let { "$failure $it" } ?: failure.name), cause) {
+    enum class Failure { Http, Decoding, OfflineNoCache }
+
+    companion object {
+        fun http(status: Int) = OpenMeteoException(Failure.Http, status)
+        fun decoding(message: String, cause: Throwable? = null) = OpenMeteoException(Failure.Decoding, message = message, cause = cause)
+    }
+}
+
+object OpenMeteoDecoder {
+    /**
+     * Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level
+     * needs all five of its values; the other surface values default to 0 (visibility stays null).
+     * With a model other than best match each variable comes twice, suffixed with the model: the model's value is
+     * used and best match fills its nulls. Unsuffixed names are read too.
+     */
+    fun forecast(data: ByteArray, model: WeatherModel = WeatherModel.BestMatch): WeatherForecast =
+        JsonRead.parse(data) { root -> forecast(root.jsonObject, model) }
+
+    internal fun forecast(root: JsonObject, model: WeatherModel): WeatherForecast {
+        val zoneId = root.getValue("timezone").jsonPrimitive.content
+        val zone = try {
+            ZoneId.of(zoneId)
+        } catch (e: DateTimeException) {
+            throw OpenMeteoException.decoding("Unknown time zone $zoneId", e)
+        }
+        val columns = root.getValue("hourly").jsonObject.mapValues { (_, v) -> v.jsonArray.map(JsonRead::nullableDouble) }
+
+        fun names(name: String) =
+            if (model == WeatherModel.BestMatch) listOf("${name}_best_match", name)
+            else listOf("${name}_${model.id}", "${name}_best_match", name)
+
+        fun value(name: String, index: Int): Double? {
+            for (candidate in names(name)) {
+                val array = columns[candidate] ?: continue
+                if (index < array.size) array[index]?.let { return it }
+            }
+            return null
+        }
+
+        val hours = mutableListOf<WeatherHour>()
+        val times = columns["time"] ?: emptyList()
+        for (index in times.indices) {
+            val time = times[index] ?: continue
+            val temperature = value("temperature_2m", index) ?: continue
+            val dewPoint = value("dew_point_2m", index) ?: continue
+            val cloudCover = value("cloud_cover", index) ?: continue
+
+            val levels = LinkedHashMap<PressureLevel, LevelData>()
+            for (level in PressureLevel.entries) {
+                val suffix = "${level.hPa}hPa"
+                val windSpeed = value("wind_speed_$suffix", index) ?: continue
+                val windDirection = value("wind_direction_$suffix", index) ?: continue
+                val levelTemperature = value("temperature_$suffix", index) ?: continue
+                val humidity = value("relative_humidity_$suffix", index) ?: continue
+                val height = value("geopotential_height_$suffix", index) ?: continue
+                levels[level] = LevelData(windSpeed, windDirection, levelTemperature, humidity, height)
+            }
+
+            hours.add(
+                WeatherHour(
+                    time, temperature, dewPoint,
+                    value("relative_humidity_2m", index) ?: 0.0,
+                    value("wind_speed_10m", index) ?: 0.0,
+                    value("wind_gusts_10m", index) ?: 0.0,
+                    value("visibility", index),
+                    cloudCover,
+                    value("cloud_cover_low", index) ?: 0.0,
+                    value("cloud_cover_mid", index) ?: 0.0,
+                    value("cloud_cover_high", index) ?: 0.0,
+                    levels,
+                ),
+            )
+        }
+        return WeatherForecast(zone, hours)
+    }
+}
+
+object AirQualityDecoder {
+    /** Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted. */
+    fun aerosolOpticalDepth(data: ByteArray): Map<Double, Double> =
+        JsonRead.parse(data) { root -> aerosolOpticalDepth(root.jsonObject) }
+
+    internal fun aerosolOpticalDepth(root: JsonObject): Map<Double, Double> {
+        val hourly = root.getValue("hourly").jsonObject
+        val times = hourly.getValue("time").jsonArray.map { it.jsonPrimitive.double }
+        val values = hourly.getValue("aerosol_optical_depth").jsonArray.map(JsonRead::nullableDouble)
+        val result = LinkedHashMap<Double, Double>()
+        for (i in 0 until minOf(times.size, values.size)) values[i]?.let { result[times[i]] = it }
+        return result
+    }
+}
+
+/** Port of OpenMeteo/ModelSpread.swift: how far ECMWF, GFS and ICON disagree on cloud, by hour. */
+object ModelSpread {
+    val MODELS = listOf(WeatherModel.Ecmwf, WeatherModel.Gfs, WeatherModel.Icon)
+
+    /** A night whose dark hours average at least this many points of spread is low confidence. */
+    const val DISAGREEMENT = 40.0
+
+    fun url(coordinate: Coordinate): String = url(listOf(coordinate))
+
+    fun url(coordinates: List<Coordinate>): String =
+        "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.items(coordinates) +
+            "&hourly=cloud_cover&models=" + MODELS.joinToString(",") { it.id } +
+            "&forecast_days=8&timeformat=unixtime&timezone=auto"
+
+    /** Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models cover. */
+    fun cloudSpread(data: ByteArray): Map<Double, Double> = JsonRead.parse(data) { root -> cloudSpread(root.jsonObject) }
+
+    internal fun cloudSpread(root: JsonObject): Map<Double, Double> {
+        val hourly = root.getValue("hourly").jsonObject
+        val times = hourly.getValue("time").jsonArray.map(JsonRead::nullableDouble)
+        val columns = MODELS.mapNotNull { m -> hourly["cloud_cover_${m.id}"]?.jsonArray?.map(JsonRead::nullableDouble) }
+        val result = LinkedHashMap<Double, Double>()
+        for (i in times.indices) {
+            val time = times[i] ?: continue
+            val values = columns.mapNotNull { c -> if (i < c.size) c[i] else null }
+            if (values.size >= 2) result[time] = values.max() - values.min()
+        }
+        return result
+    }
+}
+
+data class GeocodingResult(val id: Int, val name: String, val admin1: String?, val country: String?, val coordinate: Coordinate) {
+    /** "name, admin1, country", skipping missing parts. */
+    val displayName: String get() = listOfNotNull(name, admin1, country).joinToString(", ")
+}
+
+object GeocodingDecoder {
+    /** A missing `results` key yields an empty list; entries lacking a valid coordinate are skipped. */
+    fun results(data: ByteArray): List<GeocodingResult> = JsonRead.parse(data) { root ->
+        val results = root.jsonObject["results"]
+        if (results == null || results is JsonNull) return@parse emptyList()
+        results.jsonArray.mapNotNull { raw ->
+            val o = raw.jsonObject
+            val latitude = o["latitude"]?.let(JsonRead::nullableDouble)
+            val longitude = o["longitude"]?.let(JsonRead::nullableDouble)
+            val c = if (latitude != null && longitude != null) Coordinate.create(latitude, longitude) else null
+            c?.let {
+                GeocodingResult(
+                    o.getValue("id").jsonPrimitive.int,
+                    o.getValue("name").jsonPrimitive.content,
+                    o["admin1"]?.takeIf { v -> v !is JsonNull }?.jsonPrimitive?.content,
+                    o["country"]?.takeIf { v -> v !is JsonNull }?.jsonPrimitive?.content,
+                    it,
+                )
+            }
+        }
+    }
+}
+
+internal object JsonRead {
+    private val json = Json
+
+    /** Parses [data] and runs [read], turning any malformed or missing content into a decoding failure. */
+    fun <T> parse(data: ByteArray, read: (JsonElement) -> T): T {
+        try {
+            return read(json.parseToJsonElement(data.toString(Charsets.UTF_8)))
+        } catch (e: OpenMeteoException) {
+            throw e
+        } catch (e: RuntimeException) {
+            // SerializationException, NoSuchElementException (getValue), IllegalArgumentException (wrong JSON kind).
+            throw OpenMeteoException.decoding("Malformed Open-Meteo response", e)
+        }
+    }
+
+    /** Each element of a top-level array, or the single object: multi-place requests answer with an array. */
+    fun elements(root: JsonElement): List<JsonObject> = if (root is JsonArray) root.map { it.jsonObject } else listOf(root.jsonObject)
+
+    fun nullableDouble(element: JsonElement): Double? = if (element is JsonNull) null else element.jsonPrimitive.double
+}

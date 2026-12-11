@@ -26,10 +26,19 @@ jobs:
       id-token: write
 
     steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config where Claude's commands could read it.
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
 
       - name: Run Claude Code Review
         id: claude-review

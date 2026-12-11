@@ -1,0 +1,91 @@
+package org.davemercer.astroforecast.app.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.davemercer.astroforecast.app.AppViewModel
+import org.davemercer.astroforecast.app.Screen
+import org.davemercer.astroforecast.app.ui.night.NightDetailScreen
+import org.davemercer.astroforecast.app.ui.nights.NightsActions
+import org.davemercer.astroforecast.app.ui.nights.NightsScreen
+
+/**
+ * The app's layout. On a phone, one screen at a time with system back. At 840 dp and wider (tablets, unfolded
+ * foldables, landscape on large phones) the nights list and the selected night sit side by side.
+ */
+@Composable
+fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
+    val context = LocalContext.current
+    val screens by model.screens.collectAsStateWithLifecycle()
+    val detail by model.nights.detail.collectAsStateWithLifecycle()
+    val selected by model.nights.selectedNight.collectAsStateWithLifecycle()
+    val top = screens.last()
+
+    BackHandler(enabled = screens.size > 1) { model.pop() }
+
+    val actions = NightsActions(
+        onPlaces = { model.push(Screen.Places) },
+        onAddPlace = { model.push(Screen.AddPlace) },
+        onSettings = { model.push(Screen.Settings) },
+        onLog = { model.push(Screen.Log) },
+        onAbout = { model.push(Screen.About) },
+        onOpenAppSettings = { openAppSettings(context) },
+    )
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth >= 840.dp
+            val listWidth = maxWidth * 0.4f
+            when {
+                top == Screen.Nights || (wide && top == Screen.Night) -> if (wide) {
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.width(listWidth).fillMaxHeight()) {
+                            NightsScreen(model, onOpenNight = { model.nights.selectNight(it) }, actions = actions, selectedId = selected?.id)
+                        }
+                        VerticalDivider()
+                        Box(Modifier.fillMaxSize()) {
+                            detail?.let { NightDetailScreen(it, onBack = null) }
+                        }
+                    }
+                } else {
+                    NightsScreen(model, onOpenNight = model::openNight, actions = actions)
+                }
+                top == Screen.Night -> detail?.let { NightDetailScreen(it, onBack = { model.pop() }) }
+                    ?: Placeholder("")
+                else -> Placeholder(top.name)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Placeholder(name: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(name) }
+}
+
+/** The system's page for this app, where location (and later notifications) can be allowed. */
+fun openAppSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+}

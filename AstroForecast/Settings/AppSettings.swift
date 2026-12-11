@@ -21,6 +21,10 @@ final class AppSettings {
     var timeDisplay: TimeDisplay {
         didSet { defaults.set(timeDisplay.rawValue, forKey: Key.timeDisplay) }
     }
+    /// nil follows the device's 12- or 24-hour setting.
+    var clock: ClockFormat? {
+        didSet { defaults.set(clock?.rawValue, forKey: Key.clock) }
+    }
     /// Rate deep sky by twilight alone, e.g. for narrowband imaging. Off by default. Like a rule edit,
     /// a change withdraws the pending alert and forgets the nights already notified.
     var ignoreMoonForDeepSky: Bool {
@@ -77,6 +81,7 @@ final class AppSettings {
         speedUnit = UnitKeys.speedUnit(forKey: defaults.string(forKey: Key.speedUnit))
         coordinateFormat = defaults.string(forKey: Key.coordinateFormat).flatMap(CoordinateFormat.init) ?? .decimal
         timeDisplay = defaults.string(forKey: Key.timeDisplay).flatMap(TimeDisplay.init) ?? .local
+        clock = defaults.string(forKey: Key.clock).flatMap(ClockFormat.init)
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()

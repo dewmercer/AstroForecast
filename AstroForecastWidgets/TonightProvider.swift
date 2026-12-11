@@ -9,6 +9,11 @@ struct TonightEntry: TimelineEntry {
     let score: ScoreChoice
     let speedUnit: UnitSpeed
     let timeDisplay: TimeDisplay
+    /// The app's clock choice; nil follows the device.
+    var clock: ClockFormat? = nil
+
+    /// The locale times are formatted with, on the app's clock.
+    var locale: Locale { ClockFormat.locale(clock) }
 
     /// The zone the times are shown in, as in the app.
     func displayTimeZone(for summary: TonightSummary) -> TimeZone {
@@ -49,7 +54,7 @@ struct TonightProvider: AppIntentTimelineProvider {
         let entries = TonightEntryContent.timelineEntries(for: entry.content, now: now).map {
             TonightEntry(
                 date: $0.date, content: $0.content, score: entry.score, speedUnit: entry.speedUnit,
-                timeDisplay: entry.timeDisplay
+                timeDisplay: entry.timeDisplay, clock: entry.clock
             )
         }
         return Timeline(entries: entries, policy: .after(next))
@@ -60,7 +65,7 @@ struct TonightProvider: AppIntentTimelineProvider {
             let settings = SharedSettingsReader(defaults: UserDefaults())
             return TonightEntry(
                 date: now, content: .setUp, score: configuration.score, speedUnit: settings.speedUnit,
-                timeDisplay: settings.timeDisplay
+                timeDisplay: settings.timeDisplay, clock: settings.clock
             )
         }
         let places = storage.places
@@ -75,7 +80,7 @@ struct TonightProvider: AppIntentTimelineProvider {
         )
         return TonightEntry(
             date: now, content: content, score: configuration.score, speedUnit: storage.settings.speedUnit,
-            timeDisplay: storage.settings.timeDisplay
+            timeDisplay: storage.settings.timeDisplay, clock: storage.settings.clock
         )
     }
 }

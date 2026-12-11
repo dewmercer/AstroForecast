@@ -169,6 +169,9 @@ struct WatchModelTests {
         let us = WatchDisplay(snapshot: nil, locale: Locale(identifier: "en_US"))
         #expect(us.temperatureUnit == .fahrenheit)
         #expect(us.speedUnit == .milesPerHour)
+        #expect(us.clock == nil)
+        #expect(WatchDisplay(snapshot: WatchSnapshot(clockKey: "twentyFourHour")).clock == .twentyFourHour)
+        #expect(WatchDisplay(snapshot: WatchSnapshot(clockKey: "sundial")).clock == nil)
     }
 
     // MARK: Complications

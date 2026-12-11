@@ -7,23 +7,23 @@ Uninstall any copy you ran from the zip first: it isn't installed, so just delet
 
 ## Install
 
-- [ ] **Clean account.** Sign in to a Windows account that has never run AstroForecast (or create a standard,
+- [ ] **Clean account.** Sign in to a Windows account that has never run Astro Forecast (or create a standard,
       non-admin local account for the test) and copy the installer there.
 - [ ] **SmartScreen.** Double-click the installer: "Windows protected your PC" appears. **More info** →
       **Run anyway** starts it. There is **no** admin (UAC) prompt at any point.
 - [ ] The installer speaks your Windows language (English, French, German, Dutch, Brazilian Portuguese or
-      Spanish), installs without asking for a folder, and offers to start AstroForecast at the end.
+      Spanish), installs without asking for a folder, and offers to start Astro Forecast at the end.
 - [ ] It installed to `%LOCALAPPDATA%\Programs\AstroForecast` (paste that into File Explorer's address bar).
-- [ ] **Start menu.** AstroForecast is in the Start menu with the star icon, and the window and taskbar show the
+- [ ] **Start menu.** Astro Forecast is in the Start menu with the star icon, and the window and taskbar show the
       same icon.
-- [ ] **Settings › Apps › Installed apps** lists AstroForecast with its version (e.g. 1.0.42).
-- [ ] **First run and location.** On first start, Windows may ask whether AstroForecast can use your location.
+- [ ] **Settings › Apps › Installed apps** lists Astro Forecast with its version (e.g. 1.0.42).
+- [ ] **First run and location.** On first start, Windows may ask whether Astro Forecast can use your location.
       Allow: the current location appears. (Deny instead on a second account: the app asks you to add a place.)
-- [ ] Settings → **About AstroForecast** shows the same version, with its build number.
+- [ ] Settings → **About Astro Forecast** shows the same version, with its build number.
 
 ## Uninstall
 
-- [ ] Turn the evening alert on (any time), and confirm the **AstroForecast Evening Check** task is in Task
+- [ ] Turn the evening alert on (any time), and confirm the **Astro Forecast Evening Check** task is in Task
       Scheduler.
 - [ ] **Keep data.** Uninstall from Settings › Apps. When asked "Also delete your places, settings and saved
       forecasts?", choose **No** (the default). The app folder and the Start menu entry are gone;

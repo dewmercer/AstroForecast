@@ -74,6 +74,14 @@ struct SettingsView: View {
                 } label: {
                     Text("Time display", comment: "Setting: show times in local time or UTC")
                 }
+                Picker(selection: $settings.clock) {
+                    Text("System setting", comment: "Clock choice: follow the device's 12- or 24-hour setting")
+                        .tag(ClockFormat?.none)
+                    Text("12-hour", comment: "Clock choice: 12-hour times, e.g. 6:00 PM").tag(ClockFormat?.some(.twelveHour))
+                    Text("24-hour", comment: "Clock choice: 24-hour times, e.g. 18:00").tag(ClockFormat?.some(.twentyFourHour))
+                } label: {
+                    Text("Clock", comment: "Setting: show times on a 12- or 24-hour clock")
+                }
             } footer: {
                 Text("Local shows each place’s own time.", comment: "Footer of the time display setting")
             }
@@ -163,6 +171,8 @@ struct SettingsView: View {
                 DatePicker(selection: alertTime, displayedComponents: .hourAndMinute) {
                     Text("Time", comment: "Setting: when the alert is delivered")
                 }
+                // On the app's clock, like every other time.
+                .environment(\.locale, ClockFormat.locale(settings.clock))
             }
         } header: {
             Text("Notifications", comment: "Settings section: notifications")

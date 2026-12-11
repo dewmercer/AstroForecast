@@ -28,12 +28,12 @@ struct TonightWidgetView: View {
         case .setUp:
             TonightMessageView(
                 family: family,
-                message: Text("Open AstroForecast to set up", comment: "Widget: the app has not been opened since the update")
+                message: Text("Open Astro Forecast to set up", comment: "Widget: the app has not been opened since the update")
             )
         case .chooseAPlace:
             TonightMessageView(
                 family: family,
-                message: Text("Open AstroForecast to choose a place", comment: "Widget: there are no places to show")
+                message: Text("Open Astro Forecast to choose a place", comment: "Widget: there are no places to show")
             )
         case .unavailable:
             TonightMessageView(family: family, message: WidgetText.cantUpdate)
@@ -65,7 +65,7 @@ struct TonightSmallView: View {
             WidgetScoreRow(kind: .planetary, score: summary.night.planetary, isStale: summary.isStale)
             WidgetScoreRow(kind: .deepSky, score: summary.night.deepSky, isStale: summary.isStale)
             Spacer(minLength: 0)
-            FreshnessText(summary: summary, timeZone: entry.displayTimeZone(for: summary))
+            FreshnessText(summary: summary, timeZone: entry.displayTimeZone(for: summary), locale: entry.locale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -153,7 +153,7 @@ private struct ScoreDetail: View {
                 + Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: entry.speedUnit)))
                 .font(.caption.weight(.medium))
             if let window = score.window, score.rating > .bad {
-                Text(verbatim: Formatters.bestWindow(window, in: entry.displayTimeZone(for: summary)))
+                Text(verbatim: Formatters.bestWindow(window, in: entry.displayTimeZone(for: summary), locale: entry.locale))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -185,13 +185,14 @@ private struct NextNightCell: View {
 private struct FreshnessText: View {
     let summary: TonightSummary
     let timeZone: TimeZone
+    let locale: Locale
 
     var body: some View {
         Group {
             if summary.isStale {
                 WidgetText.cantUpdate
             } else {
-                let time = Formatters.time(summary.fetchedAt, in: timeZone)
+                let time = Formatters.time(summary.fetchedAt, in: timeZone, locale: locale)
                 Text("as of \(time)", comment: "Widget: when the forecast was fetched, e.g. 'as of 16:05'")
             }
         }
@@ -220,7 +221,7 @@ struct TonightRectangularView: View {
                     // The glyph says whose best window it is.
                     HStack(spacing: 2) {
                         KindGlyph(kind: chosen.kind)
-                        Text(verbatim: Formatters.compactInterval(window, in: entry.displayTimeZone(for: summary)))
+                        Text(verbatim: Formatters.compactInterval(window, in: entry.displayTimeZone(for: summary), locale: entry.locale))
                     }
                     .font(.caption)
                 }

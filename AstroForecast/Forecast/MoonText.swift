@@ -5,7 +5,7 @@ import Foundation
 enum MoonText {
     /// The whole night (noon to noon), e.g. "Moon 78% · rises 21:40 · sets 09:12", "Moon 12% · up all night"
     /// or "Moon below horizon all night".
-    static func detail(_ moon: MoonNight, timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func detail(_ moon: MoonNight, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         guard let illumination = moon.illumination else {
             return String(localized: "Moon below horizon all night", locale: locale,
                           comment: "Night detail: the Moon does not rise this night")
@@ -19,7 +19,7 @@ enum MoonText {
     /// Tonight's card: the first rise or set after dusk, e.g. "Moon 78% · sets 01:12", or nil when the Moon
     /// stays below the horizon while it is dark (or it never gets dark).
     static func tonight(
-        _ moon: MoonNight, dark: DateInterval?, timeZone: TimeZone, locale: Locale = .current
+        _ moon: MoonNight, dark: DateInterval?, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale
     ) -> String? {
         guard let dark, moon.isUp(during: dark), let illumination = moon.illumination else { return nil }
         let percent = Formatters.percent(illumination, locale: locale)

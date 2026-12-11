@@ -14,7 +14,7 @@ struct NightHoursView: View {
         List(night.hours) { hour in
             HStack(alignment: .center, spacing: 4) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: Formatters.time(hour.time, in: timeZone))
+                    Text(verbatim: Formatters.time(hour.time, in: timeZone, locale: display.locale))
                         .font(.footnote.monospacedDigit().weight(.semibold))
                     Label {
                         Text(verbatim: Formatters.percent(hour.weather.cloudCover / 100))

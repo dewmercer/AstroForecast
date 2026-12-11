@@ -42,7 +42,7 @@ public sealed partial class MainWindow : Window
         _strings = strings;
         InitializeComponent();
 
-        Title = "AstroForecast";
+        Title = "Astro Forecast";
         SystemBackdrop = new MicaBackdrop();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarDrag);

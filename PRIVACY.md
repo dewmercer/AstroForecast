@@ -1,9 +1,9 @@
 # Privacy Policy
 
-**AstroForecast**
+**Astro Forecast**
 Last updated: December 10, 2026
 
-AstroForecast forecasts observing conditions for home astronomy. This policy
+Astro Forecast forecasts observing conditions for home astronomy. This policy
 explains what the app handles, where it goes and what stays on your
 device.
 
@@ -14,7 +14,7 @@ to Apple to name your current place, and nothing it sends reaches us.
 
 ## Information we collect
 
-None. The developer of AstroForecast does not receive, collect, store or have
+None. The developer of Astro Forecast does not receive, collect, store or have
 access to any of your information, including your location or the places you
 save.
 
@@ -50,7 +50,7 @@ The app adds no name, account or device identifier to these requests. See
 
 - **Your places:** the places you save, and your last current location
   (rounded to 2 decimal places).
-- **Your settings:** units, time display, the evening alert, and the Moon
+- **Your settings:** units, time display and clock, the evening alert, and the Moon
   option.
 - **A forecast cache**, so the app opens quickly and still shows the last
   forecast when you are offline.
@@ -88,7 +88,7 @@ differences:
 - **Storage.** Places, settings and the forecast cache are JSON files in
   `%LOCALAPPDATA%\AstroForecast` on your PC. Uninstalling asks whether to
   delete them; by default they are kept.
-- **The evening alert.** Turning it on adds a task, "AstroForecast Evening
+- **The evening alert.** Turning it on adds a task, "Astro Forecast Evening
   Check", to Windows Task Scheduler, under your account. Once a day it runs
   the app without a window, fetches the forecast for the alert's place in the
   same way as above, and may show a local Windows notification. Turning the

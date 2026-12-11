@@ -6,6 +6,34 @@ import Testing
 struct FormattersTests {
     private let gb = Locale(identifier: "en_GB")
 
+    /// 21:00 UTC.
+    private let nine = Date(timeIntervalSince1970: 21 * 3600)
+
+    @Test func clockOverridesTheLocalesHourCycle() {
+        let us = Locale(identifier: "en_US")
+        #expect(isTwelveHourNine(Formatters.time(nine, in: .gmt, locale: ClockFormat.twelveHour.locale(gb))))
+        #expect(Formatters.time(nine, in: .gmt, locale: ClockFormat.twentyFourHour.locale(us)) == "21:00")
+        #expect(Formatters.hour(nine, in: .gmt, locale: ClockFormat.twentyFourHour.locale(us)) == "21")
+        let window = DateInterval(start: nine, duration: 2 * 3600)
+        #expect(!Formatters.compactInterval(window, in: .gmt, locale: ClockFormat.twentyFourHour.locale(us)).contains("PM"))
+    }
+
+    /// No choice follows the device; a choice changes the locale times are formatted with.
+    @Test func displayClockFollowsItsFormat() {
+        let clock = DisplayClock(base: gb)
+        #expect(clock.locale == gb)
+        #expect(Formatters.time(nine, in: .gmt, locale: clock.locale) == "21:00")
+        clock.format = .twelveHour
+        #expect(isTwelveHourNine(Formatters.time(nine, in: .gmt, locale: clock.locale)))
+        clock.format = nil
+        #expect(clock.locale == gb)
+    }
+
+    /// "09:00 pm", whatever space Foundation puts before the marker (usually U+202F).
+    private func isTwelveHourNine(_ text: String) -> Bool {
+        text.hasPrefix("09:00") && text.lowercased().hasSuffix("pm")
+    }
+
     @Test func oneHourWindowIsShort() {
         #expect(Formatters.isShortWindow(DateInterval(start: Date(timeIntervalSince1970: 0), duration: 3600)))
     }

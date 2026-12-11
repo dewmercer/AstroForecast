@@ -47,7 +47,8 @@ targets:
       path: AstroForecast/Info.plist
       properties:
         CFBundleDevelopmentRegion: en
-        CFBundleDisplayName: AstroForecast
+        CFBundleDisplayName: "Astro Forecast"
+        CFBundleName: "Astro Forecast"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
@@ -110,7 +111,7 @@ targets:
       path: AstroForecastWidgets/Info.plist
       properties:
         CFBundleDevelopmentRegion: en
-        CFBundleDisplayName: AstroForecast
+        CFBundleDisplayName: "Astro Forecast"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
@@ -157,7 +158,7 @@ targets:
       path: AstroForecastWatch/Info.plist
       properties:
         CFBundleDevelopmentRegion: en
-        CFBundleDisplayName: AstroForecast
+        CFBundleDisplayName: "Astro Forecast"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
@@ -206,7 +207,7 @@ targets:
       path: AstroForecastWatchComplications/Info.plist
       properties:
         CFBundleDevelopmentRegion: en
-        CFBundleDisplayName: AstroForecast
+        CFBundleDisplayName: "Astro Forecast"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]

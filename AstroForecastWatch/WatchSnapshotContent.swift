@@ -8,11 +8,17 @@ struct WatchDisplay: Equatable, Sendable {
     let temperatureUnit: UnitTemperature
     let speedUnit: UnitSpeed
     let timeDisplay: TimeDisplay
+    /// The phone's clock choice; nil follows the watch.
+    let clock: ClockFormat?
+    /// The locale times are formatted with, on that clock.
+    let locale: Locale
 
     init(snapshot: WatchSnapshot?, locale: Locale = .current) {
         temperatureUnit = UnitKeys.resolved(UnitKeys.temperatureUnit(forKey: snapshot?.temperatureUnitKey), locale: locale)
         speedUnit = UnitKeys.resolved(UnitKeys.speedUnit(forKey: snapshot?.speedUnitKey), locale: locale)
         timeDisplay = snapshot?.timeDisplayUTC == true ? .utc : .local
+        clock = snapshot?.clockKey.flatMap(ClockFormat.init)
+        self.locale = ClockFormat.locale(clock, base: locale)
     }
 
     /// The zone to show a place's times in.

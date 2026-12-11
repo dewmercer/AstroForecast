@@ -40,6 +40,7 @@ IOS_ONLY_KEYS = [
 # Keys only the Mac plist may have.
 MAC_ONLY_KEYS = [
     "LSApplicationCategoryType",
+    "LSHasLocalizedDisplayName",  # Finder and the Dock show CFBundleDisplayName, not the bundle's file name
     "LSMinimumSystemVersion",
     "NSHumanReadableCopyright",
 ]

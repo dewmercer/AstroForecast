@@ -25,7 +25,9 @@
     <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>1.0.0</Version>
-    <Product>AstroForecast</Product>
+    <!-- The name Windows shows (Task Manager, notifications); the exe stays AstroForecast.exe. -->
+    <Product>Astro Forecast</Product>
+    <AssemblyTitle>Astro Forecast</AssemblyTitle>
   </PropertyGroup>
   <ItemGroup>
     <!-- The window's title bar and taskbar icon (AppWindow.SetIcon reads it from the output folder). -->

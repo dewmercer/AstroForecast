@@ -276,6 +276,76 @@
         }
       }
     },
+    "12-hour" : {
+      "comment" : "Clock choice: 12-hour times, e.g. 6:00 PM",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12 heures"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12 Stunden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12-uurs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12 horas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12 horas"
+          }
+        }
+      }
+    },
+    "24-hour" : {
+      "comment" : "Clock choice: 24-hour times, e.g. 18:00",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "24 heures"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "24 Stunden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "24-uurs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "24 horas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "24 horas"
+          }
+        }
+      }
+    },
     "About" : {
       "comment" : "Settings row: open the About screen\nTitle of the About screen",
       "localizations" : {
@@ -311,37 +381,37 @@
         }
       }
     },
-    "About AstroForecast" : {
+    "About Astro Forecast" : {
       "comment" : "Mac: title of the About window and its menu item",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Über AstroForecast"
+            "value" : "Über Astro Forecast"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Acerca de AstroForecast"
+            "value" : "Acerca de Astro Forecast"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À propos d’AstroForecast"
+            "value" : "À propos d’Astro Forecast"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Over AstroForecast"
+            "value" : "Over Astro Forecast"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sobre o AstroForecast"
+            "value" : "Sobre o Astro Forecast"
           }
         }
       }
@@ -486,37 +556,37 @@
         }
       }
     },
-    "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings." : {
+    "Astro Forecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings." : {
       "comment" : "About: the two scores",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast bewertet jede Nacht zweifach, von 1 (Schlecht) bis 5 (Ausgezeichnet). „Planeten“ steht für die Luftruhe, das „Seeing“, von dem die Schärfe von Planeten, Mond und Doppelsternen abhängt. „Deep-Sky“ berücksichtigt Wolken, Rauch und Dunst, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er über dem Horizont steht. In den Einstellungen kannst du festlegen, dass Deep-Sky den Mond ignoriert."
+            "value" : "Astro Forecast bewertet jede Nacht zweifach, von 1 (Schlecht) bis 5 (Ausgezeichnet). „Planeten“ steht für die Luftruhe, das „Seeing“, von dem die Schärfe von Planeten, Mond und Doppelsternen abhängt. „Deep-Sky“ berücksichtigt Wolken, Rauch und Dunst, Transparenz und Dunkelheit, einschließlich der Helligkeit des Mondes und wie lange er über dem Horizont steht. In den Einstellungen kannst du festlegen, dass Deep-Sky den Mond ignoriert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast da a cada noche dos puntuaciones, de 1 (Pésimo) a 5 (Excelente). «Planetas» valora la estabilidad del aire, el «seeing», del que depende la nitidez de los planetas, la Luna y las estrellas dobles. «Cielo profundo» valora las nubes, el humo y la bruma, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte. En Ajustes puedes hacer que cielo profundo ignore la Luna."
+            "value" : "Astro Forecast da a cada noche dos puntuaciones, de 1 (Pésimo) a 5 (Excelente). «Planetas» valora la estabilidad del aire, el «seeing», del que depende la nitidez de los planetas, la Luna y las estrellas dobles. «Cielo profundo» valora las nubes, el humo y la bruma, la transparencia y la oscuridad, incluido el brillo de la Luna y cuánto tiempo está sobre el horizonte. En Ajustes puedes hacer que cielo profundo ignore la Luna."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast attribue à chaque nuit deux notes, de 1 (Mauvais) à 5 (Excellent). « Planétaire » évalue la stabilité de l’air, le « seeing », dont dépend la netteté des planètes, de la Lune et des étoiles doubles. « Ciel profond » évalue les nuages, la fumée et la brume sèche, la transparence et l’obscurité, y compris l’éclat de la Lune et la durée de sa présence au-dessus de l’horizon. Dans Réglages, vous pouvez demander au ciel profond d’ignorer la Lune."
+            "value" : "Astro Forecast attribue à chaque nuit deux notes, de 1 (Mauvais) à 5 (Excellent). « Planétaire » évalue la stabilité de l’air, le « seeing », dont dépend la netteté des planètes, de la Lune et des étoiles doubles. « Ciel profond » évalue les nuages, la fumée et la brume sèche, la transparence et l’obscurité, y compris l’éclat de la Lune et la durée de sa présence au-dessus de l’horizon. Dans Réglages, vous pouvez demander au ciel profond d’ignorer la Lune."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast geeft elke nacht twee scores, van 1 (Slecht) tot 5 (Uitstekend). ‘Planeten’ gaat over de rust van de lucht, de ‘seeing’, die bepaalt hoe scherp planeten, de maan en dubbelsterren zijn. ‘Deep-sky’ gaat over bewolking, rook en heiigheid, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is. In Instellingen kun je deep-sky de maan laten negeren."
+            "value" : "Astro Forecast geeft elke nacht twee scores, van 1 (Slecht) tot 5 (Uitstekend). ‘Planeten’ gaat over de rust van de lucht, de ‘seeing’, die bepaalt hoe scherp planeten, de maan en dubbelsterren zijn. ‘Deep-sky’ gaat over bewolking, rook en heiigheid, transparantie en duisternis, inclusief hoe fel de maan is en hoe lang hij op is. In Instellingen kun je deep-sky de maan laten negeren."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O AstroForecast dá a cada noite duas notas, de 1 (Péssimo) a 5 (Excelente). “Planetas” avalia a estabilidade do ar, o “seeing”, que define a nitidez de planetas, da Lua e de estrelas duplas. “Céu profundo” avalia nuvens, fumaça e névoa seca, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte. Nos Ajustes, você pode fazer o céu profundo ignorar a Lua."
+            "value" : "O Astro Forecast dá a cada noite duas notas, de 1 (Péssimo) a 5 (Excelente). “Planetas” avalia a estabilidade do ar, o “seeing”, que define a nitidez de planetas, da Lua e de estrelas duplas. “Céu profundo” avalia nuvens, fumaça e névoa seca, transparência e escuridão, incluindo o brilho da Lua e quanto tempo ela fica acima do horizonte. Nos Ajustes, você pode fazer o céu profundo ignorar a Lua."
           }
         }
       }
@@ -902,6 +972,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpo e estável"
+          }
+        }
+      }
+    },
+    "Clock" : {
+      "comment" : "Setting: show times on a 12- or 24-hour clock",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Format horaire"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uhrzeitformat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tijdnotatie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formato de hora"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formato de hora"
           }
         }
       }
@@ -2985,37 +3090,37 @@
         }
       }
     },
-    "Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings." : {
+    "Notifications are off for Astro Forecast. To get the evening alert, allow notifications in Settings." : {
       "comment" : "Shown when notification permission was denied",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen sind für AstroForecast deaktiviert. Erlaube Mitteilungen in den Einstellungen, um die Abendmitteilung zu erhalten."
+            "value" : "Mitteilungen sind für Astro Forecast deaktiviert. Erlaube Mitteilungen in den Einstellungen, um die Abendmitteilung zu erhalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones están desactivadas para AstroForecast. Para recibir el aviso nocturno, permite las notificaciones en Ajustes."
+            "value" : "Las notificaciones están desactivadas para Astro Forecast. Para recibir el aviso nocturno, permite las notificaciones en Ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications sont désactivées pour AstroForecast. Pour recevoir l’alerte du soir, autorisez les notifications dans Réglages."
+            "value" : "Les notifications sont désactivées pour Astro Forecast. Pour recevoir l’alerte du soir, autorisez les notifications dans Réglages."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meldingen staan uit voor AstroForecast. Sta berichtgeving toe in Instellingen om de avondmelding te krijgen."
+            "value" : "Meldingen staan uit voor Astro Forecast. Sta berichtgeving toe in Instellingen om de avondmelding te krijgen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações estão desativadas para o AstroForecast. Para receber o alerta noturno, permita as notificações em Ajustes."
+            "value" : "As notificações estão desativadas para o Astro Forecast. Para receber o alerta noturno, permita as notificações em Ajustes."
           }
         }
       }
@@ -3090,107 +3195,107 @@
         }
       }
     },
-    "Open AstroForecast on your iPhone" : {
+    "Open Astro Forecast on your iPhone" : {
       "comment" : "Apple Watch: no places or settings have arrived from the iPhone yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast auf dem iPhone öffnen"
+            "value" : "Astro Forecast auf dem iPhone öffnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre AstroForecast en tu iPhone"
+            "value" : "Abre Astro Forecast en tu iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrez AstroForecast sur votre iPhone"
+            "value" : "Ouvrez Astro Forecast sur votre iPhone"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Open AstroForecast op je iPhone"
+            "value" : "Open Astro Forecast op je iPhone"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abra o AstroForecast no seu iPhone"
+            "value" : "Abra o Astro Forecast no seu iPhone"
           }
         }
       }
     },
-    "Open AstroForecast to choose a place" : {
+    "Open Astro Forecast to choose a place" : {
       "comment" : "Widget: there are no places to show",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast öffnen, um einen Ort zu wählen"
+            "value" : "Astro Forecast öffnen, um einen Ort zu wählen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre AstroForecast para elegir un lugar"
+            "value" : "Abre Astro Forecast para elegir un lugar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrez AstroForecast pour choisir un lieu"
+            "value" : "Ouvrez Astro Forecast pour choisir un lieu"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Open AstroForecast om een locatie te kiezen"
+            "value" : "Open Astro Forecast om een locatie te kiezen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abra o AstroForecast para escolher um local"
+            "value" : "Abra o Astro Forecast para escolher um local"
           }
         }
       }
     },
-    "Open AstroForecast to set up" : {
+    "Open Astro Forecast to set up" : {
       "comment" : "Widget: the app has not been opened since the update",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AstroForecast öffnen, um es einzurichten"
+            "value" : "Astro Forecast öffnen, um es einzurichten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre AstroForecast para configurarlo"
+            "value" : "Abre Astro Forecast para configurarlo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrez AstroForecast pour le configurer"
+            "value" : "Ouvrez Astro Forecast pour le configurer"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Open AstroForecast om het in te stellen"
+            "value" : "Open Astro Forecast om het in te stellen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abra o AstroForecast para configurar"
+            "value" : "Abra o Astro Forecast para configurar"
           }
         }
       }
@@ -4105,6 +4210,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Posições do Sol e da Lua calculadas com algoritmos de Jean Meeus, Astronomical Algorithms."
+          }
+        }
+      }
+    },
+    "System setting" : {
+      "comment" : "Clock choice: follow the device's 12- or 24-hour setting",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réglage du système"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Systemeinstellung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Systeeminstelling"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configuração do sistema"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configuración del sistema"
           }
         }
       }

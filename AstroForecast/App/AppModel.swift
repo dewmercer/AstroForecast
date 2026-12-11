@@ -12,11 +12,15 @@ final class AppModel {
     let client: OpenMeteoClient
     let settings: AppSettings
     @ObservationIgnored private let reloader: any WidgetReloading
+    /// Where the app's views read the clock setting from (`Formatters`' default).
+    @ObservationIgnored private let displayClock: DisplayClock
 
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
-        settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader()
+        settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared
     ) {
+        displayClock = clock
+        clock.format = settings.clock
         self.client = client
         self.settings = settings
         self.places = places
@@ -38,12 +42,14 @@ final class AppModel {
             _ = settings.speedUnit
             _ = settings.temperatureUnit
             _ = settings.timeDisplay
+            _ = settings.clock
             _ = settings.ignoreMoonForDeepSky
             _ = settings.selectedPlaceID
         } onChange: { [weak self] in
             // Runs before the change lands; reload and observe again once it has.
             Task { @MainActor in
                 guard let self else { return }
+                self.displayClock.format = self.settings.clock
                 self.reloader.reloadAll()
                 #if os(iOS)
                 self.sendToWatch()

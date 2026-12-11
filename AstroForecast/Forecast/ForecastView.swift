@@ -72,7 +72,7 @@ struct ForecastView: View {
                 nights
                     .navigationDestination(for: NightForecast.ID.self) { id in
                         if case let .loaded(nights, _, _) = forecast.state, let night = nights.first(where: { $0.id == id }) {
-                            NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                            NightDetailView(night: night, isTonight: night.id == nights.first?.id, coordinate: forecast.selectedPlace?.coordinate)
                                 #if os(iOS)
                                 .toolbar {
                                     if let place = forecast.selectedPlace {
@@ -177,7 +177,7 @@ struct ForecastView: View {
     @ViewBuilder private var selectedNightDetail: some View {
         if case let .loaded(nights, _, _) = forecast.state {
             if let night = forecast.shownNight {
-                NightDetailView(night: night, isTonight: night.id == nights.first?.id)
+                NightDetailView(night: night, isTonight: night.id == nights.first?.id, coordinate: forecast.selectedPlace?.coordinate)
                     .id(night.id)  // a fresh grid, popover state included, for each night
             } else {
                 NoHoursCaption()

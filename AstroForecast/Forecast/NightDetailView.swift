@@ -6,6 +6,8 @@ import SwiftUI
 struct NightDetailView: View {
     let night: NightForecast
     let isTonight: Bool
+    /// The place, for what's up in its sky; nil leaves that section out.
+    var coordinate: Coordinate?
 
     @Environment(AppSettings.self) private var settings
     @State private var seeingPopoverHour: Date?
@@ -27,6 +29,11 @@ struct NightDetailView: View {
                 header
                 grid
                 legend
+                if let coordinate {
+                    SkySection(sky: SkyTonight.compute(window: night.window, coordinate: coordinate),
+                               evening: night.window.eveningDate, timeZone: timeZone)
+                        .padding(.top, 8)
+                }
             }
             .padding()
         }

@@ -55,7 +55,8 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
     private readonly DisplayContext _display = display ?? DisplayContext.Current;
     private readonly Func<double> _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
 
-    /// Fetches (through the cache), decides, shows and records. Returns the alert shown, or null.
+    /// Fetches (through the cache), decides, shows and records tonight's alert and, when the rule asks, the week's best
+    /// night. Returns the first alert shown, or null.
     public async Task<EveningAlert?> RunAsync(Func<EveningAlert, Task> show, CancellationToken cancellationToken = default)
     {
         var settings = store.Settings;
@@ -82,11 +83,29 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         var time = _now();
         var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky, place.Bortle));
         if (nights.Count == 0) return null;
-        var alert = Decide(nights[0], place, settings, time);
-        if (alert is null) return null;
-        await show(alert);
-        store.RecordSent(alert.NightKey);
-        return alert;
+        EveningAlert? first = null;
+        foreach (var alert in new[] { Decide(nights[0], place, settings, time), DecideBest(nights, place, settings, time) })
+        {
+            if (alert is null) continue;
+            await show(alert);
+            store.RecordSent(alert.NightKey);
+            first ??= alert;
+        }
+        return first;
+    }
+
+    /// The week's best night, when the rule asks for it and it beats tonight (see `NotificationDecider.BestNight`):
+    /// "Best night this week", "Sat 12 Dec · Deep sky: Excellent 22:00–04:00 · Home".
+    public EveningAlert? DecideBest(IReadOnlyList<NightForecast> nights, Place place, AppSettings settings, double now)
+    {
+        if (NotificationDecider.BestNight(nights, place.Id, settings.NotificationRule, store.SentNightKeys.ToHashSet())
+            is not { } decision) return null;
+        if (decision.Window.End <= now) return null;
+        var night = nights.First(n => n.Window.EveningDate == decision.EveningDate);
+        var text = new Text(strings, _display.Culture);
+        var formats = new Formats(text, _display, settings.Clock);
+        var body = formats.Day(decision.EveningDate) + " · " + Body(decision, night, place, settings, text, formats);
+        return new EveningAlert(text["Best night this week"], body, NightLink.Format(place.Id, decision.EveningDate), decision.NightKey);
     }
 
     /// The alert for tonight, or null: below the threshold, already sent, too short a window, or a window that has
@@ -101,6 +120,13 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
 
         var text = new Text(strings, _display.Culture);
         var formats = new Formats(text, _display, settings.Clock);
+        return new EveningAlert(text["Observing forecast"], Body(decision, tonight, place, settings, text, formats),
+            NightLink.Format(place.Id, tonight.Window.EveningDate), decision.NightKey);
+    }
+
+    /// "Planetary: Good 01:00–04:00 · Home", the times labelled when not in the PC's zone.
+    private string Body(NotificationDecision decision, NightForecast tonight, Place place, AppSettings settings, Text text, Formats formats)
+    {
         var scores = new ScoreText(text, formats);
         var zone = Formats.DisplayZone(tonight.Window.TimeZone, settings.TimeDisplay);
         var window = formats.Range(decision.Window, zone);
@@ -108,8 +134,7 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         else if (zone.GetUtcOffset(Core.Astronomy.NightCalendar.ToInstant(decision.Window.Start)) != _display.DeviceOffset(Core.Astronomy.NightCalendar.ToInstant(decision.Window.Start)))
             window += " " + zone.Id;
         var kind = scores.KindName(decision.Kind == ScoreKind.DeepSky ? NightScoreKind.DeepSky : NightScoreKind.Planetary);
-        var body = text.T("%@: %@ %@ · %@", kind, scores.RatingLabel(decision.Rating), window, place.Name);
-        return new EveningAlert(text["Observing forecast"], body, NightLink.Format(place.Id, tonight.Window.EveningDate), decision.NightKey);
+        return text.T("%@: %@ %@ · %@", kind, scores.RatingLabel(decision.Rating), window, place.Name);
     }
 }
 
@@ -171,6 +196,13 @@ public sealed class AlertSettingsViewModel : ObservableObject
     {
         get => Rule.Threshold;
         set => Change(r => r with { Threshold = value }, reschedule: false);
+    }
+
+    /// Also announce the coming week's best night.
+    public bool BestNightOfWeek
+    {
+        get => Rule.BestNightOfWeek;
+        set => Change(r => r with { BestNightOfWeek = value }, reschedule: false);
     }
 
     public TimeSpan Time

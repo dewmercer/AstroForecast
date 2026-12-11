@@ -121,6 +121,15 @@ public sealed class AppStore
         SavePlaces();
     }
 
+    /// Sets (or, with null, clears) a saved place's Bortle class, kept within 1–9.
+    public void SetBortle(Guid id, int? bortle)
+    {
+        var index = _saved.FindIndex(p => p.Id == id);
+        if (index < 0) return;
+        _saved[index] = _saved[index] with { Bortle = bortle is { } b ? Math.Clamp(b, 1, 9) : null };
+        SavePlaces();
+    }
+
     public void MovePlace(int from, int to)
     {
         if (from < 0 || from >= _saved.Count) return;

@@ -20,6 +20,9 @@ public sealed class NightDetailView : UserControl
     private const double RowHeight = 30;
 
     private NightDetailViewModel? _model;
+
+    /// The label of the copy button ("Copy forecast"), set by the window from its strings.
+    public string CopyLabel { get; set; } = "Copy forecast";
     private readonly List<FrameworkElement> _columns = [];
     private Grid? _grid;
 
@@ -52,7 +55,22 @@ public sealed class NightDetailView : UserControl
         var page = new StackPanel { Spacing = 16 };
 
         var header = new StackPanel { Spacing = 8 };
-        header.Children.Add(new TextBlock { Text = m.Title, FontSize = 24, FontWeight = FontWeights.SemiBold });
+        var titleRow = new Grid();
+        titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        titleRow.Children.Add(new TextBlock { Text = m.Title, FontSize = 24, FontWeight = FontWeights.SemiBold });
+        if (m.ShareText is { } share)
+        {
+            var copy = Cards.IconButton("\uE8C8", CopyLabel, (_, _) =>
+            {
+                var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                package.SetText(share);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            });
+            Grid.SetColumn(copy, 1);
+            titleRow.Children.Add(copy);
+        }
+        header.Children.Add(titleRow);
         header.Children.Add(ScoreLineView.Secondary(m.DarknessLine, 14));
         header.Children.Add(ScoreLineView.Secondary(m.MoonLine, 14));
         header.Children.Add(ScoreLineView.Build(m.Planetary, full: true, dark));
@@ -73,6 +91,35 @@ public sealed class NightDetailView : UserControl
             legend.Children.Add(row);
         }
         page.Children.Add(legend);
+
+        if (m.SkyHeading is { } heading)
+        {
+            var sky = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
+            sky.Children.Add(new TextBlock { Text = heading, FontSize = 16, FontWeight = FontWeights.SemiBold });
+            foreach (var line in m.Sky)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                row.Children.Add(new FontIcon
+                {
+                    Glyph = line.Kind switch
+                    {
+                        SkyLineKind.Eclipse => "\uE708",
+                        SkyLineKind.Shower => "\uE734",
+                        _ => "\uE7B5",
+                    },
+                    FontSize = 14,
+                    Foreground = Look.Secondary,
+                });
+                row.Children.Add(new TextBlock
+                {
+                    Text = line.Text,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = line.Kind == SkyLineKind.Nothing ? Look.Secondary : null,
+                });
+                sky.Children.Add(row);
+            }
+            page.Children.Add(sky);
+        }
         Content = page;
         LayoutColumns();
     }

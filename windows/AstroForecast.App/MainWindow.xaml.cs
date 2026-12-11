@@ -23,6 +23,7 @@ public sealed partial class MainWindow : Window
     private readonly PlacesViewModel _places;
     private readonly SettingsViewModel _settings;
     private readonly AlertSettingsViewModel _alert;
+    private readonly LogViewModel _log;
     private readonly Func<AddPlaceViewModel> _addPlace;
     private readonly AppStore _store;
     private readonly IStrings _strings;
@@ -31,8 +32,9 @@ public sealed partial class MainWindow : Window
     private Place? _shownPlace;
 
     public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings, AlertSettingsViewModel alert,
-        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings)
+        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings, LogViewModel log)
     {
+        _log = log;
         _nights = nights;
         _places = places;
         _settings = settings;
@@ -61,6 +63,9 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(SettingsButton, strings["Settings"]);
         AutomationName(RefreshButton, strings["Refresh"]);
         AutomationName(SettingsButton, strings["Settings"]);
+        ToolTipService.SetToolTip(LogButton, strings["Observing log"]);
+        AutomationName(LogButton, strings["Observing log"]);
+        Detail.CopyLabel = strings["Copy forecast"];
         AutomationName(PlacePicker, strings["Place"]);
         LoadingText.Text = strings["Loading forecast…"];
         NoDarkHoursText.Text = strings["No dark hours tonight"];
@@ -263,6 +268,40 @@ public sealed partial class MainWindow : Window
     private async void OnRefresh(object sender, RoutedEventArgs e) => await LoadAsync(true);
 
     private void OnSettings(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private async void OnLog(object sender, RoutedEventArgs e) => await ShowLogAsync();
+
+    /// The log; a new entry starts from the night on screen.
+    private async Task ShowLogAsync()
+    {
+        while (!_dialogOpen)
+        {
+            _dialogOpen = true;
+            Core.Log.LogEntry? edit = null;
+            var isNew = false;
+            try
+            {
+                var dialog = new LogDialog(_log, _strings, Root.XamlRoot);
+                await dialog.ShowAsync();
+                if (dialog.NewRequested)
+                {
+                    isNew = true;
+                    edit = LogViewModel.Draft(_nights.Detail?.Night, _shownPlace,
+                        DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
+                }
+                else if (dialog.EditRequested is { } id)
+                {
+                    edit = _log.Entry(id);
+                }
+                if (edit is null) return;
+                await new LogEntryDialog(_log, edit, isNew, _strings, Root.XamlRoot).ShowAsync();
+            }
+            finally
+            {
+                _dialogOpen = false;
+            }
+        }
+    }
 
     private async void OnOpenLocationSettings(object sender, RoutedEventArgs e) =>
         await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));

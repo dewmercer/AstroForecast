@@ -30,6 +30,20 @@ internal sealed class PlacesDialog : ContentDialog
         var content = new StackPanel { MinWidth = 440 };
         content.Children.Add(_location);
         content.Children.Add(new ScrollViewer { Content = _list, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        content.Children.Add(new TextBlock
+        {
+            Text = strings["Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score."],
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12,
+            Foreground = Look.Secondary,
+            Margin = new Thickness(0, 8, 0, 0),
+        });
+        content.Children.Add(new HyperlinkButton
+        {
+            Content = "lightpollutionmap.info",
+            NavigateUri = new Uri("https://www.lightpollutionmap.info"),
+            Padding = new Thickness(0, 4, 0, 0),
+        });
         Content = content;
 
         PropertyChangedEventHandler changed = (_, _) => Build();
@@ -96,6 +110,9 @@ internal sealed class PlacesDialog : ContentDialog
             var rename = Cards.IconButton("", _s["Rename"], (_, _) => { });
             rename.Flyout = RenameFlyout(row);
             actions.Children.Add(rename);
+            var bortle = Cards.IconButton("\uEA80", _s["Light pollution"], (_, _) => { });
+            bortle.Flyout = BortleFlyout(row);
+            actions.Children.Add(bortle);
             actions.Children.Add(Cards.IconButton("", _s["Move up"], (_, _) => _places.MoveUp(row.Id), row.CanMoveUp));
             actions.Children.Add(Cards.IconButton("", _s["Move down"], (_, _) => _places.MoveDown(row.Id), row.CanMoveDown));
             actions.Children.Add(Cards.IconButton("", _s["Delete"], (_, _) => _places.Delete(row.Id)));
@@ -103,6 +120,19 @@ internal sealed class PlacesDialog : ContentDialog
             grid.Children.Add(actions);
         }
         return Cards.Frame(grid);
+    }
+
+    /// Not set, or a Bortle class 1–9; the current one is checked.
+    private MenuFlyout BortleFlyout(PlaceRowViewModel row)
+    {
+        var flyout = new MenuFlyout();
+        foreach (var option in _places.BortleOptions)
+        {
+            var item = new ToggleMenuFlyoutItem { Text = option.Label, IsChecked = option.Value == row.Bortle };
+            item.Click += (_, _) => _places.SetBortle(row.Id, option.Value);
+            flyout.Items.Add(item);
+        }
+        return flyout;
     }
 
     private Flyout RenameFlyout(PlaceRowViewModel row)

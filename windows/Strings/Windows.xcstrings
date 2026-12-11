@@ -36,6 +36,111 @@
         }
       }
     },
+    "Copy forecast": {
+      "comment": "Button: copy the night's forecast as text",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vorhersage kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar previsión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copier les prévisions"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verwachting kopiëren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar previsão"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "comment": "Button and title: edit an observing log entry",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bearbeiten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Editar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifier"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wijzigen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Editar"
+          }
+        }
+      }
+    },
+    "Log a night to compare what you saw with the forecast.": {
+      "comment": "Observing log on Windows: shown while it is empty",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protokolliere eine Nacht, um das Gesehene mit der Vorhersage zu vergleichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registra una noche para comparar lo que viste con la previsión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consignez une nuit pour comparer ce que vous avez vu aux prévisions."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leg een nacht vast om te vergelijken wat je zag met de verwachting."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registre uma noite para comparar o que você viu com a previsão."
+          }
+        }
+      }
+    },
     "Move down": {
       "comment": "Button: move a saved place down the list",
       "localizations": {
@@ -172,6 +277,41 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "La alerta solo se muestra si el PC está encendido y has iniciado sesión."
+          }
+        }
+      }
+    },
+    "Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score.": {
+      "comment": "Places dialog on Windows: footer",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit der Glühbirnen-Taste eines Orts legst du seine Lichtverschmutzung (Bortle-Klasse) fest, die die Deep-Sky-Bewertung begrenzt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa el botón de bombilla de un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la puntuación de cielo profundo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utilisez le bouton ampoule d’un lieu pour définir sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gebruik de lampknop van een plaats om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Use o botão de lâmpada de um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo."
           }
         }
       }

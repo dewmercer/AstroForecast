@@ -74,6 +74,13 @@ public sealed class Formats(Text text, DisplayContext display, ClockFormat? cloc
         return isTonight ? text.T("Tonight · %@", date) : date;
     }
 
+    /// A calendar date, e.g. "Mon 14 Dec".
+    public string Day(LocalDate date)
+    {
+        var monthFirst = Culture.DateTimeFormat.MonthDayPattern.TrimStart().StartsWith('M');
+        return date.ToString(monthFirst ? "ddd MMM d" : "ddd d MMM", Culture);
+    }
+
     /// A date and time, for the offline banner, e.g. "Tue 9 Dec 14:05".
     public string DateTime(double time, DateTimeZone zone) =>
         NightTitle(new NightWindow(default, time, time, zone, Darkness.None, null, []), false) + " " + Time(time, zone);

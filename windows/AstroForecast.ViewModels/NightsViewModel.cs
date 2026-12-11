@@ -164,7 +164,9 @@ public sealed class NightsViewModel : ObservableObject
 
     private void Present(double? selectedId)
     {
-        var (bundle, place) = _source!.Value;
+        var (bundle, loaded) = _source!.Value;
+        // The place as it is now: its Bortle class may have changed since the load.
+        var place = _store.AllPlaces.FirstOrDefault(p => p.Id == loaded.Id) ?? loaded;
         var now = _now();
         var nights = ForecastBuilder.Build(bundle, place.Coordinate, now,
             options: new ScoringOptions(_store.Settings.IgnoreMoonForDeepSky, place.Bortle));
@@ -194,7 +196,9 @@ public sealed class NightsViewModel : ObservableObject
         return night is null ? null : Nights.First(n => n.Id == night.Id);
     }
 
-    private NightDetailViewModel DetailFor(NightCardViewModel card) => new(card.Night, card.IsTonight, Presenter(_now()));
+    private NightDetailViewModel DetailFor(NightCardViewModel card) =>
+        new(card.Night, card.IsTonight, Presenter(_now()), _source is { } source
+            ? _store.AllPlaces.FirstOrDefault(p => p.Id == source.Place.Id) ?? source.Place : null);
 
     private void Clear(NightsState state, string? error)
     {

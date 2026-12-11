@@ -59,6 +59,10 @@ All three are kept in an app-group container on the device, shared with the
 app's widgets. The widgets fetch the same forecast in the background, with the
 same rounded coordinates, and share the cache.
 
+If you have an Apple Watch, the iPhone sends your places (rounded to 2
+decimal places) and settings to your paired watch, which fetches the same
+forecast with the same rounded coordinates.
+
 None of this leaves your device. On iPhone and iPad, deleting the app removes
 it. On a Mac, it stays in the app's containers in your Library folder
 (`~/Library/Containers` and `~/Library/Group Containers`) until you remove

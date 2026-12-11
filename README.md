@@ -1,6 +1,6 @@
 # AstroForecast
 
-**Is it worth setting up tonight?** AstroForecast is an iPhone, iPad and Mac app, with widgets, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
+**Is it worth setting up tonight?** AstroForecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 <table>
   <tr>
@@ -13,6 +13,8 @@
 <img src="docs/images/ipad-split.png" width="760" alt="iPad in landscape: the nights list beside a night's hourly detail">
 
 <img src="docs/images/mac-window.png" width="760" alt="The Mac app: the nights list beside a night's hourly detail">
+
+<img src="docs/images/watch.png" width="250" alt="Apple Watch: tonight's planetary and deep-sky ratings for London">
 
 <img src="docs/images/widgets.png" width="760" alt="Widgets: small and medium Home Screen widgets, and Lock Screen widgets">
 
@@ -31,6 +33,7 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
 - **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
 - **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.
+- **Apple Watch and complications.** A watch app shows tonight, the next nights and the hourly grid, and watch-face complications (circular, corner, rectangular and inline) show tonight's ratings. It runs on watchOS 10 or later, including the Series 4. The iPhone sends your places and settings to the watch, which fetches the forecast itself. The one-line complication shows ratings as n/5.
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC.
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
@@ -78,6 +81,13 @@ xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
   -destination 'platform=macOS,arch=arm64'
 ```
 
+To run the watch tests, on a watchOS 10.5 simulator such as the Series 4:
+
+```sh
+xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecastWatch \
+  -destination 'platform=watchOS Simulator,name=Apple Watch Series 4 (44mm)'
+```
+
 To build for your own device, set `DEVELOPMENT_TEAM` in `project.yml` to your team.
 
 The background evening check uses BGTaskScheduler, which only runs on a real device.
@@ -87,6 +97,7 @@ The background evening check uses BGTaskScheduler, which only runs on a real dev
 - `AstroForecastKit/`: the forecast engine. It fetches and caches Open-Meteo data, computes astronomy, runs the seeing, transparency and dew models, scores each night and decides notifications. It imports only Foundation, so future watchOS, macOS and Windows versions can share it.
 - `AstroForecast/`: the SwiftUI app for iPhone, iPad and Mac. It handles screens, location, notifications, background refresh, settings and String Catalogs. `AstroForecast/Shared/` is the code the app and the widgets both compile: App Group storage and migration.
 - `AstroForecastWidgets/`: the WidgetKit extension (Home Screen, Lock Screen, Mac desktop and Notification Center widgets).
+- `AstroForecastWatch/` and `AstroForecastWatchComplications/`: the Apple Watch app and its watch-face complications (watchOS 10.0 or later).
 - `design/icon/`: the app icon sources (SVG).
 - `docs/`: the seeing algorithm, the design spec and the implementation plan.
 - `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one.

@@ -55,7 +55,14 @@ struct NightDetailView: View {
                       style: .full, timeZone: timeZone)
             ScoreLine(kind: .deepSky, score: night.deepSky, confidence: night.confidence,
                       style: .full, timeZone: timeZone)
-            if night.isLowConfidence { LowConfidenceCaption() }
+            if night.modelsDisagree, let spread = night.cloudSpread {
+                Text("The weather models disagree on cloud: \(Int(spread.rounded())) points apart on average.",
+                     comment: "Night detail: the global models' cloud forecasts differ this much, in percentage points")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if night.isLowConfidence {
+                LowConfidenceCaption()
+            }
             TimeZoneNote(placeTimeZone: night.window.timeZone)
                 .font(.caption)
                 .foregroundStyle(.secondary)

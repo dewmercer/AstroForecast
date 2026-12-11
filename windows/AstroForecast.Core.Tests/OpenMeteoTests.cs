@@ -205,6 +205,23 @@ public class GeocodingTests
 // Ported from OpenMeteoClientTests.swift.
 public class OpenMeteoClientTests
 {
+    /// Three models' cloud cover for two hours: 10/30/70 (spread 60), then 50/50/null (0).
+    private const string Spread = """
+        {"timezone":"Europe/London","hourly":{"time":[1765497600,1765501200],
+         "cloud_cover_ecmwf_ifs025":[10,50],"cloud_cover_gfs_seamless":[30,50],"cloud_cover_icon_seamless":[70,null]}}
+        """;
+
+    [Fact]
+    public async Task CloudSpreadIsFetchedAndCached()
+    {
+        var h = new Harness();
+        var result = await h.Client.ForecastAsync(h.London, false, CancellationToken.None);
+        var url = h.Fetcher.Calls.Single(c => c.Contains("hourly=cloud_cover&"));
+        Assert.Contains("models=ecmwf_ifs025,gfs_seamless,icon_seamless", url);
+        Assert.Equal(new Dictionary<double, double> { [1765497600] = 60, [1765501200] = 0 }, result.Bundle.Spread);
+        Assert.Equal(result.Bundle.Spread, h.Cache.Load(h.London)!.Spread);
+    }
+
     private sealed class StubFetcher : IHttpFetcher
     {
         private readonly object _lock = new();
@@ -220,6 +237,7 @@ public class OpenMeteoClientTests
             lock (_lock) _calls.Add(url);
             if (FailAll is not null) return Task.FromException<byte[]>(FailAll);
             var host = new Uri(url).Host;
+            if (url.Contains("hourly=cloud_cover&")) return Task.FromResult(Encoding.UTF8.GetBytes(Spread));
             return host switch
             {
                 "api.open-meteo.com" => Task.FromResult(GarbageForecast ? "not json"u8.ToArray() : Fixtures.Read("forecast-london")),
@@ -250,13 +268,13 @@ public class OpenMeteoClientTests
     {
         var h = new Harness();
         await h.Client.ForecastAsync(h.London, WeatherModel.BestMatch, false, CancellationToken.None);
-        Assert.Equal(2, h.Fetcher.Calls.Count);
+        Assert.Equal(3, h.Fetcher.Calls.Count);
         var gfs = await h.Client.ForecastAsync(h.London, WeatherModel.Gfs, false, CancellationToken.None);
-        Assert.Equal(4, h.Fetcher.Calls.Count);
-        Assert.Contains("models=gfs_seamless", h.Fetcher.Calls.Last(c => c.Contains("api.open-meteo.com/v1/forecast")));
+        Assert.Equal(6, h.Fetcher.Calls.Count);
+        Assert.Contains("models=gfs_seamless", h.Fetcher.Calls.Last(c => c.Contains("api.open-meteo.com/v1/forecast") && !c.Contains("hourly=cloud_cover&")));
         Assert.Equal(gfs.Bundle, h.Cache.Load(h.London, WeatherModel.Gfs));
         await h.Client.ForecastAsync(h.London, WeatherModel.BestMatch, false, CancellationToken.None);
-        Assert.Equal(4, h.Fetcher.Calls.Count);
+        Assert.Equal(6, h.Fetcher.Calls.Count);
         Assert.NotNull(h.Cache.Load(h.London));
     }
 
@@ -265,7 +283,7 @@ public class OpenMeteoClientTests
     {
         var h = new Harness();
         var result = await h.Forecast();
-        Assert.Equal(2, h.Fetcher.Calls.Count);
+        Assert.Equal(3, h.Fetcher.Calls.Count);
         Assert.False(result.ServedFromCacheAfterError);
         Assert.NotEmpty(result.Bundle.Aerosol);
         Assert.Equal(result.Bundle, h.Cache.Load(h.London));
@@ -278,7 +296,7 @@ public class OpenMeteoClientTests
         await h.Forecast();
         h.Advance(30);
         var result = await h.Forecast();
-        Assert.Equal(2, h.Fetcher.Calls.Count);
+        Assert.Equal(3, h.Fetcher.Calls.Count);
         Assert.False(result.ServedFromCacheAfterError);
     }
 
@@ -289,7 +307,7 @@ public class OpenMeteoClientTests
         var first = await h.Forecast();
         h.Advance(61);
         var second = await h.Forecast();
-        Assert.Equal(4, h.Fetcher.Calls.Count);
+        Assert.Equal(6, h.Fetcher.Calls.Count);
         Assert.True(second.Bundle.FetchedAt > first.Bundle.FetchedAt);
     }
 
@@ -300,10 +318,10 @@ public class OpenMeteoClientTests
         await h.Forecast();
         h.Advance(5);
         await h.Forecast(force: true);
-        Assert.Equal(2, h.Fetcher.Calls.Count);
+        Assert.Equal(3, h.Fetcher.Calls.Count);
         h.Advance(6);
         await h.Forecast(force: true);
-        Assert.Equal(4, h.Fetcher.Calls.Count);
+        Assert.Equal(6, h.Fetcher.Calls.Count);
     }
 
     [Fact]

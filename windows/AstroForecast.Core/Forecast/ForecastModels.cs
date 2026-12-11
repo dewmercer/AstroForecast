@@ -35,15 +35,20 @@ public sealed record NightForecast(
     Confidence SeeingConfidence,
     double MoonIlluminationAtMidnight,
     /// Moon rises and sets across the whole noon-to-noon window.
-    MoonNight Moon)
+    MoonNight Moon,
+    /// The global models' mean cloud spread over the dark hours, in points (`ModelSpread`); null when unknown.
+    double? CloudSpread = null)
 {
     public double Id => Window.Start;
+
+    /// The models disagree enough on cloud that the night is low confidence.
+    public bool ModelsDisagree => (CloudSpread ?? 0) >= OpenMeteo.ModelSpread.Disagreement;
 
     public bool Equals(NightForecast? other) =>
         other is not null && Window.Equals(other.Window) && Hours.SequenceEqual(other.Hours)
         && Planetary == other.Planetary && DeepSky == other.DeepSky && Confidence == other.Confidence
         && SeeingConfidence == other.SeeingConfidence && MoonIlluminationAtMidnight == other.MoonIlluminationAtMidnight
-        && Moon.Equals(other.Moon);
+        && Moon.Equals(other.Moon) && CloudSpread == other.CloudSpread;
 
     public override int GetHashCode() => HashCode.Combine(Window, Hours.Count, Planetary, DeepSky);
 

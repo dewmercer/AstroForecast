@@ -55,6 +55,7 @@ public actor OpenMeteoClient {
         let fetcher = self.fetcher
         async let weatherData = fetcher.data(from: ForecastRequest.url(for: coordinate, model: model))
         async let aerosolData = fetcher.data(from: AirQualityRequest.url(for: coordinate))
+        async let spreadData = fetcher.data(from: ModelSpread.url(for: coordinate))
 
         let weather: WeatherForecast
         do {
@@ -65,7 +66,8 @@ public actor OpenMeteoClient {
                 throw OpenMeteoError.decoding
             }
         } catch {
-            _ = try? await aerosolData  // do not leave the child task dangling
+            _ = try? await aerosolData  // do not leave the child tasks dangling
+            _ = try? await spreadData
             if let cached {
                 return ForecastResult(bundle: cached, servedFromCacheAfterError: true)
             }
@@ -77,7 +79,8 @@ public actor OpenMeteoClient {
         }
 
         let aerosol = (try? AirQualityDecoder.aerosolOpticalDepth(from: try await aerosolData)) ?? [:]
-        let bundle = ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: now())
+        let spread = (try? ModelSpread.cloudSpread(from: try await spreadData)) ?? [:]
+        let bundle = ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: now(), cloudSpread: spread)
         try? cache.save(bundle, for: coordinate, model: model)
         return ForecastResult(bundle: bundle, servedFromCacheAfterError: false)
     }

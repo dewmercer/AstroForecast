@@ -56,6 +56,7 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
 
         var weatherTask = fetcher.GetAsync(ForecastRequest.Url(coordinate, model), cancellationToken);
         var aerosolTask = fetcher.GetAsync(AirQualityRequest.Url(coordinate), cancellationToken);
+        var spreadTask = fetcher.GetAsync(ModelSpread.Url(coordinate), cancellationToken);
 
         WeatherForecast weather;
         try
@@ -65,6 +66,7 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
             await Observe(aerosolTask).ConfigureAwait(false);
+            await Observe(spreadTask).ConfigureAwait(false);
             if (cached is not null) return new ForecastResult(cached, true);
             throw error is OpenMeteoException { Failure: OpenMeteoFailure.Http or OpenMeteoFailure.Decoding } known
                 ? known
@@ -81,7 +83,17 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
             aerosol = new Dictionary<double, double>();
         }
 
-        var bundle = new ForecastBundle(weather, aerosol, _now());
+        IReadOnlyDictionary<double, double> spread;
+        try
+        {
+            spread = ModelSpreadDecoder.CloudSpread(await spreadTask.ConfigureAwait(false));
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            spread = new Dictionary<double, double>();
+        }
+
+        var bundle = new ForecastBundle(weather, aerosol, _now(), spread);
         try
         {
             cache.Save(bundle, coordinate, model);

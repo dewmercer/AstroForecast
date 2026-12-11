@@ -290,6 +290,24 @@ struct ForecastBuilderTests {
         #expect(night.deepSky.rating == .bad)
         #expect(night.deepSky.limitingFactor == .twilight)
     }
+
+    /// Nights the weather models disagree on (a mean cloud spread of 40 points or more over the dark hours)
+    /// are low confidence, for both scores; a close agreement leaves the confidence as it was.
+    @Test func modelDisagreementLowersConfidence() throws {
+        let (plain, now) = clearBundle()
+        let first = try #require(ForecastBuilder.build(plain, coordinate: london, now: now).first)
+        #expect(first.confidence == .normal && first.seeingConfidence == .normal && first.cloudSpread == nil)
+
+        func withSpread(_ value: Double) -> ForecastBundle {
+            ForecastBundle(weather: plain.weather, aerosol: plain.aerosol, fetchedAt: plain.fetchedAt,
+                           cloudSpread: Dictionary(uniqueKeysWithValues: plain.weather.hours.map { ($0.time, value) }))
+        }
+        let split = try #require(ForecastBuilder.build(withSpread(55), coordinate: london, now: now).first)
+        #expect(split.confidence == .low && split.seeingConfidence == .low)
+        #expect(split.cloudSpread == 55 && split.modelsDisagree)
+        let close = try #require(ForecastBuilder.build(withSpread(15), coordinate: london, now: now).first)
+        #expect(close.confidence == .normal && close.cloudSpread == 15 && !close.modelsDisagree)
+    }
 }
 
 /// Ignoring the Moon for deep sky, around the full Moon of 24 December 2026 in London.

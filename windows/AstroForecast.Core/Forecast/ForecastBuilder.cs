@@ -27,7 +27,8 @@ public static class ForecastBuilder
                 hours.Add(HourOf(weather, weatherByTime.GetValueOrDefault(time - 3600),
                     bundle.Aerosol.TryGetValue(time, out var aod) ? aod : null, coordinate, options));
             }
-            return NightOf(window, hours, index, coordinate);
+            var spreads = hours.Where(h => bundle.Spread.ContainsKey(h.Time)).Select(h => bundle.Spread[h.Time]).ToList();
+            return NightOf(window, hours, index, coordinate, spreads.Count == 0 ? null : spreads.Average());
         }).ToList();
     }
 
@@ -59,16 +60,20 @@ public static class ForecastBuilder
             aerosol);
     }
 
-    private static NightForecast NightOf(NightWindow window, IReadOnlyList<HourForecast> hours, int index, Coordinate coordinate)
+    private static NightForecast NightOf(NightWindow window, IReadOnlyList<HourForecast> hours, int index, Coordinate coordinate,
+        double? cloudSpread)
     {
+        // Later nights are less certain; so is any night the global models disagree on.
+        var disagree = (cloudSpread ?? 0) >= ModelSpread.Disagreement;
         var deepSky = window.Darkness == Darkness.None
             ? new NightScore(Rating.Bad, null, LimitingFactor.Twilight)
             : NightScoreOf(hours, h => h.DeepSky);
         return new NightForecast(window, hours, NightScoreOf(hours, h => h.Planetary), deepSky,
-            index < 3 ? Confidence.Normal : Confidence.Low,
-            index < 2 ? Confidence.Normal : Confidence.Low,
+            index < 3 && !disagree ? Confidence.Normal : Confidence.Low,
+            index < 2 && !disagree ? Confidence.Normal : Confidence.Low,
             Lunar.Illumination(window.Start + 12 * 3600),
-            Lunar.RiseAndSet(new Interval(window.Start, window.End), coordinate));
+            Lunar.RiseAndSet(new Interval(window.Start, window.End), coordinate),
+            cloudSpread);
     }
 
     public static NightScore NightScoreOf(IReadOnlyList<HourForecast> hours, Func<HourForecast, Score> score)

@@ -109,6 +109,29 @@ public static class AirQualityDecoder
         });
 }
 
+public static class ModelSpreadDecoder
+{
+    /// Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models cover.
+    public static IReadOnlyDictionary<double, double> CloudSpread(byte[] data) =>
+        Json.Parse(data, root =>
+        {
+            var hourly = root.GetProperty("hourly");
+            var times = hourly.GetProperty("time").EnumerateArray().Select(Json.NullableDouble).ToList();
+            var columns = ModelSpread.Models
+                .Select(m => hourly.TryGetProperty("cloud_cover_" + m.Id(), out var c)
+                    ? c.EnumerateArray().Select(Json.NullableDouble).ToList() : null)
+                .Where(c => c is not null).ToList();
+            var result = new Dictionary<double, double>();
+            for (var i = 0; i < times.Count; i++)
+            {
+                if (times[i] is not { } time) continue;
+                var values = columns.Select(c => i < c!.Count ? c[i] : null).OfType<double>().ToList();
+                if (values.Count >= 2) result[time] = values.Max() - values.Min();
+            }
+            return (IReadOnlyDictionary<double, double>)result;
+        });
+}
+
 public sealed record GeocodingResult(int Id, string Name, string? Admin1, string? Country, Coordinate Coordinate)
 {
     /// "name, admin1, country", skipping missing parts.

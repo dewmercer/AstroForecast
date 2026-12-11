@@ -10,11 +10,25 @@ public struct ForecastBundle: Codable, Sendable, Equatable {
     public let weather: WeatherForecast
     public let aerosol: [Date: Double]
     public let fetchedAt: Date
+    /// How far the global models disagree on cloud, by hour (`ModelSpread`); empty when unknown.
+    public let cloudSpread: [Date: Double]
 
-    public init(weather: WeatherForecast, aerosol: [Date: Double], fetchedAt: Date) {
+    public init(weather: WeatherForecast, aerosol: [Date: Double], fetchedAt: Date, cloudSpread: [Date: Double] = [:]) {
         self.weather = weather
         self.aerosol = aerosol
         self.fetchedAt = fetchedAt
+        self.cloudSpread = cloudSpread
+    }
+
+    private enum CodingKeys: String, CodingKey { case weather, aerosol, fetchedAt, cloudSpread }
+
+    /// A bundle cached before the spread was fetched reads with none.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(weather: try c.decode(WeatherForecast.self, forKey: .weather),
+                  aerosol: try c.decode([Date: Double].self, forKey: .aerosol),
+                  fetchedAt: try c.decode(Date.self, forKey: .fetchedAt),
+                  cloudSpread: try c.decodeIfPresent([Date: Double].self, forKey: .cloudSpread) ?? [:])
     }
 }
 

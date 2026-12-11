@@ -3640,6 +3640,41 @@
         }
       }
     },
+    "Models disagree" : {
+      "comment" : "Caption on a night whose weather models forecast very different cloud",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelle uneinig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos discrepan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modèles en désaccord"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modellen oneens"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos divergem"
+          }
+        }
+      }
+    },
     "Moon %@ · %@" : {
       "comment" : "Moon line: illumination while up (e.g. '78%'), then its rises and sets, e.g. 'rises 21:40 · sets 09:12'",
       "localizations" : {
@@ -6135,6 +6170,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O serviço de previsão retornou um erro (%lld). Tente novamente mais tarde."
+          }
+        }
+      }
+    },
+    "The weather models disagree on cloud: %lld points apart on average." : {
+      "comment" : "Night detail: the global models' cloud forecasts differ this much, in percentage points",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Wettermodelle sind sich bei der Bewölkung uneinig: im Schnitt %lld Punkte Unterschied."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los modelos meteorológicos discrepan sobre la nubosidad: %lld puntos de diferencia de media."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les modèles météo ne s’accordent pas sur les nuages : %lld points d’écart en moyenne."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De weermodellen zijn het oneens over bewolking: gemiddeld %lld punten verschil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os modelos meteorológicos divergem sobre as nuvens: %lld pontos de diferença em média."
           }
         }
       }

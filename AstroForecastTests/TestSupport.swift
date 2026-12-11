@@ -45,6 +45,9 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     }
 
     func data(from url: URL) async throws -> Data {
+        // The models' cloud spread (`ModelSpread`) is answered at once with none, outside the counts and the gate:
+        // these tests are about the forecast and air quality requests.
+        if url.query?.contains("hourly=cloud_cover&") == true { return Data(#"{"hourly":{}}"#.utf8) }
         let (offline, gating, emptySearch) = lock.withLock {
             _callCount += 1
             if url.host == "api.open-meteo.com" { _forecastURLs.append(url) }

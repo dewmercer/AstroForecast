@@ -52,11 +52,48 @@ jobs:
       - name: Test Core and ViewModels
         run: dotnet test windows/AstroForecast.sln -c Release --logger "console;verbosity=normal"
 
+      # The Apple marketing version (project.yml) plus the run number as the build number, e.g. 1.0.42.
+      - name: Version
+        shell: bash
+        run: |
+          marketing=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9.]*\)"\{0,1\}.*/\1/p' project.yml | head -1)
+          echo "MARKETING=${marketing}" >> "$GITHUB_ENV"
+          echo "VERSION=${marketing}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "Version ${marketing}.${GITHUB_RUN_NUMBER}"
+
       - name: Build the app (unpackaged, self-contained, x64)
+        shell: bash
         run: >
           dotnet publish windows/AstroForecast.App/AstroForecast.App.csproj
           -c Release -r win-x64 --self-contained -p:Platform=x64
+          -p:Version="${VERSION}" -p:InformationalVersion="${MARKETING}+${GITHUB_RUN_NUMBER}"
           -o publish/AstroForecast
+
+      # Installer_ManifestIsPerUser: the installer must never ask for admin rights.
+      - name: Check the installer is per-user
+        shell: bash
+        run: |
+          grep -qx 'PrivilegesRequired=lowest' windows/installer/AstroForecast.iss
+          ! grep -qi 'PrivilegesRequiredOverridesAllowed' windows/installer/AstroForecast.iss
+          grep -qx 'DefaultDirName={localappdata}\\Programs\\AstroForecast' windows/installer/AstroForecast.iss
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y | Out-Null
+          }
+          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\publish\AstroForecast" "/DOutputDir=$PWD\installer-out" windows\installer\AstroForecast.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem installer-out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroForecast-Setup-${{ env.VERSION }}-x64
+          path: installer-out/AstroForecast-Setup-${{ env.VERSION }}-x64.exe
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Zip
         shell: pwsh

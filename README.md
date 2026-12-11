@@ -10,7 +10,7 @@
   </tr>
 </table>
 
-<img src="docs/images/ipad-split.png" width="400" alt="iPad: the nights list beside a night's hourly detail">
+<img src="docs/images/ipad-split.png" width="400" alt="iPad: the nights list beside a night's hourly detail and what's up">
 
 <img src="docs/images/mac-window.png" width="760" alt="The Mac app: the nights list beside a night's hourly detail">
 

@@ -20,4 +20,4 @@ plugins {
 }
 
 rootProject.name = "AstroForecast"
-include(":core", ":viewmodels")
+include(":core", ":viewmodels", ":app")

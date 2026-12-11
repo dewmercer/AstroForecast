@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ResourceStrings looks strings up by name (getIdentifier), so resource shrinking must keep them all. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/s_*" />

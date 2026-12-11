@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
 }
 
 // String resources come from the String Catalogs (scripts/xcstrings-to-android.py); the app's preBuild depends on
@@ -14,6 +16,7 @@ tasks.register<Exec>("generateStrings") {
         File(repo, "scripts/xcstrings-to-android.py"),
     )
     inputs.dir(File(repo, "android/viewmodels/src/main/kotlin"))
+    inputs.dir(File(repo, "android/app/src/main/kotlin"))
     outputs.dir(File(repo, "android/app/src/main/res/values"))
     commandLine(
         "python3", "scripts/xcstrings-to-android.py",

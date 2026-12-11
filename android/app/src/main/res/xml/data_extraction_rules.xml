@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and up: back up and transfer the places, settings and observing log; not the forecast cache. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="store/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="store/" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below: back up the places, settings and observing log; not the forecast cache. -->
+<full-backup-content>
+    <include domain="file" path="store/" />
+</full-backup-content>

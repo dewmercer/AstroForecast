@@ -1,0 +1,189 @@
+package org.davemercer.astroforecast.app.ui.nights
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.davemercer.astroforecast.app.AppViewModel
+import org.davemercer.astroforecast.app.ui.LocalText
+import org.davemercer.astroforecast.viewmodels.NightsState
+
+/** Where the overflow menu and the empty state lead. */
+class NightsActions(
+    val onPlaces: () -> Unit = {},
+    val onAddPlace: () -> Unit = {},
+    val onSettings: () -> Unit = {},
+    val onLog: () -> Unit = {},
+    val onAbout: () -> Unit = {},
+    val onOpenAppSettings: () -> Unit = {},
+)
+
+/** The main list: the place picker, the week's nights, pull to refresh, and the loading, empty and error states. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NightsScreen(
+    model: AppViewModel,
+    onOpenNight: (Double) -> Unit,
+    actions: NightsActions = NightsActions(),
+    selectedId: Double? = null,
+) {
+    val text = LocalText.current
+    val nights = model.nights
+    val state by nights.state.collectAsStateWithLifecycle()
+    val cards by nights.nights.collectAsStateWithLifecycle()
+    val refreshing by nights.isRefreshing.collectAsStateWithLifecycle()
+    val stale by nights.staleBanner.collectAsStateWithLifecycle()
+    val dimmed by nights.isDimmed.collectAsStateWithLifecycle()
+    val error by nights.errorMessage.collectAsStateWithLifecycle()
+    model.graph.store.changes.collectAsStateWithLifecycle().value // recompose the picker when places change
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { PlacePicker(model, actions) },
+                actions = {
+                    IconButton(onClick = { model.refresh() }) { Icon(Icons.Default.Refresh, contentDescription = text["Refresh"]) }
+                    OverflowMenu(actions)
+                },
+            )
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (state) {
+                NightsState.Loading -> Centered {
+                    CircularProgressIndicator()
+                    Text(text["Loading forecast…"], style = MaterialTheme.typography.bodyMedium)
+                }
+                NightsState.NoPlace -> Centered {
+                    Text(text["No places yet"], style = MaterialTheme.typography.titleMedium)
+                    Text(text["Add a place or allow location"], textAlign = TextAlign.Center)
+                    Button(onClick = actions.onAddPlace) { Text(text["Add a place"]) }
+                    OutlinedButton(onClick = actions.onOpenAppSettings) { Text(text["Open app settings"]) }
+                }
+                NightsState.Unavailable -> Centered {
+                    Text(text["Couldn’t load the forecast"], style = MaterialTheme.typography.titleMedium)
+                    error?.let { Text(it, textAlign = TextAlign.Center) }
+                    Button(onClick = { model.refresh() }) { Text(text["Retry"]) }
+                }
+                NightsState.Forecast, NightsState.NoDarkHours -> PullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = { model.refresh() },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    LazyColumn(
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        stale?.let { banner ->
+                            item(key = "stale") {
+                                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
+                                    Text(banner, Modifier.fillMaxWidth().padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                                }
+                            }
+                        }
+                        items(cards, key = { it.id }) { card ->
+                            NightRow(card, selected = card.id == selectedId, dimmed = dimmed, onOpen = { onOpenNight(card.id) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Centered(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content() }
+}
+
+/** The selected place's name; tapping lists every place, then "Manage places…". */
+@Composable
+private fun PlacePicker(model: AppViewModel, actions: NightsActions) {
+    val text = LocalText.current
+    val store = model.graph.store
+    var open by remember { mutableStateOf(false) }
+    val selected = store.selectedPlace
+    Box {
+        TextButton(onClick = { open = true }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    selected?.name ?: text["No place"],
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            store.allPlaces.forEach { place ->
+                DropdownMenuItem(
+                    text = { Text(place.name) },
+                    onClick = {
+                        open = false
+                        store.selectedPlaceId = place.id
+                    },
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text(text["Manage places…"]) }, onClick = { open = false; actions.onPlaces() })
+        }
+    }
+}
+
+@Composable
+private fun OverflowMenu(actions: NightsActions) {
+    val text = LocalText.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, contentDescription = text["Settings"]) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(text["Places"]) }, onClick = { open = false; actions.onPlaces() })
+            DropdownMenuItem(text = { Text(text["Observing log"]) }, onClick = { open = false; actions.onLog() })
+            DropdownMenuItem(text = { Text(text["Settings"]) }, onClick = { open = false; actions.onSettings() })
+            DropdownMenuItem(text = { Text(text["About"]) }, onClick = { open = false; actions.onAbout() })
+        }
+    }
+}

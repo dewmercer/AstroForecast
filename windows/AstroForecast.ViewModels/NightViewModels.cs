@@ -1,4 +1,5 @@
 using AstroForecast.Core.Forecast;
+using AstroForecast.Core.Sky;
 using AstroForecast.Core.Models;
 using NodaTime;
 
@@ -87,9 +88,16 @@ public sealed record GridColumn(double Time, double TwilightShade, IReadOnlyList
 /// The night detail: header lines, both scores in full, the hourly grid and its legend.
 public sealed class NightDetailViewModel
 {
-    public NightDetailViewModel(NightForecast night, bool isTonight, NightPresenter p)
+    public NightDetailViewModel(NightForecast night, bool isTonight, NightPresenter p, Place? place = null)
     {
         Night = night;
+        if (place is not null)
+        {
+            var sky = new SkyText(p.Text, p.Formats);
+            SkyHeading = p.Text["What's up"];
+            Sky = sky.Lines(SkyTonight.Compute(night.Window, place.Coordinate), night.Window.EveningDate, p.Zone(night));
+            ShareText = ForecastShareText.Text(night, isTonight, place.Name, p);
+        }
         var zone = p.Zone(night);
         Title = p.Formats.NightTitle(night.Window, isTonight);
         DarknessLine = p.Scores.Darkness(night.Window, isTonight, zone);
@@ -112,6 +120,11 @@ public sealed class NightDetailViewModel
     }
 
     public NightForecast Night { get; }
+    /// "What's up": an eclipse, the planets, the meteor showers; empty without a place.
+    public string? SkyHeading { get; }
+    public IReadOnlyList<SkyLine> Sky { get; } = [];
+    /// The night as text, for the clipboard.
+    public string? ShareText { get; }
     public string Title { get; }
     public string DarknessLine { get; }
     public string MoonLine { get; }

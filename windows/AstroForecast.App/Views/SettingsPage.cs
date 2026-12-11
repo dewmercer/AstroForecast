@@ -133,6 +133,9 @@ internal sealed class SettingsPage : BackPage
             if (e.NewTime is { } value) alert.Time = value;
         };
         details.Children.Add(Cards.Card("", s["Time"], null, time));
+        var bestNight = new ToggleSwitch { IsOn = alert.BestNightOfWeek, OnContent = "", OffContent = "", MinWidth = 0 };
+        bestNight.Toggled += (_, _) => alert.BestNightOfWeek = bestNight.IsOn;
+        details.Children.Add(Cards.Card("\uE787", s["Best night this week"], s["When a night in the coming week beats tonight"], bestNight));
         section.Children.Add(details);
 
         details.Visibility = alert.Enabled ? Visibility.Visible : Visibility.Collapsed;

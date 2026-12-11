@@ -33,6 +33,9 @@
                         <ProgressRing x:Name="RefreshRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
                     </Grid>
                 </Button>
+                <Button x:Name="LogButton" Click="OnLog" Style="{StaticResource SubtleButtonStyle}">
+                    <FontIcon Glyph="&#xE736;" />
+                </Button>
                 <Button x:Name="SettingsButton" Click="OnSettings" Style="{StaticResource SubtleButtonStyle}">
                     <SymbolIcon Symbol="Setting" />
                 </Button>

@@ -389,7 +389,7 @@ public class NotificationDeciderTests
     {
         var d = Decide(Night(S(Rating.Good, 2), S(Rating.Poor)), Enabled())!.Value;
         Assert.Equal(new NotificationDecision(ScoreKind.Planetary, Rating.Good, Span(2),
-            "11111111-2222-3333-4444-555555555555-2026-12-09"), d);
+            "11111111-2222-3333-4444-555555555555-2026-12-09", new LocalDate(2026, 12, 9)), d);
     }
 
     [Fact]
@@ -412,6 +412,55 @@ public class NotificationDeciderTests
     [Fact]
     public void PreDawnWindowStillFires() =>
         Assert.Equal(Span(3, 7), Decide(Night(S(Rating.Poor), S(Rating.Good, 3, 7)), Enabled())!.Value.Window);
+
+    // Best night this week (mirrors the Kit's tests).
+
+    private static IReadOnlyList<NightForecast> Week(Rating[] ratings, Confidence confidence = Confidence.Normal) =>
+        ratings.Select((rating, i) => Night(S(Rating.Bad), new NightScore(rating, Span(3, i * 24), L.None)) with
+        {
+            Window = Night(S(Rating.Bad), S(Rating.Bad)).Window with { EveningDate = new LocalDate(2026, 12, 9 + i), Start = Evening + i * 86_400 },
+            Confidence = i >= 3 ? confidence : Confidence.Normal,
+        }).ToList();
+
+    private static NotificationRule BestRule(Rating threshold = Rating.Good) =>
+        Enabled(ScoreKind.DeepSky, threshold) with { BestNightOfWeek = true };
+
+    private static NotificationDecision? Best(IReadOnlyList<NightForecast> nights, NotificationRule rule, params string[] sent) =>
+        NotificationDecider.BestNight(nights, PlaceId, rule, sent.ToHashSet());
+
+    [Fact]
+    public void BestNightIsTheHighestLaterNight()
+    {
+        var best = Best(Week([Rating.Fair, Rating.Good, Rating.Excellent, Rating.Good]), BestRule())!.Value;
+        Assert.Equal(Rating.Excellent, best.Rating);
+        Assert.Equal(ScoreKind.DeepSky, best.Kind);
+        Assert.Equal(new LocalDate(2026, 12, 11), best.EveningDate);
+        Assert.Equal("best-11111111-2222-3333-4444-555555555555-2026-12-11", best.NightKey);
+    }
+
+    [Fact]
+    public void BestNightNeedsTheOptionAndBeatsTonight()
+    {
+        Assert.Null(Best(Week([Rating.Fair, Rating.Excellent]), BestRule() with { BestNightOfWeek = false }));
+        Assert.Null(Best(Week([Rating.Fair, Rating.Excellent]), BestRule() with { Enabled = false }));
+        Assert.Null(Best(Week([Rating.Excellent, Rating.Good, Rating.Excellent]), BestRule()));
+        Assert.Null(Best(Week([Rating.Bad, Rating.Fair, Rating.Fair]), BestRule()));
+        Assert.Null(Best(Week([Rating.Fair, Rating.Good, Rating.Excellent]), BestRule(), "best-11111111-2222-3333-4444-555555555555-2026-12-11"));
+    }
+
+    [Fact]
+    public void BestNightPrefersTheEarliestConfidentNight() =>
+        Assert.Equal(new LocalDate(2026, 12, 10),
+            Best(Week([Rating.Fair, Rating.Good, Rating.Good, Rating.Excellent], Confidence.Low), BestRule())!.Value.EveningDate);
+
+    [Fact]
+    public void OldRuleReadsWithBestNightOff()
+    {
+        var rule = System.Text.Json.JsonSerializer.Deserialize<NotificationRule>(
+            """{"Enabled":true,"ScoreKind":2,"Threshold":4,"Hour":16,"Minute":0}""")!;
+        Assert.True(rule.Enabled);
+        Assert.False(rule.BestNightOfWeek);
+    }
 }
 
 // Ported from WidgetLogicTests.swift (place resolution).

@@ -24,7 +24,8 @@ public static class LocationRounding
 }
 
 /// One place in the places list.
-public sealed record PlaceRowViewModel(Guid Id, string Name, string Detail, bool IsCurrentLocation, bool CanMoveUp, bool CanMoveDown)
+public sealed record PlaceRowViewModel(Guid Id, string Name, string Detail, bool IsCurrentLocation, bool CanMoveUp, bool CanMoveDown,
+    int? Bortle = null)
 {
     /// The current location can't be renamed, moved or removed.
     public bool CanEdit => !IsCurrentLocation;
@@ -90,6 +91,27 @@ public sealed class PlacesViewModel : ObservableObject
         if (trimmed.Length > 0) _store.RenamePlace(id, trimmed);
     }
 
+    /// Not set, then the Bortle classes 1–9, each named ("5 · Suburban sky").
+    public IReadOnlyList<Option<int>> BortleOptions =>
+        [new(_strings["Not set"], null), .. Enumerable.Range(1, 9).Select(b => new Option<int>(_strings[BortleKey(b)], b))];
+
+    /// Sets a saved place's light pollution; it caps the place's deep-sky score.
+    public void SetBortle(Guid id, int? bortle) => _store.SetBortle(id, bortle);
+
+    /// The Apple app's catalog keys for the classes.
+    public static string BortleKey(int bortle) => bortle switch
+    {
+        1 => "1 · Excellent dark site",
+        2 => "2 · Typical dark site",
+        3 => "3 · Rural sky",
+        4 => "4 · Rural/suburban transition",
+        5 => "5 · Suburban sky",
+        6 => "6 · Bright suburban sky",
+        7 => "7 · Suburban/urban transition",
+        8 => "8 · City sky",
+        _ => "9 · Inner-city sky",
+    };
+
     public void MoveUp(Guid id) => Move(id, -1);
     public void MoveDown(Guid id) => Move(id, +1);
 
@@ -114,8 +136,13 @@ public sealed class PlacesViewModel : ObservableObject
         var rows = new List<PlaceRowViewModel>();
         if (_store.Current is { } current)
             rows.Add(new(current.Id, current.Name, formats.Coordinate(current.Coordinate, format), true, false, false));
+        var text = new Text(_strings, _display.Culture);
         for (var i = 0; i < saved.Count; i++)
-            rows.Add(new(saved[i].Id, saved[i].Name, formats.Coordinate(saved[i].Coordinate, format), false, i > 0, i < saved.Count - 1));
+        {
+            var detail = formats.Coordinate(saved[i].Coordinate, format);
+            if (saved[i].Bortle is { } bortle) detail += " · " + text.T("Bortle %lld", bortle);
+            rows.Add(new(saved[i].Id, saved[i].Name, detail, false, i > 0, i < saved.Count - 1, saved[i].Bortle));
+        }
         Rows = rows;
     }
 }

@@ -1,0 +1,111 @@
+using AstroForecast.Core.Astronomy;
+using AstroForecast.Core.Models;
+using AstroForecast.Core.Sky;
+using NodaTime;
+using Xunit;
+
+namespace AstroForecast.Core.Tests;
+
+// Mirrors AstroForecastKitTests/SkyTests.swift.
+
+public class SkyTests
+{
+    private static readonly Coordinate London = Coordinate.Create(51.51, -0.13)!.Value;
+    private static readonly DateTimeZone LondonZone = DateTimeZoneProviders.Tzdb["Europe/London"];
+
+    private static double Utc(int year, int month, int day, int hour = 0, int minute = 0) =>
+        new LocalDateTime(year, month, day, hour, minute).InUtc().ToInstant().ToUnixTimeSeconds();
+
+    private static double Separation(Equatorial a, Equatorial b)
+    {
+        static double R(double d) => d * Math.PI / 180;
+        var cosine = Math.Sin(R(a.Declination)) * Math.Sin(R(b.Declination))
+            + Math.Cos(R(a.Declination)) * Math.Cos(R(b.Declination)) * Math.Cos(R(a.RightAscension - b.RightAscension));
+        return Math.Acos(Math.Clamp(cosine, -1, 1)) * 180 / Math.PI;
+    }
+
+    public static TheoryData<Planet, int, double, double> Horizons => new()
+    {
+        { Planet.Mercury, 0, 243.71985, -20.76104 }, { Planet.Mercury, 1, 92.62034, 25.05328 },
+        { Planet.Venus, 0, 212.51284, -10.52977 }, { Planet.Venus, 1, 131.79619, 19.92794 },
+        { Planet.Mars, 0, 157.81509, 12.05720 }, { Planet.Mars, 1, 211.79890, -14.09756 },
+        { Planet.Jupiter, 0, 149.51621, 13.29683 }, { Planet.Jupiter, 1, 263.59393, -22.83961 },
+        { Planet.Saturn, 0, 8.29051, 0.80338 }, { Planet.Saturn, 1, 72.81763, 21.01113 },
+        { Planet.Uranus, 0, 61.08240, 20.63176 }, { Planet.Uranus, 1, 82.46695, 23.36631 },
+        { Planet.Neptune, 0, 2.03587, -0.63538 }, { Planet.Neptune, 1, 14.70182, 4.61633 },
+    };
+
+    /// JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree.
+    [Theory, MemberData(nameof(Horizons))]
+    public void PlanetPositionsMatchJpl(Planet planet, int when, double ra, double dec)
+    {
+        var time = when == 0 ? Utc(2026, 12, 10) : Utc(2031, 6, 15, 12);
+        var position = Planets.Equatorial(planet, AstroMath.JulianDay(time));
+        Assert.True(Separation(position, new Equatorial(ra, dec)) < 0.1, $"{planet} {when}");
+    }
+
+    [Fact]
+    public void FindsKnownLunarEclipses()
+    {
+        var eclipses = LunarEclipses.InRange(Utc(2025, 1, 1), Utc(2029, 1, 1));
+        (EclipseKind, double)[] expected =
+        [
+            (EclipseKind.Total, Utc(2025, 3, 14, 6, 59)), (EclipseKind.Total, Utc(2025, 9, 7, 18, 12)),
+            (EclipseKind.Total, Utc(2026, 3, 3, 11, 34)), (EclipseKind.Partial, Utc(2026, 8, 28, 4, 13)),
+            (EclipseKind.Partial, Utc(2028, 1, 12, 4, 13)), (EclipseKind.Partial, Utc(2028, 7, 6, 18, 20)),
+            (EclipseKind.Total, Utc(2028, 12, 31, 16, 52)),
+        ];
+        Assert.Equal(expected.Length, eclipses.Count);
+        foreach (var (eclipse, (kind, greatest)) in eclipses.Zip(expected))
+        {
+            Assert.Equal(kind, eclipse.Kind);
+            Assert.True(Math.Abs(eclipse.Greatest - greatest) < 3 * 60);
+            Assert.True(eclipse.PartialStart < eclipse.Greatest && eclipse.Greatest < eclipse.PartialEnd);
+            Assert.Equal(kind == EclipseKind.Total, eclipse.Totality is not null);
+        }
+    }
+
+    [Fact]
+    public void MeteorShowersFollowTheCalendar()
+    {
+        var december = MeteorShowers.Active(new LocalDate(2026, 12, 10));
+        Assert.Equal([MeteorShower.Geminids], december.Select(s => s.Shower));
+        Assert.Equal(new LocalDate(2026, 12, 14), december[0].Peak);
+        Assert.Equal(150, MeteorShower.Geminids.ZenithalHourlyRate());
+        Assert.Contains(MeteorShowers.Active(new LocalDate(2026, 12, 30)),
+            s => s.Shower == MeteorShower.Quadrantids && s.Peak == new LocalDate(2027, 1, 3));
+        Assert.Contains(MeteorShowers.Active(new LocalDate(2027, 1, 2)),
+            s => s.Shower == MeteorShower.Quadrantids && s.Peak == new LocalDate(2027, 1, 3));
+        Assert.Empty(MeteorShowers.Active(new LocalDate(2027, 3, 5)));
+    }
+
+    private static NightWindow Night(int year, int month, int day)
+    {
+        var noon = new LocalDateTime(year, month, day, 12, 0).InZoneLeniently(LondonZone).ToInstant().ToUnixTimeSeconds();
+        return NightCalendar.Nights(noon, 1, LondonZone, London)[0];
+    }
+
+    [Fact]
+    public void PlanetsUpOnADecemberNight()
+    {
+        var sky = SkyTonight.Compute(Night(2026, 12, 10), London);
+        var names = sky.Planets.Select(p => p.Planet).ToList();
+        Assert.Contains(Planet.Jupiter, names);
+        Assert.Contains(Planet.Saturn, names);
+        Assert.Contains(Planet.Mars, names);
+        Assert.DoesNotContain(Planet.Mercury, names);
+        var jupiter = sky.Planets.First(p => p.Planet == Planet.Jupiter);
+        Assert.InRange(jupiter.HighestAltitude, 45, 55);
+        Assert.Equal([MeteorShower.Geminids], sky.Showers.Select(s => s.Shower));
+        Assert.Null(sky.LunarEclipse);
+        Assert.Equal(sky.Planets.Select(p => p.HighestAt).Order(), sky.Planets.Select(p => p.HighestAt));
+    }
+
+    [Fact]
+    public void LunarEclipsesSeenFromThePlaceOnly()
+    {
+        Assert.Equal(EclipseKind.Total, SkyTonight.Compute(Night(2025, 9, 7), London).LunarEclipse?.Kind);
+        Assert.Null(SkyTonight.Compute(Night(2026, 3, 2), London).LunarEclipse);
+        Assert.Null(SkyTonight.Compute(Night(2026, 3, 3), London).LunarEclipse);
+    }
+}

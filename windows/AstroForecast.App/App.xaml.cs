@@ -11,7 +11,7 @@ public partial class App : Application
 
     public App() => InitializeComponent();
 
-    /// Everything lives in %LOCALAPPDATA%\AstroForecast: places.json, settings.json and the forecast cache.
+    /// Everything lives in %LOCALAPPDATA%\AstroForecast: places.json, settings.json, observing-log.json and the forecast cache.
     public static string DataDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstroForecast");
 
@@ -24,7 +24,8 @@ public partial class App : Application
         var places = new PlacesViewModel(store, new WindowsLocationService(), strings);
         var settings = new SettingsViewModel(store, strings);
         var alert = new AlertSettingsViewModel(store, new ScheduledTaskService(), strings);
-        _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings);
+        var log = new LogViewModel(new LogStore(DataDirectory), strings, () => store.Settings);
+        _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings, log);
 
         // Notification clicks in this process (Program registered for them), and second launches redirected here
         // (a click, or the Start menu while open): each brings the window forward, a click also opens its night.

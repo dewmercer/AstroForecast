@@ -906,6 +906,41 @@
         }
       }
     },
+    "Best night this week" : {
+      "comment" : "Toggle: also announce the coming week's best night",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste Nacht der Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mejor noche de la semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meilleure nuit de la semaine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste nacht van de week"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melhor noite da semana"
+          }
+        }
+      }
+    },
     "Best window %@" : {
       "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'",
       "localizations" : {
@@ -6069,6 +6104,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "No céu"
+          }
+        }
+      }
+    },
+    "When a night in the coming week beats tonight" : {
+      "comment" : "Subtitle of the best night this week toggle",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wenn eine Nacht der kommenden Woche besser ist als heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando una noche de la próxima semana supera a la de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quand une nuit de la semaine à venir fait mieux que cette nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Als een nacht in de komende week beter is dan vannacht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quando uma noite da próxima semana supera a de hoje"
           }
         }
       }

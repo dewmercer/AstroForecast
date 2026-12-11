@@ -61,6 +61,26 @@ struct NotificationSchedulerTests {
         #expect(request.content.body == "Planetary: Good 01:00–04:00 · Home")
     }
 
+    /// The week's best night names its date.
+    @Test func bestNightNamesTheNight() async throws {
+        let center = FakeNotificationCenter()
+        let best = NotificationDecision(
+            kind: .deepSky, rating: .excellent,
+            window: DateInterval(start: date(22, day: 12), end: date(4, day: 13)), nightKey: "best-key",
+            eveningDate: DateComponents(year: 2026, month: 12, day: 12)
+        )
+        let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(
+            decision: best, isBestNight: true, placeName: "Home",
+            rule: NotificationRule(enabled: true, hour: 16, minute: 0), now: date(10), displayTimeZone: london,
+            center: center
+        )
+        #expect(scheduled)
+        let request = try #require(center.requests.first)
+        #expect(request.identifier == "best-key")
+        #expect(request.content.title == "Best night this week")
+        #expect(request.content.body == "Sat 12 Dec · Deep sky: Excellent 22:00–04:00 · Home")
+    }
+
     /// The window 01:00–04:00 London is 10:00–13:00 in Tokyo. Seen from a device in London, the
     /// times carry Tokyo's abbreviation, as the app labels a place's zone.
     @Test func bodyUsesPlaceZoneAndLabelsIt() async throws {

@@ -21,14 +21,7 @@ enum SkyText {
             return String(localized: "\(name) · peak tonight · up to \(rate) an hour", locale: locale,
                           comment: "What's up: a meteor shower that peaks tonight, and its hourly rate at best")
         }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        var components = active.peak
-        components.hour = 12
-        let date = calendar.date(from: components) ?? .now
-        var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)
-        style.timeZone = .gmt
-        let peak = date.formatted(style)
+        let peak = Formatters.day(active.peak, locale: locale)
         return String(localized: "\(name) · peak \(peak) · up to \(rate) an hour", locale: locale,
                       comment: "What's up: an active meteor shower, the date of its peak, and its hourly rate at best")
     }

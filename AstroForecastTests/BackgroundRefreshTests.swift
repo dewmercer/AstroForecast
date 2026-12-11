@@ -43,6 +43,40 @@ struct BackgroundRefreshTests {
         #expect(center.requests.count == 1)
     }
 
+    /// Tonight is overcast and tomorrow clear and moonless: with the option on, the check announces tomorrow
+    /// as the week's best night (once), and nothing for tonight.
+    @Test func checkAnnouncesTheBestNightOfTheWeek() async throws {
+        let h = try CloudyThenClear.harness()
+        let model = makeModel(h)
+        h.places.add(h.london)
+        model.settings.notificationRule = NotificationRule(
+            enabled: true, placeID: h.london.id, scoreKind: .deepSky, threshold: .good, bestNightOfWeek: true
+        )
+        let center = FakeNotificationCenter()
+
+        try await BackgroundRefresh.check(appModel: model, center: center, now: CloudyThenClear.afternoon)
+        let request = try #require(center.requests.first)
+        #expect(center.requests.count == 1)
+        #expect(request.identifier == "best-\(h.london.id.uuidString)-2026-12-10")
+        #expect(model.settings.sentNightKeys == [request.identifier])
+
+        try await BackgroundRefresh.check(appModel: model, center: center, now: CloudyThenClear.afternoon)
+        #expect(center.requests.count == 1)
+    }
+
+    /// Without the option the same forecast alerts nothing: tonight is overcast.
+    @Test func checkLeavesTheBestNightOutUnlessAsked() async throws {
+        let h = try CloudyThenClear.harness()
+        let model = makeModel(h)
+        h.places.add(h.london)
+        model.settings.notificationRule = NotificationRule(
+            enabled: true, placeID: h.london.id, scoreKind: .deepSky, threshold: .good
+        )
+        let center = FakeNotificationCenter()
+        try await BackgroundRefresh.check(appModel: model, center: center, now: CloudyThenClear.afternoon)
+        #expect(center.requests.isEmpty)
+    }
+
     @Test func checkDoesNothingWhenDisabled() async throws {
         let h = try Harness()
         let model = makeModel(h)
@@ -203,6 +237,34 @@ struct BackgroundRefreshTests {
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
         #expect(trigger.dateComponents.hour == finalTarget.hour && trigger.dateComponents.minute == finalTarget.minute)
         #expect(model.settings.sentNightKeys == [request.identifier])
+    }
+}
+
+/// London around the new Moon of 9 December 2026: overcast on the evening of the 9th, then clear on the 10th.
+enum CloudyThenClear {
+    static let start: Date = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        return calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+    }()
+    static let afternoon = start.addingTimeInterval(3 * 3600)
+
+    static func bundle(fetchedAt: Date) -> ForecastBundle {
+        let hours = (0..<48).map { offset in
+            let cloud: Double = offset < 24 ? 100 : 0
+            return WeatherHour(time: start.addingTimeInterval(Double(offset) * 3600), temperature: 5, dewPoint: -5,
+                               relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: 30000,
+                               cloudCover: cloud, cloudCoverLow: cloud, cloudCoverMid: cloud, cloudCoverHigh: cloud,
+                               levels: [:])
+        }
+        let weather = WeatherForecast(timeZone: TimeZone(identifier: "Europe/London")!, hours: hours)
+        return ForecastBundle(weather: weather, aerosol: [:], fetchedAt: fetchedAt)
+    }
+
+    @MainActor static func harness() throws -> Harness {
+        let h = try Harness(now: afternoon)
+        try h.cache.save(bundle(fetchedAt: afternoon), for: h.london.coordinate)
+        return h
     }
 }
 #endif

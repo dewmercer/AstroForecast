@@ -27,7 +27,7 @@ struct NotificationScheduler {
     /// The night key is the request id, so a repeat replaces it.
     @discardableResult
     func scheduleIfNeeded(
-        decision: NotificationDecision, placeName: String, rule: NotificationRule, now: Date,
+        decision: NotificationDecision, isBestNight: Bool = false, placeName: String, rule: NotificationRule, now: Date,
         displayTimeZone: TimeZone, center: NotificationCenterProtocol
     ) async throws -> Bool {
         // Today's target time, or nil (deliver now) once it has passed.
@@ -36,8 +36,15 @@ struct NotificationScheduler {
         guard decision.window.end > (target ?? now) else { return false }
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Observing forecast", locale: locale, comment: "Title of the evening notification")
-        content.body = body(decision: decision, placeName: placeName, timeZone: displayTimeZone)
+        if isBestNight {
+            content.title = String(localized: "Best night this week", locale: locale,
+                                   comment: "Title of the notification about the coming week's best night")
+            let day = Formatters.day(decision.eveningDate, locale: locale)
+            content.body = day + " · " + body(decision: decision, placeName: placeName, timeZone: displayTimeZone)
+        } else {
+            content.title = String(localized: "Observing forecast", locale: locale, comment: "Title of the evening notification")
+            content.body = body(decision: decision, placeName: placeName, timeZone: displayTimeZone)
+        }
         content.sound = .default
 
         let trigger = target.map {

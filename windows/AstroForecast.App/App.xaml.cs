@@ -26,12 +26,12 @@ public partial class App : Application
         var alert = new AlertSettingsViewModel(store, new ScheduledTaskService(), strings);
         _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings);
 
-        // Notification clicks: in this process (NotificationInvoked), or from a second launch redirected here.
-        Notifications.Register();
-        Microsoft.Windows.AppNotifications.AppNotificationManager.Default.NotificationInvoked += (_, e) =>
-            _window.DispatcherQueue.TryEnqueue(() => _window.OpenLink(Notifications.Link(e)));
+        // Notification clicks in this process (Program registered for them), and second launches redirected here
+        // (a click, or the Start menu while open): each brings the window forward, a click also opens its night.
+        var window = _window;
+        Notifications.OnInvoked(link => window.DispatcherQueue.TryEnqueue(() => window.OpenLink(link)));
         Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().Activated += (_, e) =>
-            _window.DispatcherQueue.TryEnqueue(() => _window.OpenLink(Notifications.Link(e)));
+            window.DispatcherQueue.TryEnqueue(() => window.OpenLink(Notifications.Link(e)));
 
         _window.Activate();
         _window.OpenLink(Notifications.Link(Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs()));

@@ -28,14 +28,14 @@ internal sealed class AlertHarness
     public readonly List<EveningAlert> Shown = [];
     public readonly EveningCheck Check;
 
-    public AlertHarness(Rating threshold = Rating.Bad, ScoreKind kind = ScoreKind.Either)
+    public AlertHarness(Rating threshold = Rating.Bad, ScoreKind kind = ScoreKind.Either, int hour = 16, int pcOffsetHours = 0)
     {
         H.Store.UpdateSettings(s => s with
         {
-            NotificationRule = new NotificationRule(Enabled: true, PlaceId: Harness.London.Id, ScoreKind: kind, Threshold: threshold, Hour: 16),
+            NotificationRule = new NotificationRule(Enabled: true, PlaceId: Harness.London.Id, ScoreKind: kind, Threshold: threshold, Hour: hour),
         });
         var client = new OpenMeteoClient(H.Fetcher, new ForecastCache(Path.Combine(H.Directory, "cache")), () => H.Now);
-        var display = new DisplayContext(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero);
+        var display = new DisplayContext(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.FromHours(pcOffsetHours));
         Check = new EveningCheck(client, H.Store, new SourceStrings(), display, () => H.Now);
     }
 
@@ -80,7 +80,7 @@ public class AlertTests
         Assert.NotNull(first);
         Assert.Null(second);
         Assert.Single(a.Shown);
-        Assert.Contains(first.NightKey, a.H.Store.Settings.SentNightKeys);
+        Assert.Contains(first.NightKey, a.H.Store.SentNightKeys);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class AlertTests
         var a = new AlertHarness();
         await a.RunAsync();  // fills the cache
         var decision = NotificationDecider.Decide(a.Tonight(), Harness.London.Id, a.H.Store.Settings.NotificationRule, new HashSet<string>())!.Value;
-        a.H.Store.UpdateSettings(s => s with { SentNightKeys = [] });
+        a.H.Store.ClearSentNightKeys();
         a.Shown.Clear();
 
         // The PC was off at 16:00 and the task runs late (here after midnight: tonight's best window is before
@@ -101,10 +101,42 @@ public class AlertTests
         Assert.NotNull(await a.RunAsync());
 
         // After the window has ended: nothing.
-        a.H.Store.UpdateSettings(s => s with { SentNightKeys = [] });
+        a.H.Store.ClearSentNightKeys();
         a.H.Now = decision.Window.End + 60;
         var late = await a.RunAsync();
         Assert.True(late is null || late.NightKey != decision.NightKey);
+    }
+
+    [Theory]
+    [InlineData(-10, 23)]  // a PC in Hawaii, 10 h behind London, alerting at 23:00: London's night has moved on
+    [InlineData(-8, 21)]
+    [InlineData(9, 16)]    // a PC in Tokyo, ahead of London
+    public async Task EveningCheck_AlertsAtTheSetTimeWhateverThePcZone(int pcOffsetHours, int hour)
+    {
+        var a = new AlertHarness(hour: hour, pcOffsetHours: pcOffsetHours);
+        // The task fires at the set time on the PC's clock, on the fixture's second day.
+        a.H.Now = FixtureFetcher.FirstHour + 86400 + (hour - pcOffsetHours) * 3600;
+        var bundle = await new OpenMeteoClient(a.H.Fetcher, new ForecastCache(Path.Combine(a.H.Directory, "probe")), () => a.H.Now)
+            .ForecastAsync(Harness.London.Coordinate, false, CancellationToken.None);
+        var tonight = ForecastBuilder.Build(bundle.Bundle, Harness.London.Coordinate, a.H.Now)[0];
+        var decision = NotificationDecider.Decide(tonight, Harness.London.Id, a.H.Store.Settings.NotificationRule, new HashSet<string>());
+        Assert.NotNull(decision);  // the scenario has a window to alert on, as the iPhone would
+
+        Assert.NotNull(await a.RunAsync());
+    }
+
+    [Fact]
+    public void SentNightKeys_SurviveAnotherProcessWritingSettings()
+    {
+        // The headless check (one AppStore) records the night while the open app (another) changes a setting.
+        var h = new Harness();
+        var check = new AppStore(h.Directory);
+        check.RecordSent("night-1");
+        h.Store.UpdateSettings(s => s with { TimeDisplay = TimeDisplay.Utc });
+
+        Assert.Contains("night-1", new AppStore(h.Directory).SentNightKeys);
+        Assert.Contains("night-1", h.Store.SentNightKeys);
+        Assert.Equal(TimeDisplay.Utc, new AppStore(h.Directory).Settings.TimeDisplay);
     }
 
     [Fact]
@@ -119,7 +151,7 @@ public class AlertTests
         var a = new AlertHarness(threshold: best.Shifted(1));
         Assert.Null(await a.RunAsync());
         Assert.Empty(a.Shown);
-        Assert.Empty(a.H.Store.Settings.SentNightKeys);
+        Assert.Empty(a.H.Store.SentNightKeys);
     }
 
     [Fact]

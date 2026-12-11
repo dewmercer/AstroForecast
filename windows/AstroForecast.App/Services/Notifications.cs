@@ -10,19 +10,62 @@ namespace AstroForecast.App.Services;
 internal static class Notifications
 {
     private const string NightArgument = "night";
+    private static readonly object Gate = new();
+    private static readonly List<string?> Pending = [];
+    private static Action<string?>? _handler;
     private static bool _registered;
 
+    /// Attaches the click handler, then registers, in the order Microsoft requires for unpackaged apps. Call it
+    /// first thing in every process. Clicks that arrive before the window exists are kept for `OnInvoked`.
     public static void Register()
     {
         if (_registered) return;
         try
         {
+            AppNotificationManager.Default.NotificationInvoked += (_, e) => Deliver(Link(e));
             AppNotificationManager.Default.Register();
             _registered = true;
         }
         catch (Exception)
         {
             // Notifications unavailable (e.g. blocked by policy): the app works without them.
+        }
+    }
+
+    /// Receives notification clicks in this process (on a background thread), starting with any that came early.
+    public static void OnInvoked(Action<string?> handler)
+    {
+        List<string?> early;
+        lock (Gate)
+        {
+            _handler = handler;
+            early = [.. Pending];
+            Pending.Clear();
+        }
+        foreach (var link in early) handler(link);
+    }
+
+    private static void Deliver(string? link)
+    {
+        Action<string?>? handler;
+        lock (Gate)
+        {
+            handler = _handler;
+            if (handler is null) Pending.Add(link);
+        }
+        handler?.Invoke(link);
+    }
+
+    /// Removes the app's notification registration, for the uninstaller (`--unregister`).
+    public static void UnregisterAll()
+    {
+        try
+        {
+            AppNotificationManager.Default.UnregisterAll();
+        }
+        catch (Exception)
+        {
+            // Nothing registered.
         }
     }
 

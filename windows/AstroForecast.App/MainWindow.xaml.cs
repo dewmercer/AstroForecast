@@ -70,6 +70,11 @@ public sealed partial class MainWindow : Window
         Accelerator(VirtualKey.R, VirtualKeyModifiers.Control, () => _ = LoadAsync(true));
 
         _nights.PropertyChanged += OnNightsChanged;
+        _places.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlacesViewModel.LocationMessage)) UpdateState();
+        };
+        MessageSecondary.Content = strings["Open Settings"];
         _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(OnStoreChanged);
         Root.Loaded += async (_, _) =>
         {
@@ -172,6 +177,8 @@ public sealed partial class MainWindow : Window
                 break;
             case NightsState.NoPlace:
                 ShowMessage("", _strings["Add a place or allow location"], _places.LocationMessage ?? "", _strings["Add a place"]);
+                // Location access is off: offer the Windows location settings too.
+                MessageSecondary.Visibility = _places.LocationMessage is null ? Visibility.Collapsed : Visibility.Visible;
                 break;
             default:
                 MessagePanel.Visibility = Visibility.Collapsed;
@@ -181,6 +188,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowMessage(string glyph, string title, string body, string action)
     {
+        MessageSecondary.Visibility = Visibility.Collapsed;
         MessageIcon.Glyph = glyph;
         MessageTitle.Text = title;
         MessageBody.Text = body;
@@ -237,6 +245,9 @@ public sealed partial class MainWindow : Window
 
     private void OnSettings(object sender, RoutedEventArgs e) => ShowSettings();
 
+    private async void OnOpenLocationSettings(object sender, RoutedEventArgs e) =>
+        await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+
     private async void OnMessageAction(object sender, RoutedEventArgs e)
     {
         if (_nights.State == NightsState.NoPlace) await AddPlaceAsync();
@@ -260,10 +271,10 @@ public sealed partial class MainWindow : Window
     /// Opens a night link (a notification click) on its place and night, bringing the window forward.
     public void OpenLink(string? link)
     {
-        if (NightLink.Parse(link) is not { } night) return;
-        HidePage();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
         Activate();
+        if (NightLink.Parse(link) is not { } night) return;
+        HidePage();
         _shownPlace = _store.AllPlaces.FirstOrDefault(p => p.Id == night.PlaceId) ?? _shownPlace;
         _ = OpenNightAsync(night.PlaceId, night.Date);
     }

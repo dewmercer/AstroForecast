@@ -93,8 +93,10 @@
                            TextAlignment="Center" TextWrapping="Wrap" />
                 <TextBlock x:Name="MessageBody" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Button x:Name="MessageAction" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}"
-                        Click="OnMessageAction" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <Button x:Name="MessageAction" Style="{StaticResource AccentButtonStyle}" Click="OnMessageAction" />
+                    <Button x:Name="MessageSecondary" Visibility="Collapsed" Click="OnOpenLocationSettings" />
+                </StackPanel>
             </StackPanel>
         </Grid>
 

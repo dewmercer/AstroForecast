@@ -26,14 +26,12 @@ public sealed record AppSettings
     public NotificationRule NotificationRule { get; init; } = new();
     /// The place last viewed, so the app reopens on it. Null means the default.
     public Guid? SelectedPlaceId { get; init; }
-    /// Nights already alerted, oldest first; only the latest 14 are kept.
-    public IReadOnlyList<string> SentNightKeys { get; init; } = [];
 
     public bool Equals(AppSettings? other) =>
         other is not null && TemperatureUnit == other.TemperatureUnit && SpeedUnit == other.SpeedUnit
         && CoordinateFormat == other.CoordinateFormat && TimeDisplay == other.TimeDisplay
         && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && NotificationRule == other.NotificationRule
-        && SelectedPlaceId == other.SelectedPlaceId && SentNightKeys.SequenceEqual(other.SentNightKeys);
+        && SelectedPlaceId == other.SelectedPlaceId;
 
     public override int GetHashCode() => HashCode.Combine(TemperatureUnit, SpeedUnit, TimeDisplay, NotificationRule, SelectedPlaceId);
 }
@@ -155,11 +153,18 @@ public sealed class AppStore
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// Nights already alerted, oldest first (the latest 14). Kept in their own file and read fresh each time, because
+    /// the headless evening check records them while the app may be open and writing settings.json.
+    public IReadOnlyList<string> SentNightKeys => Read<List<string>>("sent-nights.json") ?? [];
+
     public void RecordSent(string nightKey)
     {
-        if (Settings.SentNightKeys.Contains(nightKey)) return;
-        UpdateSettings(s => s with { SentNightKeys = s.SentNightKeys.Append(nightKey).TakeLast(SentKeyLimit).ToList() });
+        var keys = SentNightKeys;
+        if (keys.Contains(nightKey)) return;
+        Write("sent-nights.json", keys.Append(nightKey).TakeLast(SentKeyLimit).ToList());
     }
+
+    public void ClearSentNightKeys() => Write("sent-nights.json", new List<string>());
 
     private void SavePlaces()
     {

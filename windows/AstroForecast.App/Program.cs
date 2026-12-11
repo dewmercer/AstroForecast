@@ -15,8 +15,15 @@ public static class Program
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Language = LanguageArgument(args);
 
+        if (args.Contains("--unregister"))
+        {
+            Notifications.UnregisterAll();  // run by the uninstaller
+            return 0;
+        }
         if (args.Contains("--evening-check")) return EveningCheckHost.Run();
 
+        // Register before reading or redirecting the activation, so a notification click is seen as one.
+        Notifications.Register();
         var main = AppInstance.FindOrRegisterForKey("main");
         if (!main.IsCurrent)
         {

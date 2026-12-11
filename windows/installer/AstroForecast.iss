@@ -67,6 +67,8 @@ Name: "{autoprograms}\AstroForecast"; Filename: "{app}\AstroForecast.exe"
 Filename: "{app}\AstroForecast.exe"; Description: "{cm:LaunchProgram,AstroForecast}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
+; Removes the notification registration (registry entries that point at the app) while the app is still there.
+Filename: "{app}\AstroForecast.exe"; Parameters: "--unregister"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterNotifications"
 ; The evening alert's task (see ScheduledTaskService); nothing happens when there is none.
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""AstroForecast Evening Check"""; Flags: runhidden; RunOnceId: "DeleteEveningTask"
 

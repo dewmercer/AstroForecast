@@ -88,16 +88,15 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         return alert;
     }
 
-    /// The alert for tonight, or null: below the threshold, already sent, too short a window, or a window that ends
-    /// before the alert time (a late run still alerts while the window is open).
+    /// The alert for tonight, or null: below the threshold, already sent, too short a window, or a window that has
+    /// already ended.
     public EveningAlert? Decide(NightForecast tonight, Place place, AppSettings settings, double now)
     {
         var rule = settings.NotificationRule;
-        if (NotificationDecider.Decide(tonight, place.Id, rule, settings.SentNightKeys.ToHashSet()) is not { } decision) return null;
-        // The alert time on the night's own evening: an early run still needs the window to outlast it, a late run
-        // (the PC was off, even past midnight) only needs the window not to have ended.
-        var target = AlertTime(rule, tonight.Window.EveningDate, now);
-        if (decision.Window.End <= Math.Max(target, now)) return null;
+        if (NotificationDecider.Decide(tonight, place.Id, rule, store.SentNightKeys.ToHashSet()) is not { } decision) return null;
+        // The task only starts at or after the alert time (late when the PC was off), and notifies at once: the
+        // window just must not have ended.
+        if (decision.Window.End <= now) return null;
 
         var text = new Text(strings, _display.Culture);
         var formats = new Formats(text, _display);
@@ -110,14 +109,6 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         var kind = scores.KindName(decision.Kind == ScoreKind.DeepSky ? NightScoreKind.DeepSky : NightScoreKind.Planetary);
         var body = text.T("%@: %@ %@ · %@", kind, scores.RatingLabel(decision.Rating), window, place.Name);
         return new EveningAlert(text["Observing forecast"], body, NightLink.Format(place.Id, tonight.Window.EveningDate), decision.NightKey);
-    }
-
-    /// The alert time on `evening` by the PC's clock, as Unix seconds.
-    private double AlertTime(NotificationRule rule, LocalDate evening, double now)
-    {
-        var offset = _display.DeviceOffset(Core.Astronomy.NightCalendar.ToInstant(now));
-        var local = evening.At(new LocalTime(rule.Hour, rule.Minute));
-        return Core.Astronomy.NightCalendar.ToUnix(local.InZoneLeniently(DateTimeZone.ForOffset(offset)));
     }
 }
 

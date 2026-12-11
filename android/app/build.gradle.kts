@@ -1,3 +1,5 @@
+import java.util.Properties
+
 // The Android app: Compose screens, location, the evening alert (WorkManager) and Home Screen widgets (Glance).
 // The engine and screen logic live in :core and :viewmodels. `./gradlew :app:assembleDebug` builds a debug APK in
 // app/build/outputs/apk/debug/.
@@ -6,6 +8,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+/**
+ * Release signing from android/keystore.properties (git-ignored; keys storeFile, storePassword, keyAlias,
+ * keyPassword; storeFile absolute or relative to android/). Debug builds don't need it; a release build without it
+ * stops with an error rather than shipping an APK signed with a throwaway key.
+ */
+val releaseKeystore: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
 
 android {
     namespace = "org.davemercer.astroforecast.app"
@@ -22,8 +32,20 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore.getProperty("storeFile"))
+                storePassword = releaseKeystore.getProperty("storePassword")
+                keyAlias = releaseKeystore.getProperty("keyAlias")
+                keyPassword = releaseKeystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -64,6 +86,22 @@ val dependencyList = tasks.register("dependencyList") {
     doLast { output.get().asFile.apply { parentFile.mkdirs() }.writeText(artifacts.get().joinToString("\n") + "\n") }
 }
 tasks.withType<Test>().configureEach { dependsOn(dependencyList) }
+
+tasks.matching { it.name == "packageRelease" }.configureEach {
+    doFirst {
+        if (releaseKeystore == null) {
+            throw GradleException("android/keystore.properties is missing: it names the release key (storeFile, storePassword, keyAlias, keyPassword).")
+        }
+    }
+}
+
+// `./gradlew :app:releaseApk`: the signed release APK as build/dist/AstroForecast-<version>.apk, for GitHub Releases.
+tasks.register<Copy>("releaseApk") {
+    dependsOn("assembleRelease")
+    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
+    into(layout.buildDirectory.dir("dist"))
+    rename { "AstroForecast-${android.defaultConfig.versionName}.apk" }
+}
 
 // The string resources are generated from the String Catalogs before every build.
 tasks.named("preBuild") { dependsOn(rootProject.tasks.named("generateStrings")) }

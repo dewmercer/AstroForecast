@@ -17,11 +17,24 @@ private final class StubFetcher: HTTPFetching, @unchecked Sendable {
     func setGarbageForecast(_ value: Bool) { lock.withLock { _garbageForecast = value } }
 
     func data(from url: URL) async throws -> Data {
-        let (failAll, failAQ, garbage) = lock.withLock {
+        let failAll = lock.withLock {
             _calls.append(url)
-            return (_failAll, _failAirQuality, _garbageForecast)
+            return _failAll
         }
         if let failAll { throw failAll }
+        // Several places in one request: Open-Meteo answers with an array, one element per place.
+        let places = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "latitude" }?.value?.split(separator: ",").count ?? 1
+        if places > 1 {
+            let one = try await answer(url)
+            let element = String(decoding: one, as: UTF8.self)
+            return Data(("[" + Array(repeating: element, count: places).joined(separator: ",") + "]").utf8)
+        }
+        return try await answer(url)
+    }
+
+    private func answer(_ url: URL) async throws -> Data {
+        let (failAQ, garbage) = lock.withLock { (_failAirQuality, _garbageForecast) }
         switch url.host {
         case "api.open-meteo.com" where url.query?.contains("hourly=cloud_cover&") == true:
             return Data(Self.spread.utf8)
@@ -217,5 +230,36 @@ struct OpenMeteoClientTests {
         #expect(result.bundle.cloudSpread == [Date(timeIntervalSince1970: 1765497600): 60,
                                               Date(timeIntervalSince1970: 1765501200): 0])
         #expect(h.cache.load(for: h.london)?.cloudSpread == result.bundle.cloudSpread)
+    }
+
+    /// Other places' forecasts come in one request per endpoint (three in all), and each lands in its own cache;
+    /// places already fresh, or on the same grid point, are not asked for again.
+    @Test func prefetchFetchesSeveralPlacesInOneRequest() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, forceRefresh: false)
+        let paris = Coordinate(latitude: 48.8566, longitude: 2.3522)!
+        let oxford = Coordinate(latitude: 51.752, longitude: -1.2577)!
+        let nearOxford = Coordinate(latitude: 51.76, longitude: -1.26)!
+        await h.client.prefetch([h.london, paris, oxford, nearOxford], model: .bestMatch)
+        #expect(h.fetcher.callCount == 6)
+        let combined = h.fetcher.calls.suffix(3)
+        #expect(combined.allSatisfy { $0.query?.contains("latitude=48.85,51.75&longitude=2.35,-1.25") == true })
+        #expect(h.cache.load(for: paris) != nil && h.cache.load(for: oxford) != nil)
+        _ = try await h.client.forecast(for: paris, forceRefresh: false)
+        #expect(h.fetcher.callCount == 6)
+        // Nothing left to fetch: no request at all.
+        await h.client.prefetch([paris, oxford], model: .bestMatch)
+        #expect(h.fetcher.callCount == 6)
+    }
+
+    /// One place left to fetch is an ordinary request; a failure leaves the caches as they were.
+    @Test func prefetchOfOnePlaceAndFailures() async throws {
+        let h = Harness()
+        await h.client.prefetch([h.london], model: .bestMatch)
+        #expect(h.fetcher.callCount == 3 && h.cache.load(for: h.london) != nil)
+        h.fetcher.setFailAll(URLError(.notConnectedToInternet))
+        let paris = Coordinate(latitude: 48.8566, longitude: 2.3522)!
+        await h.client.prefetch([paris, Coordinate(latitude: 40.4168, longitude: -3.7038)!], model: .bestMatch)
+        #expect(h.cache.load(for: paris) == nil)
     }
 }

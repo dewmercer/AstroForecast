@@ -15,3 +15,18 @@ Asked for on 2026-12-11 ("implement the speedups"); my calls below.
   Astronomy (dark hours, Moon, What's up) still uses the place's exact coordinate.
 - Old 0.01° cache files are not migrated: each place refetches once, and the old files stay in the caches
   directory until the system clears it.
+
+## One download for the other places
+
+- After the place on screen loads (and isn't stale), the app warms the cache for the other places (the current
+  location and saved places) in the background: `OpenMeteoClient.prefetch` (C# `PrefetchAsync`).
+- Places with a fresh cache (under an hour old), or on the same 0.05° grid point as another, are skipped. One place
+  left is an ordinary fetch. Otherwise each endpoint (forecast, air quality, model spread) gets one request listing
+  up to 10 places; Open-Meteo answers with an array in the same order (checked against the live API on
+  2026-12-11), and each element is decoded as a single-place response and cached.
+- Best effort: a failed or malformed combined response leaves the caches as they were, and the place fetches
+  normally when shown.
+- Why: switching places is instant, and widgets for other places find a fresh cache. The widgets, watch,
+  complications and evening check still fetch one place at a time.
+- Tests: off by default in `ForecastViewModel`/`NightsViewModel` (the app turns it on), so tests that count
+  requests are unaffected.

@@ -99,7 +99,8 @@ final class AppModel {
         log.observeCloud(cloud)
         self.init(
             places: places, location: LocationProvider(),
-            forecast: ForecastViewModel(client: client, places: places, settings: settings), client: client,
+            forecast: ForecastViewModel(client: client, places: places, settings: settings, prefetchesOtherPlaces: true),
+            client: client,
             settings: settings, log: log
         )
     }

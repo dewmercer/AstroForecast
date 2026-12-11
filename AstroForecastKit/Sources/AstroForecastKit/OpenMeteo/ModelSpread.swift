@@ -9,9 +9,11 @@ public enum ModelSpread {
     /// cloud cover is low confidence.
     public static let disagreement: Double = 40
 
-    public static func url(for coordinate: Coordinate) -> URL {
+    public static func url(for coordinate: Coordinate) -> URL { url(for: [coordinate]) }
+
+    public static func url(for coordinates: [Coordinate]) -> URL {
         var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
-        components.queryItems = coordinate.openMeteoQueryItems + [
+        components.queryItems = Coordinate.openMeteoQueryItems(coordinates) + [
             URLQueryItem(name: "hourly", value: "cloud_cover"),
             URLQueryItem(name: "models", value: models.map(\.rawValue).joined(separator: ",")),
             URLQueryItem(name: "forecast_days", value: "8"),

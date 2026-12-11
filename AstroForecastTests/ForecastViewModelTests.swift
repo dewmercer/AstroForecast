@@ -22,6 +22,28 @@ struct ForecastViewModelTests {
         #expect(relaunched.selectedPlace == h.paris)
     }
 
+    /// After a place loads, the app warms the other places' caches in one combined request; switching to one
+    /// later needs no network.
+    @Test func loadPrefetchesTheOtherPlaces() async throws {
+        let h = try Harness()
+        let rome = Place(name: "Rome", coordinate: Coordinate(latitude: 41.9, longitude: 12.5)!)
+        h.places.add(h.london)
+        h.places.add(h.paris)
+        h.places.add(rome)
+        let viewModel = ForecastViewModel(client: h.client, places: h.places, settings: h.settings,
+                                          now: { h.clock.now }, prefetchesOtherPlaces: true)
+        viewModel.selectedPlaceID = h.london.id
+        await viewModel.load()
+        await viewModel.prefetch?.value
+        let combined = try #require(h.fetcher.combinedURLs.first { $0.host == "api.open-meteo.com" })
+        #expect(combined.query?.contains("latitude=48.85,41.90&longitude=2.35,12.50") == true)
+        // Off by default (the harness's view model): no combined request.
+        let before = h.fetcher.combinedURLs.count
+        h.viewModel.selectedPlaceID = h.paris.id
+        await h.viewModel.load()
+        #expect(h.viewModel.prefetch == nil && h.fetcher.combinedURLs.count == before)
+    }
+
     /// A newer load cancels the one in flight; the older one's late result never lands.
     @Test func overlappingLoadsEndInSecondResult() async throws {
         let h = try Harness()

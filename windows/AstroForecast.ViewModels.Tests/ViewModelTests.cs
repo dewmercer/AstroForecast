@@ -62,6 +62,23 @@ public class NightsViewModelTests
         Assert.Empty(h.Nights.Nights);
     }
 
+    /// After a place loads, the other places' caches are warmed in one combined request; off unless asked for.
+    [Fact]
+    public async Task NightsViewModel_PrefetchesTheOtherPlaces()
+    {
+        var h = new Harness();
+        h.Store.AddPlace(new Place(Guid.NewGuid(), "Paris", Coordinate.Create(48.86, 2.35)!.Value));
+        h.Store.AddPlace(new Place(Guid.NewGuid(), "Rome", Coordinate.Create(41.9, 12.5)!.Value));
+        await h.Nights.LoadAsync();
+        Assert.Null(h.Nights.Prefetch);
+        Assert.DoesNotContain(h.Fetcher.ForecastUrls, u => u.Split("latitude=")[1].Split('&')[0].Contains(','));
+
+        h.Nights.PrefetchesOtherPlaces = true;
+        await h.Nights.LoadAsync(forceRefresh: true);
+        await h.Nights.Prefetch!;
+        Assert.Contains(h.Fetcher.ForecastUrls, u => u.Contains("latitude=48.85,41.90&longitude=2.35,12.50"));
+    }
+
     [Fact]
     public async Task NightsViewModel_ShowsNoPlaceWithoutPlaces()
     {

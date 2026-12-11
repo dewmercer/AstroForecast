@@ -52,8 +52,14 @@ final class ForecastViewModel {
     @ObservationIgnored private var loadedSource: (bundle: ForecastBundle, coordinate: Coordinate)?
     /// The Bortle class those nights were scored with.
     @ObservationIgnored private var loadedBortle: Int?
+    /// Whether a load also warms the other places' caches (off in tests that count requests).
+    @ObservationIgnored private let prefetchesOtherPlaces: Bool
+    /// Warming the other places' caches, after the last load.
+    @ObservationIgnored private(set) var prefetch: Task<Void, Never>?
 
-    init(client: OpenMeteoClient, places: PlaceStore, settings: AppSettings, now: @escaping () -> Date = Date.init) {
+    init(client: OpenMeteoClient, places: PlaceStore, settings: AppSettings, now: @escaping () -> Date = Date.init,
+         prefetchesOtherPlaces: Bool = false) {
+        self.prefetchesOtherPlaces = prefetchesOtherPlaces
         self.client = client
         self.places = places
         self.settings = settings
@@ -124,6 +130,18 @@ final class ForecastViewModel {
         loadedBortle = place.bortle
         dropStalePush()
         applyPendingLink(for: place)
+        if case .loaded(_, _, isStale: false) = newState { prefetchOtherPlaces(than: place) }
+    }
+
+    /// Fetches the other places' forecasts in the background, in one combined request, so switching to one is
+    /// instant (and their widgets find a fresh cache).
+    private func prefetchOtherPlaces(than place: Place) {
+        guard prefetchesOtherPlaces else { return }
+        let others = ([places.current].compactMap { $0 } + places.saved).filter { $0.id != place.id }.map(\.coordinate)
+        guard !others.isEmpty else { return }
+        let client = self.client, model = weatherModel
+        prefetch?.cancel()
+        prefetch = Task.detached(priority: .utility) { await client.prefetch(others, model: model) }
     }
 
     /// Clears the pushed night when it is no longer among the loaded nights.

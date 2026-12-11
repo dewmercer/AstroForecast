@@ -1,0 +1,103 @@
+using AstroForecast.Core.Astronomy;
+using AstroForecast.Core.Models;
+using AstroForecast.Core.OpenMeteo;
+using AstroForecast.Core.Seeing;
+using NodaTime;
+using Interval = AstroForecast.Core.Models.Interval;
+
+namespace AstroForecast.Core.Forecast;
+
+/// Port of Forecast/ForecastBuilder.swift: scores each dark hour and each night.
+public static class ForecastBuilder
+{
+    public static IReadOnlyList<NightForecast> Build(ForecastBundle bundle, Coordinate coordinate, double now,
+        int nightCount = 7, ScoringOptions? options = null)
+    {
+        options ??= new ScoringOptions();
+        var weatherByTime = new Dictionary<double, WeatherHour>();
+        foreach (var hour in bundle.Weather.Hours) weatherByTime.TryAdd(hour.Time, hour);
+        var cutoff = now - 3600;
+        var windows = UpcomingNights(now, nightCount, bundle.Weather.TimeZone, coordinate);
+        return windows.Select((window, index) =>
+        {
+            var hours = new List<HourForecast>();
+            foreach (var time in window.DarkHours)
+            {
+                if (time < cutoff || !weatherByTime.TryGetValue(time, out var weather)) continue;
+                hours.Add(HourOf(weather, weatherByTime.GetValueOrDefault(time - 3600),
+                    bundle.Aerosol.TryGetValue(time, out var aod) ? aod : null, coordinate, options));
+            }
+            return NightOf(window, hours, index, coordinate);
+        }).ToList();
+    }
+
+    /// `count` nights starting with the one still to come or in progress. The block containing `now` is skipped once it
+    /// is past its midnight with no dark hour left (the midnight check keeps a night without dark hours in the afternoon).
+    private static IReadOnlyList<NightWindow> UpcomingNights(double now, int count, DateTimeZone timeZone, Coordinate coordinate)
+    {
+        var windows = NightCalendar.Nights(now, count + 1, timeZone, coordinate);
+        if (windows.Count == 0) return windows;
+        var first = windows[0];
+        var midnight = first.Start + (first.End - first.Start) / 2;
+        var isOver = now >= midnight && !first.DarkHours.Any(t => t >= now);
+        return windows.Skip(isOver ? 1 : 0).Take(count).ToList();
+    }
+
+    private static HourForecast HourOf(WeatherHour weather, WeatherHour? previous, double? aerosol, Coordinate coordinate,
+        ScoringOptions options)
+    {
+        var time = weather.Time;
+        var seeing = SeeingModel.Estimate(weather, previous);
+        var transparency = TransparencyModel.Rating(weather, aerosol);
+        var sun = Solar.Altitude(time, coordinate);
+        var moon = Lunar.Altitude(time, coordinate);
+        var illumination = Lunar.Illumination(time);
+        var darkness = Scoring.Darkness(sun, moon, illumination, options.IgnoreMoon);
+        return new HourForecast(time, weather, seeing, transparency, DewModel.IsRisk(weather), sun, moon, illumination,
+            Scoring.Planetary(weather.CloudCover, sun, seeing, transparency, aerosol),
+            Scoring.DeepSky(weather.CloudCover, transparency, darkness, aerosol),
+            aerosol);
+    }
+
+    private static NightForecast NightOf(NightWindow window, IReadOnlyList<HourForecast> hours, int index, Coordinate coordinate)
+    {
+        var deepSky = window.Darkness == Darkness.None
+            ? new NightScore(Rating.Bad, null, LimitingFactor.Twilight)
+            : NightScoreOf(hours, h => h.DeepSky);
+        return new NightForecast(window, hours, NightScoreOf(hours, h => h.Planetary), deepSky,
+            index < 3 ? Confidence.Normal : Confidence.Low,
+            index < 2 ? Confidence.Normal : Confidence.Low,
+            Lunar.Illumination(window.Start + 12 * 3600),
+            Lunar.RiseAndSet(new Interval(window.Start, window.End), coordinate));
+    }
+
+    public static NightScore NightScoreOf(IReadOnlyList<HourForecast> hours, Func<HourForecast, Score> score)
+    {
+        if (BestWindow.Find(hours.Select(h => (h.Time, score(h).Rating)).ToList()) is not { } best)
+            return new NightScore(Rating.Bad, null, LimitingFactor.None);
+        var factors = hours.Where(h => h.Time >= best.Interval.Start && h.Time < best.Interval.End)
+            .Select(h => score(h).LimitingFactor);
+        return new NightScore(best.Rating, best.Interval, MostFrequent(factors));
+    }
+
+    /// The most frequent kind of factor, with its most severe value among those hours; ties go to the kind seen first.
+    private static LimitingFactor MostFrequent(IEnumerable<LimitingFactor> factors)
+    {
+        var counts = new List<(LimitingFactor Factor, int Count)>();
+        foreach (var factor in factors)
+        {
+            var i = counts.FindIndex(entry => entry.Factor.Kind == factor.Kind);
+            if (i < 0)
+            {
+                counts.Add((factor, 1));
+                continue;
+            }
+            var entry = counts[i];
+            counts[i] = (factor.Severity > entry.Factor.Severity ? factor : entry.Factor, entry.Count + 1);
+        }
+        (LimitingFactor Factor, int Count)? best = null;
+        foreach (var entry in counts)
+            if (entry.Count > (best?.Count ?? 0)) best = entry;
+        return best?.Factor ?? LimitingFactor.None;
+    }
+}

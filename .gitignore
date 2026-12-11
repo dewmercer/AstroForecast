@@ -91,3 +91,7 @@ android/app/src/main/res/xml/locales_config.xml
 android/keystore.properties
 
 **/.DS_Store
+
+# Claude Code local files and the root build output
+/.claude/
+/build/

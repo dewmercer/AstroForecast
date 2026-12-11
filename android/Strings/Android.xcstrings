@@ -1,0 +1,216 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Alerts may arrive a few minutes after the set time: Android saves battery by batching background work.": {
+      "comment": "Settings footnote under the evening alert time",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les alertes peuvent arriver quelques minutes après l’heure choisie : Android économise la batterie en regroupant les tâches en arrière-plan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benachrichtigungen können einige Minuten nach der eingestellten Zeit kommen: Android spart Akku, indem es Hintergrundarbeit bündelt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meldingen kunnen een paar minuten na de ingestelde tijd komen: Android bespaart batterij door achtergrondtaken te bundelen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os alertas podem chegar alguns minutos após o horário definido: o Android economiza bateria agrupando tarefas em segundo plano."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las alertas pueden llegar unos minutos después de la hora fijada: Android ahorra batería agrupando las tareas en segundo plano."
+          }
+        }
+      }
+    },
+    "Install unknown apps": {
+      "comment": "Setting name: lets a browser or file manager install the APK",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Installer des applis inconnues"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unbekannte Apps installieren"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Onbekende apps installeren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Instalar apps desconhecidos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Instalar aplicaciones desconocidas"
+          }
+        }
+      }
+    },
+    "Licensed under the Apache License 2.0": {
+      "comment": "About: licence line under a library credit",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sous licence Apache 2.0"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lizenziert unter der Apache-Lizenz 2.0"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gelicentieerd onder de Apache-licentie 2.0"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Licenciado sob a Licença Apache 2.0"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Con licencia Apache 2.0"
+          }
+        }
+      }
+    },
+    "Open app settings": {
+      "comment": "Button: opens Android's settings page for this app",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les réglages de l’app"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App-Einstellungen öffnen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App-instellingen openen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abrir configurações do app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abrir ajustes de la app"
+          }
+        }
+      }
+    },
+    "Open-source libraries": {
+      "comment": "About: heading for third-party library credits",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bibliothèques open source"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open-Source-Bibliotheken"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opensourcebibliotheken"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bibliotecas de código aberto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bibliotecas de código abierto"
+          }
+        }
+      }
+    },
+    "Same as app": {
+      "comment": "Widget place option: show the place selected in the app",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Comme dans l’app"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wie in der App"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zelfde als app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Igual ao app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Igual que en la app"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

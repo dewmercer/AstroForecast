@@ -127,7 +127,7 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
     val columns: List<GridColumn> = night.hours.map { column(it, night, zone, p) }
     val legend: List<String> = listOf(
         p.text["Highlighted scores are each score’s best window. Shaded columns are twilight."],
-        p.text["Seeing is a forecast estimate. Point to a seeing value for its likely range in arcseconds."],
+        p.text["Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds."],
     )
     val dewLegend: String? = if (night.hours.any { it.dewRisk }) {
         p.text["Dew likely on optics: air near its dew point with light wind. Use a dew heater or shield."]

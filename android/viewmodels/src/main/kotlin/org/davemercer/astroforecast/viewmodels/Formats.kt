@@ -59,7 +59,7 @@ class Formats(private val text: Text, private val display: DisplayContext, priva
 
     /** "Best window 01:00–04:00", flagged when the window is only about an hour. */
     fun bestWindow(window: Interval, zone: ZoneId): String =
-        if (window.duration < 2 * 3600) text.t("Best window %@ (1 h only)", range(window, zone)) else text.t("Best window %@", range(window, zone))
+        if (window.duration < 2 * 3600) text.t("Best window %@ (1\u00A0h only)", range(window, zone)) else text.t("Best window %@", range(window, zone))
 
     private val monthFirst: Boolean
         get() {

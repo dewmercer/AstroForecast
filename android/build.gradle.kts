@@ -13,12 +13,12 @@ tasks.register<Exec>("generateStrings") {
         File(repo, "android/Strings/Android.xcstrings"),
         File(repo, "scripts/xcstrings-to-android.py"),
     )
-    inputs.dir(File(repo, "android/app/src/main/kotlin")).optional()
+    inputs.dir(File(repo, "android/viewmodels/src/main/kotlin"))
     outputs.dir(File(repo, "android/app/src/main/res/values"))
     commandLine(
         "python3", "scripts/xcstrings-to-android.py",
         "--out", "android/app/src/main/res",
-        "--check-sources", "android/app/src/main/kotlin",
+        "--check-sources", "android",
         "AstroForecast/Localizable.xcstrings", "android/Strings/Android.xcstrings",
     )
 }

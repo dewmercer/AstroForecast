@@ -33,8 +33,8 @@ _spec.loader.exec_module(check_localizations)
 LANGUAGES = check_localizations.REQUIRED_LANGUAGES
 SPECIFIER = check_localizations.SPECIFIER
 FOLDERS = {"en": "values", "fr": "values-fr", "de": "values-de", "nl": "values-nl", "pt-BR": "values-b+pt+BR", "es": "values-es"}
-# Kotlin lookups of a catalog key: strings["…"] or .t("…".
-SOURCE_KEY = re.compile(r'(?:\bstrings\s*\[|\.t\()\s*"((?:[^"\\]|\\.)*)"')
+# Kotlin lookups of a catalog key: strings["…"], text["…"] or .t("….
+SOURCE_KEY = re.compile(r'(?:\b(?:strings|text)\s*\[|\.t\()\s*"((?:[^"\\]|\\.)*)"')
 
 
 def resource_name(key):
@@ -109,7 +109,8 @@ def source_keys(directory):
             continue
         with open(path, encoding="utf-8") as handle:
             for match in SOURCE_KEY.finditer(handle.read()):
-                keys.add(match.group(1).replace('\\"', '"').replace("\\$", "$").replace("\\\\", "\\"))
+                key = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), match.group(1))
+                keys.add(key.replace('\\"', '"').replace("\\$", "$").replace("\\\\", "\\"))
     return keys
 
 

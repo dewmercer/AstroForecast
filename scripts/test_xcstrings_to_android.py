@@ -84,8 +84,10 @@ class XcstringsToAndroid(unittest.TestCase):
     def test_finds_keys_used_in_kotlin(self):
         with tempfile.TemporaryDirectory() as directory:
             with open(os.path.join(directory, "A.kt"), "w", encoding="utf-8") as handle:
-                handle.write('val a = strings["Refresh"]; val b = s.t("Cloud %lld%%", 3); val c = strings["Say \\"hi\\""]')
-            self.assertEqual(tool.source_keys(directory), {"Refresh", "Cloud %lld%%", 'Say "hi"'})
+                handle.write('val a = strings["Refresh"]; val b = s.t("Cloud %lld%%", 3); val c = strings["Say \\"hi\\""]; '
+                             'val d = p.text["Low cloud"]; val e = text.t("Best window %@ (1\\u00A0h only)", w)')
+            self.assertEqual(tool.source_keys(directory),
+                             {"Refresh", "Cloud %lld%%", 'Say "hi"', "Low cloud", "Best window %@ (1 h only)"})
 
     def test_check_sources_fails_on_an_unknown_key(self):
         with tempfile.TemporaryDirectory() as directory:

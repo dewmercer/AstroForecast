@@ -176,37 +176,37 @@
         }
       }
     },
-    "Same as app": {
-      "comment": "Widget place option: show the place selected in the app",
+    "Phone setting": {
+      "comment": "Clock option: follow the phone's 12/24-hour setting",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Comme dans l’app"
+            "value": "Réglage du téléphone"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Wie in der App"
+            "value": "Telefoneinstellung"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Zelfde als app"
+            "value": "Telefooninstelling"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Igual ao app"
+            "value": "Configuração do telefone"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Igual que en la app"
+            "value": "Ajuste del teléfono"
           }
         }
       }

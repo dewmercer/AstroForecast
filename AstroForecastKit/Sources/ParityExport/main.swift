@@ -16,6 +16,7 @@ struct Case: Decodable {
     let longitude: Double
     let placeID: UUID
     let ignoreMoon: Bool
+    let bortle: Int?
     let now: Double?
 
     var inputID: String { inputs ?? id }
@@ -74,6 +75,7 @@ func factor(_ factor: LimitingFactor) -> String {
     case .haze(let depth): "haze:\(depth)"
     case .twilight: "twilight"
     case .moon(let percent): "moon:\(percent)"
+    case .lightPollution(let bortle): "lightPollution:\(bortle)"
     case .none: "none"
     }
 }
@@ -179,7 +181,7 @@ for c in cases {
     let place = Place(id: c.placeID, name: c.name, coordinate: coordinate(c))
     let bundle = ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: now)
     let nights = ForecastBuilder.build(bundle, coordinate: place.coordinate, now: now,
-                                       options: ScoringOptions(ignoreMoon: c.ignoreMoon))
+                                       options: ScoringOptions(ignoreMoon: c.ignoreMoon, bortle: c.bortle))
 
     var output: [String: Any] = ["id": c.id, "now": nowSeconds, "nights": nights.map(night)]
 

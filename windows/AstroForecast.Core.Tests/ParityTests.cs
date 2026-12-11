@@ -36,7 +36,7 @@ public class ParityTests
         var place = new Place(c.PlaceId, c.Name, Coordinate.Create(c.Latitude, c.Longitude)!.Value);
         var now = expected.Now;
         var nights = ForecastBuilder.Build(new ForecastBundle(weather, aerosol, now), place.Coordinate, now,
-            options: new ScoringOptions(c.IgnoreMoon));
+            options: new ScoringOptions(c.IgnoreMoon, c.Bortle));
 
         var mismatches = new List<string>();
         void Check(string where, string field, object? swift, object? csharp)

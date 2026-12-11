@@ -214,3 +214,33 @@ private func scores(aod: Double, cloud: Double = 0,
         }
     }
 }
+
+// MARK: Light pollution
+
+@Test func bortleCapsDeepSky() {
+    #expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(Scoring.lightPollutionCap)
+        == [.excellent, .excellent, .excellent, .good, .fair, .fair, .poor, .poor, .poor])
+    #expect(Scoring.lightPollutionCap(nil) == .excellent)
+}
+
+@Test func lightPollutionLimitsADarkClearSky() {
+    let d = Scoring.deepSky(cloud: 0, transparency: .excellent, darkness: night, bortle: 7)
+    #expect(d == Score(rating: .poor, limitingFactor: .lightPollution(bortle: 7)))
+    // Unknown, or a dark site: no cap.
+    #expect(Scoring.deepSky(cloud: 0, transparency: .excellent, darkness: night).rating == .excellent)
+    #expect(Scoring.deepSky(cloud: 0, transparency: .excellent, darkness: night, bortle: 2).rating == .excellent)
+}
+
+/// On a tie the Moon is named before light pollution: it changes from night to night, the sky glow doesn't.
+@Test func moonIsNamedBeforeLightPollution() {
+    let dark = Scoring.darkness(sunAltitude: -30, moonAltitude: 20, moonIllumination: 0.5)
+    #expect(dark.0 == .fair)
+    let d = Scoring.deepSky(cloud: 0, transparency: .excellent, darkness: dark, bortle: 5)
+    #expect(d == Score(rating: .fair, limitingFactor: .moon(illuminationPercent: 50)))
+}
+
+/// Planets shine through city light.
+@Test func lightPollutionLeavesPlanetaryAlone() {
+    let p = Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.excellent), transparency: .excellent)
+    #expect(p.rating == .excellent)
+}

@@ -102,6 +102,23 @@ struct ForecastBuilderTests {
         return (bundle, start.addingTimeInterval(3 * 3600))
     }
 
+    /// The place's Bortle class caps every hour's deep-sky score, and names the night's limit; planetary is untouched.
+    @Test func bortleCapsTheNight() throws {
+        // Full Moon that night: ignore it, so only the sky glow can limit deep sky.
+        let (clear, now) = clearBundle()
+        let dark = try #require(ForecastBuilder.build(
+            clear, coordinate: london, now: now, options: ScoringOptions(ignoreMoon: true)
+        ).first)
+        let city = try #require(ForecastBuilder.build(
+            clear, coordinate: london, now: now, options: ScoringOptions(ignoreMoon: true, bortle: 8)
+        ).first)
+        #expect(dark.deepSky.rating > .poor)
+        #expect(city.deepSky.rating == .poor)
+        #expect(city.deepSky.limitingFactor == .lightPollution(bortle: 8))
+        #expect(city.hours.allSatisfy { $0.deepSky.rating <= .poor })
+        #expect(city.planetary == dark.planetary)
+    }
+
     /// A smoky, cloudless night: the hour's AOD is kept for the grid, every hour is capped at Bad,
     /// and the night names smoke at its thickest, though each hour's AOD differs a little.
     @Test func smokeLimitsTheNight() throws {

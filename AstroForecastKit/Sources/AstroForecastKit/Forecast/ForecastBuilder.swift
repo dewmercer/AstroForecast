@@ -58,7 +58,8 @@ public enum ForecastBuilder {
                 aerosolOpticalDepth: aerosol
             ),
             deepSky: Scoring.deepSky(
-                cloud: weather.cloudCover, transparency: transparency, darkness: darkness, aerosolOpticalDepth: aerosol
+                cloud: weather.cloudCover, transparency: transparency, darkness: darkness, aerosolOpticalDepth: aerosol,
+                bortle: options.bortle
             ),
             aerosolOpticalDepth: aerosol
         )
@@ -118,6 +119,7 @@ private extension LimitingFactor {
         case .jetStream(let speed), .gusts(let speed): Double(speed)
         case .haze(let opticalDepth): opticalDepth
         case .moon(let percent): Double(percent)
+        case .lightPollution(let bortle): Double(bortle)
         case .seeing, .cooling, .transparency, .twilight, .none: 0
         }
     }
@@ -126,7 +128,8 @@ private extension LimitingFactor {
         switch (self, other) {
         case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.gusts, .gusts), (.cooling, .cooling),
              (.transparency, .transparency),
-             (.haze, .haze), (.twilight, .twilight), (.moon, .moon), (.none, .none):
+             (.haze, .haze), (.twilight, .twilight), (.moon, .moon), (.lightPollution, .lightPollution),
+             (.none, .none):
             true
         default:
             false

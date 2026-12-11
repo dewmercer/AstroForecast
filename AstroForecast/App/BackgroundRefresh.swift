@@ -78,7 +78,9 @@ enum BackgroundRefresh {
         guard settings.notificationRule == rule, settings.scoringOptions == options, settings.weatherModel == model else {
             return
         }
-        let nights = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now, options: options)
+        var placeOptions = options
+        placeOptions.bortle = place.bortle
+        let nights = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now, options: placeOptions)
         guard let tonight = nights.first else { return }
         let sent = settings.sentNightKeys
         let decisions = [

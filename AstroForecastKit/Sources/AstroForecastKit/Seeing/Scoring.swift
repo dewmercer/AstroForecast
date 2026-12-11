@@ -13,6 +13,8 @@ public enum LimitingFactor: Sendable, Equatable {
     case haze(opticalDepth: Double)
     case twilight
     case moon(illuminationPercent: Int)
+    /// The place's sky glow capped the deep-sky score; its Bortle class.
+    case lightPollution(bortle: Int)
     case none
 }
 
@@ -30,9 +32,12 @@ public struct Score: Sendable, Equatable {
 public struct ScoringOptions: Sendable, Equatable {
     /// Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.
     public var ignoreMoon: Bool
+    /// The place's Bortle class, which caps deep sky (see `Scoring.lightPollutionCap`); nil when unknown.
+    public var bortle: Int?
 
-    public init(ignoreMoon: Bool = false) {
+    public init(ignoreMoon: Bool = false, bortle: Int? = nil) {
         self.ignoreMoon = ignoreMoon
+        self.bortle = bortle
     }
 }
 
@@ -59,6 +64,19 @@ public enum Scoring {
         if totalCloud >= 50 { return .poor }
         if totalCloud >= 25 { return .fair }
         return .excellent
+    }
+
+    /// The best deep-sky rating a sky of this Bortle class allows: Excellent to 3 (rural), Good at 4
+    /// (rural/suburban transition), Fair at 5–6 (suburban), Poor from 7 (suburban/urban transition to inner city).
+    /// Unknown leaves the score uncapped.
+    public static func lightPollutionCap(_ bortle: Int?) -> Rating {
+        guard let bortle else { return .excellent }
+        switch bortle {
+        case ...3: return .excellent
+        case 4: return .good
+        case 5...6: return .fair
+        default: return .poor
+        }
     }
 
     /// Compares the displayed (rounded) AOD, see `AerosolThresholds.displayed`.
@@ -110,14 +128,17 @@ public enum Scoring {
     }
 
     /// Smoke and haze cap the score like cloud does (see `AerosolThresholds`). When cloud and haze
-    /// cap at the same level, cloud is named, as the more familiar cause.
+    /// cap at the same level, cloud is named, as the more familiar cause. The place's Bortle class caps it
+    /// too (`lightPollutionCap`), named after the Moon and twilight, which change from night to night.
     public static func deepSky(cloud: Double, transparency: Rating,
-                               darkness: (Rating, LimitingFactor), aerosolOpticalDepth: Double? = nil) -> Score {
+                               darkness: (Rating, LimitingFactor), aerosolOpticalDepth: Double? = nil,
+                               bortle: Int? = nil) -> Score {
         // Listed in tie-break order: the first lowest term wins.
         lowest([
             (cloudCap(cloud), .cloud(percent: Int(cloud.rounded()))),
             (deepSkyAerosolCap(aerosolOpticalDepth), haze(aerosolOpticalDepth)),
             darkness,
+            (lightPollutionCap(bortle), .lightPollution(bortle: bortle ?? 0)),
             (transparency, .transparency),
         ])
     }

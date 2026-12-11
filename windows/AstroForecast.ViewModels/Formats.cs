@@ -185,6 +185,7 @@ public sealed class ScoreText(Text text, Formats formats)
         FactorKind.Haze => text.T("Smoke/haze (AOD %@)", formats.Aod(factor.Value)),
         FactorKind.Twilight => text["Twilight"],
         FactorKind.Moon => text.T("Moon %lld%%", (int)factor.Value),
+        FactorKind.LightPollution => text.T("Light pollution (Bortle %lld)", (int)factor.Value),
         _ => kind == NightScoreKind.Planetary ? text["Clear and steady"] : text["Clear and dark"],
     };
 

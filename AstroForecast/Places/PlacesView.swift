@@ -75,11 +75,16 @@ struct PlacesView: View {
                         }
                         .contextMenu {
                             Button { beginRename(place) } label: { renameLabel }
+                            bortleMenu(place)
                             Button(role: .destructive) { delete(place) } label: { deleteLabel }
                         }
                 }
                 .onMove { places.move(from: $0, to: $1) }
                 .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
+            } footer: {
+                if !places.saved.isEmpty {
+                    Text("Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on iPhone and iPad; keep the link")
+                }
             }
         }
         #else
@@ -90,12 +95,17 @@ struct PlacesView: View {
                     row(place).tag(place.id)
                 }
                 .onMove { places.move(from: $0, to: $1) }
+            } footer: {
+                if !places.saved.isEmpty {
+                    Text("Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on the Mac; keep the link")
+                }
             }
         }
         // Double-click (or Return) renames; the menu acts on the clicked row or the selection.
         .contextMenu(forSelectionType: UUID.self) { ids in
             if ids.count == 1, let place = savedPlace(ids.first) {
                 Button { beginRename(place) } label: { renameLabel }
+                bortleMenu(place)
             }
             if !ids.isEmpty {
                 Button(role: .destructive) { deleteSaved(ids) } label: { deleteLabel }
@@ -120,9 +130,34 @@ struct PlacesView: View {
     private func row(_ place: Place) -> some View {
         VStack(alignment: .leading) {
             Text(verbatim: place.name).foregroundStyle(.primary)
-            Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
-                .font(.subheadline).foregroundStyle(.secondary)
+            Group {
+                if let bortle = place.bortle {
+                    Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
+                        + Text(verbatim: " · ")
+                        + Text("Bortle \(bortle)", comment: "A place's light pollution class, e.g. 'Bortle 5'")
+                } else {
+                    Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
+                }
+            }
+            .font(.subheadline).foregroundStyle(.secondary)
         }
+    }
+
+    /// Chooses a saved place's Bortle class, or none.
+    private func bortleMenu(_ place: Place) -> some View {
+        Picker(selection: Binding(get: { place.bortle }, set: { places.setBortle(id: place.id, to: $0) })) {
+            Text("Not set", comment: "Light pollution: no Bortle class chosen").tag(Int?.none)
+            ForEach(Place.bortleClasses, id: \.self) { bortle in
+                Text(BortleText.label(bortle)).tag(Int?.some(bortle))
+            }
+        } label: {
+            Label {
+                Text("Light pollution", comment: "Menu: choose a place's Bortle class")
+            } icon: {
+                Image(systemName: "lightbulb")
+            }
+        }
+        .pickerStyle(.menu)
     }
 
     private var renameLabel: some View {

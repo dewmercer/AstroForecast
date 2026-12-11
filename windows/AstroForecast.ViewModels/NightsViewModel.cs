@@ -167,7 +167,7 @@ public sealed class NightsViewModel : ObservableObject
         var (bundle, place) = _source!.Value;
         var now = _now();
         var nights = ForecastBuilder.Build(bundle, place.Coordinate, now,
-            options: new ScoringOptions(_store.Settings.IgnoreMoonForDeepSky));
+            options: new ScoringOptions(_store.Settings.IgnoreMoonForDeepSky, place.Bortle));
         var presenter = Presenter(now);
         Nights = nights.Select((night, i) => new NightCardViewModel(night, i == 0, presenter)).ToList();
         IsDimmed = IsStale && now - bundle.FetchedAt > TonightSummary.StaleAfter;

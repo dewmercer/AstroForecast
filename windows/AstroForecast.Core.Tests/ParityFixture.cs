@@ -30,6 +30,7 @@ public sealed record ParityCase(
     [property: JsonPropertyName("longitude")] double Longitude,
     [property: JsonPropertyName("placeID")] Guid PlaceId,
     [property: JsonPropertyName("ignoreMoon")] bool IgnoreMoon,
+    [property: JsonPropertyName("bortle")] int? Bortle,
     [property: JsonPropertyName("now")] double? Now)
 {
     public string InputId => Inputs ?? Id;

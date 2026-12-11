@@ -53,6 +53,22 @@ struct TonightProviderTests {
         #expect(darkSummary.night.deepSky.rating > moonlitSummary.night.deepSky.rating)
     }
 
+    /// The widgets (and the watch, which shares this step) score with the place's Bortle class.
+    @Test func contentUsesThePlacesBortleClass() async throws {
+        let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
+        var city = london
+        city.bortle = 8
+        let result = await content(
+            places: (nil, [city]), settings: migratedSettings(TestStorage(), ignoreMoon: true), bundle: bundle
+        )
+        guard case let .summary(summary) = result else {
+            Issue.record("Expected a summary, got \(result)")
+            return
+        }
+        #expect(summary.night.deepSky.rating == .poor)
+        #expect(summary.night.deepSky.limitingFactor == .lightPollution(bortle: 8))
+    }
+
     @Test func contentStaleAfterFailedFetch() async {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon.addingTimeInterval(-7 * 3600))
         let result = await content(

@@ -214,6 +214,21 @@ public class ScoringTests
     }
 
     [Fact]
+    public void BortleCapsDeepSky()
+    {
+        Assert.Equal(
+            new[] { Rating.Excellent, Rating.Excellent, Rating.Excellent, Rating.Good, Rating.Fair, Rating.Fair, Rating.Poor, Rating.Poor, Rating.Poor },
+            Enumerable.Range(1, 9).Select(b => Scoring.LightPollutionCap(b)).ToArray());
+        Assert.Equal(Rating.Excellent, Scoring.LightPollutionCap(null));
+        Assert.Equal(new Score(Rating.Poor, L.LightPollution(7)), Scoring.DeepSky(0, Rating.Excellent, Night, bortle: 7));
+        Assert.Equal(Rating.Excellent, Scoring.DeepSky(0, Rating.Excellent, Night).Rating);
+    }
+
+    [Fact]
+    public void MoonIsNamedBeforeLightPollution() =>
+        Assert.Equal(new Score(Rating.Fair, L.Moon(50)), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-30, 20, 0.5), bortle: 5));
+
+    [Fact]
     public void BrightMoonLimitsDeepSky() =>
         Assert.Equal(new Score(Rating.Poor, L.Moon(78)), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-30, 20, 0.78)));
 

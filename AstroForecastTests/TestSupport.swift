@@ -163,6 +163,33 @@ enum MoonlitLondon {
     }
 }
 
+/// London around the new Moon of 9 December 2026: overcast on the evening of the 9th, then clear on the 10th.
+enum CloudyThenClear {
+    static let start: Date = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        return calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+    }()
+    static let afternoon = start.addingTimeInterval(3 * 3600)
+
+    static func bundle(fetchedAt: Date) -> ForecastBundle {
+        let hours = (0..<48).map { offset in
+            let cloud: Double = offset < 24 ? 100 : 0
+            return WeatherHour(time: start.addingTimeInterval(Double(offset) * 3600), temperature: 5, dewPoint: -5,
+                               relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: 30000,
+                               cloudCover: cloud, cloudCoverLow: cloud, cloudCoverMid: cloud, cloudCoverHigh: cloud,
+                               levels: [:])
+        }
+        let weather = WeatherForecast(timeZone: TimeZone(identifier: "Europe/London")!, hours: hours)
+        return ForecastBundle(weather: weather, aerosol: [:], fetchedAt: fetchedAt)
+    }
+
+    @MainActor static func harness() throws -> Harness {
+        let h = try Harness(now: afternoon)
+        try h.cache.save(bundle(fetchedAt: afternoon), for: h.london.coordinate)
+        return h
+    }
+}
 extension NightForecast {
     var deepSkyLimitedByMoon: Bool {
         if case .moon = deepSky.limitingFactor { return true }

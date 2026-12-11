@@ -5,9 +5,9 @@ namespace AstroForecast.Core.Seeing;
 
 // Port of Seeing/Scoring.swift.
 
-public enum FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, None }
+public enum FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, None }
 
-/// Why a score is what it is. `Value` is the cloud %, jet or gust m/s, AOD (to 0.1) or Moon %; 0 for the other kinds.
+/// Why a score is what it is. `Value` is the cloud %, jet or gust m/s, AOD (to 0.1), Moon % or Bortle class; 0 for the other kinds.
 public readonly record struct LimitingFactor(FactorKind Kind, double Value = 0)
 {
     public static LimitingFactor Cloud(int percent) => new(FactorKind.Cloud, percent);
@@ -17,6 +17,8 @@ public readonly record struct LimitingFactor(FactorKind Kind, double Value = 0)
     /// Smoke or heavy haze capped the score; the aerosol optical depth, rounded to 0.1.
     public static LimitingFactor Haze(double opticalDepth) => new(FactorKind.Haze, opticalDepth);
     public static LimitingFactor Moon(int illuminationPercent) => new(FactorKind.Moon, illuminationPercent);
+    /// The place's sky glow capped the deep-sky score; its Bortle class.
+    public static LimitingFactor LightPollution(int bortle) => new(FactorKind.LightPollution, bortle);
     public static readonly LimitingFactor Seeing = new(FactorKind.Seeing);
     /// A fast surface temperature drop was the largest seeing penalty.
     public static readonly LimitingFactor Cooling = new(FactorKind.Cooling);
@@ -34,6 +36,7 @@ public readonly record struct LimitingFactor(FactorKind Kind, double Value = 0)
         FactorKind.JetStream => $"jetStream:{(int)Value}",
         FactorKind.Gusts => $"gusts:{(int)Value}",
         FactorKind.Moon => $"moon:{(int)Value}",
+        FactorKind.LightPollution => $"lightPollution:{(int)Value}",
         FactorKind.Haze => "haze:" + SwiftDescription(Value),
         _ => char.ToLowerInvariant(Kind.ToString()[0]) + Kind.ToString()[1..],
     };
@@ -49,7 +52,8 @@ public readonly record struct Score(Rating Rating, LimitingFactor LimitingFactor
 
 /// Choices that change how hours are scored.
 /// <param name="IgnoreMoon">Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.</param>
-public sealed record ScoringOptions(bool IgnoreMoon = false);
+/// <param name="Bortle">The place's Bortle class, which caps deep sky (see <see cref="Scoring.LightPollutionCap"/>); null when unknown.</param>
+public sealed record ScoringOptions(bool IgnoreMoon = false, int? Bortle = null);
 
 /// Aerosol optical depth (AOD) thresholds for the smoke and haze caps.
 public static class AerosolThresholds
@@ -69,6 +73,16 @@ public static class Scoring
 {
     public static Rating CloudCap(double totalCloud) =>
         totalCloud >= 80 ? Rating.Bad : totalCloud >= 50 ? Rating.Poor : totalCloud >= 25 ? Rating.Fair : Rating.Excellent;
+
+    /// The best deep-sky rating a sky of this Bortle class allows: Excellent to 3, Good at 4, Fair at 5–6, Poor from 7.
+    /// Unknown leaves the score uncapped.
+    public static Rating LightPollutionCap(int? bortle) => bortle switch
+    {
+        null or <= 3 => Rating.Excellent,
+        4 => Rating.Good,
+        5 or 6 => Rating.Fair,
+        _ => Rating.Poor,
+    };
 
     public static Rating DeepSkyAerosolCap(double? aod)
     {
@@ -109,13 +123,15 @@ public static class Scoring
             (PlanetaryAerosolCap(aerosolOpticalDepth), HazeOf(aerosolOpticalDepth)),
             (transparency.Shifted(1), LimitingFactor.Transparency));
 
-    /// Smoke and haze cap like cloud does; on a tie with haze, cloud is named.
+    /// Smoke and haze cap like cloud does; on a tie with haze, cloud is named. The place's Bortle class caps it too,
+    /// named after the Moon and twilight.
     public static Score DeepSky(double cloud, Rating transparency, (Rating Rating, LimitingFactor Factor) darkness,
-        double? aerosolOpticalDepth = null) =>
+        double? aerosolOpticalDepth = null, int? bortle = null) =>
         Lowest(
             (CloudCap(cloud), LimitingFactor.Cloud(Round(cloud))),
             (DeepSkyAerosolCap(aerosolOpticalDepth), HazeOf(aerosolOpticalDepth)),
             (darkness.Rating, darkness.Factor),
+            (LightPollutionCap(bortle), LimitingFactor.LightPollution(bortle ?? 0)),
             (transparency, LimitingFactor.Transparency));
 
     private static LimitingFactor SeeingFactor(SeeingEstimate seeing) => seeing.LargestPenalty switch

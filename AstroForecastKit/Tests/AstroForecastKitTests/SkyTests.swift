@@ -136,4 +136,34 @@ struct SkyTonightTests {
         #expect(DeepSkyCatalog.objects.count >= 40)
         #expect(Set(DeepSkyCatalog.objects.map(\.id)).count == DeepSkyCatalog.objects.count)
     }
+
+    /// A night's sky is computed once per night and place; the cache keeps the most recent nights only.
+    @Test func skyCacheComputesEachNightOnce() throws {
+        let london = Coordinate(latitude: 51.5072, longitude: -0.1276)!
+        let paris = Coordinate(latitude: 48.8566, longitude: 2.3522)!
+        let zone = TimeZone(identifier: "Europe/London")!
+        let nights = NightCalendar.nights(containing: Date(timeIntervalSince1970: 1_797_000_000), count: 3,
+                                          timeZone: zone, coordinate: london)
+        let counter = Counter()
+        let cache = SkyCache(capacity: 2) { window, coordinate in
+            counter.increment()
+            return SkyTonight.compute(window: window, coordinate: coordinate)
+        }
+        let first = cache.sky(window: nights[0], coordinate: london)
+        #expect(first == SkyTonight.compute(window: nights[0], coordinate: london))
+        _ = cache.sky(window: nights[0], coordinate: london)
+        #expect(counter.value == 1)
+        _ = cache.sky(window: nights[0], coordinate: paris)
+        _ = cache.sky(window: nights[1], coordinate: london)  // evicts the oldest, London's first night
+        #expect(counter.value == 3)
+        _ = cache.sky(window: nights[0], coordinate: london)
+        #expect(counter.value == 4)
+    }
+}
+
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.withLock { count } }
+    func increment() { lock.withLock { count += 1 } }
 }

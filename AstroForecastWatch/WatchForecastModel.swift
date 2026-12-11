@@ -115,7 +115,7 @@ final class WatchForecastModel {
         case .noDarkHours: return .noDarkHours
         case let .loaded(summary, nights):
             let later = nights.drop { $0.id != summary.night.id }.dropFirst().filter { !$0.hours.isEmpty }
-            let sky = SkyTonight.compute(window: summary.night.window, coordinate: place.coordinate)
+            let sky = SkyCache.shared.sky(window: summary.night.window, coordinate: place.coordinate)
             return .forecast(WatchForecast(summary: summary, nextNights: Array(later), sky: sky))
         }
     }

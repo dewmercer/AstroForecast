@@ -30,7 +30,7 @@ struct NightDetailView: View {
                 grid
                 legend
                 if let coordinate {
-                    SkySection(sky: SkyTonight.compute(window: night.window, coordinate: coordinate),
+                    SkySection(sky: SkyCache.shared.sky(window: night.window, coordinate: coordinate),
                                evening: night.window.eveningDate, timeZone: timeZone)
                         .padding(.top, 8)
                 }

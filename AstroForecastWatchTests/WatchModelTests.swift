@@ -45,6 +45,19 @@ private func sampleFetch() throws -> @Sendable (Coordinate) async throws -> Fore
 
 @MainActor
 struct WatchModelTests {
+    /// Tonight's sky comes with the forecast, for the place shown: the same as the phone's "What's up".
+    @Test func forecastCarriesTonightsSky() async throws {
+        let content = await WatchForecastModel.makeContent(snapshot: WatchSample.snapshot, fetch: try sampleFetch(),
+                                                           now: WatchSample.now)
+        guard case let .forecast(forecast) = content else {
+            Issue.record("no forecast")
+            return
+        }
+        let place = try #require(WatchForecastModel.place(for: WatchSample.snapshot))
+        #expect(forecast.sky == SkyTonight.compute(window: forecast.summary.night.window, coordinate: place.coordinate))
+        #expect(!forecast.sky.planets.isEmpty || !forecast.sky.showers.isEmpty)
+    }
+
     @Test func noSnapshotShowsSetUp() async throws {
         let fetch = try sampleFetch()
         let none = await WatchForecastModel.makeContent(snapshot: nil, fetch: fetch, now: WatchSample.now)

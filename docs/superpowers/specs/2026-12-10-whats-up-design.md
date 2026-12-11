@@ -23,3 +23,9 @@ showers and lunar eclipses.
   Windows batch.
 - Solar eclipses, comets, conjunctions and the ISS were left out: each needs much more (local circumstances,
   live orbital elements) for a rarely shown line.
+
+## Apple Watch (2026-12-11)
+
+The watch app gets a "What's up" page after the nights (the last vertical page): the same lines as the phone, from
+the same `SkyText`, for the place and night the watch shows. Tonight's sky is computed once per forecast load
+(`WatchForecast.sky`), not on every redraw. The complications are unchanged.

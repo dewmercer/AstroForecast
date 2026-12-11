@@ -70,6 +70,7 @@ struct WatchRootView: View {
                     if !forecast.nextNights.isEmpty {
                         NightsListView(forecast: forecast)
                     }
+                    WatchSkyView(forecast: forecast, display: display)
                 }
                 .tabViewStyle(.verticalPage)
                 .navigationDestination(for: NightForecast.ID.self) { id in

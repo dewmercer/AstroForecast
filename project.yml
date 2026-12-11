@@ -144,6 +144,7 @@ targets:
       - path: AstroForecast/Forecast/LimitingFactorText.swift
       - path: AstroForecast/Forecast/MoonText.swift
       - path: AstroForecast/Forecast/RatingDisplay.swift
+      - path: AstroForecast/Forecast/SkyText.swift
       - path: AstroForecast/Settings/Formatters.swift
       - path: AstroForecast/Localizable.xcstrings
       # The London sample forecast, for the DEBUG-only `-AFWatchSample` launch argument and the watch

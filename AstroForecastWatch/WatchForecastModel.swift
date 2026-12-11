@@ -20,6 +20,8 @@ struct WatchForecast: Equatable, Sendable {
     let summary: TonightSummary
     /// The nights after tonight that have dark hours.
     let nextNights: [NightForecast]
+    /// Tonight's planets, meteor showers and any lunar eclipse, for the place shown.
+    let sky: SkyTonight
 
     /// Tonight or a later night, by id.
     func night(_ id: NightForecast.ID) -> NightForecast? {
@@ -113,7 +115,8 @@ final class WatchForecastModel {
         case .noDarkHours: return .noDarkHours
         case let .loaded(summary, nights):
             let later = nights.drop { $0.id != summary.night.id }.dropFirst().filter { !$0.hours.isEmpty }
-            return .forecast(WatchForecast(summary: summary, nextNights: Array(later)))
+            let sky = SkyTonight.compute(window: summary.night.window, coordinate: place.coordinate)
+            return .forecast(WatchForecast(summary: summary, nextNights: Array(later), sky: sky))
         }
     }
 }

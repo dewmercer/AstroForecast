@@ -106,7 +106,8 @@ public sealed class NightDetailView : UserControl
             for (var i = 0; i < column.Cells.Count; i++)
             {
                 var cell = Cell(m.Rows[i].Kind, column.Cells[i], dark);
-                cell.Height = RowHeight;
+                // The cell's margin counts towards its row, so each row is RowHeight, the same as its label.
+                cell.Height = RowHeight - cell.Margin.Top - cell.Margin.Bottom;
                 cell.Opacity = m.Rows[i].IsFaded ? 0.5 : 1;
                 stack.Children.Add(cell);
             }

@@ -14,10 +14,10 @@ internal static class Fixtures
 public class RequestTests
 {
     private const string TromsoForecastUrl =
-        "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.96&timezone=auto&forecast_days=8&timeformat=unixtime&wind_speed_unit=ms&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,visibility,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_1000hPa,wind_direction_1000hPa,temperature_1000hPa,relative_humidity_1000hPa,geopotential_height_1000hPa,wind_speed_925hPa,wind_direction_925hPa,temperature_925hPa,relative_humidity_925hPa,geopotential_height_925hPa,wind_speed_850hPa,wind_direction_850hPa,temperature_850hPa,relative_humidity_850hPa,geopotential_height_850hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_700hPa,relative_humidity_700hPa,geopotential_height_700hPa,wind_speed_500hPa,wind_direction_500hPa,temperature_500hPa,relative_humidity_500hPa,geopotential_height_500hPa,wind_speed_300hPa,wind_direction_300hPa,temperature_300hPa,relative_humidity_300hPa,geopotential_height_300hPa,wind_speed_250hPa,wind_direction_250hPa,temperature_250hPa,relative_humidity_250hPa,geopotential_height_250hPa,wind_speed_200hPa,wind_direction_200hPa,temperature_200hPa,relative_humidity_200hPa,geopotential_height_200hPa";
+        "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.95&timezone=auto&forecast_days=8&timeformat=unixtime&wind_speed_unit=ms&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,visibility,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_1000hPa,wind_direction_1000hPa,temperature_1000hPa,relative_humidity_1000hPa,geopotential_height_1000hPa,wind_speed_925hPa,wind_direction_925hPa,temperature_925hPa,relative_humidity_925hPa,geopotential_height_925hPa,wind_speed_850hPa,wind_direction_850hPa,temperature_850hPa,relative_humidity_850hPa,geopotential_height_850hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_700hPa,relative_humidity_700hPa,geopotential_height_700hPa,wind_speed_500hPa,wind_direction_500hPa,temperature_500hPa,relative_humidity_500hPa,geopotential_height_500hPa,wind_speed_300hPa,wind_direction_300hPa,temperature_300hPa,relative_humidity_300hPa,geopotential_height_300hPa,wind_speed_250hPa,wind_direction_250hPa,temperature_250hPa,relative_humidity_250hPa,geopotential_height_250hPa,wind_speed_200hPa,wind_direction_200hPa,temperature_200hPa,relative_humidity_200hPa,geopotential_height_200hPa";
 
     private const string TromsoAirUrl =
-        "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=69.65&longitude=18.96&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime&timezone=auto";
+        "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=69.65&longitude=18.95&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime&timezone=auto";
 
     private static readonly Coordinate Tromso = Coordinate.Create(69.65, 18.96)!.Value;
 
@@ -70,11 +70,27 @@ public class RequestTests
     }
 
     [Fact]
-    public void CoordinatesRoundedToTwoPlaces()
+    public void CoordinatesRoundedToTheForecastGrid()
     {
         var c = Coordinate.Create(51.507412, -0.127758)!.Value;
-        Assert.Contains("latitude=51.51&longitude=-0.13", ForecastRequest.Url(c));
-        Assert.Contains("latitude=51.51&longitude=-0.13", AirQualityRequest.Url(c));
+        Assert.Contains("latitude=51.50&longitude=-0.15", ForecastRequest.Url(c));
+        Assert.Contains("latitude=51.50&longitude=-0.15", AirQualityRequest.Url(c));
+        Assert.Equal(Coordinate.Create(-33.85, 151.25), Coordinate.Create(-33.874, 151.226)!.Value.ForecastGrid);
+        Assert.False(double.IsNegative(Coordinate.Create(51.48, -0.001)!.Value.ForecastGrid.Longitude));
+    }
+
+    /// The cache is keyed on the same grid: places a couple of km apart, and either side of 0°, share a file.
+    [Fact]
+    public void CacheKeyedOnTheForecastGrid()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "AFGrid-" + Guid.NewGuid());
+        var cache = new ForecastCache(dir);
+        var bundle = new ForecastBundle(new WeatherForecast(NodaTime.DateTimeZone.Utc, []), new Dictionary<double, double>(), 1_800_000_000);
+        cache.Save(bundle, Coordinate.Create(51.5072, -0.1276)!.Value);
+        Assert.NotNull(cache.Load(Coordinate.Create(51.49, -0.14)!.Value));
+        cache.Save(bundle, Coordinate.Create(51.4779, 0.001)!.Value);
+        Assert.NotNull(cache.Load(Coordinate.Create(51.4779, -0.001)!.Value));
+        Assert.Equal(2, Directory.GetFiles(dir).Length);
     }
 
     [Fact]
@@ -101,7 +117,7 @@ public class RequestTests
                 new Dictionary<double, double> { [3600] = 0.25 }, 1.5);
             cache.Save(bundle, Tromso);
             var file = Directory.GetFiles(dir).Single();
-            Assert.EndsWith("forecast_69.65_18.96.json", file);
+            Assert.EndsWith("forecast_69.65_18.95.json", file);
             Assert.Contains("0.25", File.ReadAllText(file));
             Assert.Equal(bundle, cache.Load(Tromso));
         }

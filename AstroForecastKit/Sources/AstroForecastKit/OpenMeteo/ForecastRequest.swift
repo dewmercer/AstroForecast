@@ -33,16 +33,18 @@ public enum ForecastRequest {
 }
 
 extension Coordinate {
-    /// `latitude` and `longitude` query items, rounded to 2 places (about 1 km)
-    /// so a precise location never leaves the device. POSIX `%.2f` avoids
-    /// locale separators and scientific notation.
+    /// `latitude` and `longitude` query items on the forecast grid (0.05°, about 5 km), so a precise location
+    /// never leaves the device.
     var openMeteoQueryItems: [URLQueryItem] {
-        let posix = Locale(identifier: "en_US_POSIX")
-        let rounded = self.rounded(toPlaces: 2)
-        // `+ 0.0` turns -0.0 into 0.0 so a tiny negative value prints "0.00".
+        let grid = forecastGrid
         return [
-            URLQueryItem(name: "latitude", value: String(format: "%.2f", locale: posix, rounded.latitude + 0.0)),
-            URLQueryItem(name: "longitude", value: String(format: "%.2f", locale: posix, rounded.longitude + 0.0)),
+            URLQueryItem(name: "latitude", value: grid.latitude.openMeteoText),
+            URLQueryItem(name: "longitude", value: grid.longitude.openMeteoText),
         ]
     }
+}
+
+extension Double {
+    /// POSIX `%.2f`: no locale separators or scientific notation.
+    var openMeteoText: String { String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), self) }
 }

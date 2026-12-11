@@ -12,10 +12,10 @@ public sealed class ForecastCache(string directory)
     /// Best match keeps the earlier file name; another model adds its identifier.
     private string FilePath(Coordinate coordinate, WeatherModel model)
     {
-        var rounded = coordinate.Rounded(2);
+        var grid = coordinate.ForecastGrid;
         var suffix = model == WeatherModel.BestMatch ? "" : "_" + model.Id();
         return Path.Combine(directory,
-            $"forecast_{CoordinateQuery.Format(rounded.Latitude)}_{CoordinateQuery.Format(rounded.Longitude)}{suffix}.json");
+            $"forecast_{CoordinateQuery.Format(grid.Latitude)}_{CoordinateQuery.Format(grid.Longitude)}{suffix}.json");
     }
 
     public ForecastBundle? Load(Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch)

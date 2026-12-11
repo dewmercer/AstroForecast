@@ -42,7 +42,7 @@ public struct ForecastResult: Sendable {
     }
 }
 
-/// On-disk JSON cache of forecast bundles, one file per coordinate rounded to 2 places.
+/// On-disk JSON cache of forecast bundles, one file per point of the forecast grid (`Coordinate.forecastGrid`).
 public final class ForecastCache: Sendable {
     private let directory: URL
 
@@ -52,9 +52,8 @@ public final class ForecastCache: Sendable {
 
     /// Best match keeps the name earlier versions used; another model adds its identifier.
     private func fileURL(for coordinate: Coordinate, model: WeatherModel) -> URL {
-        let rounded = coordinate.rounded(toPlaces: 2)
-        let lat = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), rounded.latitude)
-        let lon = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), rounded.longitude)
+        let grid = coordinate.forecastGrid
+        let lat = grid.latitude.openMeteoText, lon = grid.longitude.openMeteoText
         let suffix = model == .bestMatch ? "" : "_\(model.rawValue)"
         return directory.appendingPathComponent("forecast_\(lat)_\(lon)\(suffix).json")
     }

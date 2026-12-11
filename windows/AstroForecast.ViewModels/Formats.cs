@@ -33,11 +33,20 @@ public sealed record DisplayContext(CultureInfo Culture, Func<Instant, Offset> D
     }
 }
 
-/// Display formatting for times, nights and units: a port of the Mac `Formatters`.
-public sealed class Formats(Text text, DisplayContext display)
+/// Display formatting for times, nights and units: a port of the Mac `Formatters`. Times use the chosen clock, or
+/// the culture's (Windows' time format) when none is chosen.
+public sealed class Formats(Text text, DisplayContext display, ClockFormat? clock = null)
 {
     private CultureInfo Culture => text.Culture;
-    private bool Uses12Hour => Culture.DateTimeFormat.ShortTimePattern.Contains('h');
+    private bool Uses12Hour => Is12Hour(clock, Culture);
+
+    /// Whether times show on a 12-hour clock: the chosen clock, else the culture's short time pattern.
+    public static bool Is12Hour(ClockFormat? clock, CultureInfo culture) => clock switch
+    {
+        ClockFormat.TwelveHour => true,
+        ClockFormat.TwentyFourHour => false,
+        _ => culture.DateTimeFormat.ShortTimePattern.Contains('h'),
+    };
 
     private string Local(double time, DateTimeZone zone, string pattern) =>
         NightCalendar.ToInstant(time).InZone(zone).LocalDateTime.ToDateTimeUnspecified().ToString(pattern, Culture);

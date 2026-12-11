@@ -29,6 +29,12 @@ public sealed class SettingsViewModel : ObservableObject
                 .Select(u => new Option<SpeedUnit>(Formats.UnitName(u), u)),
         ];
         TimeOptions = [new(strings["Local"], ViewModels.TimeDisplay.Local), new(strings["UTC"], ViewModels.TimeDisplay.Utc)];
+        ClockOptions =
+        [
+            new(strings["Windows setting"], null),
+            new(strings["12-hour"], ViewModels.ClockFormat.TwelveHour),
+            new(strings["24-hour"], ViewModels.ClockFormat.TwentyFourHour),
+        ];
         CoordinateOptions =
         [
             new(strings["Decimal"], ViewModels.CoordinateFormat.Decimal),
@@ -40,6 +46,7 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<Option<TemperatureUnit>> TemperatureOptions { get; }
     public IReadOnlyList<Option<SpeedUnit>> SpeedOptions { get; }
     public IReadOnlyList<Option<TimeDisplay>> TimeOptions { get; }
+    public IReadOnlyList<Option<ClockFormat>> ClockOptions { get; }
     public IReadOnlyList<Option<CoordinateFormat>> CoordinateOptions { get; }
 
     public TemperatureUnit? TemperatureUnit
@@ -59,6 +66,15 @@ public sealed class SettingsViewModel : ObservableObject
         get => _store.Settings.TimeDisplay;
         set => _store.UpdateSettings(s => s with { TimeDisplay = value });
     }
+
+    public ClockFormat? Clock
+    {
+        get => _store.Settings.Clock;
+        set => _store.UpdateSettings(s => s with { Clock = value });
+    }
+
+    /// Whether times show on a 12-hour clock: the chosen clock, or Windows'.
+    public bool Uses12HourClock => Formats.Is12Hour(Clock, _display.Culture);
 
     public CoordinateFormat CoordinateFormat
     {

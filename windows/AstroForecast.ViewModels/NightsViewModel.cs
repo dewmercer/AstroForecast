@@ -210,7 +210,7 @@ public sealed class NightsViewModel : ObservableObject
     };
 
     private Text Text() => new(_strings, _display.Culture);
-    private Formats Formats(Text text) => new(text, _display);
+    private Formats Formats(Text text) => new(text, _display, _store.Settings.Clock);
 
     private NightPresenter Presenter(double now)
     {

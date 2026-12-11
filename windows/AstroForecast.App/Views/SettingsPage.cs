@@ -59,6 +59,8 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Section(s["Time"]));
         Body.Children.Add(Cards.Card("", s["Time display"], s["Local shows each place’s own time."],
             Cards.Choice(settings.TimeOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), settings.TimeDisplay, v => settings.TimeDisplay = v)));
+        Body.Children.Add(Cards.Card("", s["Clock"], null,
+            Cards.Choice(settings.ClockOptions.Select(o => (o.Label, o.Value)).ToList(), settings.Clock, v => settings.Clock = v)));
         Body.Children.Add(Cards.Card("", s["Coordinates"], null,
             Cards.Choice(settings.CoordinateOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), settings.CoordinateFormat, v => settings.CoordinateFormat = v)));
 
@@ -69,7 +71,7 @@ internal sealed class SettingsPage : BackPage
             s["For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible."], moon));
 
         Body.Children.Add(Cards.Section(s["Evening alert"]));
-        Body.Children.Add(AlertSection(alert, store, s));
+        Body.Children.Add(AlertSection(alert, settings, store, s));
 
         Body.Children.Add(Cards.Section(s["Places"]));
         var manage = new Button { Content = s["Manage places…"] };
@@ -82,7 +84,7 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", "AstroForecast", AboutPage.VersionText(s), about));
     }
 
-    private static FrameworkElement AlertSection(AlertSettingsViewModel alert, AppStore store, IStrings s)
+    private static FrameworkElement AlertSection(AlertSettingsViewModel alert, SettingsViewModel settings, AppStore store, IStrings s)
     {
         var section = new StackPanel();
         var details = new StackPanel();
@@ -119,7 +121,8 @@ internal sealed class SettingsPage : BackPage
             Cards.Choice(alert.KindOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.ScoreKind, v => alert.ScoreKind = v)));
         details.Children.Add(Cards.Card("", s["At least"], null,
             Cards.Choice(alert.ThresholdOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.Threshold, v => alert.Threshold = v)));
-        var time = new TimePicker { SelectedTime = alert.Time, MinuteIncrement = 1 };
+        static string ClockId(SettingsViewModel settings) => settings.Uses12HourClock ? "12HourClock" : "24HourClock";
+        var time = new TimePicker { SelectedTime = alert.Time, MinuteIncrement = 1, ClockIdentifier = ClockId(settings) };
         time.SelectedTimeChanged += (_, e) =>
         {
             if (e.NewTime is { } value) alert.Time = value;
@@ -137,6 +140,7 @@ internal sealed class SettingsPage : BackPage
         EventHandler changed = (_, _) => section.DispatcherQueue.TryEnqueue(() =>
         {
             if (!alert.PlaceOptions.Select(o => (o.Label, o.Value)).SequenceEqual(shown)) BuildPlaces();
+            if (time.ClockIdentifier != ClockId(settings)) time.ClockIdentifier = ClockId(settings);
         });
         store.Changed += changed;
         section.Unloaded += (_, _) => store.Changed -= changed;

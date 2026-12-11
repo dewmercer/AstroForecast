@@ -135,6 +135,38 @@ public class PlacesSettingsTests
     }
 
     [Fact]
+    public void Clock_ChosenClockOverridesTheCulture()
+    {
+        var us = CultureInfo.GetCultureInfo("en-US");
+        var text = new Text(new SourceStrings(), us);
+        var display = new DisplayContext(us, _ => Offset.Zero);
+        const double sixPm = 1_765_389_600;  // 2025-12-10 18:00 UTC
+        var utc = DateTimeZone.Utc;
+
+        Assert.Equal("06:00 PM", new Formats(text, display).Time(sixPm, utc));
+        Assert.Equal("18:00", new Formats(text, display, ClockFormat.TwentyFourHour).Time(sixPm, utc));
+        Assert.Equal("18", new Formats(text, display, ClockFormat.TwentyFourHour).Hour(sixPm, utc));
+        var gb = CultureInfo.GetCultureInfo("en-GB");
+        Assert.Equal("06:00 pm", new Formats(new Text(new SourceStrings(), gb), EnGb, ClockFormat.TwelveHour).Time(sixPm, utc));
+        Assert.Equal("18:00", new Formats(new Text(new SourceStrings(), gb), EnGb).Time(sixPm, utc));
+    }
+
+    [Fact]
+    public void Settings_ClockIsSavedAndDefaultsToWindows()
+    {
+        var h = new Harness();
+        var settings = new SettingsViewModel(h.Store, new SourceStrings(), new(CultureInfo.GetCultureInfo("en-US"), _ => Offset.Zero));
+        Assert.Null(settings.Clock);
+        Assert.True(settings.Uses12HourClock);
+        Assert.Equal("Windows setting", settings.ClockOptions[0].Label);
+        Assert.Null(settings.ClockOptions[0].Value);
+
+        settings.Clock = ClockFormat.TwentyFourHour;
+        Assert.False(settings.Uses12HourClock);
+        Assert.Equal(ClockFormat.TwentyFourHour, new AppStore(h.Directory).Settings.Clock);
+    }
+
+    [Fact]
     public void Settings_AutomaticUnitsFollowRegion()
     {
         DisplayContext Region(string culture) => new(CultureInfo.GetCultureInfo(culture), _ => Offset.Zero);

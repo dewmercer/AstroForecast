@@ -99,7 +99,7 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         if (decision.Window.End <= now) return null;
 
         var text = new Text(strings, _display.Culture);
-        var formats = new Formats(text, _display);
+        var formats = new Formats(text, _display, settings.Clock);
         var scores = new ScoreText(text, formats);
         var zone = Formats.DisplayZone(tonight.Window.TimeZone, settings.TimeDisplay);
         var window = formats.Range(decision.Window, zone);

@@ -14,6 +14,9 @@ public enum CoordinateFormat { Decimal, DegreesMinutesSeconds }
 /// Which zone times are shown in. Nights are always computed in the place's zone.
 public enum TimeDisplay { Local, Utc }
 
+/// A 12- or 24-hour clock for times. Null in the settings follows Windows.
+public enum ClockFormat { TwelveHour, TwentyFourHour }
+
 /// The user's display and alert choices (the Mac `AppSettings`). Null units follow the region ("Automatic").
 public sealed record AppSettings
 {
@@ -21,6 +24,8 @@ public sealed record AppSettings
     public SpeedUnit? SpeedUnit { get; init; }
     public CoordinateFormat CoordinateFormat { get; init; } = CoordinateFormat.Decimal;
     public TimeDisplay TimeDisplay { get; init; } = TimeDisplay.Local;
+    /// Null follows Windows' time format.
+    public ClockFormat? Clock { get; init; }
     /// Rate deep sky by twilight alone, e.g. for narrowband imaging.
     public bool IgnoreMoonForDeepSky { get; init; }
     public NotificationRule NotificationRule { get; init; } = new();
@@ -29,7 +34,7 @@ public sealed record AppSettings
 
     public bool Equals(AppSettings? other) =>
         other is not null && TemperatureUnit == other.TemperatureUnit && SpeedUnit == other.SpeedUnit
-        && CoordinateFormat == other.CoordinateFormat && TimeDisplay == other.TimeDisplay
+        && CoordinateFormat == other.CoordinateFormat && TimeDisplay == other.TimeDisplay && Clock == other.Clock
         && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && NotificationRule == other.NotificationRule
         && SelectedPlaceId == other.SelectedPlaceId;
 

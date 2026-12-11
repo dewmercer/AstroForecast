@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Astro Forecast is an iPhone, iPad and Mac app (plus a Windows app in `windows/`) (iOS 17+ and macOS 14+, SwiftUI; a split view on iPad at regular width; the Mac build is native Apple silicon only, arm64) with Home Screen, Lock Screen and Mac desktop widgets, plus a companion Apple Watch app (watchOS 10+) with complications. It forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle id `org.davemercer.astroforecast`.
+Astro Forecast is an iPhone, iPad and Mac app (plus a Windows app in `windows/`) (iOS 17+ and macOS 14+, SwiftUI; a split view on iPad at regular width; the Mac build is native Apple silicon only, arm64) with Home Screen, Lock Screen and Mac desktop widgets, plus a companion Apple Watch app (watchOS 10+) with complications. It forecasts astronomy observing conditions from Open-Meteo data: a planetary score (seeing) and a deep-sky score (cloud, transparency, darkness) per night, with an optional evening notification. v1 is feature complete. Bundle ids: iPhone/iPad `org.davemercer.astroforecast.ios`, Mac `org.davemercer.astroforecast.mac`, watch `org.davemercer.astroforecast.ios.watch` (widgets and complications nest under their app). The iCloud key-value store (observing log) stays pinned to `$(TeamIdentifierPrefix)org.davemercer.astroforecast` in both app entitlements so the iPhone, iPad and Mac share it; App Group ids are unchanged.
 
 ## Commands
 

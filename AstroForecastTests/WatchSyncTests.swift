@@ -3,6 +3,7 @@ import AstroForecastKit
 import CoreLocation
 import Foundation
 import Testing
+import WatchConnectivity
 @testable import AstroForecast
 
 private final class FakeWatchSender: WatchContextSending {
@@ -61,6 +62,150 @@ struct WatchSyncTests {
         try await waitUntil { sender.contexts.count == 4 }
         #expect(sender.snapshots.last?.saved.last?.coordinate == Coordinate(latitude: 48.86, longitude: 2.35))
     }
+}
+
+/// A `WCSession` stand-in: the gates are set by the test, and every context sent is recorded.
+private final class FakeWatchSession: WatchSession, @unchecked Sendable {
+    private let lock = NSLock()
+    private var state: WCSessionActivationState = .notActivated
+    private var paired = true
+    private var installed = true
+    private var failures = 0
+    private var inFlight = 0
+    private var overlapped = false
+    private var contexts: [[String: Any]] = []
+    /// Called inside `updateApplicationContext`, outside the lock: lets a test widen the race window.
+    var onUpdate: @Sendable () -> Void = {}
+
+    var activationState: WCSessionActivationState {
+        get { lock.withLock { state } }
+        set { lock.withLock { state = newValue } }
+    }
+    var isPaired: Bool {
+        get { lock.withLock { paired } }
+        set { lock.withLock { paired = newValue } }
+    }
+    var isWatchAppInstalled: Bool {
+        get { lock.withLock { installed } }
+        set { lock.withLock { installed = newValue } }
+    }
+    /// The next `count` sends throw.
+    func failNext(_ count: Int = 1) { lock.withLock { failures = count } }
+    var sent: [[String: Any]] { lock.withLock { contexts } }
+    var sentNumbers: [Int] { sent.compactMap { $0["n"] as? Int } }
+    /// Whether two sends ever ran at the same time.
+    var sendsOverlapped: Bool { lock.withLock { overlapped } }
+
+    func updateApplicationContext(_ applicationContext: [String: Any]) throws {
+        let fail: Bool = lock.withLock {
+            inFlight += 1
+            if inFlight > 1 { overlapped = true }
+            if failures > 0 { failures -= 1; return true }
+            return false
+        }
+        onUpdate()
+        defer { lock.withLock { inFlight -= 1 } }
+        if fail { throw URLError(.cannotConnectToHost) }
+        lock.withLock { contexts.append(applicationContext) }
+    }
+}
+
+struct WCSessionSenderTests {
+    @Test func holdsUntilActivated() throws {
+        let session = FakeWatchSession()
+        let sender = WCSessionSender(session: session)
+        try sender.send(["n": 1])
+        #expect(session.sent.isEmpty)
+        session.activationState = .activated
+        sender.activationDidComplete()
+        #expect(session.sentNumbers == [1])
+    }
+
+    @Test func holdsUntilPairedWithAppInstalled() throws {
+        let session = FakeWatchSession()
+        session.activationState = .activated
+        session.isPaired = false
+        session.isWatchAppInstalled = false
+        let sender = WCSessionSender(session: session)
+        try sender.send(["n": 1])
+        try sender.send(["n": 2])
+        session.isPaired = true
+        sender.watchStateDidChange()
+        #expect(session.sent.isEmpty)
+        session.isWatchAppInstalled = true
+        sender.watchStateDidChange()
+        // Only the latest is sent.
+        #expect(session.sentNumbers == [2])
+    }
+
+    /// A reinstalled watch app, or a newly paired watch, gets the context sent before.
+    @Test func resendsLatestOnWatchStateChangeAndActivation() throws {
+        let session = FakeWatchSession()
+        session.activationState = .activated
+        let sender = WCSessionSender(session: session)
+        try sender.send(["n": 1])
+        #expect(session.sentNumbers == [1])
+        sender.watchStateDidChange()
+        #expect(session.sentNumbers == [1, 1])
+        sender.activationDidComplete()
+        #expect(session.sentNumbers == [1, 1, 1])
+    }
+
+    @Test func failedSendIsRetried() throws {
+        let session = FakeWatchSession()
+        session.activationState = .activated
+        let sender = WCSessionSender(session: session)
+        session.failNext()
+        #expect(throws: (any Error).self) { try sender.send(["n": 1]) }
+        #expect(session.sent.isEmpty)
+        sender.watchStateDidChange()
+        #expect(session.sentNumbers == [1])
+
+        // A failure in a delegate flush leaves it for the next one too.
+        session.failNext()
+        sender.activationDidComplete()
+        sender.watchStateDidChange()
+        #expect(session.sentNumbers == [1, 1])
+    }
+
+    /// The race between a delegate flush (on WCSession's queue) and a send (on the main actor): the
+    /// flush is caught inside its send of the old context while the newer one is sent. The newer one
+    /// must still be sent last, and the two sends must not overlap.
+    @Test func newerContextIsNeverOverwritten() {
+        let session = FakeWatchSession()
+        let sender = WCSessionSender(session: session)
+        try? sender.send(["n": 1])  // held: not activated yet
+        session.activationState = .activated
+
+        let flushInside = DispatchSemaphore(value: 0)
+        let newerSent = DispatchSemaphore(value: 0)
+        let once = Flag()
+        session.onUpdate = {
+            guard !once.isSet else { return }
+            once.set()
+            flushInside.signal()
+            // Wait for the newer send; with sends one at a time it can't happen yet, so this times out.
+            _ = newerSent.wait(timeout: .now() + 0.3)
+        }
+        let group = DispatchGroup()
+        DispatchQueue.global().async(group: group) { sender.activationDidComplete() }
+        flushInside.wait()
+        DispatchQueue.global().async(group: group) {
+            try? sender.send(["n": 2])
+            newerSent.signal()
+        }
+        group.wait()
+
+        #expect(!session.sendsOverlapped)
+        #expect(session.sentNumbers == [1, 2])
+    }
+}
+
+private final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.withLock { value } }
+    func set() { lock.withLock { value = true } }
 }
 
 @MainActor

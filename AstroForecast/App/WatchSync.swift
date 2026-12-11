@@ -9,8 +9,8 @@ protocol WatchContextSending {
     func send(_ context: [String: Any]) throws
 }
 
-/// Sends the watch its snapshot, once per change. The latest context is kept by the sender until the
-/// watch can take it.
+/// Sends the watch its snapshot, once per change. The sender keeps the latest context and re-sends it
+/// when the watch state changes.
 @MainActor
 final class WatchSync {
     private let sender: any WatchContextSending
@@ -33,37 +33,60 @@ final class WatchSync {
     }
 }
 
-/// The real sender: one `WCSession`, activated once. Sends only when the session is activated with a
-/// paired watch that has the app installed; until then it keeps the latest context and sends it on
-/// activation or when the watch state changes.
-final class WCSessionSender: NSObject, WatchContextSending, WCSessionDelegate, @unchecked Sendable {
-    private let lock = NSLock()
-    private var pending: [String: Any]?
-    private let session: WCSession?
+/// The parts of `WCSession` the sender uses. Injected, so tests can drive the gates.
+protocol WatchSession: AnyObject {
+    var activationState: WCSessionActivationState { get }
+    var isPaired: Bool { get }
+    var isWatchAppInstalled: Bool { get }
+    func updateApplicationContext(_ applicationContext: [String: Any]) throws
+}
 
-    override init() {
-        session = WCSession.isSupported() ? WCSession.default : nil
+extension WCSession: WatchSession {}
+
+/// The real sender: one `WCSession`, activated once. It keeps the latest context for good and sends it
+/// whenever the session is activated with a paired watch that has the app installed: on each send, on
+/// activation and when the watch state changes, so a reinstalled watch app or a newly paired watch
+/// gets it too. Sends run one at a time under the lock, each with the latest context, so an older
+/// context can never overwrite a newer one; a failed send leaves it for the next try.
+final class WCSessionSender: NSObject, WatchContextSending, WCSessionDelegate, @unchecked Sendable {
+    /// Guards `latest` and is held across each send.
+    private let lock = NSLock()
+    private var latest: [String: Any]?
+    private let session: (any WatchSession)?
+
+    /// Uses `session` as given, without making itself its delegate or activating it.
+    init(session: (any WatchSession)?) {
+        self.session = session
         super.init()
+    }
+
+    /// The default `WCSession`, if supported, with this sender as its delegate.
+    override convenience init() {
+        let session = WCSession.isSupported() ? WCSession.default : nil
+        self.init(session: session)
         session?.delegate = self
         session?.activate()
     }
 
     func send(_ context: [String: Any]) throws {
         lock.lock()
-        pending = context
-        lock.unlock()
-        try flush()
+        defer { lock.unlock() }
+        latest = context
+        try flushLocked()
     }
 
     private func flush() throws {
-        guard let session, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled
-        else { return }
         lock.lock()
-        let context = pending
-        pending = nil
-        lock.unlock()
-        guard let context else { return }
-        try session.updateApplicationContext(context)
+        defer { lock.unlock() }
+        try flushLocked()
+    }
+
+    /// Sends the latest context if the watch can take it. The caller holds the lock.
+    private func flushLocked() throws {
+        guard let latest, let session, session.activationState == .activated, session.isPaired,
+              session.isWatchAppInstalled
+        else { return }
+        try session.updateApplicationContext(latest)
     }
 
     private func flushLoggingErrors() {
@@ -73,12 +96,22 @@ final class WCSessionSender: NSObject, WatchContextSending, WCSessionDelegate, @
         }
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+    /// The session finished activating.
+    func activationDidComplete() {
         flushLoggingErrors()
     }
 
-    func sessionWatchStateDidChange(_ session: WCSession) {
+    /// The watch was paired or unpaired, or the watch app installed or removed.
+    func watchStateDidChange() {
         flushLoggingErrors()
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        activationDidComplete()
+    }
+
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        watchStateDidChange()
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}

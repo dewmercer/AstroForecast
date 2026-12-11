@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import org.davemercer.astroforecast.app.location.LocationProvider
 import org.davemercer.astroforecast.app.ui.AppScaffold
 import org.davemercer.astroforecast.app.ui.LocalText
 import org.davemercer.astroforecast.app.ui.theme.AstroForecastTheme
@@ -24,7 +25,7 @@ class MainActivity : ComponentActivity() {
         val graph = AppGraph.of(this)
         val display = graph.display()
         // One view model per language and 12/24-hour setting: the night text is built in them.
-        val factory = viewModelFactory { initializer { AppViewModel(graph, display) } }
+        val factory = viewModelFactory { initializer { AppViewModel(graph, display, LocationProvider(this@MainActivity)) } }
         model = ViewModelProvider(this, factory)["app-${display.locale.toLanguageTag()}-${display.is24HourDevice}", AppViewModel::class.java]
         if (savedInstanceState == null) handle(intent)
         setContent {

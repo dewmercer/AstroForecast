@@ -1,10 +1,13 @@
 package org.davemercer.astroforecast.app.ui
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -16,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +31,8 @@ import org.davemercer.astroforecast.app.Screen
 import org.davemercer.astroforecast.app.ui.night.NightDetailScreen
 import org.davemercer.astroforecast.app.ui.nights.NightsActions
 import org.davemercer.astroforecast.app.ui.nights.NightsScreen
+import org.davemercer.astroforecast.app.ui.places.AddPlaceScreen
+import org.davemercer.astroforecast.app.ui.places.PlacesScreen
 
 /**
  * The app's layout. On a phone, one screen at a time with system back. At 840 dp and wider (tablets, unfolded
@@ -41,6 +47,19 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
     val top = screens.last()
 
     BackHandler(enabled = screens.size > 1) { model.pop() }
+
+    // Location: read it at launch when allowed; ask once, on first launch, when not. Refused, the app works with
+    // saved places.
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.refreshLocation() }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+        if (model.location.hasPermission() || prefs.getBoolean("askedLocation", false)) {
+            model.refreshLocation()
+        } else {
+            prefs.edit().putBoolean("askedLocation", true).apply()
+            askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     val actions = NightsActions(
         onPlaces = { model.push(Screen.Places) },
@@ -71,6 +90,13 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
                 }
                 top == Screen.Night -> detail?.let { NightDetailScreen(it, onBack = { model.pop() }) }
                     ?: Placeholder("")
+                top == Screen.Places -> PlacesScreen(
+                    model,
+                    onBack = { model.pop() },
+                    onAdd = { model.push(Screen.AddPlace) },
+                    onOpenAppSettings = { openAppSettings(context) },
+                )
+                top == Screen.AddPlace -> AddPlaceScreen(model, onBack = { model.pop() }, onAdded = { model.home() })
                 else -> Placeholder(top.name)
             }
         }

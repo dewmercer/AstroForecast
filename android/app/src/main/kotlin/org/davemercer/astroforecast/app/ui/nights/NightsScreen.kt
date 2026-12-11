@@ -72,12 +72,12 @@ fun NightsScreen(
     val stale by nights.staleBanner.collectAsStateWithLifecycle()
     val dimmed by nights.isDimmed.collectAsStateWithLifecycle()
     val error by nights.errorMessage.collectAsStateWithLifecycle()
-    model.graph.store.changes.collectAsStateWithLifecycle().value // recompose the picker when places change
+    val version by model.graph.store.changes.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { PlacePicker(model, actions) },
+                title = { PlacePicker(model, actions, version) },
                 actions = {
                     IconButton(onClick = { model.refresh() }) { Icon(Icons.Default.Refresh, contentDescription = text["Refresh"]) }
                     OverflowMenu(actions)
@@ -140,11 +140,13 @@ private fun Centered(content: @Composable () -> Unit) {
 
 /** The selected place's name; tapping lists every place, then "Manage places…". */
 @Composable
-private fun PlacePicker(model: AppViewModel, actions: NightsActions) {
+private fun PlacePicker(model: AppViewModel, actions: NightsActions, version: Long) {
     val text = LocalText.current
     val store = model.graph.store
     var open by remember { mutableStateOf(false) }
-    val selected = store.selectedPlace
+    // Re-read the places whenever the store changes.
+    val selected = remember(version) { store.selectedPlace }
+    val all = remember(version) { store.allPlaces }
     Box {
         TextButton(onClick = { open = true }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -158,7 +160,7 @@ private fun PlacePicker(model: AppViewModel, actions: NightsActions) {
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            store.allPlaces.forEach { place ->
+            all.forEach { place ->
                 DropdownMenuItem(
                     text = { Text(place.name) },
                     onClick = {

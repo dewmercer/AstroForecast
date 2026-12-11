@@ -8,7 +8,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.davemercer.astroforecast.core.widget.NightLink
+import org.davemercer.astroforecast.app.location.LocationProvider
+import org.davemercer.astroforecast.viewmodels.AddPlaceViewModel
 import org.davemercer.astroforecast.viewmodels.DisplayContext
+import org.davemercer.astroforecast.viewmodels.PlacesViewModel
 import org.davemercer.astroforecast.viewmodels.NightsViewModel
 import java.util.UUID
 
@@ -16,21 +19,38 @@ import java.util.UUID
  * Holds the main screen's [NightsViewModel] across rotation. Created per language and 12/24-hour setting (the
  * screen keys it by them), since the night text is built in that language.
  */
-class AppViewModel(val graph: AppGraph, val display: DisplayContext) : ViewModel() {
+class AppViewModel(val graph: AppGraph, val display: DisplayContext, val location: LocationProvider) : ViewModel() {
     val nights = NightsViewModel(graph.client, graph.store, graph.strings, display, viewModelScope).apply {
         prefetchesOtherPlaces = true
     }
 
-    private var shownPlaceId: UUID? = graph.store.selectedPlace?.id
+    val places = PlacesViewModel(graph.store, location, graph.strings, display)
+
+    /** A fresh add-place search each time the screen opens. */
+    fun addPlace() = AddPlaceViewModel(graph.client, graph.strings, display, graph.store)
+
+    /** Reads the location (when allowed) and, through the store, reloads if it moved. */
+    fun refreshLocation() {
+        viewModelScope.launch { places.refreshLocation() }
+    }
+
+    /** The place and forecast grid on screen: a change of either (a new place, or the current location moving) loads. */
+    private var shown = shownKey()
+
+    private fun shownKey(): Pair<UUID?, Pair<Double, Double>?> {
+        val place = graph.store.selectedPlace
+        return place?.id to place?.coordinate?.forecastGrid?.let { it.latitude to it.longitude }
+    }
 
     init {
         nights.load()
-        // A change of place or weather model loads; any other change (units, Bortle, ignoring the Moon) rebuilds.
+        // A change of place, location or weather model loads; any other change (units, Bortle, ignoring the Moon)
+        // rebuilds from the forecast already loaded.
         viewModelScope.launch {
             graph.store.changes.drop(1).collect {
-                val place = graph.store.selectedPlace?.id
-                if (place != shownPlaceId || nights.needsLoad) {
-                    shownPlaceId = place
+                val key = shownKey()
+                if (key != shown || nights.needsLoad) {
+                    shown = key
                     nights.load()
                 } else {
                     nights.rebuild()
@@ -55,6 +75,11 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext) : ViewModel
         if (stack.value.size <= 1) return false
         stack.value = stack.value.dropLast(1)
         return true
+    }
+
+    /** Back to the nights list alone. */
+    fun home() {
+        stack.value = listOf(Screen.Nights)
     }
 
     /** Shows a night in detail, replacing any detail already open. */

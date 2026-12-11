@@ -17,6 +17,8 @@
     <!-- Generated XAML code and the SDK's own targets warn; the libraries keep warnings as errors. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Program.cs is the entry point: headless --evening-check runs and single-instance redirection. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>1.0.0</Version>

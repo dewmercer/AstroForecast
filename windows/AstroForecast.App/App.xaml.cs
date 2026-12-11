@@ -19,11 +19,23 @@ public partial class App : Application
     {
         var store = new AppStore(DataDirectory);
         var client = new OpenMeteoClient(new HttpClientFetcher(), new ForecastCache(Path.Combine(DataDirectory, "Cache")));
-        IStrings strings = new ResourceStrings();
+        IStrings strings = new ResourceStrings(Program.Language);
         var nights = new NightsViewModel(client, store, strings);
         var places = new PlacesViewModel(store, new WindowsLocationService(), strings);
         var settings = new SettingsViewModel(store, strings);
-        _window = new MainWindow(nights, places, settings, () => new AddPlaceViewModel(client, strings, null, store), store, strings);
+        var alert = new AlertSettingsViewModel(store, new ScheduledTaskService(), strings);
+        _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings);
+
+        // Notification clicks: in this process (NotificationInvoked), or from a second launch redirected here.
+        Notifications.Register();
+        Microsoft.Windows.AppNotifications.AppNotificationManager.Default.NotificationInvoked += (_, e) =>
+            _window.DispatcherQueue.TryEnqueue(() => _window.OpenLink(Notifications.Link(e)));
+        Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().Activated += (_, e) =>
+            _window.DispatcherQueue.TryEnqueue(() => _window.OpenLink(Notifications.Link(e)));
+
         _window.Activate();
+        _window.OpenLink(Notifications.Link(Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs()));
+        // Re-create the task so it points at this copy of the app (it may have moved), or remove a stale one.
+        _ = Task.Run(alert.Sync);
     }
 }

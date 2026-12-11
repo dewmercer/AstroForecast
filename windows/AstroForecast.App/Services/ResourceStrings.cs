@@ -8,17 +8,31 @@ namespace AstroForecast.App.Services;
 internal sealed class ResourceStrings : IStrings
 {
     private readonly ResourceLoader? _loader;
+    private readonly ResourceMap? _map;
+    private readonly ResourceContext? _context;
     private readonly Dictionary<string, string> _cache = [];
 
-    public ResourceStrings()
+    /// `language` (from `--lang`) overrides the Windows display language.
+    public ResourceStrings(string? language = null)
     {
         try
         {
-            _loader = new ResourceLoader();
+            if (language is null)
+            {
+                _loader = new ResourceLoader();
+            }
+            else
+            {
+                var manager = new ResourceManager();
+                _map = manager.MainResourceMap.GetSubtree("Resources");
+                _context = manager.CreateResourceContext();
+                _context.QualifierValues["Language"] = language;
+            }
         }
         catch (Exception)
         {
             _loader = null;  // No resources.pri: English throughout.
+            _map = null;
         }
     }
 
@@ -30,7 +44,9 @@ internal sealed class ResourceStrings : IStrings
             string value;
             try
             {
-                value = _loader?.GetString(StringKey.Name(key)) ?? "";
+                value = _map is not null && _context is not null
+                    ? _map.TryGetValue(StringKey.Name(key), _context)?.ValueAsString ?? ""
+                    : _loader?.GetString(StringKey.Name(key)) ?? "";
             }
             catch (Exception)
             {

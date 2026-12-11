@@ -1,0 +1,240 @@
+using System.Globalization;
+using AstroForecast.Core.Forecast;
+using AstroForecast.Core.Models;
+using AstroForecast.Core.Notifications;
+using AstroForecast.Core.OpenMeteo;
+using AstroForecast.ViewModels;
+using NodaTime;
+
+namespace AstroForecast.ViewModels.Tests;
+
+internal sealed class FakeTaskService : IScheduledTaskService
+{
+    public (int Hour, int Minute)? Scheduled;
+    public int Removals;
+
+    public void Schedule(int hour, int minute) => Scheduled = (hour, minute);
+
+    public void Remove()
+    {
+        Scheduled = null;
+        Removals++;
+    }
+}
+
+internal sealed class AlertHarness
+{
+    public readonly Harness H = new();
+    public readonly List<EveningAlert> Shown = [];
+    public readonly EveningCheck Check;
+
+    public AlertHarness(Rating threshold = Rating.Bad, ScoreKind kind = ScoreKind.Either)
+    {
+        H.Store.UpdateSettings(s => s with
+        {
+            NotificationRule = new NotificationRule(Enabled: true, PlaceId: Harness.London.Id, ScoreKind: kind, Threshold: threshold, Hour: 16),
+        });
+        var client = new OpenMeteoClient(H.Fetcher, new ForecastCache(Path.Combine(H.Directory, "cache")), () => H.Now);
+        var display = new DisplayContext(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero);
+        Check = new EveningCheck(client, H.Store, new SourceStrings(), display, () => H.Now);
+    }
+
+    public Task<EveningAlert?> RunAsync() => Check.RunAsync(alert =>
+    {
+        Shown.Add(alert);
+        return Task.CompletedTask;
+    });
+
+    /// Tonight as the check sees it.
+    public NightForecast Tonight()
+    {
+        var bundle = new ForecastCache(Path.Combine(H.Directory, "cache")).Load(Harness.London.Coordinate)!;
+        return ForecastBuilder.Build(bundle, Harness.London.Coordinate, H.Now)[0];
+    }
+}
+
+public class AlertTests
+{
+    [Fact]
+    public async Task EveningCheck_NotifiesWithTheMacWording()
+    {
+        var a = new AlertHarness();
+        var alert = await a.RunAsync();
+
+        Assert.NotNull(alert);
+        Assert.Single(a.Shown);
+        Assert.Equal("Observing forecast", alert.Title);
+        Assert.Matches(@"^(Planetary|Deep sky): (Bad|Poor|Fair|Good|Excellent) \d\d:\d\d–\d\d:\d\d · London$", alert.Body);
+        var link = NightLink.Parse(alert.Argument);
+        Assert.Equal(Harness.London.Id, link?.PlaceId);
+        Assert.Equal(a.Tonight().Window.EveningDate, link?.Date);
+    }
+
+    [Fact]
+    public async Task EveningCheck_OncePerNight()
+    {
+        var a = new AlertHarness();
+        var first = await a.RunAsync();
+        var second = await a.RunAsync();
+
+        Assert.NotNull(first);
+        Assert.Null(second);
+        Assert.Single(a.Shown);
+        Assert.Contains(first.NightKey, a.H.Store.Settings.SentNightKeys);
+    }
+
+    [Fact]
+    public async Task EveningCheck_LateRun_NotifiesOnlyBeforeWindowEnds()
+    {
+        var a = new AlertHarness();
+        await a.RunAsync();  // fills the cache
+        var decision = NotificationDecider.Decide(a.Tonight(), Harness.London.Id, a.H.Store.Settings.NotificationRule, new HashSet<string>())!.Value;
+        a.H.Store.UpdateSettings(s => s with { SentNightKeys = [] });
+        a.Shown.Clear();
+
+        // The PC was off at 16:00 and the task runs late (here after midnight: tonight's best window is before
+        // dawn), before the window has ended: it notifies. (Run late enough to leave less than 2 h of window and
+        // the decider itself finds none, as on the iPhone.)
+        var alertTime = FixtureFetcher.FirstHour + 16 * 3600;
+        a.H.Now = decision.Window.Start - 60;
+        Assert.True(a.H.Now > alertTime);
+        Assert.NotNull(await a.RunAsync());
+
+        // After the window has ended: nothing.
+        a.H.Store.UpdateSettings(s => s with { SentNightKeys = [] });
+        a.H.Now = decision.Window.End + 60;
+        var late = await a.RunAsync();
+        Assert.True(late is null || late.NightKey != decision.NightKey);
+    }
+
+    [Fact]
+    public async Task EveningCheck_BelowThreshold_NoNotification()
+    {
+        var probe = new AlertHarness();
+        await probe.RunAsync();
+        var tonight = probe.Tonight();
+        var best = (Rating)Math.Max((int)tonight.Planetary.Rating, (int)tonight.DeepSky.Rating);
+        Assert.True(best < Rating.Excellent, "the fixture's tonight must score below Excellent");
+
+        var a = new AlertHarness(threshold: best.Shifted(1));
+        Assert.Null(await a.RunAsync());
+        Assert.Empty(a.Shown);
+        Assert.Empty(a.H.Store.Settings.SentNightKeys);
+    }
+
+    [Fact]
+    public async Task EveningCheck_SkipsWhenOfflineOrDisabled()
+    {
+        var a = new AlertHarness();
+        a.H.Fetcher.Offline = true;
+        Assert.Null(await a.RunAsync());
+
+        var b = new AlertHarness();
+        b.H.Store.UpdateSettings(s => s with { NotificationRule = s.NotificationRule with { Enabled = false } });
+        Assert.Null(await b.RunAsync());
+        Assert.Equal(0, b.H.Fetcher.Calls);
+    }
+
+    [Fact]
+    public async Task EveningCheck_UsesTheCurrentLocationWhenNoPlaceIsChosen()
+    {
+        var a = new AlertHarness();
+        a.H.Store.DeletePlace(Harness.London.Id);
+        a.H.Store.UpdateCurrentLocation(Harness.London.Coordinate, "Current location");
+        a.H.Store.UpdateSettings(s => s with { NotificationRule = s.NotificationRule with { PlaceId = null } });
+
+        var alert = await a.RunAsync();
+        Assert.EndsWith(" · Current location", alert?.Body);
+        Assert.Equal(a.H.Store.Current!.Id, NightLink.Parse(alert!.Argument)?.PlaceId);
+    }
+
+    [Fact]
+    public void AlertSettings_TogglesScheduledTask()
+    {
+        var h = new Harness();
+        var tasks = new FakeTaskService();
+        var alert = new AlertSettingsViewModel(h.Store, tasks, new SourceStrings());
+
+        alert.Enabled = true;
+        Assert.Equal((16, 0), tasks.Scheduled);
+
+        alert.Time = new TimeSpan(21, 30, 0);
+        Assert.Equal((21, 30), tasks.Scheduled);
+        Assert.Equal(21, h.Store.Settings.NotificationRule.Hour);
+        Assert.Equal(30, h.Store.Settings.NotificationRule.Minute);
+
+        alert.Threshold = Rating.Excellent;
+        alert.ScoreKind = ScoreKind.DeepSky;
+        alert.PlaceId = Harness.London.Id;
+        Assert.Equal(new NotificationRule(true, Harness.London.Id, ScoreKind.DeepSky, Rating.Excellent, 21, 30), h.Store.Settings.NotificationRule);
+
+        alert.Enabled = false;
+        Assert.Null(tasks.Scheduled);
+        Assert.Equal(1, tasks.Removals);
+
+        // Startup re-registers the task when the alert is on (the app may have moved), and removes a stale one when off.
+        var fresh = new FakeTaskService { Scheduled = (9, 0) };
+        new AlertSettingsViewModel(h.Store, fresh, new SourceStrings()).Sync();
+        Assert.Null(fresh.Scheduled);
+        h.Store.UpdateSettings(s => s with { NotificationRule = s.NotificationRule with { Enabled = true } });
+        new AlertSettingsViewModel(h.Store, fresh, new SourceStrings()).Sync();
+        Assert.Equal((21, 30), fresh.Scheduled);
+    }
+
+    [Fact]
+    public void AlertSettings_ListsPlacesKindsAndRatings()
+    {
+        var h = new Harness();
+        var alert = new AlertSettingsViewModel(h.Store, new FakeTaskService(), new SourceStrings());
+        Assert.Equal(["Current location", "London"], alert.PlaceOptions.Select(o => o.Label));
+        Assert.Null(alert.PlaceOptions[0].Value);
+        Assert.Equal(["Planetary", "Deep sky", "Either"], alert.KindOptions.Select(o => o.Label));
+        Assert.Equal(["Excellent", "Good", "Fair", "Poor", "Bad"], alert.ThresholdOptions.Select(o => o.Label));
+    }
+
+    [Fact]
+    public async Task NotificationActivation_OpensPlaceAndNight()
+    {
+        var paris = new Place(Guid.NewGuid(), "Paris", Coordinate.Create(48.86, 2.35)!.Value);
+        var h = new Harness();
+        h.Store.AddPlace(paris);
+        await h.Nights.LoadAsync();
+        var second = h.Nights.Nights[1].Night.Window.EveningDate;
+
+        var argument = NightLink.Format(Harness.London.Id, second);
+        Assert.Equal($"astroforecast://night?place={Harness.London.Id}&date={second:yyyy-MM-dd}", argument);
+        var link = NightLink.Parse(argument);
+        Assert.NotNull(link);
+
+        h.Store.SelectedPlaceId = paris.Id;
+        await h.Nights.OpenNightAsync(link.Value.PlaceId, link.Value.Date);
+        Assert.Equal(Harness.London.Id, h.Store.SelectedPlace?.Id);
+        Assert.Equal(second, h.Nights.SelectedNight?.Night.Window.EveningDate);
+
+        Assert.Null(NightLink.Parse(null));
+        Assert.Null(NightLink.Parse("astroforecast://night?place=nope&date=2026-12-10"));
+        Assert.Null(NightLink.Parse("https://example.com/night?place=" + Guid.NewGuid() + "&date=2026-12-10"));
+        Assert.Null(NightLink.Parse("astroforecast://night?place=" + Guid.NewGuid() + "&date=10/12/2026"));
+    }
+}
+
+public class EveningTaskXmlTests
+{
+    [Fact]
+    public void EveningTask_RunsDailyAtTheSetTimeAndCatchesUp()
+    {
+        var xml = EveningTaskXml.Build(21, 5, @"C:\Users\A & B\AstroForecast\AstroForecast.exe", @"PC\A & B", new NodaTime.LocalDate(2026, 12, 10));
+        var doc = System.Xml.Linq.XDocument.Parse(xml);
+        System.Xml.Linq.XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
+        var trigger = doc.Descendants(ns + "CalendarTrigger").Single();
+        Assert.Equal("2026-12-10T21:05:00", trigger.Element(ns + "StartBoundary")?.Value);
+        Assert.Equal("1", trigger.Descendants(ns + "DaysInterval").Single().Value);
+        Assert.Equal("true", doc.Descendants(ns + "StartWhenAvailable").Single().Value);
+        Assert.Equal("false", doc.Descendants(ns + "DisallowStartIfOnBatteries").Single().Value);
+        Assert.Equal("InteractiveToken", doc.Descendants(ns + "LogonType").Single().Value);
+        Assert.Equal(@"PC\A & B", doc.Descendants(ns + "UserId").Single().Value);
+        Assert.Equal(@"C:\Users\A & B\AstroForecast\AstroForecast.exe", doc.Descendants(ns + "Command").Single().Value);
+        Assert.Equal("--evening-check", doc.Descendants(ns + "Arguments").Single().Value);
+        Assert.Equal("AstroForecast Evening Check", EveningTaskXml.TaskName);
+    }
+}

@@ -48,7 +48,7 @@ internal sealed class SettingsPage : BackPage
     public event EventHandler? ManagePlacesRequested;
     public event EventHandler? AboutRequested;
 
-    public SettingsPage(SettingsViewModel settings, IStrings s) : base(s, s["Settings"])
+    public SettingsPage(SettingsViewModel settings, AlertSettingsViewModel alert, AppStore store, IStrings s) : base(s, s["Settings"])
     {
         Body.Children.Add(Cards.Section(s["Units"]));
         Body.Children.Add(Cards.Card("", s["Temperature"], null,
@@ -68,6 +68,9 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", s["Ignore the Moon for deep sky"],
             s["For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible."], moon));
 
+        Body.Children.Add(Cards.Section(s["Evening alert"]));
+        Body.Children.Add(AlertSection(alert, store, s));
+
         Body.Children.Add(Cards.Section(s["Places"]));
         var manage = new Button { Content = s["Manage places…"] };
         manage.Click += (_, _) => ManagePlacesRequested?.Invoke(this, EventArgs.Empty);
@@ -77,6 +80,67 @@ internal sealed class SettingsPage : BackPage
         var about = new Button { Content = s["About AstroForecast"] };
         about.Click += (_, _) => AboutRequested?.Invoke(this, EventArgs.Empty);
         Body.Children.Add(Cards.Card("", "AstroForecast", AboutPage.VersionText(s), about));
+    }
+
+    private static FrameworkElement AlertSection(AlertSettingsViewModel alert, AppStore store, IStrings s)
+    {
+        var section = new StackPanel();
+        var details = new StackPanel();
+
+        if (!Services.Notifications.Allowed)
+        {
+            var open = new Button { Content = s["Open Settings"] };
+            open.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:notifications"));
+            section.Children.Add(new InfoBar
+            {
+                IsOpen = true,
+                IsClosable = false,
+                Severity = InfoBarSeverity.Warning,
+                Message = s["Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings."],
+                ActionButton = open,
+                Margin = new Thickness(0, 0, 0, 4),
+            });
+        }
+
+        var enabled = new ToggleSwitch { IsOn = alert.Enabled, OnContent = "", OffContent = "", MinWidth = 0 };
+        section.Children.Add(Cards.Card("", s["Evening alert"], s["The alert only fires while the PC is on and you’re signed in."], enabled));
+
+        // Saved places can change while Settings is open (Manage places…): the place list is rebuilt when they do.
+        var placeCard = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var shown = new List<(string Label, Guid? Value)>();
+        void BuildPlaces()
+        {
+            shown = alert.PlaceOptions.Select(o => (o.Label, o.Value)).ToList();
+            placeCard.Content = Cards.Card("", s["Place"], null, Cards.Choice(shown, alert.PlaceId, v => alert.PlaceId = v));
+        }
+        BuildPlaces();
+        details.Children.Add(placeCard);
+        details.Children.Add(Cards.Card("", s["Score"], null,
+            Cards.Choice(alert.KindOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.ScoreKind, v => alert.ScoreKind = v)));
+        details.Children.Add(Cards.Card("", s["At least"], null,
+            Cards.Choice(alert.ThresholdOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.Threshold, v => alert.Threshold = v)));
+        var time = new TimePicker { SelectedTime = alert.Time, MinuteIncrement = 1 };
+        time.SelectedTimeChanged += (_, e) =>
+        {
+            if (e.NewTime is { } value) alert.Time = value;
+        };
+        details.Children.Add(Cards.Card("", s["Time"], null, time));
+        section.Children.Add(details);
+
+        details.Visibility = alert.Enabled ? Visibility.Visible : Visibility.Collapsed;
+        enabled.Toggled += (_, _) =>
+        {
+            alert.Enabled = enabled.IsOn;
+            details.Visibility = enabled.IsOn ? Visibility.Visible : Visibility.Collapsed;
+        };
+
+        EventHandler changed = (_, _) => section.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!alert.PlaceOptions.Select(o => (o.Label, o.Value)).SequenceEqual(shown)) BuildPlaces();
+        });
+        store.Changed += changed;
+        section.Unloaded += (_, _) => store.Changed -= changed;
+        return section;
     }
 }
 

@@ -140,6 +140,41 @@
           }
         }
       }
+    },
+    "The alert only fires while the PC is on and you’re signed in.": {
+      "comment": "Settings: the Windows evening alert needs the PC on and the user signed in",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’alerte ne se déclenche que si le PC est allumé et que votre session est ouverte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Benachrichtigung kommt nur, wenn der PC eingeschaltet ist und du angemeldet bist."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De melding komt alleen als de pc aanstaat en je bent aangemeld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O alerta só é exibido com o PC ligado e você conectado."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La alerta solo se muestra si el PC está encendido y has iniciado sesión."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

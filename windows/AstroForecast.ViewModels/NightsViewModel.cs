@@ -30,6 +30,7 @@ public sealed class NightsViewModel : ObservableObject
     private readonly Func<double> _now;
     private CancellationTokenSource? _load;
     private (ForecastBundle Bundle, Place Place)? _source;
+    private (Guid PlaceId, NodaTime.LocalDate Date)? _pendingNight;
 
     private NightsState _state = NightsState.Loading;
     private IReadOnlyList<NightCardViewModel> _nights = [];
@@ -78,6 +79,17 @@ public sealed class NightsViewModel : ObservableObject
     public Task SelectPlaceAsync(Guid id)
     {
         _store.SelectedPlaceId = id;
+        OnPropertyChanged(nameof(Place));
+        return LoadAsync();
+    }
+
+    /// Opens a night from a notification or link: shows its place, then selects that night once the forecast is
+    /// in. An unknown place or a night no longer forecast shows the default.
+    public Task OpenNightAsync(Guid placeId, NodaTime.LocalDate date)
+    {
+        if (_store.AllPlaces.All(p => p.Id != placeId)) return LoadAsync();
+        _pendingNight = (placeId, date);
+        if (_store.SelectedPlaceId != placeId) _store.SelectedPlaceId = placeId;
         OnPropertyChanged(nameof(Place));
         return LoadAsync();
     }
@@ -156,6 +168,11 @@ public sealed class NightsViewModel : ObservableObject
                 Formats(Text()).DateTime(bundle.FetchedAt, ViewModels.Formats.DisplayZone(bundle.Weather.TimeZone, _store.Settings.TimeDisplay)))
             : null;
         ErrorMessage = null;
+        if (_pendingNight is { } pending && pending.PlaceId == place.Id)
+        {
+            _pendingNight = null;
+            selectedId = Nights.FirstOrDefault(n => n.HasHours && n.Night.Window.EveningDate == pending.Date)?.Id ?? selectedId;
+        }
         var selected = DefaultCard(selectedId);
         _selectedNight = selected;
         OnPropertyChanged(nameof(SelectedNight));

@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private readonly NightsViewModel _nights;
     private readonly PlacesViewModel _places;
     private readonly SettingsViewModel _settings;
+    private readonly AlertSettingsViewModel _alert;
     private readonly Func<AddPlaceViewModel> _addPlace;
     private readonly AppStore _store;
     private readonly IStrings _strings;
@@ -29,12 +30,13 @@ public sealed partial class MainWindow : Window
     /// The place whose forecast is loaded or loading, to tell a place change (reload) from a settings change (rebuild).
     private Place? _shownPlace;
 
-    public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings,
+    public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings, AlertSettingsViewModel alert,
         Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings)
     {
         _nights = nights;
         _places = places;
         _settings = settings;
+        _alert = alert;
         _addPlace = addPlace;
         _store = store;
         _strings = strings;
@@ -243,7 +245,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowSettings()
     {
-        var page = new SettingsPage(_settings, _strings);
+        var page = new SettingsPage(_settings, _alert, _store, _strings);
         page.ManagePlacesRequested += async (_, _) => await ManagePlacesAsync();
         page.AboutRequested += (_, _) =>
         {
@@ -253,6 +255,29 @@ public sealed partial class MainWindow : Window
         };
         page.BackRequested += (_, _) => HidePage();
         ShowPage(page);
+    }
+
+    /// Opens a night link (a notification click) on its place and night, bringing the window forward.
+    public void OpenLink(string? link)
+    {
+        if (NightLink.Parse(link) is not { } night) return;
+        HidePage();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
+        Activate();
+        _shownPlace = _store.AllPlaces.FirstOrDefault(p => p.Id == night.PlaceId) ?? _shownPlace;
+        _ = OpenNightAsync(night.PlaceId, night.Date);
+    }
+
+    private async Task OpenNightAsync(Guid placeId, NodaTime.LocalDate date)
+    {
+        try
+        {
+            await _nights.OpenNightAsync(placeId, date);
+        }
+        catch (Exception)
+        {
+            // States cover load failures.
+        }
     }
 
     private void ShowPage(BackPage page)

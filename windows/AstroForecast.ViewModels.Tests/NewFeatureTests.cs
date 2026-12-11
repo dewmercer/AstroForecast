@@ -129,3 +129,37 @@ public class NewFeatureTests
         Assert.Empty(new LogStore(h.Directory).Entries);
     }
 }
+
+public class LogAccuracyTests
+{
+    private static LogEntry E(Rating? planetary = null, Rating? seeing = null, Rating? deepSky = null, Rating? transparency = null) =>
+        new(Guid.NewGuid(), 0, "Home", 0, null, planetary, deepSky, seeing, transparency);
+
+    [Fact]
+    public void ComparesEachScoreWithWhatWasSeen()
+    {
+        var accuracy = LogAccuracy.Compute([
+            E(Rating.Good, Rating.Good, Rating.Excellent, Rating.Fair),
+            E(Rating.Excellent, Rating.Fair, Rating.Good, Rating.Fair),
+            E(Rating.Fair, Rating.Good),
+            E(Rating.Good),
+            E(seeing: Rating.Poor),
+        ]);
+        Assert.Equal([AccuracyKind.Planetary, AccuracyKind.DeepSky], accuracy.Select(a => a.Kind));
+        Assert.Equal((3, 1, 2), (accuracy[0].Count, accuracy[0].Exact, accuracy[0].WithinOne));
+        Assert.Equal(1.0 / 3, accuracy[0].Bias, 9);
+        Assert.Equal((2, 0, 1, 1.5), (accuracy[1].Count, accuracy[1].Exact, accuracy[1].WithinOne, accuracy[1].Bias));
+        Assert.Empty(LogAccuracy.Compute([E(Rating.Good), E(transparency: Rating.Bad)]));
+    }
+
+    [Fact]
+    public void LinesMatchTheAppleWording()
+    {
+        var text = new Text(new SourceStrings(), CultureInfo.GetCultureInfo("en-GB"));
+        Assert.Equal(["Deep sky vs your transparency", "6 of 9 nights within one step", "The forecast ran high by 0.8 steps on average."],
+            LogViewModel.AccuracyLines(new LogAccuracy(AccuracyKind.DeepSky, 9, 3, 6, 0.84), text));
+        Assert.Equal("The forecast ran low by 1.5 steps on average.",
+            LogViewModel.AccuracyLines(new LogAccuracy(AccuracyKind.Planetary, 4, 1, 2, -1.5), text)[^1]);
+        Assert.Equal(2, LogViewModel.AccuracyLines(new LogAccuracy(AccuracyKind.Planetary, 2, 2, 2, 0), text).Count);
+    }
+}

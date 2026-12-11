@@ -50,6 +50,21 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Every library the release APK ships, as "group:module" lines, for CreditsTest: a new dependency without a credit
+// in the About screen fails the tests.
+val dependencyList = tasks.register("dependencyList") {
+    val artifacts = configurations.named("releaseRuntimeClasspath").map { configuration ->
+        configuration.incoming.artifacts.artifacts.mapNotNull {
+            (it.id.componentIdentifier as? org.gradle.api.artifacts.component.ModuleComponentIdentifier)?.let { id -> "${id.group}:${id.module}" }
+        }.toSortedSet()
+    }
+    val output = layout.buildDirectory.file("generated/deps.txt")
+    outputs.file(output)
+    outputs.upToDateWhen { false }
+    doLast { output.get().asFile.apply { parentFile.mkdirs() }.writeText(artifacts.get().joinToString("\n") + "\n") }
+}
+tasks.withType<Test>().configureEach { dependsOn(dependencyList) }
+
 // The string resources are generated from the String Catalogs before every build.
 tasks.named("preBuild") { dependsOn(rootProject.tasks.named("generateStrings")) }
 

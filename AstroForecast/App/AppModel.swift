@@ -11,14 +11,17 @@ final class AppModel {
     let forecast: ForecastViewModel
     let client: OpenMeteoClient
     let settings: AppSettings
+    let log: ObservingLogStore
     @ObservationIgnored private let reloader: any WidgetReloading
     /// Where the app's views read the clock setting from (`Formatters`' default).
     @ObservationIgnored private let displayClock: DisplayClock
 
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
-        settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared
+        settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared,
+        log: ObservingLogStore? = nil
     ) {
+        self.log = log ?? ObservingLogStore(fileURL: nil, cloud: nil)
         displayClock = clock
         clock.format = settings.clock
         self.client = client
@@ -86,10 +89,18 @@ final class AppModel {
             cache: ForecastCache(directory: AppGroup.forecastCacheDirectory(in: storage.caches))
         )
         let settings = AppSettings(defaults: storage.defaults)
+        // The log is the app's own (the widgets don't read it) and syncs through iCloud's key-value store.
+        let cloud = NSUbiquitousKeyValueStore.default
+        let log = ObservingLogStore(
+            fileURL: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("observing-log.json"),
+            cloud: cloud
+        )
+        log.observeCloud(cloud)
         self.init(
             places: places, location: LocationProvider(),
             forecast: ForecastViewModel(client: client, places: places, settings: settings), client: client,
-            settings: settings
+            settings: settings, log: log
         )
     }
 

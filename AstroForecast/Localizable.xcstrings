@@ -1991,6 +1991,41 @@
         }
       }
     },
+    "Date" : {
+      "comment" : "Observing log: when the session took place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Date"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datum"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Data"
+          }
+        }
+      }
+    },
     "Decimal" : {
       "comment" : "Coordinate format: decimal degrees",
       "localizations" : {
@@ -2345,6 +2380,41 @@
         }
       }
     },
+    "Edit entry" : {
+      "comment" : "Title when editing an observing log entry",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eintrag bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Editar entrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifier l’entrée"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Invoer bewerken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Editar registro"
+          }
+        }
+      }
+    },
     "Either" : {
       "comment" : "Alert score: planetary or deep sky",
       "localizations" : {
@@ -2551,6 +2621,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para astrofotografia em banda estreita ou quando a Lua estiver atrás de árvores ou prédios. As linhas da Lua continuam visíveis."
+          }
+        }
+      }
+    },
+    "Forecast: Planetary %@ · Deep sky %@" : {
+      "comment" : "Observing log: the night's forecast when the entry was made",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersage: Planeten %1$@ · Deep Sky %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsión: planetas %1$@ · cielo profundo %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prévision : planètes %1$@ · ciel profond %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verwachting: planeten %1$@ · deep sky %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Previsão: planetas %1$@ · céu profundo %2$@"
           }
         }
       }
@@ -2796,6 +2901,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notas destacadas marcam a melhor janela de cada nota. As colunas sombreadas indicam o crepúsculo."
+          }
+        }
+      }
+    },
+    "How was the sky?" : {
+      "comment" : "Observing log: section for the observer's own ratings",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wie war der Himmel?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo estaba el cielo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comment était le ciel ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoe was de hemel?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como estava o céu?"
           }
         }
       }
@@ -3216,6 +3356,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O acesso à localização está desativado. Você pode ativá-lo em Ajustes."
+          }
+        }
+      }
+    },
+    "Log a night to compare what you saw with the forecast. Your log syncs with iCloud." : {
+      "comment" : "Observing log: shown while it is empty",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erfasse eine Nacht, um das Gesehene mit der Vorhersage zu vergleichen. Dein Beobachtungsbuch wird mit iCloud synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra una noche para comparar lo que viste con la previsión. Tu diario se sincroniza con iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notez une nuit pour comparer ce que vous avez vu avec la prévision. Votre journal se synchronise avec iCloud."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leg een nacht vast om wat je zag te vergelijken met de verwachting. Je logboek wordt gesynchroniseerd met iCloud."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registre uma noite para comparar o que você viu com a previsão. Seu diário é sincronizado com o iCloud."
           }
         }
       }
@@ -3790,6 +3965,41 @@
         }
       }
     },
+    "New entry" : {
+      "comment" : "Button: add an entry to the observing log",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neuer Eintrag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nueva entrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nouvelle entrée"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nieuwe invoer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Novo registro"
+          }
+        }
+      }
+    },
     "Next nights" : {
       "comment" : "Header above the list of the following nights",
       "localizations" : {
@@ -4000,6 +4210,41 @@
         }
       }
     },
+    "No observations yet" : {
+      "comment" : "Observing log: empty",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noch keine Beobachtungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay observaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune observation pour l’instant"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nog geen waarnemingen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhuma observação ainda"
+          }
+        }
+      }
+    },
     "No place" : {
       "comment" : "Place menu title when there is no place",
       "localizations" : {
@@ -4105,6 +4350,41 @@
         }
       }
     },
+    "Not rated" : {
+      "comment" : "Observing log: no rating given",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht bewertet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin valorar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non noté"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niet beoordeeld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem nota"
+          }
+        }
+      }
+    },
     "Not set" : {
       "comment" : "Light pollution: no Bortle class chosen",
       "localizations" : {
@@ -4136,6 +4416,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Não definido"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "comment" : "Observing log: free notes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notities"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notas"
           }
         }
       }
@@ -4241,6 +4556,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Previsão de observação"
+          }
+        }
+      }
+    },
+    "Observing log" : {
+      "comment" : "Title of the observing log",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beobachtungsbuch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diario de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Journal d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Waarnemingslogboek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diário de observação"
           }
         }
       }
@@ -5124,6 +5474,41 @@
         }
       }
     },
+    "Save" : {
+      "comment" : "Button: save an observing log entry",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bewaar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvar"
+          }
+        }
+      }
+    },
     "Score" : {
       "comment" : "Setting: which score triggers the alert",
       "localizations" : {
@@ -5260,6 +5645,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O seeing é estimado a partir da velocidade da corrente de jato, do cisalhamento do vento entre camadas de altitude, da estratificação da temperatura e do vento na superfície. Ventos e cisalhamento mais fortes significam ar mais turbulento."
+          }
+        }
+      }
+    },
+    "Seeing: %@" : {
+      "comment" : "Observing log: the seeing as observed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Turbulence : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seeing: %@"
           }
         }
       }
@@ -5540,6 +5960,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Configuración del sistema"
+          }
+        }
+      }
+    },
+    "Targets" : {
+      "comment" : "Observing log: what was observed, e.g. 'M42, Jupiter'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Objekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Objetos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cibles"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Objecten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alvos"
           }
         }
       }
@@ -6170,6 +6625,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transparência"
+          }
+        }
+      }
+    },
+    "Transparency: %@" : {
+      "comment" : "Observing log: the transparency as observed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparenz: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparencia: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparence : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparantie: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transparência: %@"
           }
         }
       }

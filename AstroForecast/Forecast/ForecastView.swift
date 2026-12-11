@@ -10,6 +10,7 @@ struct ForecastView: View {
     #if os(iOS)
     @State private var showingSettings = false
     #endif
+    @State private var showingLog = false
     @Environment(\.openURL) private var openURL
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -39,6 +40,12 @@ struct ForecastView: View {
             // The Mac has its Settings window (⌘,) instead.
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
             #endif
+            .sheet(isPresented: $showingLog) {
+                LogView(log: model.log) {
+                    LogEntry.draft(night: forecast.shownNight, place: forecast.selectedPlace, now: .now)
+                }
+                .environment(model.settings)
+            }
             .task {
                 if location.authorization == .notDetermined { location.requestWhenInUse() }
             }
@@ -104,6 +111,7 @@ struct ForecastView: View {
             .toolbar {
                 if !usesSplitView {
                     ToolbarItem(placement: .topBarLeading) { settingsButton }
+                    ToolbarItem(placement: .topBarLeading) { logButton }
                     ToolbarItem(placement: .principal) { placeMenu }
                     ToolbarItem(placement: .topBarTrailing) { currentLocationButton }
                     ToolbarItem(placement: .topBarTrailing) { shareButton }
@@ -125,6 +133,7 @@ struct ForecastView: View {
         ToolbarItemGroup(placement: .primaryAction) {
             currentLocationButton
             refreshButton
+            logButton
             shareButton
         }
     }
@@ -137,6 +146,7 @@ struct ForecastView: View {
             placeMenu.tint(.primary)
             Spacer()
             settingsButton
+            logButton
             currentLocationButton
             refreshButton
             shareButton
@@ -147,6 +157,19 @@ struct ForecastView: View {
         .background(.bar)
     }
     #endif
+
+    /// Opens the observing log.
+    private var logButton: some View {
+        Button {
+            showingLog = true
+        } label: {
+            Label {
+                Text("Observing log", comment: "Title of the observing log")
+            } icon: {
+                Image(systemName: "book")
+            }
+        }
+    }
 
     /// Shares the night on screen: the selected one in the split view (iPad, Mac), tonight in the iPhone's list.
     @ViewBuilder private var shareButton: some View {

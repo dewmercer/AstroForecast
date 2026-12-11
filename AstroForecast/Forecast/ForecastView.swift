@@ -159,7 +159,7 @@ struct ForecastView: View {
     }
     #endif
 
-    /// Opens the observing log.
+    /// Opens the observing log, ⌘L with a keyboard.
     private var logButton: some View {
         Button {
             showingLog = true
@@ -170,6 +170,7 @@ struct ForecastView: View {
                 Image(systemName: "book")
             }
         }
+        .keyboardShortcut("l")
     }
 
     /// Shares the night on screen: the selected one in the split view (iPad, Mac), tonight in the iPhone's list.
@@ -398,6 +399,8 @@ struct ForecastView: View {
                 Image(systemName: "gearshape")
             }
         }
+        // ⌘, as on the Mac (whose Settings window has it already).
+        .keyboardShortcut(",")
     }
     #endif
 

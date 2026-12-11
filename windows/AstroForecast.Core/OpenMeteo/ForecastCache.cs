@@ -9,18 +9,20 @@ namespace AstroForecast.Core.OpenMeteo;
 /// this app's own (System.Text.Json writes invariant numbers whatever the PC's culture).
 public sealed class ForecastCache(string directory)
 {
-    private string FilePath(Coordinate coordinate)
+    /// Best match keeps the earlier file name; another model adds its identifier.
+    private string FilePath(Coordinate coordinate, WeatherModel model)
     {
         var rounded = coordinate.Rounded(2);
+        var suffix = model == WeatherModel.BestMatch ? "" : "_" + model.Id();
         return Path.Combine(directory,
-            $"forecast_{CoordinateQuery.Format(rounded.Latitude)}_{CoordinateQuery.Format(rounded.Longitude)}.json");
+            $"forecast_{CoordinateQuery.Format(rounded.Latitude)}_{CoordinateQuery.Format(rounded.Longitude)}{suffix}.json");
     }
 
-    public ForecastBundle? Load(Coordinate coordinate)
+    public ForecastBundle? Load(Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch)
     {
         try
         {
-            var path = FilePath(coordinate);
+            var path = FilePath(coordinate, model);
             if (!File.Exists(path)) return null;
             return JsonSerializer.Deserialize<BundleDto>(File.ReadAllBytes(path))?.ToBundle();
         }
@@ -32,10 +34,10 @@ public sealed class ForecastCache(string directory)
     }
 
     /// Writes atomically: a temporary file in the same directory, then a replace.
-    public void Save(ForecastBundle bundle, Coordinate coordinate)
+    public void Save(ForecastBundle bundle, Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch)
     {
         Directory.CreateDirectory(directory);
-        var path = FilePath(coordinate);
+        var path = FilePath(coordinate, model);
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllBytes(temporary, JsonSerializer.SerializeToUtf8Bytes(BundleDto.From(bundle)));
         File.Move(temporary, path, overwrite: true);

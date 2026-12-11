@@ -70,10 +70,11 @@ struct TonightProvider: AppIntentTimelineProvider {
         }
         let places = storage.places
         let client = storage.client
+        let model = storage.settings.weatherModel
         let content = await TonightEntryContent.makeContent(
             choice: configuration.placeChoice, places: (places.current, places.saved), settings: storage.settings,
             fetch: { coordinate in
-                let result = try await client.forecast(for: coordinate, forceRefresh: false)
+                let result = try await client.forecast(for: coordinate, model: model, forceRefresh: false)
                 return (result.bundle, servedFromCacheAfterError: result.servedFromCacheAfterError)
             },
             now: now

@@ -20,6 +20,7 @@ struct SharedSettingsReaderTests {
         #expect(automatic.ignoreMoonForDeepSky == false)
         #expect(automatic.selectedPlaceID == nil)
         #expect(automatic.clock == nil)
+        #expect(automatic.weatherModel == .bestMatch)
 
         let id = UUID()
         settings.speedUnit = .knots
@@ -28,9 +29,11 @@ struct SharedSettingsReaderTests {
         settings.ignoreMoonForDeepSky = true
         settings.selectedPlaceID = id
         settings.clock = .twelveHour
+        settings.weatherModel = .icon
 
         let reader = SharedSettingsReader(defaults: storage.defaults, locale: locale)
         #expect(reader.clock == .twelveHour)
+        #expect(reader.weatherModel == .icon)
         #expect(reader.speedUnit == settings.resolvedSpeedUnit)
         #expect(reader.speedUnit == .knots)
         #expect(reader.temperatureUnit == settings.resolvedTemperatureUnit)

@@ -16,6 +16,8 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     /// The app's clock choice ("twelveHour" or "twentyFourHour"); nil follows the watch. Optional, so a snapshot
     /// from a phone without the setting still reads.
     public var clockKey: String?
+    /// The app's weather model (a `WeatherModel` raw value); nil is best match.
+    public var weatherModelKey: String?
     public var version: Int
 
     public init(
@@ -27,6 +29,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         timeDisplayUTC: Bool = false,
         ignoreMoonForDeepSky: Bool = false,
         clockKey: String? = nil,
+        weatherModelKey: String? = nil,
         version: Int = WatchSnapshot.currentVersion
     ) {
         self.current = current
@@ -37,6 +40,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.timeDisplayUTC = timeDisplayUTC
         self.ignoreMoonForDeepSky = ignoreMoonForDeepSky
         self.clockKey = clockKey
+        self.weatherModelKey = weatherModelKey
         self.version = version
     }
 

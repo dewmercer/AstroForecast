@@ -29,7 +29,9 @@ public static class OpenMeteoDecoder
 {
     /// Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level
     /// needs all five of its values; the other surface values default to 0 (visibility stays null).
-    public static WeatherForecast Forecast(byte[] data)
+    /// With a model other than best match each variable comes twice, suffixed with the model: the model's value is
+    /// used and best match fills its nulls. Unsuffixed names are read too.
+    public static WeatherForecast Forecast(byte[] data, WeatherModel model = WeatherModel.BestMatch)
     {
         return Json.Parse(data, root =>
         {
@@ -40,8 +42,17 @@ public static class OpenMeteoDecoder
             foreach (var column in root.GetProperty("hourly").EnumerateObject())
                 columns[column.Name] = column.Value.EnumerateArray().Select(Json.NullableDouble).ToArray();
 
-            double? Value(string name, int index) =>
-                columns.TryGetValue(name, out var array) && index < array.Length ? array[index] : null;
+            string[] Names(string name) => model == WeatherModel.BestMatch
+                ? [$"{name}_best_match", name]
+                : [$"{name}_{model.Id()}", $"{name}_best_match", name];
+
+            double? Value(string name, int index)
+            {
+                foreach (var candidate in Names(name))
+                    if (columns.TryGetValue(candidate, out var array) && index < array.Length && array[index] is { } value)
+                        return value;
+                return null;
+            }
 
             var hours = new List<WeatherHour>();
             var times = columns.GetValueOrDefault("time") ?? [];

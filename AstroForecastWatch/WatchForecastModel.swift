@@ -57,7 +57,12 @@ final class WatchForecastModel {
                 .appendingPathComponent("forecasts", isDirectory: true)
         let client = OpenMeteoClient(fetcher: URLSessionFetcher(), cache: ForecastCache(directory: directory))
         return WatchForecastModel(
-            fetch: { try await client.forecast(for: $0, forceRefresh: false) }, complications: complications
+            fetch: {
+                // The phone's weather model, read at each fetch so a change sent from the phone applies.
+                let model = WatchDisplay(snapshot: WatchGroup.savedSnapshot()).weatherModel
+                return try await client.forecast(for: $0, model: model, forceRefresh: false)
+            },
+            complications: complications
         )
     }
 

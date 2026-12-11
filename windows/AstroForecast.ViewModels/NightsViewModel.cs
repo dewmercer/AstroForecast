@@ -30,6 +30,12 @@ public sealed class NightsViewModel : ObservableObject
     private readonly Func<double> _now;
     private CancellationTokenSource? _load;
     private (ForecastBundle Bundle, Place Place)? _source;
+
+    /// The weather model the nights on screen came from.
+    public WeatherModel ShownModel { get; private set; } = WeatherModel.BestMatch;
+
+    /// Whether the chosen weather model differs from the one on screen, so a rebuild is not enough.
+    public bool NeedsLoad => _source is not null && ShownModel != _store.Settings.WeatherModel;
     private (Guid PlaceId, NodaTime.LocalDate Date)? _pendingNight;
 
     private NightsState _state = NightsState.Loading;
@@ -109,6 +115,7 @@ public sealed class NightsViewModel : ObservableObject
             Clear(NightsState.NoPlace, null);
             return;
         }
+        var model = _store.Settings.WeatherModel;
         var showing = _source?.Place.Id == place.Id && State is NightsState.Forecast or NightsState.NoDarkHours;
         if (!showing) Clear(NightsState.Loading, null);
         IsRefreshing = true;
@@ -117,7 +124,7 @@ public sealed class NightsViewModel : ObservableObject
             ForecastResult result;
             try
             {
-                result = await _client.ForecastAsync(place.Coordinate, forceRefresh, load.Token);
+                result = await _client.ForecastAsync(place.Coordinate, model, forceRefresh, load.Token);
             }
             catch (OpenMeteoException error) when (!load.IsCancellationRequested)
             {
@@ -133,6 +140,7 @@ public sealed class NightsViewModel : ObservableObject
 
             var keepSelection = _source?.Place.Id == place.Id ? _selectedNight?.Id : null;
             _source = (result.Bundle, place);
+            ShownModel = model;
             IsStale = result.ServedFromCacheAfterError;
             Present(keepSelection);
         }

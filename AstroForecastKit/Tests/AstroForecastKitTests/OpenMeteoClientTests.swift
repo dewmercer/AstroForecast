@@ -162,6 +162,21 @@ struct OpenMeteoClientTests {
         #expect(h.cache.load(for: far) == nil)
     }
 
+    /// Each model has its own cache: switching model fetches, switching back serves the first one's cache.
+    @Test func modelsAreFetchedAndCachedSeparately() async throws {
+        let h = Harness()
+        _ = try await h.client.forecast(for: h.london, model: .bestMatch, forceRefresh: false)
+        #expect(h.fetcher.callCount == 2)
+        let gfs = try await h.client.forecast(for: h.london, model: .gfs, forceRefresh: false)
+        #expect(h.fetcher.callCount == 4)
+        #expect(h.fetcher.calls.last { $0.host == "api.open-meteo.com" }?.query?.contains("models=gfs_seamless") == true)
+        #expect(h.cache.load(for: h.london, model: .gfs) == gfs.bundle)
+        _ = try await h.client.forecast(for: h.london, model: .bestMatch, forceRefresh: false)
+        #expect(h.fetcher.callCount == 4)
+        // Best match keeps the cache file earlier versions wrote.
+        #expect(h.cache.load(for: h.london) != nil)
+    }
+
     @Test func searchReturnsResultsAndHitsGeocodingHost() async throws {
         let h = Harness()
         let results = try await h.client.search("Paris", languageCode: "fr")

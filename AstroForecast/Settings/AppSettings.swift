@@ -21,6 +21,10 @@ final class AppSettings {
     var timeDisplay: TimeDisplay {
         didSet { defaults.set(timeDisplay.rawValue, forKey: Key.timeDisplay) }
     }
+    /// The Open-Meteo model forecasts come from; best match fills any other model's gaps.
+    var weatherModel: WeatherModel {
+        didSet { defaults.set(weatherModel.rawValue, forKey: Key.weatherModel) }
+    }
     /// nil follows the device's 12- or 24-hour setting.
     var clock: ClockFormat? {
         didSet { defaults.set(clock?.rawValue, forKey: Key.clock) }
@@ -82,6 +86,7 @@ final class AppSettings {
         coordinateFormat = defaults.string(forKey: Key.coordinateFormat).flatMap(CoordinateFormat.init) ?? .decimal
         timeDisplay = defaults.string(forKey: Key.timeDisplay).flatMap(TimeDisplay.init) ?? .local
         clock = defaults.string(forKey: Key.clock).flatMap(ClockFormat.init)
+        weatherModel = defaults.string(forKey: Key.weatherModel).flatMap(WeatherModel.init) ?? .bestMatch
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()

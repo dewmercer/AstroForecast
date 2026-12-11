@@ -1,3 +1,4 @@
+using AstroForecast.Core.OpenMeteo;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AstroForecast.ViewModels;
@@ -29,6 +30,16 @@ public sealed class SettingsViewModel : ObservableObject
                 .Select(u => new Option<SpeedUnit>(Formats.UnitName(u), u)),
         ];
         TimeOptions = [new(strings["Local"], ViewModels.TimeDisplay.Local), new(strings["UTC"], ViewModels.TimeDisplay.Utc)];
+        WeatherModelOptions = WeatherModels.All.Select(m => new Option<WeatherModel>(m switch
+        {
+            Core.OpenMeteo.WeatherModel.BestMatch => strings["Best match"],
+            Core.OpenMeteo.WeatherModel.Ecmwf => "ECMWF",
+            Core.OpenMeteo.WeatherModel.Gfs => "GFS (NOAA)",
+            Core.OpenMeteo.WeatherModel.Icon => "ICON (DWD)",
+            Core.OpenMeteo.WeatherModel.Ukmo => "UK Met Office",
+            Core.OpenMeteo.WeatherModel.MeteoFrance => "Météo-France",
+            _ => "GEM (Canada)",
+        }, m)).ToList();
         ClockOptions =
         [
             new(strings["Windows setting"], null),
@@ -47,6 +58,8 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<Option<SpeedUnit>> SpeedOptions { get; }
     public IReadOnlyList<Option<TimeDisplay>> TimeOptions { get; }
     public IReadOnlyList<Option<ClockFormat>> ClockOptions { get; }
+    /// Best match, then the models by name (names are not translated).
+    public IReadOnlyList<Option<WeatherModel>> WeatherModelOptions { get; }
     public IReadOnlyList<Option<CoordinateFormat>> CoordinateOptions { get; }
 
     public TemperatureUnit? TemperatureUnit
@@ -65,6 +78,12 @@ public sealed class SettingsViewModel : ObservableObject
     {
         get => _store.Settings.TimeDisplay;
         set => _store.UpdateSettings(s => s with { TimeDisplay = value });
+    }
+
+    public WeatherModel WeatherModel
+    {
+        get => _store.Settings.WeatherModel;
+        set => _store.UpdateSettings(s => s with { WeatherModel = value });
     }
 
     public ClockFormat? Clock

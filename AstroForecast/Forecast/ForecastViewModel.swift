@@ -30,6 +30,8 @@ final class ForecastViewModel {
     /// A widget link waiting for its place's nights to load. Applied when that load finishes, so a
     /// refresh that cancels the load the link started cannot lose it.
     var pendingNightLink: NightLink?
+    /// The model forecasts are fetched from. Set by `AppModel`, which reloads after a change.
+    var weatherModel = WeatherModel.bestMatch
     /// Changing the options rebuilds the nights on screen from the forecast already loaded, without a fetch.
     var scoringOptions = ScoringOptions() {
         didSet {
@@ -97,7 +99,7 @@ final class ForecastViewModel {
         let newState: State
         var source: (bundle: ForecastBundle, coordinate: Coordinate)?
         do {
-            let result = try await client.forecast(for: place.coordinate, forceRefresh: forceRefresh)
+            let result = try await client.forecast(for: place.coordinate, model: weatherModel, forceRefresh: forceRefresh)
             source = (result.bundle, place.coordinate)
             newState = .loaded(
                 nights: nights(from: result.bundle, coordinate: place.coordinate), fetchedAt: result.bundle.fetchedAt,

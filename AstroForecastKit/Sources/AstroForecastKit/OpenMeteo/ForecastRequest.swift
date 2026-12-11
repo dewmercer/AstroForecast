@@ -10,7 +10,8 @@ public enum ForecastRequest {
         "wind_speed", "wind_direction", "temperature", "relative_humidity", "geopotential_height",
     ]
 
-    public static func url(for coordinate: Coordinate) -> URL {
+    /// `model` other than best match also asks for best match, to fill its gaps (see `OpenMeteoDecoder`).
+    public static func url(for coordinate: Coordinate, model: WeatherModel = .bestMatch) -> URL {
         let levelVariables = PressureLevel.allCases.flatMap { level in
             levelPrefixes.map { "\($0)_\(level.rawValue)hPa" }
         }
@@ -22,6 +23,11 @@ public enum ForecastRequest {
             URLQueryItem(name: "wind_speed_unit", value: "ms"),
             URLQueryItem(name: "hourly", value: (surfaceVariables + levelVariables).joined(separator: ",")),
         ]
+        if model != .bestMatch {
+            components.queryItems?.append(
+                URLQueryItem(name: "models", value: "\(model.rawValue),\(WeatherModel.bestMatch.rawValue)")
+            )
+        }
         return components.url!
     }
 }

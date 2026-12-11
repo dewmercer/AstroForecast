@@ -20,8 +20,11 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     private var _emptySearch = false
     private var _held: [CheckedContinuation<Void, Never>] = []
     private var _cancelledCount = 0
+    private var _forecastURLs: [URL] = []
 
     var callCount: Int { lock.withLock { _callCount } }
+    /// Every weather forecast request, oldest first.
+    var forecastURLs: [URL] { lock.withLock { _forecastURLs } }
     /// Requests currently held at the gate.
     var heldCount: Int { lock.withLock { _held.count } }
     /// Held requests that found their task cancelled when released.
@@ -42,7 +45,11 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     }
 
     func data(from url: URL) async throws -> Data {
-        let (offline, gating, emptySearch) = lock.withLock { _callCount += 1; return (_offline, _gating, _emptySearch) }
+        let (offline, gating, emptySearch) = lock.withLock {
+            _callCount += 1
+            if url.host == "api.open-meteo.com" { _forecastURLs.append(url) }
+            return (_offline, _gating, _emptySearch)
+        }
         if gating {
             await withCheckedContinuation { continuation in
                 lock.withLock { _held.append(continuation) }

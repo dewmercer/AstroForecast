@@ -172,6 +172,8 @@ struct WatchModelTests {
         #expect(us.clock == nil)
         #expect(WatchDisplay(snapshot: WatchSnapshot(clockKey: "twentyFourHour")).clock == .twentyFourHour)
         #expect(WatchDisplay(snapshot: WatchSnapshot(clockKey: "sundial")).clock == nil)
+        #expect(us.weatherModel == .bestMatch)
+        #expect(WatchDisplay(snapshot: WatchSnapshot(weatherModelKey: "icon_seamless")).weatherModel == .icon)
     }
 
     // MARK: Complications

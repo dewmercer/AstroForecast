@@ -87,6 +87,21 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker(selection: $settings.weatherModel) {
+                    ForEach(WeatherModel.allCases, id: \.self) { model in
+                        model.name.tag(model)
+                    }
+                } label: {
+                    Text("Weather model", comment: "Setting: the Open-Meteo weather model forecasts come from")
+                }
+            } footer: {
+                Text(
+                    "Best match picks the most suitable model for each place. Any other model is filled in from best match where it has no data.",
+                    comment: "Footer of the weather model setting"
+                )
+            }
+
+            Section {
                 Toggle(isOn: $settings.ignoreMoonForDeepSky) {
                     Text("Ignore the Moon for deep sky", comment: "Toggle: score deep sky without the Moon's light")
                 }
@@ -115,6 +130,9 @@ struct SettingsView: View {
             model.alertRuleChanged()
         }
         #endif
+        .onChange(of: settings.weatherModel) {
+            model.weatherModelChanged()
+        }
         .onChange(of: settings.ignoreMoonForDeepSky) {
             model.scoringOptionsChanged()
         }

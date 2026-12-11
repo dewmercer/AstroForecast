@@ -17,6 +17,9 @@ cd AstroForecastKit && swift test --filter SeeingModelTests   # one suite (Swift
 xcodegen generate
 xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
   -destination 'platform=iOS Simulator,name=iPhone 17e' -quiet
+# One app suite (app and watch tests use Swift Testing too)
+xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
+  -destination 'platform=iOS Simulator,name=iPhone 17e' -only-testing:AstroForecastTests/DeepLinkTests -quiet
 # Mac (native Apple silicon)
 xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
   -destination 'platform=macOS,arch=arm64'
@@ -37,10 +40,12 @@ python3 scripts/check-localizations.py --self-test
 ```sh
 # Windows (engine and view models build and test on the Mac with the .NET 8 SDK; the WinUI app builds only in CI)
 dotnet test windows/AstroForecast.sln
+dotnet test windows/AstroForecast.sln --filter FullyQualifiedName~ParityTests   # filter by name (xUnit; also matches AstronomyParityTests)
 python3 scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \
   AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings      # .resw (git-ignored); fails on gaps
 python3 -m unittest discover -s scripts -p 'test_*.py'
 swift run --package-path AstroForecastKit ParityExport export windows/Parity   # regenerate parity fixtures
+scripts/record-parity-inputs.sh   # dev only, hits the network: re-record parity inputs, then re-export
 ```
 
 Windows CI is `.github/workflows/windows.yml` (windows-latest): it checks out with plain git because the repo uses SHA-256 object ids (actions/checkout can't), generates the strings, runs the tests, publishes the app and builds the Inno Setup installer. Read results with `gh run watch` and `gh run view --log-failed`; the artifacts are the zip and `AstroForecast-Setup-<version>-x64.exe`.
@@ -54,6 +59,7 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 ## Architecture
 
 - `AstroForecastKit/`: local Swift package with Open-Meteo fetching and caching, astronomy (Meeus), the seeing, transparency and dew models, scoring, night assembly and the notification rule. It imports Foundation only (no UIKit, SwiftUI, CoreLocation, UserNotifications or BackgroundTasks) so watchOS, macOS and a later Windows port can reuse it.
+- Kit data flow: `OpenMeteo/` (`OpenMeteoClient` fetches forecast and air quality, `ForecastCache` stores them) → `Forecast/ForecastBuilder.build` runs the `Seeing/` models (seeing, transparency, dew) and `Scoring` per hour, using `Astronomy/` for twilight and moon, then groups hours into nights (`TonightSummary`, `BestWindow`) → `Notifications/NotificationDecider` decides the evening alert. `Sky/` (planets, deep-sky catalogue, meteor showers, eclipses) feeds "What's up". `Watch/` and `Widget/` hold the types those targets share with the app.
 - `AstroForecast/`: the app for iPhone, iPad and Mac. It owns platform concerns: SwiftUI screens, view models, location, notifications, background refresh, settings and String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`).
 - `AstroForecastWidgets/`: the WidgetKit extension. Home Screen (small, medium) and Lock Screen (rectangular, circular, inline) widgets on iOS; desktop and Notification Center (small, medium) on the Mac, where the Score option is hidden. It compiles `AstroForecast/Shared/` and a few display helpers, and reads places and settings from the App Group.
 - `AstroForecastWatch/`: the Apple Watch app (watchOS 10.0, embedded in the iPhone app only). It receives places and settings from the iPhone (`WatchSnapshot`), then fetches, scores and caches the forecast itself with the Kit. Its deployment target is watchOS 10.0 and it must keep the arm64_32 slice, because the owner's watch is a Series 4: never raise the target or drop that slice.
@@ -62,7 +68,7 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 - App Group ids: iOS `group.org.davemercer.astroforecast`; macOS `439DFSB44F.org.davemercer.astroforecast` (team-prefixed). The watch app and its complications share their own watch App Group `group.org.davemercer.astroforecast.watch`.
 - Deep links: `astroforecast://night?place=…&date=…`, used by the widgets.
 - Mac: the Mac build uses the hand-kept `AstroForecast/Info-macOS.plist` (the iOS one is generated from `project.yml`); `scripts/check-mac-infoplist.py` catches drift. It has no evening alert. The app icon sources are in `design/icon/`.
-- `windows/`: the Windows app (WinUI 3, .NET 8, unpackaged, per-user Inno Setup installer). `AstroForecast.Core` (Kit port), `AstroForecast.ViewModels` (testable screen logic), `AstroForecast.App` (WinUI; not in the .sln). Data lives in `%LOCALAPPDATA%\AstroForecast`; the evening alert is a Task Scheduler task running `AstroForecast.exe --evening-check`. Windows-only strings go in `windows/Strings/Windows.xcstrings` (all five languages); C# looks strings up by their catalog key.
+- `windows/`: the Windows app (WinUI 3, .NET 8, unpackaged, per-user Inno Setup installer). `AstroForecast.Core` (Kit port), `AstroForecast.ViewModels` (testable screen logic), `AstroForecast.App` (WinUI; not in the .sln). Data lives in `%LOCALAPPDATA%\AstroForecast`; the evening alert is a Task Scheduler task running `AstroForecast.exe --evening-check`. Windows-only strings go in `windows/Strings/Windows.xcstrings` (all five languages); C# looks strings up by their catalog key. `windows/CHECKLIST-*.md` are the hand-test checklists for testers on a PC.
 - Windows engine parity: scoring changes in the Kit must be ported to `windows/AstroForecast.Core` in the same commit; regenerate parity fixtures with `swift run --package-path AstroForecastKit ParityExport export windows/Parity` (see `windows/Parity/README.md`).
 - Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
 - Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.

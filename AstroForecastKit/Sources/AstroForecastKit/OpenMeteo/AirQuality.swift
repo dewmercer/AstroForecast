@@ -1,9 +1,11 @@
 import Foundation
 
 public enum AirQualityRequest {
-    public static func url(for coordinate: Coordinate) -> URL {
+    public static func url(for coordinate: Coordinate) -> URL { url(for: [coordinate]) }
+
+    public static func url(for coordinates: [Coordinate]) -> URL {
         var components = URLComponents(string: "https://air-quality-api.open-meteo.com/v1/air-quality")!
-        components.queryItems = coordinate.openMeteoQueryItems + [
+        components.queryItems = Coordinate.openMeteoQueryItems(coordinates) + [
             URLQueryItem(name: "hourly", value: "aerosol_optical_depth"),
             URLQueryItem(name: "forecast_days", value: "5"),
             URLQueryItem(name: "timeformat", value: "unixtime"),

@@ -248,10 +248,20 @@ public class OpenMeteoClientTests
 
         public IReadOnlyList<string> Calls { get { lock (_lock) return _calls.ToList(); } }
 
-        public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
+        public async Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
         {
             lock (_lock) _calls.Add(url);
-            if (FailAll is not null) return Task.FromException<byte[]>(FailAll);
+            if (FailAll is not null) throw FailAll;
+            var one = await Answer(url);
+            // Several places in one request: Open-Meteo answers with an array, one element per place.
+            var places = url.Contains("latitude=") ? url.Split("latitude=")[1].Split('&')[0].Split(',').Length : 1;
+            if (places == 1) return one;
+            var element = Encoding.UTF8.GetString(one);
+            return Encoding.UTF8.GetBytes("[" + string.Join(",", Enumerable.Repeat(element, places)) + "]");
+        }
+
+        private Task<byte[]> Answer(string url)
+        {
             var host = new Uri(url).Host;
             if (url.Contains("hourly=cloud_cover&")) return Task.FromResult(Encoding.UTF8.GetBytes(Spread));
             return host switch
@@ -277,6 +287,38 @@ public class OpenMeteoClientTests
         public Harness() => Client = new OpenMeteoClient(Fetcher, Cache, () => Now);
         public void Advance(double minutes) => Now += minutes * 60;
         public Task<ForecastResult> Forecast(bool force = false) => Client.ForecastAsync(London, force, CancellationToken.None);
+    }
+
+    /// Port of prefetchFetchesSeveralPlacesInOneRequest: one request per endpoint for the places not fresh.
+    [Fact]
+    public async Task PrefetchFetchesSeveralPlacesInOneRequest()
+    {
+        var h = new Harness();
+        await h.Forecast();
+        var paris = Coordinate.Create(48.8566, 2.3522)!.Value;
+        var oxford = Coordinate.Create(51.752, -1.2577)!.Value;
+        await h.Client.PrefetchAsync([h.London, paris, oxford, Coordinate.Create(51.76, -1.26)!.Value], WeatherModel.BestMatch,
+            CancellationToken.None);
+        Assert.Equal(6, h.Fetcher.Calls.Count);
+        Assert.All(h.Fetcher.Calls.Skip(3), c => Assert.Contains("latitude=48.85,51.75&longitude=2.35,-1.25", c));
+        Assert.NotNull(h.Cache.Load(paris));
+        Assert.NotNull(h.Cache.Load(oxford));
+        await h.Client.ForecastAsync(paris, false, CancellationToken.None);
+        await h.Client.PrefetchAsync([paris, oxford], WeatherModel.BestMatch, CancellationToken.None);
+        Assert.Equal(6, h.Fetcher.Calls.Count);
+    }
+
+    [Fact]
+    public async Task PrefetchOfOnePlaceAndFailures()
+    {
+        var h = new Harness();
+        await h.Client.PrefetchAsync([h.London], WeatherModel.BestMatch, CancellationToken.None);
+        Assert.Equal(3, h.Fetcher.Calls.Count);
+        Assert.NotNull(h.Cache.Load(h.London));
+        h.Fetcher.FailAll = new HttpRequestException("offline");
+        var paris = Coordinate.Create(48.8566, 2.3522)!.Value;
+        await h.Client.PrefetchAsync([paris, Coordinate.Create(40.4168, -3.7038)!.Value], WeatherModel.BestMatch, CancellationToken.None);
+        Assert.Null(h.Cache.Load(paris));
     }
 
     [Fact]

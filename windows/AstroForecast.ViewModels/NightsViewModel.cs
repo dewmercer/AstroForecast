@@ -55,6 +55,12 @@ public sealed class NightsViewModel : ObservableObject
         _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
     }
 
+    /// Whether a load also warms the other places' caches, in one combined request (the app turns it on).
+    public bool PrefetchesOtherPlaces { get; set; }
+
+    /// Warming the other places' caches, after the last load.
+    public Task? Prefetch { get; private set; }
+
     public NightsState State { get => _state; private set => SetProperty(ref _state, value); }
     public IReadOnlyList<NightCardViewModel> Nights { get => _nights; private set => SetProperty(ref _nights, value); }
     public NightDetailViewModel? Detail { get => _detail; private set => SetProperty(ref _detail, value); }
@@ -143,6 +149,7 @@ public sealed class NightsViewModel : ObservableObject
             ShownModel = model;
             IsStale = result.ServedFromCacheAfterError;
             Present(keepSelection);
+            if (!IsStale) PrefetchOtherPlaces(place, model);
         }
         catch (OperationCanceledException) when (load.IsCancellationRequested)
         {
@@ -152,6 +159,16 @@ public sealed class NightsViewModel : ObservableObject
         {
             if (_load == load) IsRefreshing = false;
         }
+    }
+
+    /// Fetches the other places' forecasts in the background, so switching to one needs no network.
+    private void PrefetchOtherPlaces(Place place, WeatherModel model)
+    {
+        if (!PrefetchesOtherPlaces) return;
+        var others = _store.AllPlaces.Where(p => p.Id != place.Id).Select(p => p.Coordinate).ToList();
+        if (others.Count == 0) return;
+        var client = _client;
+        Prefetch = Task.Run(() => client.PrefetchAsync(others, model, CancellationToken.None));
     }
 
     /// Rebuilds the nights on screen from the forecast already loaded, after a settings change (units, time display,

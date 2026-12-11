@@ -19,10 +19,13 @@ public static class ForecastRequest
         ["wind_speed", "wind_direction", "temperature", "relative_humidity", "geopotential_height"];
 
     /// A model other than best match also asks for best match, to fill its gaps (see OpenMeteoDecoder).
-    public static string Url(Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch)
+    public static string Url(Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch) => Url([coordinate], model);
+
+    /// Several places in one request: Open-Meteo answers with an array, in the same order.
+    public static string Url(IReadOnlyList<Coordinate> coordinates, WeatherModel model = WeatherModel.BestMatch)
     {
         var levelVariables = PressureLevels.All.SelectMany(level => LevelPrefixes.Select(prefix => $"{prefix}_{(int)level}hPa"));
-        var url = "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinate)
+        var url = "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinates)
             + "&timezone=auto&forecast_days=8&timeformat=unixtime&wind_speed_unit=ms&hourly="
             + string.Join(",", SurfaceVariables.Concat(levelVariables));
         return model == WeatherModel.BestMatch ? url : url + $"&models={model.Id()},{WeatherModel.BestMatch.Id()}";
@@ -31,8 +34,10 @@ public static class ForecastRequest
 
 public static class AirQualityRequest
 {
-    public static string Url(Coordinate coordinate) =>
-        "https://air-quality-api.open-meteo.com/v1/air-quality?" + CoordinateQuery.Items(coordinate)
+    public static string Url(Coordinate coordinate) => Url([coordinate]);
+
+    public static string Url(IReadOnlyList<Coordinate> coordinates) =>
+        "https://air-quality-api.open-meteo.com/v1/air-quality?" + CoordinateQuery.Items(coordinates)
         + "&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime&timezone=auto";
 }
 
@@ -43,8 +48,10 @@ public static class ModelSpread
     /// A night whose dark hours average at least this many points of spread is low confidence.
     public const double Disagreement = 40;
 
-    public static string Url(Coordinate coordinate) =>
-        "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinate)
+    public static string Url(Coordinate coordinate) => Url([coordinate]);
+
+    public static string Url(IReadOnlyList<Coordinate> coordinates) =>
+        "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinates)
         + "&hourly=cloud_cover&models=" + string.Join(",", Models.Select(m => m.Id()))
         + "&forecast_days=8&timeformat=unixtime&timezone=auto";
 }
@@ -61,10 +68,14 @@ internal static class CoordinateQuery
 {
     /// `latitude=…&longitude=…` on the forecast grid (0.05°, about 5 km), so a precise location never leaves the PC.
     /// Invariant "F2" avoids comma decimals and scientific notation.
-    public static string Items(Coordinate coordinate)
+    public static string Items(Coordinate coordinate) => Items([coordinate]);
+
+    /// Several places: comma-separated latitudes and longitudes, in order.
+    public static string Items(IReadOnlyList<Coordinate> coordinates)
     {
-        var grid = coordinate.ForecastGrid;
-        return $"latitude={Format(grid.Latitude)}&longitude={Format(grid.Longitude)}";
+        var grid = coordinates.Select(c => c.ForecastGrid).ToList();
+        return $"latitude={string.Join(",", grid.Select(g => Format(g.Latitude)))}"
+            + $"&longitude={string.Join(",", grid.Select(g => Format(g.Longitude)))}";
     }
 
     public static string Format(double value) => value.ToString("F2", CultureInfo.InvariantCulture);

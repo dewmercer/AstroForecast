@@ -20,7 +20,7 @@ public partial class App : Application
         var store = new AppStore(DataDirectory);
         var client = new OpenMeteoClient(new HttpClientFetcher(), new ForecastCache(Path.Combine(DataDirectory, "Cache")));
         IStrings strings = new ResourceStrings(Program.Language);
-        var nights = new NightsViewModel(client, store, strings);
+        var nights = new NightsViewModel(client, store, strings) { PrefetchesOtherPlaces = true };
         var places = new PlacesViewModel(store, new WindowsLocationService(), strings);
         var settings = new SettingsViewModel(store, strings);
         var alert = new AlertSettingsViewModel(store, new ScheduledTaskService(), strings);

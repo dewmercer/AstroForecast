@@ -21,10 +21,13 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
     private var _held: [CheckedContinuation<Void, Never>] = []
     private var _cancelledCount = 0
     private var _forecastURLs: [URL] = []
+    private var _combinedURLs: [URL] = []
 
     var callCount: Int { lock.withLock { _callCount } }
     /// Every weather forecast request, oldest first.
     var forecastURLs: [URL] { lock.withLock { _forecastURLs } }
+    /// Requests for several places at once (`OpenMeteoClient.prefetch`), which fail, outside the counts.
+    var combinedURLs: [URL] { lock.withLock { _combinedURLs } }
     /// Requests currently held at the gate.
     var heldCount: Int { lock.withLock { _held.count } }
     /// Held requests that found their task cancelled when released.
@@ -48,6 +51,12 @@ final class StubFetcher: HTTPFetching, @unchecked Sendable {
         // The models' cloud spread (`ModelSpread`) is answered at once with none, outside the counts and the gate:
         // these tests are about the forecast and air quality requests.
         if url.query?.contains("hourly=cloud_cover&") == true { return Data(#"{"hourly":{}}"#.utf8) }
+        if url.query?.contains("latitude=") == true, url.query?.contains(",") == true,
+           URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+               .first(where: { $0.name == "latitude" })?.value?.contains(",") == true {
+            lock.withLock { _combinedURLs.append(url) }
+            throw URLError(.notConnectedToInternet)
+        }
         let (offline, gating, emptySearch) = lock.withLock {
             _callCount += 1
             if url.host == "api.open-meteo.com" { _forecastURLs.append(url) }

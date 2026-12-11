@@ -83,6 +83,41 @@
         }
       }
     },
+    "%@: %@" : {
+      "comment" : "Shared forecast: a score and its rating, e.g. 'Planetary: Fair'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ : %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
     "%@: %@ %@ · %@" : {
       "comment" : "Evening notification: score, rating, best window and place, e.g. 'Planetary: Good 01:00–04:00 · Home'",
       "localizations" : {

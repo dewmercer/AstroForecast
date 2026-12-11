@@ -113,19 +113,22 @@ public sealed record TonightSummary(
     string PlaceName,
     NodaTime.DateTimeZone TimeZone,
     NightForecast Night,
-    /// The (at most two) nights after `Night`.
-    IReadOnlyList<NightForecast> NextNights,
+    /// Every night after `Night`, so `Advanced` can still show two.
+    IReadOnlyList<NightForecast> LaterNights,
     double FetchedAt,
     bool IsStale)
 {
     /// Cached data older than this, after a failed fetch, counts as stale.
     public const double StaleAfter = 6 * 3600;
 
+    /// The (at most two) nights after `Night`.
+    public IReadOnlyList<NightForecast> NextNights => LaterNights.Take(2).ToList();
+
     /// Picks tonight with the app's rule (`NightForecast.DefaultNight`); null when no night has dark hours.
     public static TonightSummary? Make(Place place, IReadOnlyList<NightForecast> nights, double fetchedAt, bool fetchFailed, double now)
     {
         if (NightForecast.DefaultNight(null, nights) is not { } night) return null;
-        var following = nights.SkipWhile(n => n.Id != night.Id).Skip(1).Take(2).ToList();
+        var following = nights.SkipWhile(n => n.Id != night.Id).Skip(1).ToList();
         return new TonightSummary(place.Id, place.Name, night.Window.TimeZone, night, following, fetchedAt,
             fetchFailed && now - fetchedAt > StaleAfter);
     }
@@ -133,8 +136,8 @@ public sealed record TonightSummary(
     /// Once this night is over: the next night with dark hours becomes tonight, keeping fetch time and freshness.
     public TonightSummary? Advanced()
     {
-        if (NextNights.FirstOrDefault(n => n.Hours.Count > 0) is not { } next) return null;
-        return this with { Night = next, NextNights = NextNights.SkipWhile(n => n.Id != next.Id).Skip(1).ToList() };
+        if (LaterNights.FirstOrDefault(n => n.Hours.Count > 0) is not { } next) return null;
+        return this with { Night = next, LaterNights = LaterNights.SkipWhile(n => n.Id != next.Id).Skip(1).ToList() };
     }
 
     /// The same summary, shown as stale.
@@ -142,7 +145,7 @@ public sealed record TonightSummary(
 
     public bool Equals(TonightSummary? other) =>
         other is not null && PlaceId == other.PlaceId && PlaceName == other.PlaceName && TimeZone.Id == other.TimeZone.Id
-        && Night.Equals(other.Night) && NextNights.SequenceEqual(other.NextNights) && FetchedAt == other.FetchedAt
+        && Night.Equals(other.Night) && LaterNights.SequenceEqual(other.LaterNights) && FetchedAt == other.FetchedAt
         && IsStale == other.IsStale;
 
     public override int GetHashCode() => HashCode.Combine(PlaceId, Night, FetchedAt, IsStale);

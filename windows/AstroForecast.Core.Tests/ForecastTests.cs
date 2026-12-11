@@ -314,15 +314,20 @@ public class TonightSummaryTests
     [Fact]
     public void AdvancedMovesToTheNextDarkNight()
     {
-        var nights = Enumerable.Range(0, 4).Select(d => N(d)).ToList();
+        var nights = Enumerable.Range(0, 5).Select(d => N(d)).ToList();
         var summary = Make(nights, Base - 7 * 3600, true)!;
+        Assert.Equal([nights[1], nights[2]], summary.NextNights);
         var next = summary.Advanced()!;
         Assert.Equal(nights[1], next.Night);
-        Assert.Equal([nights[2]], next.NextNights);
+        Assert.Equal([nights[2], nights[3]], next.NextNights);
         Assert.True(next.FetchedAt == summary.FetchedAt && next.IsStale && summary.IsStale);
         Assert.True(next.PlaceId == summary.PlaceId && next.TimeZone.Id == summary.TimeZone.Id);
-        var last = next.Advanced()!;
-        Assert.Equal(nights[2], last.Night);
+        var third = next.Advanced()!;
+        Assert.Equal([nights[3], nights[4]], third.NextNights);
+        var fourth = third.Advanced()!;
+        Assert.Equal([nights[4]], fourth.NextNights);
+        var last = fourth.Advanced()!;
+        Assert.Equal(nights[4], last.Night);
         Assert.Empty(last.NextNights);
         Assert.Null(last.Advanced());
     }

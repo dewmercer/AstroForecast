@@ -68,7 +68,9 @@ public sealed record Place(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("coordinate")] Coordinate Coordinate,
-    [property: JsonPropertyName("isCurrentLocation")] bool IsCurrentLocation = false);
+    [property: JsonPropertyName("isCurrentLocation")] bool IsCurrentLocation = false,
+    /// The sky's Bortle class, 1 (darkest) to 9 (inner city), when set. It caps deep sky.
+    [property: JsonPropertyName("bortle")] int? Bortle = null);
 
 public enum Rating
 {

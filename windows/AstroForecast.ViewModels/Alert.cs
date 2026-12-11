@@ -80,7 +80,7 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
             || store.Settings.WeatherModel != settings.WeatherModel) return null;
 
         var time = _now();
-        var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky));
+        var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky, place.Bortle));
         if (nights.Count == 0) return null;
         var alert = Decide(nights[0], place, settings, time);
         if (alert is null) return null;

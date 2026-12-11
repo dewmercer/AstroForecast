@@ -50,6 +50,8 @@ final class ForecastViewModel {
     @ObservationIgnored private var loadedPlaceID: UUID?
     /// The forecast and coordinate those nights were built from.
     @ObservationIgnored private var loadedSource: (bundle: ForecastBundle, coordinate: Coordinate)?
+    /// The Bortle class those nights were scored with.
+    @ObservationIgnored private var loadedBortle: Int?
 
     init(client: OpenMeteoClient, places: PlaceStore, settings: AppSettings, now: @escaping () -> Date = Date.init) {
         self.client = client
@@ -102,7 +104,8 @@ final class ForecastViewModel {
             let result = try await client.forecast(for: place.coordinate, model: weatherModel, forceRefresh: forceRefresh)
             source = (result.bundle, place.coordinate)
             newState = .loaded(
-                nights: nights(from: result.bundle, coordinate: place.coordinate), fetchedAt: result.bundle.fetchedAt,
+                nights: nights(from: result.bundle, coordinate: place.coordinate, bortle: place.bortle),
+                fetchedAt: result.bundle.fetchedAt,
                 isStale: result.servedFromCacheAfterError
             )
         } catch let error as OpenMeteoError {
@@ -118,6 +121,7 @@ final class ForecastViewModel {
         state = newState
         loadedPlaceID = place.id
         loadedSource = source
+        loadedBortle = place.bortle
         dropStalePush()
         applyPendingLink(for: place)
     }
@@ -142,17 +146,33 @@ final class ForecastViewModel {
         pushedNightID = pushesNights ? night.id : nil
     }
 
-    /// Rebuilds the loaded nights with the current options. A load in flight builds with them too.
+    /// Call when the places change: rebuilds the nights on screen if their place's Bortle class changed.
+    func placesChanged() {
+        guard let id = loadedPlaceID, let place = place(id: id), place.bortle != loadedBortle else { return }
+        rebuild()
+    }
+
+    /// Rebuilds the loaded nights with the current options and the place's Bortle class. A load in flight builds
+    /// with them too.
     private func rebuild() {
         guard case let .loaded(_, fetchedAt, isStale) = state, let source = loadedSource else { return }
+        let bortle = loadedPlaceID.flatMap(place(id:))?.bortle
         state = .loaded(
-            nights: nights(from: source.bundle, coordinate: source.coordinate), fetchedAt: fetchedAt, isStale: isStale
+            nights: nights(from: source.bundle, coordinate: source.coordinate, bortle: bortle),
+            fetchedAt: fetchedAt, isStale: isStale
         )
+        loadedBortle = bortle
         dropStalePush()
     }
 
-    private func nights(from bundle: ForecastBundle, coordinate: Coordinate) -> [NightForecast] {
-        ForecastBuilder.build(bundle, coordinate: coordinate, now: now(), options: scoringOptions)
+    private func place(id: UUID) -> Place? {
+        ([places.current].compactMap { $0 } + places.saved).first { $0.id == id }
+    }
+
+    private func nights(from bundle: ForecastBundle, coordinate: Coordinate, bortle: Int?) -> [NightForecast] {
+        var options = scoringOptions
+        options.bortle = bortle
+        return ForecastBuilder.build(bundle, coordinate: coordinate, now: now(), options: options)
     }
 
     private func isShowing(_ place: Place) -> Bool {

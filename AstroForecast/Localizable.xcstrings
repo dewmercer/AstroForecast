@@ -416,6 +416,41 @@
         }
       }
     },
+    "1 · Excellent dark site" : {
+      "comment" : "Bortle class 1",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 · Ausgezeichneter dunkler Standort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 · Sitio oscuro excelente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 · Site d’une obscurité excellente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 · Uitstekende donkere plek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 · Local excelente e escuro"
+          }
+        }
+      }
+    },
     "12-hour" : {
       "comment" : "Clock choice: 12-hour times, e.g. 6:00 PM",
       "localizations" : {
@@ -451,6 +486,41 @@
         }
       }
     },
+    "2 · Typical dark site" : {
+      "comment" : "Bortle class 2",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 · Typischer dunkler Standort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 · Sitio oscuro típico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 · Site sombre typique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 · Gewone donkere plek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 · Local escuro típico"
+          }
+        }
+      }
+    },
     "24-hour" : {
       "comment" : "Clock choice: 24-hour times, e.g. 18:00",
       "localizations" : {
@@ -482,6 +552,251 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "24 horas"
+          }
+        }
+      }
+    },
+    "3 · Rural sky" : {
+      "comment" : "Bortle class 3",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 · Ländlicher Himmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 · Cielo rural"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 · Ciel rural"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 · Landelijke hemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 · Céu rural"
+          }
+        }
+      }
+    },
+    "4 · Rural/suburban transition" : {
+      "comment" : "Bortle class 4",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 · Übergang ländlich/vorstädtisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 · Transición rural/suburbana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 · Transition rurale/périurbaine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 · Overgang landelijk/voorstedelijk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 · Transição rural/suburbana"
+          }
+        }
+      }
+    },
+    "5 · Suburban sky" : {
+      "comment" : "Bortle class 5",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 · Vorstadthimmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 · Cielo suburbano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 · Ciel périurbain"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 · Voorstedelijke hemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 · Céu suburbano"
+          }
+        }
+      }
+    },
+    "6 · Bright suburban sky" : {
+      "comment" : "Bortle class 6",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 · Heller Vorstadthimmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 · Cielo suburbano brillante"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 · Ciel périurbain lumineux"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 · Heldere voorstedelijke hemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 · Céu suburbano claro"
+          }
+        }
+      }
+    },
+    "7 · Suburban/urban transition" : {
+      "comment" : "Bortle class 7",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 · Übergang vorstädtisch/städtisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 · Transición suburbana/urbana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 · Transition périurbaine/urbaine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 · Overgang voorstedelijk/stedelijk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 · Transição suburbana/urbana"
+          }
+        }
+      }
+    },
+    "8 · City sky" : {
+      "comment" : "Bortle class 8",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 · Stadthimmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 · Cielo de ciudad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 · Ciel de ville"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 · Stadshemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 · Céu de cidade"
+          }
+        }
+      }
+    },
+    "9 · Inner-city sky" : {
+      "comment" : "Bortle class 9",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9 · Innenstadthimmel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9 · Cielo de centro urbano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9 · Ciel de centre-ville"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9 · Binnenstadshemel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9 · Céu de centro urbano"
           }
         }
       }
@@ -1011,6 +1326,41 @@
         }
       }
     },
+    "Bortle %lld" : {
+      "comment" : "A place's light pollution class, e.g. 'Bortle 5'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld"
+          }
+        }
+      }
+    },
     "Both" : {
       "comment" : "Widget setting: show the better of the two scores",
       "localizations" : {
@@ -1322,6 +1672,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuvens %lld%%"
+          }
+        }
+      }
+    },
+    "Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+      "comment" : "Footer under the saved places on the Mac; keep the link",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klicke bei gedrückter Ctrl-Taste auf einen Ort, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen; sie begrenzt die Deep-Sky-Bewertung. Nachschlagen auf [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haz clic con la tecla Control pulsada en un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la nota de cielo profundo. Consúltala en [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cliquez sur un lieu en maintenant la touche Contrôle pour régler sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond. Trouvez-la sur [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klik met Control ingedrukt op een plaats om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score. Zoek die op via [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clique com a tecla Control pressionada em um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo. Consulte em [lightpollutionmap.info](https://www.lightpollutionmap.info)."
           }
         }
       }
@@ -2625,6 +3010,76 @@
         }
       }
     },
+    "Light pollution" : {
+      "comment" : "Menu: choose a place's Bortle class",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtverschmutzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contaminación lumínica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pollution lumineuse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtvervuiling"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poluição luminosa"
+          }
+        }
+      }
+    },
+    "Light pollution (Bortle %lld)" : {
+      "comment" : "Limiting factor: the place's sky glow, with its Bortle class 1–9",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtverschmutzung (Bortle %lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contaminación lumínica (Bortle %lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pollution lumineuse (Bortle %lld)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtvervuiling (Bortle %lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poluição luminosa (Bortle %lld)"
+          }
+        }
+      }
+    },
     "Loading forecast…" : {
       "comment" : "Shown while the forecast loads",
       "localizations" : {
@@ -3646,6 +4101,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nenhum planeta bem alto nas horas escuras"
+          }
+        }
+      }
+    },
+    "Not set" : {
+      "comment" : "Light pollution: no Bortle class chosen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht festgelegt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin definir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non défini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niet ingesteld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não definido"
           }
         }
       }
@@ -5610,6 +6100,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Eclipse lunar total · %1$@ · totalidade %2$@"
+          }
+        }
+      }
+    },
+    "Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+      "comment" : "Footer under the saved places on iPhone and iPad; keep the link",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halte einen Ort gedrückt, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen; sie begrenzt die Deep-Sky-Bewertung. Nachschlagen auf [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén pulsado un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la nota de cielo profundo. Consúltala en [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Touchez longuement un lieu pour régler sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond. Trouvez-la sur [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Houd een plaats ingedrukt om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score. Zoek die op via [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toque e segure um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo. Consulte em [lightpollutionmap.info](https://www.lightpollutionmap.info)."
           }
         }
       }

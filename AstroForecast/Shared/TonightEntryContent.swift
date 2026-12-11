@@ -50,7 +50,7 @@ enum TonightEntryContent: Equatable, Sendable {
     ) async -> Load {
         guard let result = try? await fetch(place.coordinate) else { return .unavailable }
         let nights = ForecastBuilder.build(
-            result.bundle, coordinate: place.coordinate, now: now, options: ScoringOptions(ignoreMoon: ignoreMoon)
+            result.bundle, coordinate: place.coordinate, now: now, options: ScoringOptions(ignoreMoon: ignoreMoon, bortle: place.bortle)
         )
         guard let summary = TonightSummary.make(
             place: place, nights: nights, fetchedAt: result.bundle.fetchedAt,

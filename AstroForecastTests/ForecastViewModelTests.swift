@@ -144,6 +144,38 @@ struct ForecastViewModelTests {
         #expect(isStale)
     }
 
+    /// Setting the shown place's Bortle class rebuilds its nights, capped by the sky glow, without a fetch.
+    @Test func bortleRebuildsTheShownPlace() async throws {
+        let h = try CloudyThenClear.harness()
+        h.places.add(h.london)
+        await h.viewModel.load()
+        guard case let .loaded(before, _, _) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        let clear = try #require(before.dropFirst().first)
+        #expect(clear.deepSky.rating > .poor)
+
+        h.places.setBortle(id: h.london.id, to: 8)
+        #expect(h.places.saved.first?.bortle == 8)
+        h.viewModel.placesChanged()
+        guard case let .loaded(after, _, _) = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+        let city = try #require(after.dropFirst().first)
+        #expect(city.deepSky.rating == .poor)
+        #expect(city.deepSky.limitingFactor == .lightPollution(bortle: 8))
+        #expect(h.fetcher.callCount == 0)
+
+        // Kept across launches.
+        #expect(PlaceStore(fileURL: h.places.fileURL).saved.first?.bortle == 8)
+        h.places.setBortle(id: h.london.id, to: nil)
+        h.viewModel.placesChanged()
+        guard case let .loaded(cleared, _, _) = h.viewModel.state else { return }
+        #expect(cleared.dropFirst().first?.deepSky == clear.deepSky)
+    }
+
     /// Ignoring the Moon rebuilds the nights on screen from the loaded forecast without a fetch, even
     /// once the cache is too old to be served.
     @Test func scoringOptionsRebuildWithoutFetching() async throws {

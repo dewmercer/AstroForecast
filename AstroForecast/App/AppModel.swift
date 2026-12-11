@@ -52,6 +52,7 @@ final class AppModel {
             Task { @MainActor in
                 guard let self else { return }
                 self.displayClock.format = self.settings.clock
+                self.forecast.placesChanged()
                 self.reloader.reloadAll()
                 #if os(iOS)
                 self.sendToWatch()

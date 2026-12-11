@@ -10,7 +10,7 @@ final class PlaceStore {
     private(set) var saved: [Place] = []
     private(set) var current: Place?
 
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored let fileURL: URL
 
     init(fileURL: URL) {
         self.fileURL = fileURL
@@ -35,6 +35,13 @@ final class PlaceStore {
     func rename(id: UUID, to name: String) {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
         saved[index].name = name
+        persist()
+    }
+
+    /// Sets (or, with nil, clears) a saved place's Bortle class.
+    func setBortle(id: UUID, to bortle: Int?) {
+        guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
+        saved[index].bortle = bortle.map { min(max($0, Place.bortleClasses.lowerBound), Place.bortleClasses.upperBound) }
         persist()
     }
 

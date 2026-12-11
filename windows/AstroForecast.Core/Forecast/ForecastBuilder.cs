@@ -55,7 +55,7 @@ public static class ForecastBuilder
         var darkness = Scoring.Darkness(sun, moon, illumination, options.IgnoreMoon);
         return new HourForecast(time, weather, seeing, transparency, DewModel.IsRisk(weather), sun, moon, illumination,
             Scoring.Planetary(weather.CloudCover, sun, seeing, transparency, aerosol),
-            Scoring.DeepSky(weather.CloudCover, transparency, darkness, aerosol),
+            Scoring.DeepSky(weather.CloudCover, transparency, darkness, aerosol, options.Bortle),
             aerosol);
     }
 

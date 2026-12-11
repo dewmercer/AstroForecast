@@ -75,6 +75,25 @@ no push server. When the alert is on, iOS may run a background check that
 fetches the forecast for the alert's place, or your last current location, in
 the same way as above.
 
+## Windows
+
+The Windows app handles the same information in the same way, with these
+differences:
+
+- **Location.** It uses Windows location services, only if location access is
+  on for desktop apps. Coordinates are rounded to 2 decimal places before
+  they are used or stored. It doesn't look up the name of your current place,
+  so it contacts no service other than Open-Meteo: only the forecast,
+  air-quality and geocoding requests in the table above.
+- **Storage.** Places, settings and the forecast cache are JSON files in
+  `%LOCALAPPDATA%\AstroForecast` on your PC. Uninstalling asks whether to
+  delete them; by default they are kept.
+- **The evening alert.** Turning it on adds a task, "AstroForecast Evening
+  Check", to Windows Task Scheduler, under your account. Once a day it runs
+  the app without a window, fetches the forecast for the alert's place in the
+  same way as above, and may show a local Windows notification. Turning the
+  alert off, or uninstalling, removes the task.
+
 ## Children
 
 The app is not directed at children and collects no information from anyone,

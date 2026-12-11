@@ -1,0 +1,198 @@
+using AstroForecast.ViewModels;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+
+namespace AstroForecast.App.Views;
+
+/// Hour-by-hour conditions from dusk to dawn, as the Mac's night detail: header lines, both scores in full, the
+/// hourly grid and its legend. Columns stretch (up to 64) across a wide pane and scroll horizontally when the night
+/// doesn't fit.
+public sealed class NightDetailView : UserControl
+{
+    private const double LabelWidth = 104;
+    private const double ColumnWidth = 44;
+    private const double MaxStretchedColumnWidth = 64;
+    private const double RowHeight = 30;
+
+    private NightDetailViewModel? _model;
+    private readonly List<FrameworkElement> _columns = [];
+    private Grid? _grid;
+
+    public NightDetailView()
+    {
+        ActualThemeChanged += (_, _) => Build();
+        SizeChanged += (_, _) => LayoutColumns();
+    }
+
+    public NightDetailViewModel? Model
+    {
+        get => _model;
+        set
+        {
+            _model = value;
+            Build();
+        }
+    }
+
+    private void Build()
+    {
+        _columns.Clear();
+        _grid = null;
+        if (_model is not { } m)
+        {
+            Content = null;
+            return;
+        }
+        var dark = Look.IsDark(this);
+        var page = new StackPanel { Spacing = 16 };
+
+        var header = new StackPanel { Spacing = 8 };
+        header.Children.Add(new TextBlock { Text = m.Title, FontSize = 24, FontWeight = FontWeights.SemiBold });
+        header.Children.Add(ScoreLineView.Secondary(m.DarknessLine, 14));
+        header.Children.Add(ScoreLineView.Secondary(m.MoonLine, 14));
+        header.Children.Add(ScoreLineView.Build(m.Planetary, full: true, dark));
+        header.Children.Add(ScoreLineView.Build(m.DeepSky, full: true, dark));
+        if (m.LowConfidenceText is { } low) header.Children.Add(ScoreLineView.Secondary(low, 12));
+        if (m.TimeZoneNote is { } note) header.Children.Add(ScoreLineView.Secondary(note, 12));
+        page.Children.Add(header);
+
+        page.Children.Add(HourlyGrid(m, dark));
+
+        var legend = new StackPanel { Spacing = 4 };
+        foreach (var line in m.Legend) legend.Children.Add(ScoreLineView.Secondary(line, 12));
+        if (m.DewLegend is { } dew)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            row.Children.Add(DewSymbol());
+            row.Children.Add(ScoreLineView.Secondary(dew, 12));
+            legend.Children.Add(row);
+        }
+        page.Children.Add(legend);
+        Content = page;
+        LayoutColumns();
+    }
+
+    private FrameworkElement HourlyGrid(NightDetailViewModel m, bool dark)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LabelWidth) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var labels = new StackPanel();
+        foreach (var row in m.Rows)
+        {
+            labels.Children.Add(new TextBlock
+            {
+                Text = row.Title,
+                FontSize = 12,
+                Height = RowHeight,
+                Foreground = Look.Secondary,
+                VerticalAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(0, 7, 4, 0),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+        }
+        grid.Children.Add(labels);
+
+        var columns = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var column in m.Columns)
+        {
+            var stack = new StackPanel { Background = column.TwilightShade > 0 ? Look.Twilight(column.TwilightShade) : null };
+            for (var i = 0; i < column.Cells.Count; i++)
+            {
+                var cell = Cell(m.Rows[i].Kind, column.Cells[i], dark);
+                cell.Height = RowHeight;
+                cell.Opacity = m.Rows[i].IsFaded ? 0.5 : 1;
+                stack.Children.Add(cell);
+            }
+            _columns.Add(stack);
+            columns.Children.Add(stack);
+        }
+        var scroller = new ScrollViewer
+        {
+            HorizontalScrollMode = ScrollMode.Enabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollMode = ScrollMode.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Content = columns,
+            Padding = new Thickness(0, 0, 0, 12),
+        };
+        Grid.SetColumn(scroller, 1);
+        grid.Children.Add(scroller);
+        _grid = grid;
+        return grid;
+    }
+
+    /// Stretches the columns to fill the pane, up to 64 each, or keeps them at 44 and lets the grid scroll.
+    private void LayoutColumns()
+    {
+        if (_grid is null || _columns.Count == 0) return;
+        var available = ActualWidth - LabelWidth;
+        var stretched = available / _columns.Count;
+        var width = stretched >= ColumnWidth ? Math.Min(stretched, MaxStretchedColumnWidth) : ColumnWidth;
+        foreach (var column in _columns) column.Width = width;
+    }
+
+    private static FrameworkElement Cell(GridRowKind kind, GridCell cell, bool dark)
+    {
+        if (cell.IsDew)
+        {
+            var symbol = DewSymbol();
+            symbol.HorizontalAlignment = HorizontalAlignment.Center;
+            symbol.VerticalAlignment = VerticalAlignment.Center;
+            AutomationProperties.SetName(symbol, "Dew");
+            return new Grid { Children = { symbol } };
+        }
+
+        var text = new TextBlock
+        {
+            Text = cell.Text,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            FontSize = 12,
+        };
+        if (kind == GridRowKind.Hour) text.FontWeight = FontWeights.SemiBold;
+        if (cell.IsPlaceholder) text.Foreground = Look.Secondary;
+        if (cell.Rating is { } rating)
+        {
+            text.FontSize = 14;
+            text.FontWeight = FontWeights.SemiBold;
+            text.Foreground = Look.Rating(rating, dark);
+        }
+
+        var border = new Border { Child = text, Margin = new Thickness(1), CornerRadius = new CornerRadius(cell.IsHighlighted ? 4 : 0) };
+        if (cell.IsHighlighted) border.Background = Look.Highlight();
+        else if (cell.Shade > 0) border.Background = Look.Shade(cell.Shade, dark);
+        if (cell.Tooltip is { } tip) ToolTipService.SetToolTip(border, tip);
+        return border;
+    }
+
+    /// A muted blue drop, marking dew on optics in the grid and its legend.
+    private static FrameworkElement DewSymbol()
+    {
+        // A point at the top, curving out to a round base: two Béziers and an arc.
+        var figure = new PathFigure { StartPoint = new Windows.Foundation.Point(5, 0), IsClosed = true, IsFilled = true };
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(5, 0), Point2 = new Windows.Foundation.Point(0, 6.5),
+            Point3 = new Windows.Foundation.Point(0, 9.5),
+        });
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = new Windows.Foundation.Point(10, 9.5), Size = new Windows.Foundation.Size(5, 5),
+            SweepDirection = SweepDirection.Counterclockwise,
+        });
+        figure.Segments.Add(new BezierSegment
+        {
+            Point1 = new Windows.Foundation.Point(10, 6.5), Point2 = new Windows.Foundation.Point(5, 0),
+            Point3 = new Windows.Foundation.Point(5, 0),
+        });
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        return new Path { Width = 10, Height = 15, Stretch = Stretch.Uniform, Fill = new SolidColorBrush(Look.Dew), Data = geometry };
+    }
+}

@@ -1,0 +1,47 @@
+# Tests the Windows engine and view models, then builds the unpackaged WinUI app and uploads it.
+name: Windows
+
+on:
+  push:
+    paths:
+      - "windows/**"
+      - "AstroForecastKit/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - "AstroForecastKit/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test Core and ViewModels
+        run: dotnet test windows/AstroForecast.sln -c Release --logger "console;verbosity=normal"
+
+      - name: Build the app (unpackaged, self-contained, x64)
+        run: >
+          dotnet publish windows/AstroForecast.App/AstroForecast.App.csproj
+          -c Release -r win-x64 --self-contained -p:Platform=x64
+          -o publish/AstroForecast
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish/AstroForecast/* -DestinationPath AstroForecast-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroForecast-win-x64
+          path: AstroForecast-win-x64.zip
+          retention-days: 14

@@ -75,16 +75,22 @@ struct TonightSummaryTests {
         #expect(summary.placeID == p.id && summary.placeName == "Sydney")
     }
 
-    /// After dawn, the next night with dark hours becomes tonight, keeping the fetch time and freshness.
+    /// After dawn, the next night with dark hours becomes tonight, keeping the fetch time and freshness, and the
+    /// medium widget still gets two following nights while the forecast has them.
     @Test func advancedMovesToTheNextDarkNight() throws {
-        let nights = (0..<4).map { night(day: $0) }
+        let nights = (0..<5).map { night(day: $0) }
         let summary = try #require(make(nights, fetchedAt: base.addingTimeInterval(-7 * 3600), failed: true))
+        #expect(summary.nextNights == [nights[1], nights[2]])
         let next = try #require(summary.advanced())
-        #expect(next.night == nights[1] && next.nextNights == [nights[2]])
+        #expect(next.night == nights[1] && next.nextNights == [nights[2], nights[3]])
         #expect(next.fetchedAt == summary.fetchedAt && next.isStale && summary.isStale)
         #expect(next.placeID == summary.placeID && next.timeZone == summary.timeZone)
-        let last = try #require(next.advanced())
-        #expect(last.night == nights[2] && last.nextNights.isEmpty)
+        let third = try #require(next.advanced())
+        #expect(third.night == nights[2] && third.nextNights == [nights[3], nights[4]])
+        let fourth = try #require(third.advanced())
+        #expect(fourth.night == nights[3] && fourth.nextNights == [nights[4]])
+        let last = try #require(fourth.advanced())
+        #expect(last.night == nights[4] && last.nextNights.isEmpty)
         #expect(last.advanced() == nil)
     }
 

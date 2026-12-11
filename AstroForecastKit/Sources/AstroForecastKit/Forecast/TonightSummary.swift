@@ -10,7 +10,9 @@ public struct TonightSummary: Sendable, Equatable {
     public let timeZone: TimeZone
     public let night: NightForecast
     /// The (at most two) nights after `night`.
-    public let nextNights: [NightForecast]
+    public var nextNights: [NightForecast] { Array(laterNights.prefix(2)) }
+    /// Every night after `night`, so `advanced()` can still show two.
+    private let laterNights: [NightForecast]
     public let fetchedAt: Date
     public let isStale: Bool
 
@@ -21,22 +23,22 @@ public struct TonightSummary: Sendable, Equatable {
         let following = nights.drop { $0.id != night.id }.dropFirst()
         return TonightSummary(
             placeID: place.id, placeName: place.name, timeZone: night.window.timeZone,
-            night: night, nextNights: Array(following.prefix(2)), fetchedAt: fetchedAt,
+            night: night, laterNights: Array(following), fetchedAt: fetchedAt,
             isStale: fetchFailed && now.timeIntervalSince(fetchedAt) > staleAfter)
     }
 
     /// The summary once this night is over: the next night with dark hours becomes tonight, with the same
     /// fetch time and freshness. `nil` when no later night has dark hours.
     public func advanced() -> TonightSummary? {
-        guard let next = nextNights.first(where: { !$0.hours.isEmpty }) else { return nil }
-        let following = nextNights.drop { $0.id != next.id }.dropFirst()
+        guard let next = laterNights.first(where: { !$0.hours.isEmpty }) else { return nil }
+        let following = laterNights.drop { $0.id != next.id }.dropFirst()
         return TonightSummary(placeID: placeID, placeName: placeName, timeZone: timeZone, night: next,
-                              nextNights: Array(following), fetchedAt: fetchedAt, isStale: isStale)
+                              laterNights: Array(following), fetchedAt: fetchedAt, isStale: isStale)
     }
 
     /// The same summary, shown as stale: for when the forecast outlives `staleAfter` before a reload.
     public func markedStale() -> TonightSummary {
         TonightSummary(placeID: placeID, placeName: placeName, timeZone: timeZone, night: night,
-                       nextNights: nextNights, fetchedAt: fetchedAt, isStale: true)
+                       laterNights: laterNights, fetchedAt: fetchedAt, isStale: true)
     }
 }

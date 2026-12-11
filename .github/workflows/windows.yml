@@ -69,6 +69,17 @@ jobs:
           -p:Version="${VERSION}" -p:InformationalVersion="${MARKETING}+${GITHUB_RUN_NUMBER}"
           -o publish/AstroForecast
 
+      # Without its PRI (strings) and compiled XAML the app can't start, and the publish doesn't fail by itself.
+      - name: Check the build has its resources
+        shell: bash
+        run: |
+          ls publish/AstroForecast/*.pri
+          ls publish/AstroForecast | grep -qiE '^(resources|AstroForecast)\.pri$'
+          find publish/AstroForecast -iname 'MainWindow.xbf' | grep -q . || {
+            echo "MainWindow.xbf missing: checking the PRI for embedded XAML"
+            grep -qa "MainWindow.xbf" publish/AstroForecast/*.pri
+          }
+
       # Installer_ManifestIsPerUser: the installer must never ask for admin rights.
       - name: Check the installer is per-user
         shell: bash

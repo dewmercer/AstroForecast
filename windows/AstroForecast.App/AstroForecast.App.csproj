@@ -14,6 +14,8 @@
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Unpackaged apps still need the MSIX tooling to build their resources.pri (strings) and compiled XAML. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <SelfContained>true</SelfContained>
     <!-- Generated XAML code and the SDK's own targets warn; the libraries keep warnings as errors. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

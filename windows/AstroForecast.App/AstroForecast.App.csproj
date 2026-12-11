@@ -8,6 +8,7 @@
     <RootNamespace>AstroForecast.App</RootNamespace>
     <AssemblyName>AstroForecast</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AstroForecast.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <UseWinUI>true</UseWinUI>
@@ -17,13 +18,17 @@
     <!-- Generated XAML code and the SDK's own targets warn; the libraries keep warnings as errors. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <DefaultLanguage>en-US</DefaultLanguage>
-    <!-- Program.cs is the entry point: headless --evening-check runs and single-instance redirection. -->
+    <!-- Program.cs is the entry point: headless evening-check runs and single-instance redirection. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>1.0.0</Version>
     <Product>AstroForecast</Product>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The window's title bar and taskbar icon (AppWindow.SetIcon reads it from the output folder). -->
+    <Content Include="Assets\AstroForecast.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
   </ItemGroup>

@@ -17,6 +17,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.davemercer.astroforecast.viewmodels.LocationFix
 import org.davemercer.astroforecast.viewmodels.LocationService
 import org.davemercer.astroforecast.viewmodels.LocationStatus
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 
 /**
@@ -34,7 +35,14 @@ class LocationProvider(context: Context) : LocationService {
     override suspend fun locate(): LocationFix {
         if (!hasPermission()) return LocationFix(LocationStatus.Denied)
         if (manager == null || !LocationManagerCompat.isLocationEnabled(manager)) return LocationFix(LocationStatus.Unavailable)
-        val location = withTimeoutOrNull(15_000) { current() } ?: lastKnown()
+        val fresh = try {
+            withTimeoutOrNull(15_000) { current() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            null
+        }
+        val location = fresh ?: lastKnown()
         return location?.let { LocationFix(LocationStatus.Found, it.latitude, it.longitude) } ?: LocationFix(LocationStatus.Unavailable)
     }
 
@@ -53,8 +61,8 @@ class LocationProvider(context: Context) : LocationService {
             fun cancelAll() = signals.forEach { it.cancel() }
             continuation.invokeOnCancellation { cancelAll() }
             providers.forEachIndexed { i, provider ->
-                manager.getCurrentLocation(provider, signals[i], app.mainExecutor) { location ->
-                    if (!continuation.isActive) return@getCurrentLocation
+                fun answer(location: Location?) {
+                    if (!continuation.isActive) return
                     remaining--
                     if (location != null) {
                         cancelAll()
@@ -62,6 +70,13 @@ class LocationProvider(context: Context) : LocationService {
                     } else if (remaining == 0) {
                         continuation.resume(null)
                     }
+                }
+                try {
+                    manager.getCurrentLocation(provider, signals[i], app.mainExecutor) { answer(it) }
+                } catch (e: RuntimeException) {
+                    // A provider this phone won't serve with coarse permission (or one that just went away): it
+                    // counts as no answer, so the others, and then the last known fix, still get their turn.
+                    answer(null)
                 }
             }
         }

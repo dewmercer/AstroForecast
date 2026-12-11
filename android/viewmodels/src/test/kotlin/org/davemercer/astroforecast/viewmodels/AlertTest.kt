@@ -34,8 +34,10 @@ import java.util.Locale
 class FakeScheduler : AlertScheduler {
     var scheduledAt: Double? = null
     var cancels = 0
-    override fun schedule(atEpochSeconds: Double) {
+    var policy: SchedulePolicy? = null
+    override fun schedule(atEpochSeconds: Double, policy: SchedulePolicy) {
         scheduledAt = atEpochSeconds
+        this.policy = policy
     }
     override fun cancel() {
         scheduledAt = null
@@ -264,6 +266,25 @@ class AlertTest {
         h.store.updateSettings { it.copy(notificationRule = it.notificationRule.copy(enabled = true)) }
         AlertSettingsViewModel(h.store, fresh, SourceStrings, display) { h.now }.sync()
         assertNotNull(fresh.scheduledAt)
+    }
+
+    /** Opening the app must not move or cancel a pending or running check; only the user's own changes replace it. */
+    @Test
+    fun startupKeepsTheScheduledCheckAndChangesReplaceIt() {
+        val h = Harness()
+        h.store.updateSettings { it.copy(notificationRule = it.notificationRule.copy(enabled = true)) }
+        val scheduler = FakeScheduler()
+        val display = DisplayContext(Locale.UK, true, ZoneId.of("Europe/London"))
+        val alert = AlertSettingsViewModel(h.store, scheduler, SourceStrings, display) { h.now }
+        alert.sync()
+        assertEquals(SchedulePolicy.Keep, scheduler.policy)
+        alert.sync(SchedulePolicy.AfterCurrent)
+        assertEquals(SchedulePolicy.AfterCurrent, scheduler.policy)
+        alert.setTime(22, 15)
+        assertEquals(SchedulePolicy.Replace, scheduler.policy)
+        alert.enabled = false
+        alert.enabled = true
+        assertEquals(SchedulePolicy.Replace, scheduler.policy)
     }
 
     @Test

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.davemercer.astroforecast.core.widget.NightLink
 import org.davemercer.astroforecast.app.location.LocationProvider
@@ -53,8 +54,12 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
 
     /** Reads the location (when allowed) and, through the store, reloads if it moved. */
     fun refreshLocation() {
-        viewModelScope.launch { places.refreshLocation() }
+        // Called at launch and on every return to the app: one read at a time.
+        if (locating?.isActive == true) return
+        locating = viewModelScope.launch { places.refreshLocation() }
     }
+
+    private var locating: Job? = null
 
     /** The place and forecast grid on screen: a change of either (a new place, or the current location moving) loads. */
     private var shown = shownKey()

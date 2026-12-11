@@ -1,5 +1,6 @@
 package org.davemercer.astroforecast.app.ui.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.ui.LocalText
+import org.davemercer.astroforecast.app.ui.openAppSettings
 import org.davemercer.astroforecast.viewmodels.SettingsViewModel
 
 /**
@@ -70,9 +72,14 @@ fun SettingsScreen(model: AppViewModel, onBack: () -> Unit, alertSection: @Compo
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 SectionHeader(text["Language"])
                 LinkSetting(text["Language"]) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-                    )
+                    try {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        )
+                    } catch (e: ActivityNotFoundException) {
+                        // Some phones have no per-app language page: the app's own settings page is the nearest.
+                        openAppSettings(context)
+                    }
                 }
             }
         }

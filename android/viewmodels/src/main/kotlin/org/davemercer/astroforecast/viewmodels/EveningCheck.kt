@@ -112,8 +112,18 @@ class EveningCheck(
 }
 
 /** Runs the evening check at a time (WorkManager in the app). */
+/** How a new schedule treats a check that is already pending or running. */
+enum class SchedulePolicy {
+    /** Leave a pending or running check alone (app start): opening the app must not lose tonight's alert. */
+    Keep,
+    /** Replace it (the user turned the alert on or changed its time). */
+    Replace,
+    /** Queue the next check after the running one (the check scheduling tomorrow's run). */
+    AfterCurrent,
+}
+
 interface AlertScheduler {
-    fun schedule(atEpochSeconds: Double)
+    fun schedule(atEpochSeconds: Double, policy: SchedulePolicy)
     fun cancel()
 }
 
@@ -181,15 +191,15 @@ class AlertSettingsViewModel(
 
     fun setTime(hour: Int, minute: Int) = change(reschedule = true) { it.copy(hour = hour.coerceIn(0, 23), minute = minute.coerceIn(0, 59)) }
 
-    /** Makes the schedule match the settings, e.g. at startup and after each run. */
-    fun sync() {
+    /** Makes the schedule match the settings: at startup ([SchedulePolicy.Keep]) and after each run. */
+    fun sync(policy: SchedulePolicy = SchedulePolicy.Keep) {
         val rule = rule
-        if (rule.enabled) scheduler.schedule(AlertSchedule.nextRun(rule, now(), display.deviceZone)) else scheduler.cancel()
+        if (rule.enabled) scheduler.schedule(AlertSchedule.nextRun(rule, now(), display.deviceZone), policy) else scheduler.cancel()
     }
 
     private fun change(reschedule: Boolean, change: (NotificationRule) -> NotificationRule) {
         val before = rule
         store.updateSettings { it.copy(notificationRule = change(it.notificationRule)) }
-        if (reschedule && rule != before) sync()
+        if (reschedule && rule != before) sync(SchedulePolicy.Replace)
     }
 }

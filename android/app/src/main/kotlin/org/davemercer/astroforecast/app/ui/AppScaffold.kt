@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.Screen
@@ -53,17 +55,19 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
 
     BackHandler(enabled = screens.size > 1) { model.pop() }
 
-    // Location: read it at launch when allowed; ask once, on first launch, when not. Refused, the app works with
-    // saved places.
+    // Location: ask once, on first launch. Read it whenever the app comes to the front and it's allowed, so allowing
+    // it in the system's settings (or travelling while the app stays in memory) takes effect on return. Refused, the
+    // app works with saved places.
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.refreshLocation() }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
-        if (model.location.hasPermission() || prefs.getBoolean("askedLocation", false)) {
-            model.refreshLocation()
-        } else {
+        if (!model.location.hasPermission() && !prefs.getBoolean("askedLocation", false)) {
             prefs.edit().putBoolean("askedLocation", true).apply()
             askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (model.location.hasPermission()) model.refreshLocation()
     }
 
     val actions = NightsActions(

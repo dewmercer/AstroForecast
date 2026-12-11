@@ -4031,6 +4031,41 @@
         }
       }
     },
+    "Moon up, %@ lit" : {
+      "comment" : "VoiceOver, hourly grid: the Moon is above the horizon, and how much of it is lit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mond über dem Horizont, %@ beleuchtet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luna sobre el horizonte, %@ iluminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lune levée, éclairée à %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maan op, %@ verlicht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lua acima do horizonte, %@ iluminada"
+          }
+        }
+      }
+    },
     "N" : {
       "comment" : "Compass letter for north latitude",
       "shouldTranslate" : false
@@ -7015,35 +7050,35 @@
       }
     },
     "Twilight" : {
-      "comment" : "Limiting factor: the sky is not dark enough",
+      "comment" : "VoiceOver, hourly grid: the Sun is less than 18° below the horizon this hour",
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Dämmerung"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Crepúsculo"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Crépuscule"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Schemering"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Crepúsculo"
           }
         }

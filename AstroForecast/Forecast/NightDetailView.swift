@@ -116,6 +116,7 @@ struct NightDetailView: View {
         }
     }
 
+    /// One VoiceOver element per hour, read as a summary (which includes the seeing popover's arcseconds).
     private func column(_ hour: HourForecast, width: CGFloat) -> some View {
         VStack(spacing: 0) {
             ForEach(rows) { row in
@@ -125,6 +126,8 @@ struct NightDetailView: View {
             }
         }
         .background(twilightShade(hour.sunAltitude))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: HourSummary.text(hour, timeZone: timeZone)))
     }
 
     @ViewBuilder private func cell(_ kind: RowKind, _ hour: HourForecast) -> some View {
@@ -287,6 +290,42 @@ struct NightDetailView: View {
             Row(kind: .moonIllumination, title: String(localized: "Moon lit", comment: "Row: Moon illuminated fraction, when up")),
             Row(kind: .dew, title: String(localized: "Dew on optics", comment: "Row: hours when dew may form on optics")),
         ]
+    }
+}
+
+/// An hour of the grid as one sentence for VoiceOver: "21:00: Planetary Good, Deep sky Fair, Cloud 20%, Seeing Good
+/// ≈1.0–1.5″, Transparency Fair, Moon up, 45% lit, Dew on optics".
+enum HourSummary {
+    static func text(_ hour: HourForecast, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
+        func word(_ resource: LocalizedStringResource) -> String {
+            var resource = resource
+            resource.locale = locale
+            return String(localized: resource)
+        }
+        let cloud = String(localized: "Cloud", locale: locale, comment: "Row: total cloud cover")
+        let seeing = String(localized: "Seeing", locale: locale, comment: "Row: seeing rating 1–5")
+        let transparency = String(localized: "Transparency", locale: locale, comment: "Row: transparency rating 1–5")
+        var parts = [
+            "\(word(NightScoreKind.planetary.name)) \(word(hour.planetary.rating.label))",
+            "\(word(NightScoreKind.deepSky.name)) \(word(hour.deepSky.rating.label))",
+            "\(cloud) \(Formatters.percent(hour.weather.cloudCover / 100, locale: locale))",
+            "\(seeing) \(word(hour.seeing.rating.label)) \(Formatters.arcseconds(hour.seeing.arcseconds, locale: locale))",
+            "\(transparency) \(word(hour.transparency.label))",
+        ]
+        if hour.moonAltitude > 0 {
+            let lit = Formatters.percent(hour.moonIllumination, locale: locale)
+            parts.append(String(localized: "Moon up, \(lit) lit", locale: locale,
+                                comment: "VoiceOver, hourly grid: the Moon is above the horizon, and how much of it is lit"))
+        }
+        if hour.dewRisk {
+            parts.append(String(localized: "Dew on optics", locale: locale, comment: "Row: hours when dew may form on optics"))
+        }
+        if hour.sunAltitude >= -18 {
+            parts.append(String(localized: "Twilight", locale: locale,
+                                comment: "VoiceOver, hourly grid: the Sun is less than 18° below the horizon this hour"))
+        }
+        let time = Formatters.time(hour.time, in: timeZone, locale: locale)
+        return "\(time): " + parts.joined(separator: ", ")
     }
 }
 

@@ -37,6 +37,6 @@ public partial class App : Application
         _window.Activate();
         _window.OpenLink(Notifications.Link(Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs()));
         // Re-create the task so it points at this copy of the app (it may have moved), or remove a stale one.
-        _ = Task.Run(alert.Sync);
+        alert.Sync();  // in the background
     }
 }

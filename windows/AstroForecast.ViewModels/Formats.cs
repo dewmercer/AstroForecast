@@ -147,6 +147,16 @@ public sealed class Formats(Text text, DisplayContext display, ClockFormat? cloc
     public SpeedUnit Resolve(SpeedUnit? unit) => unit ?? display.DefaultSpeedUnit;
     public TemperatureUnit Resolve(TemperatureUnit? unit) => unit ?? display.DefaultTemperatureUnit;
 
+    /// A zone by its offset at that moment, as the Apple apps label it: "GMT", "GMT+9", "GMT+5:30", "GMT-3".
+    public static string ZoneLabel(DateTimeZone zone, Instant at)
+    {
+        var offset = zone.GetUtcOffset(at);
+        if (offset == Offset.Zero) return "GMT";
+        var minutes = Math.Abs(offset.Seconds) / 60;
+        var sign = offset.Seconds < 0 ? "-" : "+";
+        return minutes % 60 == 0 ? $"GMT{sign}{minutes / 60}" : $"GMT{sign}{minutes / 60}:{minutes % 60:00}";
+    }
+
     /// The zone to show a place's times in.
     public static DateTimeZone DisplayZone(DateTimeZone placeZone, TimeDisplay timeDisplay) =>
         timeDisplay == TimeDisplay.Utc ? DateTimeZone.Utc : placeZone;

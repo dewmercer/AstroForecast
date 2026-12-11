@@ -71,6 +71,41 @@
         }
       }
     },
+    "Couldn’t set up the evening alert in Task Scheduler. Try again, or check that Task Scheduler is running.": {
+      "comment": "Settings on Windows: creating or removing the evening alert's scheduled task failed",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Abendbenachrichtigung konnte nicht in der Aufgabenplanung eingerichtet werden. Versuche es erneut oder prüfe, ob die Aufgabenplanung läuft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudo configurar el aviso nocturno en el Programador de tareas. Inténtalo de nuevo o comprueba que el Programador de tareas está en ejecución."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de configurer l’alerte du soir dans le Planificateur de tâches. Réessayez ou vérifiez que le Planificateur de tâches fonctionne."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kan de avondmelding niet instellen in Taakplanner. Probeer het opnieuw of controleer of Taakplanner actief is."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível configurar o alerta noturno no Agendador de Tarefas. Tente de novo ou verifique se o Agendador de Tarefas está em execução."
+          }
+        }
+      }
+    },
     "Edit": {
       "comment": "Button and title: edit an observing log entry",
       "localizations": {

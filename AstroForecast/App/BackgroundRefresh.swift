@@ -57,8 +57,9 @@ enum BackgroundRefresh {
         return target.addingTimeInterval(-lead)
     }
 
-    /// Loads the rule's place (or the last known location), fetches and builds tonight's forecast,
-    /// and schedules the notification if the rule is met and the night has not been notified yet.
+    /// Loads the rule's place (or the last known location), fetches and builds the forecast, and schedules
+    /// tonight's notification if the rule is met and the night has not been notified yet, and, when the rule
+    /// asks, one about the coming week's best night.
     @MainActor static func check(appModel: AppModel, center: NotificationCenterProtocol, now: Date) async throws {
         let settings = appModel.settings
         let rule = settings.notificationRule
@@ -77,26 +78,30 @@ enum BackgroundRefresh {
         guard settings.notificationRule == rule, settings.scoringOptions == options, settings.weatherModel == model else {
             return
         }
-        guard let tonight = ForecastBuilder.build(
-                  result.bundle, coordinate: place.coordinate, now: now, options: options
-              ).first,
-              let decision = NotificationDecider.decide(
-                  tonight: tonight, placeID: place.id, rule: rule, alreadySent: settings.sentNightKeys
-              )
-        else { return }
+        let nights = ForecastBuilder.build(result.bundle, coordinate: place.coordinate, now: now, options: options)
+        guard let tonight = nights.first else { return }
+        let sent = settings.sentNightKeys
+        let decisions = [
+            NotificationDecider.decide(tonight: tonight, placeID: place.id, rule: rule, alreadySent: sent)
+                .map { ($0, false) },
+            NotificationDecider.bestNight(nights: nights, placeID: place.id, rule: rule, alreadySent: sent)
+                .map { ($0, true) },
+        ].compactMap { $0 }
         var scheduler = NotificationScheduler()
         scheduler.locale = ClockFormat.locale(settings.clock)
-        let scheduled = try await scheduler.scheduleIfNeeded(
-            decision: decision, placeName: place.name, rule: rule, now: now,
-            displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
-        )
-        guard scheduled else { return }
-        guard settings.notificationRule == rule, settings.scoringOptions == options else {
-            // Edited while adding: withdraw the alert made for the old rule and record nothing.
-            center.removePendingNotificationRequests(withIdentifiers: [decision.nightKey])
-            return
+        for (decision, isBestNight) in decisions {
+            let scheduled = try await scheduler.scheduleIfNeeded(
+                decision: decision, isBestNight: isBestNight, placeName: place.name, rule: rule, now: now,
+                displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
+            )
+            guard scheduled else { continue }
+            guard settings.notificationRule == rule, settings.scoringOptions == options else {
+                // Edited while adding: withdraw the alert made for the old rule and record nothing.
+                center.removePendingNotificationRequests(withIdentifiers: [decision.nightKey])
+                return
+            }
+            settings.recordSent(decision.nightKey)
         }
-        settings.recordSent(decision.nightKey)
     }
 
     @MainActor private static func handle(_ completion: TaskCompletion, appModel: AppModel) {

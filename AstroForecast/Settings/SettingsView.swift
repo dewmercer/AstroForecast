@@ -191,6 +191,10 @@ struct SettingsView: View {
                 }
                 // On the app's clock, like every other time.
                 .environment(\.locale, ClockFormat.locale(settings.clock))
+                Toggle(isOn: $settings.notificationRule.bestNightOfWeek) {
+                    Text("Best night this week", comment: "Toggle: also announce the coming week's best night")
+                    Text("When a night in the coming week beats tonight", comment: "Subtitle of the best night this week toggle")
+                }
             }
         } header: {
             Text("Notifications", comment: "Settings section: notifications")

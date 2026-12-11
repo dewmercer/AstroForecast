@@ -51,6 +51,17 @@ enum Formatters {
         )
     }
 
+    /// A calendar date (year, month, day), e.g. "Mon 14 Dec".
+    static func day(_ components: DateComponents, locale: Locale = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        var noon = components
+        noon.hour = 12
+        var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)
+        style.timeZone = .gmt
+        return (calendar.date(from: noon) ?? .now).formatted(style)
+    }
+
     /// The night's evening date, e.g. "Tue 9 Dec", prefixed with "Tonight" for the first night.
     static func nightTitle(_ window: NightWindow, isTonight: Bool, locale: Locale = .current) -> String {
         var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)

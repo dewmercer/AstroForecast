@@ -100,4 +100,74 @@ struct NotificationDeciderTests {
         let d = try #require(NotificationDecider.decide(tonight: n, placeID: placeID, rule: enabled(), alreadySent: []))
         #expect(d.window == interval(hours: 3, startOffset: 7))
     }
+
+    // MARK: Best night this week
+
+    /// Nights on consecutive evenings from 9 December, each with the given deep-sky rating (planetary Bad).
+    private func week(_ ratings: [Rating], confidence: Confidence = .normal) -> [NightForecast] {
+        ratings.enumerated().map { index, rating in
+            var n = night(planetary: score(.bad), deepSky: NightScore(
+                rating: rating, window: interval(hours: 3, startOffset: Double(index) * 24), limitingFactor: .none))
+            n.window.eveningDate = DateComponents(year: 2026, month: 12, day: 9 + index)
+            n.window.start = evening.addingTimeInterval(Double(index) * 86_400)
+            n.confidence = index >= 3 ? confidence : .normal
+            return n
+        }
+    }
+
+    private func bestRule(threshold: Rating = .good) -> NotificationRule {
+        var rule = enabled(.deepSky, threshold: threshold)
+        rule.bestNightOfWeek = true
+        return rule
+    }
+
+    @Test func bestNightIsTheHighestLaterNight() throws {
+        let best = try #require(NotificationDecider.bestNight(
+            nights: week([.fair, .good, .excellent, .good]), placeID: placeID, rule: bestRule(), alreadySent: []))
+        #expect(best.rating == .excellent)
+        #expect(best.kind == .deepSky)
+        #expect(best.eveningDate == DateComponents(year: 2026, month: 12, day: 11))
+        #expect(best.nightKey == "best-\(placeID.uuidString)-2026-12-11")
+    }
+
+    @Test func bestNightNeedsTheOptionAndTheRule() {
+        var rule = bestRule()
+        rule.bestNightOfWeek = false
+        #expect(NotificationDecider.bestNight(nights: week([.fair, .excellent]), placeID: placeID, rule: rule, alreadySent: []) == nil)
+        rule = bestRule()
+        rule.enabled = false
+        #expect(NotificationDecider.bestNight(nights: week([.fair, .excellent]), placeID: placeID, rule: rule, alreadySent: []) == nil)
+    }
+
+    /// Tonight's own alert covers a best night that is tonight, including a tie with a later night.
+    @Test func noBestNightAlertWhenTonightIsAsGood() {
+        #expect(NotificationDecider.bestNight(
+            nights: week([.excellent, .good, .excellent]), placeID: placeID, rule: bestRule(), alreadySent: []) == nil)
+    }
+
+    @Test func bestNightMustMeetTheThreshold() {
+        #expect(NotificationDecider.bestNight(
+            nights: week([.bad, .fair, .fair]), placeID: placeID, rule: bestRule(threshold: .good), alreadySent: []) == nil)
+    }
+
+    /// Ties go to the earliest night; a low-confidence night (far ahead) is not announced.
+    @Test func bestNightPrefersTheEarliestConfidentNight() throws {
+        let best = try #require(NotificationDecider.bestNight(
+            nights: week([.fair, .good, .good, .excellent], confidence: .low), placeID: placeID, rule: bestRule(),
+            alreadySent: []))
+        #expect(best.eveningDate == DateComponents(year: 2026, month: 12, day: 10))
+    }
+
+    @Test func bestNightIsAnnouncedOnce() {
+        let key = "best-\(placeID.uuidString)-2026-12-11"
+        #expect(NotificationDecider.bestNight(
+            nights: week([.fair, .good, .excellent]), placeID: placeID, rule: bestRule(), alreadySent: [key]) == nil)
+    }
+
+    /// A rule saved before the option existed still decodes, with the option off.
+    @Test func oldRuleDecodesWithBestNightOff() throws {
+        let json = #"{"enabled":true,"scoreKind":"either","threshold":4,"hour":16,"minute":0}"#
+        let rule = try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8))
+        #expect(rule.enabled && !rule.bestNightOfWeek)
+    }
 }

@@ -109,13 +109,14 @@ final class WatchSessionReceiver: NSObject, WCSessionDelegate, @unchecked Sendab
 
     /// For the WatchConnectivity background task: returns once the session is activated, has no more
     /// content to deliver, and every context delivered so far has been applied (saved, and the
-    /// complications reloaded). Gives up after `timeout`, so the task always ends.
-    func finishDeliveries(pollInterval: Duration = .milliseconds(100), timeout: Duration = .seconds(20)) async {
+    /// complications reloaded). Gives up after `timeout` or on cancellation, so the task always ends.
+    func finishDeliveries(pollInterval: Duration = .milliseconds(100), timeout: Duration = .seconds(10)) async {
         guard let session else { return }
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         while session.activationState != .activated || session.hasContentPending, clock.now < deadline {
-            try? await Task.sleep(for: pollInterval)
+            // Stop when the system cancels the background task; a swallowed throw would spin.
+            do { try await Task.sleep(for: pollInterval) } catch { break }
         }
         // Behind every apply already queued by `deliver`.
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in

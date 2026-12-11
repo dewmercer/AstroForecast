@@ -43,6 +43,8 @@ public class NewFeatureTests
         Assert.Equal("Geminids · peak tonight · up to 150 an hour", sky.Shower(geminids, new LocalDate(2026, 12, 14)));
         var jupiter = new Core.Sky.PlanetVisibility(Core.Sky.Planet.Jupiter, new Interval(Utc(2026, 12, 10, 21), Utc(2026, 12, 11, 6)), 51.6, Utc(2026, 12, 11, 4));
         Assert.Equal("Jupiter · up 21:00–06:00 · highest 52° at 04:00", sky.Planet(jupiter, DateTimeZone.Utc));
+        var andromeda = new Core.Sky.DeepSkyVisibility(Core.Sky.DeepSkyCatalog.Objects.First(o => o.Id == "M31"), 79.6, Utc(2026, 12, 10, 19));
+        Assert.Equal("M31 · galaxy · highest 80° at 19:00", sky.DeepSky(andromeda, DateTimeZone.Utc));
     }
 
     private static NightForecast Night(LocalDate evening, Rating deepSky, double windowStart)

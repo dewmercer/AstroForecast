@@ -8,17 +8,46 @@ namespace AstroForecast.Core.Sky;
 
 public sealed record PlanetVisibility(Planet Planet, Interval Visible, double HighestAltitude, double HighestAt);
 
-/// What's up on a night: planets, meteor showers and a lunar eclipse.
-public sealed record SkyTonight(IReadOnlyList<PlanetVisibility> Planets, IReadOnlyList<ActiveShower> Showers, LunarEclipse? LunarEclipse)
+/// A deep-sky object that climbs well up during a night's dark hours.
+public sealed record DeepSkyVisibility(DeepSkyObject Object, double HighestAltitude, double HighestAt);
+
+/// What's up on a night: planets, deep-sky objects, meteor showers and a lunar eclipse.
+public sealed record SkyTonight(IReadOnlyList<PlanetVisibility> Planets, IReadOnlyList<ActiveShower> Showers, LunarEclipse? LunarEclipse,
+    IReadOnlyList<DeepSkyVisibility>? DeepSkyObjects = null)
 {
     /// Lower than this, a planet is lost in murk and buildings.
     public const double MinimumAltitude = 10;
+    /// Faint, extended objects need more height.
+    public const double DeepSkyMinimumAltitude = 30;
+    /// How many deep-sky objects a night lists at most: the brightest.
+    public const int DeepSkyLimit = 10;
+
+    /// The brightest catalogue objects well up while it is dark, in the order they are highest.
+    public IReadOnlyList<DeepSkyVisibility> DeepSky => DeepSkyObjects ?? [];
 
     public static SkyTonight Compute(NightWindow window, Coordinate coordinate) => new(
         PlanetsUp(window, coordinate),
         MeteorShowers.Active(window.EveningDate)
             .Where(s => 90 - Math.Abs(coordinate.Latitude - s.Shower.RadiantDeclination()) >= 20).ToList(),
-        Eclipse(window, coordinate));
+        Eclipse(window, coordinate),
+        DeepSkyUp(window, coordinate));
+
+    private static IReadOnlyList<DeepSkyVisibility> DeepSkyUp(NightWindow window, Coordinate coordinate)
+    {
+        if (window.Darkness == Darkness.None || DarkSpan(window) is not { } span) return [];
+        var samples = new List<double>();
+        for (var offset = 0.0; offset <= span.Duration; offset += 600) samples.Add(span.Start + offset);
+        samples.Add(span.End);
+        var visible = new List<DeepSkyVisibility>();
+        foreach (var obj in DeepSkyCatalog.Objects)
+        {
+            var highest = samples.Select(t => (Time: t, Altitude: AstroMath.Horizontal(obj.Position, t, coordinate)))
+                .MaxBy(a => a.Altitude);
+            if (highest.Altitude >= DeepSkyMinimumAltitude) visible.Add(new DeepSkyVisibility(obj, highest.Altitude, highest.Time));
+        }
+        return visible.OrderBy(v => v.Object.Magnitude).Take(DeepSkyLimit)
+            .OrderBy(v => v.HighestAt).ThenBy(v => v.Object.Id, StringComparer.Ordinal).ToList();
+    }
 
     private static Interval? DarkSpan(NightWindow window)
     {

@@ -16,14 +16,41 @@ public struct PlanetVisibility: Sendable, Equatable {
     }
 }
 
-/// What's up on a night: planets, meteor showers and a lunar eclipse.
+/// A deep-sky object that climbs well up during a night's dark hours.
+public struct DeepSkyVisibility: Sendable, Equatable {
+    public var object: DeepSkyObject
+    public var highestAltitude: Double
+    public var highestAt: Date
+
+    public init(object: DeepSkyObject, highestAltitude: Double, highestAt: Date) {
+        self.object = object
+        self.highestAltitude = highestAltitude
+        self.highestAt = highestAt
+    }
+}
+
+/// What's up on a night: planets, deep-sky objects, meteor showers and a lunar eclipse.
 public struct SkyTonight: Sendable, Equatable {
     public var planets: [PlanetVisibility]
     public var showers: [ActiveShower]
     public var lunarEclipse: LunarEclipse?
+    /// The brightest catalogue objects well up while it is dark, in the order they are highest.
+    public var deepSky: [DeepSkyVisibility] = []
 
     /// Lower than this, a planet is lost in murk and buildings.
     public static let minimumAltitude = 10.0
+    /// Faint, extended objects need more height: below this the sky's glow and murk drown them.
+    public static let deepSkyMinimumAltitude = 30.0
+    /// How many deep-sky objects a night lists at most: the brightest.
+    public static let deepSkyLimit = 10
+
+    public init(planets: [PlanetVisibility], showers: [ActiveShower], lunarEclipse: LunarEclipse?,
+                deepSky: [DeepSkyVisibility] = []) {
+        self.planets = planets
+        self.showers = showers
+        self.lunarEclipse = lunarEclipse
+        self.deepSky = deepSky
+    }
 
     public static func compute(window: NightWindow, coordinate: Coordinate) -> SkyTonight {
         SkyTonight(
@@ -32,8 +59,25 @@ public struct SkyTonight: Sendable, Equatable {
                 // The radiant must climb well up at some time of night.
                 90 - abs(coordinate.latitude - $0.shower.radiantDeclination) >= 20
             },
-            lunarEclipse: eclipse(window: window, coordinate: coordinate)
+            lunarEclipse: eclipse(window: window, coordinate: coordinate),
+            deepSky: deepSky(window: window, coordinate: coordinate)
         )
+    }
+
+    /// On a night that gets dark (at least nautically), each catalogue object's highest point within the dark
+    /// span, kept when it reaches `deepSkyMinimumAltitude`; then the `deepSkyLimit` brightest, by time.
+    private static func deepSky(window: NightWindow, coordinate: Coordinate) -> [DeepSkyVisibility] {
+        guard window.darkness != .none, let span = darkSpan(window) else { return [] }
+        let samples = stride(from: 0, through: span.duration, by: 600).map { span.start.addingTimeInterval($0) }
+            + [span.end]
+        let visible = DeepSkyCatalog.objects.compactMap { object -> DeepSkyVisibility? in
+            let highest = samples.map { ($0, AstroMath.horizontal(object.position, at: $0, coordinate: coordinate)) }
+                .max { $0.1 < $1.1 }
+            guard let highest, highest.1 >= deepSkyMinimumAltitude else { return nil }
+            return DeepSkyVisibility(object: object, highestAltitude: highest.1, highestAt: highest.0)
+        }
+        return Array(visible.sorted { $0.object.magnitude < $1.object.magnitude }.prefix(deepSkyLimit))
+            .sorted { $0.highestAt != $1.highestAt ? $0.highestAt < $1.highestAt : $0.object.id < $1.object.id }
     }
 
     /// The span planets are looked for in: the dark interval, or on a night without one, the hours the Sun is down.

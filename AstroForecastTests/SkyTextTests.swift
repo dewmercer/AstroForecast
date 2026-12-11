@@ -19,6 +19,12 @@ struct SkyTextTests {
         #expect(SkyText.planet(jupiter, timeZone: london, locale: gb) == "Jupiter · up 21:10–06:20 · highest 52° at 04:40")
     }
 
+    @Test func deepSkyLineGivesItsKindAndHighestPoint() throws {
+        let andromeda = try #require(DeepSkyCatalog.objects.first { $0.id == "M31" })
+        let visible = DeepSkyVisibility(object: andromeda, highestAltitude: 79.6, highestAt: at(10, 19, 40))
+        #expect(SkyText.deepSky(visible, timeZone: london, locale: gb) == "M31 · galaxy · highest 80° at 19:40")
+    }
+
     @Test func showerLineGivesItsPeakAndRate() {
         let geminids = ActiveShower(shower: .geminids, peak: DateComponents(year: 2026, month: 12, day: 14))
         #expect(SkyText.shower(geminids, evening: DateComponents(year: 2026, month: 12, day: 10), locale: gb)

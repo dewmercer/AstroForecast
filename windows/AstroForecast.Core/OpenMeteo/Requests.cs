@@ -59,12 +59,12 @@ public static class GeocodingRequest
 
 internal static class CoordinateQuery
 {
-    /// `latitude=…&longitude=…`, rounded to 2 places (about 1 km) so a precise location never leaves the PC.
-    /// Invariant "F2" avoids comma decimals and scientific notation; `+ 0.0` turns -0.0 into 0.0.
+    /// `latitude=…&longitude=…` on the forecast grid (0.05°, about 5 km), so a precise location never leaves the PC.
+    /// Invariant "F2" avoids comma decimals and scientific notation.
     public static string Items(Coordinate coordinate)
     {
-        var rounded = coordinate.Rounded(2);
-        return $"latitude={Format(rounded.Latitude + 0.0)}&longitude={Format(rounded.Longitude + 0.0)}";
+        var grid = coordinate.ForecastGrid;
+        return $"latitude={Format(grid.Latitude)}&longitude={Format(grid.Longitude)}";
     }
 
     public static string Format(double value) => value.ToString("F2", CultureInfo.InvariantCulture);

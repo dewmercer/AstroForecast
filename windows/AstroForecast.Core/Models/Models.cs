@@ -24,6 +24,12 @@ public readonly record struct Coordinate
         latitude is >= -90 and <= 90 && longitude is >= -180 and <= 180 ? new Coordinate(latitude, longitude) : null;
 
     /// Rounds both components to `places` decimals, half away from zero like Swift's `rounded()`.
+    /// The forecast's grid: to the nearest 0.05° (about 5 km), the request and cache key for the weather.
+    /// `+ 0.0` turns -0.0 into 0.0, so both sides of 0° share a key.
+    public Coordinate ForecastGrid => new(
+        Math.Round(Latitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0,
+        Math.Round(Longitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0);
+
     public Coordinate Rounded(int places)
     {
         var scale = Math.Pow(10, places);

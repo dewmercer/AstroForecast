@@ -161,11 +161,16 @@ struct OpenMeteoClientTests {
         #expect(result.servedFromCacheAfterError)
     }
 
-    @Test func cacheKeyedOnTwoPlaceRounding() async throws {
+    /// The cache is keyed on the 0.05° grid the request uses: places a couple of km apart share a forecast, and
+    /// either side of 0° shares one file.
+    @Test func cacheKeyedOnTheForecastGrid() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
-        let nearby = Coordinate(latitude: 51.5051, longitude: -0.1260)!
+        let nearby = Coordinate(latitude: 51.4900, longitude: -0.1400)!
         #expect(h.cache.load(for: nearby) != nil)
+        let greenwich = Coordinate(latitude: 51.4779, longitude: 0.0010)!
+        _ = try await h.client.forecast(for: greenwich, forceRefresh: false)
+        #expect(h.cache.load(for: Coordinate(latitude: 51.4779, longitude: -0.0010)!) != nil)
         let far = Coordinate(latitude: 48.85, longitude: 2.35)!
         #expect(h.cache.load(for: far) == nil)
     }

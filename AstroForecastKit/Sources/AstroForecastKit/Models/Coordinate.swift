@@ -30,6 +30,13 @@ public struct Coordinate: Codable, Hashable, Sendable {
         self = valid
     }
 
+    /// The forecast's grid: to the nearest 0.05° (about 5 km), the request and cache key for the weather, so a
+    /// location that drifts by a few hundred metres reuses its forecast. `+ 0.0` turns -0.0 into 0.0, so both
+    /// sides of 0° share a key.
+    public var forecastGrid: Coordinate {
+        Coordinate(latitude: (latitude * 20).rounded() / 20 + 0.0, longitude: (longitude * 20).rounded() / 20 + 0.0)!
+    }
+
     /// Rounds both components to the given number of decimal places.
     public func rounded(toPlaces places: Int) -> Coordinate {
         let scale = pow(10.0, Double(places))

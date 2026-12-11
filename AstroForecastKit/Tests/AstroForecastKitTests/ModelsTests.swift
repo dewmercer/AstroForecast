@@ -8,6 +8,11 @@ import Testing
 }
 
 @Test func coordinateRoundsTo1km() {
+    #expect(Coordinate(latitude: 51.50735, longitude: -0.12776)!.forecastGrid
+        == Coordinate(latitude: 51.50, longitude: -0.15))
+    #expect(Coordinate(latitude: -33.874, longitude: 151.226)!.forecastGrid
+        == Coordinate(latitude: -33.85, longitude: 151.25))
+    #expect(Coordinate(latitude: 51.48, longitude: -0.001)!.forecastGrid.longitude.sign == .plus)
     #expect(Coordinate(latitude: 51.50735, longitude: -0.12776)!.rounded(toPlaces: 2)
         == Coordinate(latitude: 51.51, longitude: -0.13))
 }

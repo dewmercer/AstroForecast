@@ -18,10 +18,11 @@ struct ForecastDecodingTests {
         #expect(query.contains("wind_speed_250hPa"))
     }
 
-    @Test func coordinatesRoundedToTwoPlaces() throws {
+    /// To the 0.05° forecast grid (about 5 km).
+    @Test func coordinatesRoundedToTheForecastGrid() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 51.507412, longitude: -0.127758)!)
         let query = try #require(url.query)
-        #expect(query.contains("latitude=51.51&longitude=-0.13"))
+        #expect(query.contains("latitude=51.50&longitude=-0.15"))
     }
 
     @Test func tinyCoordinatesAvoidScientificNotation() throws {

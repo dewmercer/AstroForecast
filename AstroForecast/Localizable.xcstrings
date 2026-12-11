@@ -3265,6 +3265,41 @@
         }
       }
     },
+    "Out of date" : {
+      "comment" : "Apple Watch inline complication: the forecast could not be updated and the one shown is old (short)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht aktuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas à jour"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niet actueel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desatualizado"
+          }
+        }
+      }
+    },
     "Place" : {
       "comment" : "Accessibility label for the place picker\nSetting: which place the alert is for",
       "localizations" : {

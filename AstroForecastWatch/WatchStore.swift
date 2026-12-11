@@ -4,6 +4,17 @@ import Observation
 import OSLog
 import WatchConnectivity
 
+/// Tells WidgetKit that the complications' inputs changed. Injected, so tests can see the calls.
+struct ComplicationReloader: Sendable {
+    /// Rebuild every complication's timeline (a new snapshot or a new forecast).
+    var reloadTimelines: @Sendable () -> Void
+    /// Re-read the faces' place choices (a new snapshot may add or remove saved places).
+    var invalidateRecommendations: @Sendable () -> Void
+
+    /// Does nothing: for previews, the DEBUG sample and tests that don't care.
+    static let none = ComplicationReloader(reloadTimelines: {}, invalidateRecommendations: {})
+}
+
 /// The last snapshot the iPhone sent: its places, selection and settings. Kept in the App Group so it
 /// survives relaunches and the complications can read it.
 @MainActor
@@ -12,13 +23,13 @@ final class WatchStore {
     /// nil until the iPhone has sent one.
     private(set) var snapshot: WatchSnapshot?
     @ObservationIgnored private let fileURL: URL?
-    /// Called when a new snapshot arrives, so the complications follow it.
-    @ObservationIgnored private let reloadComplications: @Sendable () -> Void
+    /// Told when a new snapshot arrives, so the complications and their place choices follow it.
+    @ObservationIgnored private let complications: ComplicationReloader
 
     /// Reads the saved snapshot, if any. A nil `fileURL` keeps the snapshot in memory only.
-    init(fileURL: URL?, reloadComplications: @escaping @Sendable () -> Void = {}) {
+    init(fileURL: URL?, complications: ComplicationReloader = .none) {
         self.fileURL = fileURL
-        self.reloadComplications = reloadComplications
+        self.complications = complications
         snapshot = fileURL.flatMap(WatchGroup.readSnapshot(from:))
     }
 
@@ -32,7 +43,10 @@ final class WatchStore {
         guard snapshot != self.snapshot else { return }
         self.snapshot = snapshot
         // Saved first, so the complications read the new snapshot when they reload.
-        defer { reloadComplications() }
+        defer {
+            complications.invalidateRecommendations()
+            complications.reloadTimelines()
+        }
         guard let fileURL else { return }
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)

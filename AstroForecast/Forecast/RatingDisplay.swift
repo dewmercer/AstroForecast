@@ -49,8 +49,13 @@ struct KindGlyph: View {
     let kind: NightScoreKind
 
     var body: some View {
-        Image(systemName: kind == .planetary ? "circle.circle" : "sparkles")
+        Image(systemName: Self.symbolName(for: kind))
             .accessibilityLabel(Text(kind.name))
+    }
+
+    /// The SF Symbol: also used inside text, as in the watch's inline complication.
+    static func symbolName(for kind: NightScoreKind) -> String {
+        kind == .planetary ? "circle.circle" : "sparkles"
     }
 }
 

@@ -20,9 +20,9 @@ struct AstroForecastWatchApp: App {
             return
         }
         #endif
-        let store = WatchStore(fileURL: Self.snapshotURL(), reloadComplications: Self.reloadComplications)
+        let store = WatchStore(fileURL: Self.snapshotURL(), complications: Self.complications)
         _store = State(initialValue: store)
-        _model = State(initialValue: WatchForecastModel.live(reloadComplications: Self.reloadComplications))
+        _model = State(initialValue: WatchForecastModel.live(complications: Self.complications))
         receiver = WatchSessionReceiver(store: store)
     }
 
@@ -32,10 +32,12 @@ struct AstroForecastWatchApp: App {
         }
     }
 
-    /// The complications read the same snapshot and forecast cache: reload them when either changes.
-    private static let reloadComplications: @Sendable () -> Void = {
-        WidgetCenter.shared.reloadAllTimelines()
-    }
+    /// The complications read the same snapshot and forecast cache: reload them when either changes, and
+    /// re-read their place choices when the snapshot does.
+    private static let complications = ComplicationReloader(
+        reloadTimelines: { WidgetCenter.shared.reloadAllTimelines() },
+        invalidateRecommendations: { WidgetCenter.shared.invalidateConfigurationRecommendations() }
+    )
 
     /// In the App Group, so the complications can read it; without the group (an unsigned build), the app's own.
     private static func snapshotURL() -> URL? {

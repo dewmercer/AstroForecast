@@ -30,14 +30,14 @@ struct ComplicationFamilyView: View {
             }
         case .setUp, .chooseAPlace:
             ComplicationMessageView(
-                family: family,
+                family: family, symbol: ComplicationSymbol.setUp,
                 message: Text("Open AstroForecast on your iPhone", comment: "Apple Watch: no places or settings have arrived from the iPhone yet")
             )
         case .unavailable:
-            ComplicationMessageView(family: family, message: ComplicationText.cantUpdate)
+            ComplicationMessageView(family: family, symbol: ComplicationSymbol.noForecast, message: ComplicationText.cantUpdate)
         case .noDarkHours:
             ComplicationMessageView(
-                family: family,
+                family: family, symbol: ComplicationSymbol.noDarkHours,
                 message: Text("No dark hours tonight", comment: "Widget: the forecast loaded, but the sky never gets dark (e.g. the midnight sun)")
             )
         }
@@ -137,25 +137,50 @@ struct ComplicationCornerView: View {
     }
 }
 
-/// "Tonight: Good / Poor": planetary, then deep sky.
+/// Each score's glyph and rating out of 5, planetary first: "◎ 4/5  ✦ 2/5". Numbers rather than rating
+/// words, which do not both fit on a watch face in any language ("Excellent / Excellent"); VoiceOver reads
+/// the words. Stale: the no-forecast glyph and "Out of date".
 struct ComplicationInlineView: View {
     let summary: TonightSummary
 
     var body: some View {
         if summary.isStale {
-            let status = String(localized: "Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
-            Text("Tonight: \(status)", comment: "Lock Screen widget: tonight's status when there is no current forecast, e.g. 'Tonight: Can’t update'")
+            Text(Image(systemName: ComplicationSymbol.noForecast)) + Text(verbatim: " ") + ComplicationText.outOfDate
         } else {
-            let planetary = String(localized: summary.night.planetary.rating.label)
-            let deepSky = String(localized: summary.night.deepSky.rating.label)
-            Text("Tonight: \(planetary) / \(deepSky)", comment: "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'")
+            let night = summary.night
+            Self.ratings(planetary: night.planetary.rating, deepSky: night.deepSky.rating)
+                .accessibilityLabel(
+                    Text(NightScoreKind.planetary.name) + Text(verbatim: " ") + Text(night.planetary.rating.label)
+                        + Text(verbatim: ", ") + Text(NightScoreKind.deepSky.name) + Text(verbatim: " ")
+                        + Text(night.deepSky.rating.label)
+                )
         }
     }
+
+    static func ratings(planetary: Rating, deepSky: Rating) -> Text {
+        score(.planetary, planetary) + Text(verbatim: "  ") + score(.deepSky, deepSky)
+    }
+
+    private static func score(_ kind: NightScoreKind, _ rating: Rating) -> Text {
+        Text(Image(systemName: KindGlyph.symbolName(for: kind))) + Text(verbatim: " \(rating.rawValue)/5")
+    }
+}
+
+/// The symbols that stand in for a message where there is no room for words.
+enum ComplicationSymbol {
+    /// No places yet: open the iPhone app.
+    static let setUp = "moon.stars"
+    /// No forecast, or one too old to trust.
+    static let noForecast = "icloud.slash"
+    /// The forecast loaded, but it never gets dark.
+    static let noDarkHours = "sun.max"
 }
 
 /// Set-up and no-forecast messages, fitted to each family.
 private struct ComplicationMessageView: View {
     let family: WidgetFamily
+    /// Circular and corner show only this symbol, so each message has its own.
+    let symbol: String
     let message: Text
 
     var body: some View {
@@ -169,7 +194,7 @@ private struct ComplicationMessageView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            Image(systemName: "moon.stars")
+            Image(systemName: symbol)
                 .font(.title2)
                 .widgetAccentable()
                 .accessibilityLabel(message)
@@ -184,5 +209,9 @@ private enum ComplicationText {
 
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
+    }
+
+    static var outOfDate: Text {
+        Text("Out of date", comment: "Apple Watch inline complication: the forecast could not be updated and the one shown is old (short)")
     }
 }

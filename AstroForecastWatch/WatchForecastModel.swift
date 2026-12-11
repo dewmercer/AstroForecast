@@ -35,8 +35,8 @@ final class WatchForecastModel {
     private(set) var content: WatchContent = .loading
     @ObservationIgnored private let fetch: @Sendable (Coordinate) async throws -> ForecastResult
     @ObservationIgnored private let now: @Sendable () -> Date
-    /// Called when a new forecast is shown, so the complications follow it.
-    @ObservationIgnored private let reloadComplications: @Sendable () -> Void
+    /// Told when a new forecast is shown, so the complications follow it.
+    @ObservationIgnored private let complications: ComplicationReloader
     /// Counts refreshes, so a slow one never overwrites a later one.
     @ObservationIgnored private var generation = 0
     /// The load under way, and the snapshot it is for.
@@ -44,20 +44,20 @@ final class WatchForecastModel {
 
     init(fetch: @escaping @Sendable (Coordinate) async throws -> ForecastResult,
          now: @escaping @Sendable () -> Date = Date.init,
-         reloadComplications: @escaping @Sendable () -> Void = {}) {
+         complications: ComplicationReloader = .none) {
         self.fetch = fetch
         self.now = now
-        self.reloadComplications = reloadComplications
+        self.complications = complications
     }
 
     /// The real model: Open-Meteo, cached in the watch App Group (or, without it, the app's own caches).
-    static func live(reloadComplications: @escaping @Sendable () -> Void) -> WatchForecastModel {
+    static func live(complications: ComplicationReloader) -> WatchForecastModel {
         let directory = WatchGroup.containerURL().map(WatchGroup.forecastCacheDirectory(in:))
             ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("forecasts", isDirectory: true)
         let client = OpenMeteoClient(fetcher: URLSessionFetcher(), cache: ForecastCache(directory: directory))
         return WatchForecastModel(
-            fetch: { try await client.forecast(for: $0, forceRefresh: false) }, reloadComplications: reloadComplications
+            fetch: { try await client.forecast(for: $0, forceRefresh: false) }, complications: complications
         )
     }
 
@@ -86,7 +86,7 @@ final class WatchForecastModel {
         inFlight = nil
         let changed = content != self.content
         self.content = content
-        if changed, case .forecast = content { reloadComplications() }
+        if changed, case .forecast = content { complications.reloadTimelines() }
     }
 
     /// The place to show: the phone's selection, falling back as the phone and the widget do.

@@ -8,12 +8,19 @@ private struct OfflineFetcher: HTTPFetching {
     func data(from url: URL) async throws -> Data { throw URLError(.notConnectedToInternet) }
 }
 
-/// Counts complication reloads.
+/// Counts complication reloads and recommendation invalidations.
 private final class ReloadCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
+    private var invalidations = 0
     var value: Int { lock.withLock { count } }
-    func reload() { lock.withLock { count += 1 } }
+    var recommendations: Int { lock.withLock { invalidations } }
+    var reloader: ComplicationReloader {
+        ComplicationReloader(
+            reloadTimelines: { self.lock.withLock { self.count += 1 } },
+            invalidateRecommendations: { self.lock.withLock { self.invalidations += 1 } }
+        )
+    }
 }
 
 private func temporaryDirectory() throws -> URL {
@@ -210,25 +217,31 @@ struct WatchModelTests {
 
     @Test func snapshotArrivalReloadsComplications() throws {
         let reloads = ReloadCounter()
-        let store = WatchStore(fileURL: nil, reloadComplications: reloads.reload)
+        let store = WatchStore(fileURL: nil, complications: reloads.reloader)
         store.apply(WatchSample.snapshot)
         #expect(reloads.value == 1)
+        // The faces' place choices are re-read too: the saved places may have changed.
+        #expect(reloads.recommendations == 1)
         // The same snapshot again changes nothing.
         store.receive(context: try WatchSample.snapshot.encoded())
         #expect(reloads.value == 1)
+        #expect(reloads.recommendations == 1)
         var changed = WatchSample.snapshot
-        changed.timeDisplayUTC = true
+        changed.saved = [Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)]
         store.apply(changed)
         #expect(reloads.value == 2)
+        #expect(reloads.recommendations == 2)
     }
 
     @Test func forecastLoadReloadsComplications() async throws {
         let reloads = ReloadCounter()
-        let model = WatchForecastModel(fetch: try sampleFetch(), now: { WatchSample.now }, reloadComplications: reloads.reload)
+        let model = WatchForecastModel(fetch: try sampleFetch(), now: { WatchSample.now }, complications: reloads.reloader)
         await model.refresh(snapshot: nil)
         #expect(reloads.value == 0)
         await model.refresh(snapshot: WatchSample.snapshot)
         #expect(reloads.value == 1)
+        // A forecast doesn't change the place choices.
+        #expect(reloads.recommendations == 0)
         // The same forecast again (from the cache) leaves the complications alone.
         await model.refresh(snapshot: WatchSample.snapshot)
         #expect(reloads.value == 1)

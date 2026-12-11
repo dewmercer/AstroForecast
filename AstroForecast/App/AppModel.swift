@@ -28,6 +28,7 @@ final class AppModel {
         self.forecast = forecast
         self.reloader = reloader
         forecast.scoringOptions = settings.scoringOptions
+        forecast.weatherModel = settings.weatherModel
         forgetMissingAlertPlace()
         reloadWidgetsOnChange()
     }
@@ -43,6 +44,7 @@ final class AppModel {
             _ = settings.temperatureUnit
             _ = settings.timeDisplay
             _ = settings.clock
+            _ = settings.weatherModel
             _ = settings.ignoreMoonForDeepSky
             _ = settings.selectedPlaceID
         } onChange: { [weak self] in
@@ -169,6 +171,24 @@ final class AppModel {
         forecast.scoringOptions = settings.scoringOptions
     }
     #endif
+
+    /// Call after the user picks a weather model: fetches the place on screen from it (each model has its own
+    /// cache) and, on iPhone and iPad, re-runs tonight's check, whose scores may have changed. Returns the work,
+    /// for tests to await.
+    @discardableResult
+    func weatherModelChanged(now: Date = .now) -> Task<Void, Never> {
+        forecast.weatherModel = settings.weatherModel
+        let forecast = self.forecast
+        #if os(iOS)
+        let check = alertRuleChanged(now: now)
+        return Task {
+            await forecast.load()
+            await check.value
+        }
+        #else
+        return Task { await forecast.load() }
+        #endif
+    }
 
     /// Opens the night a widget link points at: selects its place and loads it; the forecast view model
     /// then selects the night when that load finishes (the sidebar's selection on iPad, a push on

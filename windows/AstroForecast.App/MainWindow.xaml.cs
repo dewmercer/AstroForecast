@@ -113,13 +113,13 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// A different place, or the current location moving, reloads; anything else (units, time display, the Moon
+    /// A different place, the current location moving or another weather model reloads; anything else (units, time display, the Moon
     /// option, renames) rebuilds the nights already loaded.
     private void OnStoreChanged()
     {
         UpdatePlaces();
         var selected = _store.SelectedPlace;
-        if (selected?.Id != _shownPlace?.Id || selected?.Coordinate != _shownPlace?.Coordinate) _ = LoadAsync(false);
+        if (selected?.Id != _shownPlace?.Id || selected?.Coordinate != _shownPlace?.Coordinate || _nights.NeedsLoad) _ = LoadAsync(false);
         else _nights.Rebuild();
     }
 

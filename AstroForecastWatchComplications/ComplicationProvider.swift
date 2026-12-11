@@ -69,7 +69,7 @@ struct ComplicationProvider: AppIntentTimelineProvider {
         )
         let content = await TonightEntryContent.makeContent(
             snapshot: snapshot, choice: configuration.placeChoice,
-            fetch: { try await client.forecast(for: $0, forceRefresh: false) }, now: now
+            fetch: { try await client.forecast(for: $0, model: display.weatherModel, forceRefresh: false) }, now: now
         )
         return ComplicationEntry(date: now, content: content, display: display)
     }

@@ -29,6 +29,47 @@ public class RequestTests
     }
 
     [Fact]
+    public void OtherModelAlsoAsksForBestMatch()
+    {
+        Assert.Equal(TromsoForecastUrl, ForecastRequest.Url(Tromso, WeatherModel.BestMatch));
+        Assert.Equal(TromsoForecastUrl + "&models=gfs_seamless,best_match", ForecastRequest.Url(Tromso, WeatherModel.Gfs));
+    }
+
+    [Fact]
+    public void ModelIdsMatchTheKit()
+    {
+        Assert.Equal(
+            ["best_match", "ecmwf_ifs025", "gfs_seamless", "icon_seamless", "ukmo_seamless", "meteofrance_seamless", "gem_seamless"],
+            WeatherModels.All.Select(m => m.Id()));
+        Assert.Equal(WeatherModel.Icon, WeatherModels.FromId("icon_seamless"));
+        Assert.Equal(WeatherModel.BestMatch, WeatherModels.FromId(null));
+        Assert.Equal(WeatherModel.BestMatch, WeatherModels.FromId("sundial"));
+    }
+
+    /// The chosen model's values win, its nulls come from best match (as OpenMeteoDecoder.swift).
+    [Fact]
+    public void ChosenModelValuesWinAndBestMatchFillsGaps()
+    {
+        static string Column(string name, string gfs, string best) => $"\"{name}_gfs_seamless\":[{gfs}],\"{name}_best_match\":[{best}]";
+        var json = "{\"timezone\":\"Europe/London\",\"hourly\":{\"time\":[1800000000,1800003600],"
+            + string.Join(",",
+                Column("temperature_2m", "5,null", "4,3"), Column("dew_point_2m", "1,null", "0,0"),
+                Column("cloud_cover", "20,null", "90,80"), Column("visibility", "null,null", "24000,30000"),
+                Column("wind_speed_250hPa", "40,null", "30,31"), Column("wind_direction_250hPa", "270,null", "260,261"),
+                Column("temperature_250hPa", "-50,null", "-51,-52"), Column("relative_humidity_250hPa", "null,null", "40,41"),
+                Column("geopotential_height_250hPa", "10400,null", "10390,10391"))
+            + "}}";
+        var forecast = OpenMeteoDecoder.Forecast(System.Text.Encoding.UTF8.GetBytes(json), WeatherModel.Gfs);
+        Assert.Equal(2, forecast.Hours.Count);
+        Assert.Equal(5, forecast.Hours[0].Temperature);
+        Assert.Equal(20, forecast.Hours[0].CloudCover);
+        Assert.Equal(24000, forecast.Hours[0].Visibility);
+        Assert.Equal(40, forecast.Hours[0].Levels[PressureLevel.HPa250].WindSpeed);
+        Assert.Equal(40, forecast.Hours[0].Levels[PressureLevel.HPa250].RelativeHumidity);
+        Assert.Equal(3, forecast.Hours[1].Temperature);
+    }
+
+    [Fact]
     public void CoordinatesRoundedToTwoPlaces()
     {
         var c = Coordinate.Create(51.507412, -0.127758)!.Value;
@@ -202,6 +243,21 @@ public class OpenMeteoClientTests
         public Harness() => Client = new OpenMeteoClient(Fetcher, Cache, () => Now);
         public void Advance(double minutes) => Now += minutes * 60;
         public Task<ForecastResult> Forecast(bool force = false) => Client.ForecastAsync(London, force, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task ModelsAreFetchedAndCachedSeparately()
+    {
+        var h = new Harness();
+        await h.Client.ForecastAsync(h.London, WeatherModel.BestMatch, false, CancellationToken.None);
+        Assert.Equal(2, h.Fetcher.Calls.Count);
+        var gfs = await h.Client.ForecastAsync(h.London, WeatherModel.Gfs, false, CancellationToken.None);
+        Assert.Equal(4, h.Fetcher.Calls.Count);
+        Assert.Contains("models=gfs_seamless", h.Fetcher.Calls.Last(c => c.Contains("api.open-meteo.com/v1/forecast")));
+        Assert.Equal(gfs.Bundle, h.Cache.Load(h.London, WeatherModel.Gfs));
+        await h.Client.ForecastAsync(h.London, WeatherModel.BestMatch, false, CancellationToken.None);
+        Assert.Equal(4, h.Fetcher.Calls.Count);
+        Assert.NotNull(h.Cache.Load(h.London));
     }
 
     [Fact]

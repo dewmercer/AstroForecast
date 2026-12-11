@@ -67,7 +67,7 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         ForecastResult result;
         try
         {
-            result = await client.ForecastAsync(place.Coordinate, false, cancellationToken);
+            result = await client.ForecastAsync(place.Coordinate, settings.WeatherModel, false, cancellationToken);
         }
         catch (OpenMeteoException)
         {
@@ -76,7 +76,8 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         // A saved copy after a failed fetch isn't fresh enough to alert on (the iPhone skips too).
         if (result.ServedFromCacheAfterError) return null;
         // The settings changed while fetching: the next run uses the new ones.
-        if (store.Settings.NotificationRule != rule || store.Settings.IgnoreMoonForDeepSky != settings.IgnoreMoonForDeepSky) return null;
+        if (store.Settings.NotificationRule != rule || store.Settings.IgnoreMoonForDeepSky != settings.IgnoreMoonForDeepSky
+            || store.Settings.WeatherModel != settings.WeatherModel) return null;
 
         var time = _now();
         var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky));

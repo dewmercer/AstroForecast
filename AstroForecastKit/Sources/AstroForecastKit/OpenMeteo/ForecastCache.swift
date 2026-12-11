@@ -36,25 +36,27 @@ public final class ForecastCache: Sendable {
         self.directory = directory
     }
 
-    private func fileURL(for coordinate: Coordinate) -> URL {
+    /// Best match keeps the name earlier versions used; another model adds its identifier.
+    private func fileURL(for coordinate: Coordinate, model: WeatherModel) -> URL {
         let rounded = coordinate.rounded(toPlaces: 2)
         let lat = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), rounded.latitude)
         let lon = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), rounded.longitude)
-        return directory.appendingPathComponent("forecast_\(lat)_\(lon).json")
+        let suffix = model == .bestMatch ? "" : "_\(model.rawValue)"
+        return directory.appendingPathComponent("forecast_\(lat)_\(lon)\(suffix).json")
     }
 
-    public func load(for coordinate: Coordinate) -> ForecastBundle? {
-        guard let data = try? Data(contentsOf: fileURL(for: coordinate)) else { return nil }
+    public func load(for coordinate: Coordinate, model: WeatherModel = .bestMatch) -> ForecastBundle? {
+        guard let data = try? Data(contentsOf: fileURL(for: coordinate, model: model)) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         return try? decoder.decode(ForecastBundle.self, from: data)
     }
 
-    public func save(_ bundle: ForecastBundle, for coordinate: Coordinate) throws {
+    public func save(_ bundle: ForecastBundle, for coordinate: Coordinate, model: WeatherModel = .bestMatch) throws {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
         let data = try encoder.encode(bundle)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try data.write(to: fileURL(for: coordinate), options: .atomic)
+        try data.write(to: fileURL(for: coordinate, model: model), options: .atomic)
     }
 }

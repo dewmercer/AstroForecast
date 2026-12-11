@@ -167,6 +167,34 @@ public class PlacesSettingsTests
     }
 
     [Fact]
+    public void Settings_WeatherModelIsSavedAndDefaultsToBestMatch()
+    {
+        var h = new Harness();
+        var settings = new SettingsViewModel(h.Store, new SourceStrings(), new(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero));
+        Assert.Equal(WeatherModel.BestMatch, settings.WeatherModel);
+        Assert.Equal(["Best match", "ECMWF", "GFS (NOAA)", "ICON (DWD)", "UK Met Office", "Météo-France", "GEM (Canada)"],
+            settings.WeatherModelOptions.Select(o => o.Label));
+        settings.WeatherModel = WeatherModel.Ukmo;
+        Assert.Equal(WeatherModel.Ukmo, new AppStore(h.Directory).Settings.WeatherModel);
+    }
+
+    /// The nights come from the chosen model; switching model needs a load (each model has its own cache).
+    [Fact]
+    public async Task Nights_FetchFromTheChosenModel()
+    {
+        var h = new Harness();
+        await h.Nights.LoadAsync();
+        Assert.DoesNotContain("models=", h.Fetcher.ForecastUrls.Last());
+        Assert.Equal(WeatherModel.BestMatch, h.Nights.ShownModel);
+        h.Store.UpdateSettings(s => s with { WeatherModel = WeatherModel.Gfs });
+        Assert.True(h.Nights.NeedsLoad);
+        await h.Nights.LoadAsync();
+        Assert.Contains("models=gfs_seamless,best_match", h.Fetcher.ForecastUrls.Last());
+        Assert.Equal(WeatherModel.Gfs, h.Nights.ShownModel);
+        Assert.False(h.Nights.NeedsLoad);
+    }
+
+    [Fact]
     public void Settings_AutomaticUnitsFollowRegion()
     {
         DisplayContext Region(string culture) => new(CultureInfo.GetCultureInfo(culture), _ => Offset.Zero);

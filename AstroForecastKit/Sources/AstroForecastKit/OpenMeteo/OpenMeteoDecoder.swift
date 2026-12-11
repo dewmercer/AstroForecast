@@ -5,8 +5,12 @@ public enum OpenMeteoDecoder {
         case unknownTimeZone(String)
     }
 
-    public static func forecast(from data: Data) throws -> WeatherForecast {
-        let response = try JSONDecoder().decode(Response.self, from: data)
+    /// With a `model` other than best match, the response holds each variable twice, suffixed with the model
+    /// ("cloud_cover_gfs_seamless", "cloud_cover_best_match"): the model's value is used, and best match fills
+    /// its nulls. Unsuffixed names are read too, so a single-model response decodes the same way.
+    public static func forecast(from data: Data, model: WeatherModel = .bestMatch) throws -> WeatherForecast {
+        var response = try JSONDecoder().decode(Response.self, from: data)
+        response.hourly.model = model
         guard let timeZone = TimeZone(identifier: response.timezone) else {
             throw DecodingFailure.unknownTimeZone(response.timezone)
         }
@@ -54,7 +58,7 @@ public enum OpenMeteoDecoder {
 
     private struct Response: Decodable {
         let timezone: String
-        let hourly: Columns
+        var hourly: Columns
     }
 
     /// The hourly block: parallel arrays keyed by variable name.
@@ -67,6 +71,8 @@ public enum OpenMeteoDecoder {
         }
 
         private var arrays: [String: [Double?]] = [:]
+        /// The model whose values come first; see `forecast(from:model:)`.
+        var model: WeatherModel = .bestMatch
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: Key.self)
@@ -77,9 +83,14 @@ public enum OpenMeteoDecoder {
 
         func values(for name: String) -> [Double?] { arrays[name] ?? [] }
 
+        /// The first non-null value of `name` from the chosen model, then best match, then an unsuffixed column.
         func value(_ name: String, at index: Int) -> Double? {
-            guard let array = arrays[name], array.indices.contains(index) else { return nil }
-            return array[index]
+            var names = ["\(name)_\(WeatherModel.bestMatch.rawValue)", name]
+            if model != .bestMatch { names.insert("\(name)_\(model.rawValue)", at: 0) }
+            for name in names {
+                if let array = arrays[name], array.indices.contains(index), let value = array[index] { return value }
+            }
+            return nil
         }
     }
 }

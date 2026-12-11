@@ -43,6 +43,14 @@ struct AppSettingsTests {
         #expect(reloaded.timeDisplay == .utc)
     }
 
+    @Test func weatherModelPersists() {
+        let storage = TestStorage()
+        let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
+        #expect(settings.weatherModel == .bestMatch)
+        settings.weatherModel = .ukmo
+        #expect(AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter()).weatherModel == .ukmo)
+    }
+
     @Test func clockPersists() {
         let storage = TestStorage()
         let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())

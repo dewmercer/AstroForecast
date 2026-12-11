@@ -68,12 +68,15 @@ enum BackgroundRefresh {
         guard let place = rule.placeID.flatMap({ id in places.saved.first { $0.id == id } }) ?? places.current else {
             return
         }
-        let result = try await appModel.client.forecast(for: place.coordinate, forceRefresh: false)
+        let model = settings.weatherModel
+        let result = try await appModel.client.forecast(for: place.coordinate, model: model, forceRefresh: false)
         // A cached forecast served because the network failed is too old to alert on.
         guard !result.servedFromCacheAfterError else { throw URLError(.notConnectedToInternet) }
         // The rule or the scoring may have changed during the fetch. That change runs its own check.
         try Task.checkCancellation()
-        guard settings.notificationRule == rule, settings.scoringOptions == options else { return }
+        guard settings.notificationRule == rule, settings.scoringOptions == options, settings.weatherModel == model else {
+            return
+        }
         guard let tonight = ForecastBuilder.build(
                   result.bundle, coordinate: place.coordinate, now: now, options: options
               ).first,

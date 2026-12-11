@@ -64,6 +64,11 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", s["Coordinates"], null,
             Cards.Choice(settings.CoordinateOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), settings.CoordinateFormat, v => settings.CoordinateFormat = v)));
 
+        Body.Children.Add(Cards.Card("\uE753", s["Weather model"],
+            s["Best match picks the most suitable model for each place. Any other model is filled in from best match where it has no data."],
+            Cards.Choice(settings.WeatherModelOptions.Select(o => (o.Label, o.Value)).ToList(), (AstroForecast.Core.OpenMeteo.WeatherModel?)settings.WeatherModel,
+                v => settings.WeatherModel = v ?? AstroForecast.Core.OpenMeteo.WeatherModel.BestMatch)));
+
         Body.Children.Add(Cards.Section(s["Deep sky"]));
         var moon = new ToggleSwitch { IsOn = settings.IgnoreMoonForDeepSky, OnContent = "", OffContent = "", MinWidth = 0 };
         moon.Toggled += (_, _) => settings.IgnoreMoonForDeepSky = moon.IsOn;

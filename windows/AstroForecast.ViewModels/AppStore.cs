@@ -1,3 +1,4 @@
+using AstroForecast.Core.OpenMeteo;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AstroForecast.Core.Models;
@@ -26,6 +27,8 @@ public sealed record AppSettings
     public TimeDisplay TimeDisplay { get; init; } = TimeDisplay.Local;
     /// Null follows Windows' time format.
     public ClockFormat? Clock { get; init; }
+    /// The Open-Meteo model forecasts come from; best match fills any other model's gaps.
+    public WeatherModel WeatherModel { get; init; } = WeatherModel.BestMatch;
     /// Rate deep sky by twilight alone, e.g. for narrowband imaging.
     public bool IgnoreMoonForDeepSky { get; init; }
     public NotificationRule NotificationRule { get; init; } = new();
@@ -35,6 +38,7 @@ public sealed record AppSettings
     public bool Equals(AppSettings? other) =>
         other is not null && TemperatureUnit == other.TemperatureUnit && SpeedUnit == other.SpeedUnit
         && CoordinateFormat == other.CoordinateFormat && TimeDisplay == other.TimeDisplay && Clock == other.Clock
+        && WeatherModel == other.WeatherModel
         && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && NotificationRule == other.NotificationRule
         && SelectedPlaceId == other.SelectedPlaceId;
 

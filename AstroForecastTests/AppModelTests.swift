@@ -92,6 +92,24 @@ struct AppModelTests {
         try await waitUntil { reloader.count >= 8 }
     }
 
+    /// Choosing a model fetches the place on screen from that model (a new cache), and reloads the widgets.
+    @Test func weatherModelChangeRefetchesFromThatModel() async throws {
+        let reloader = FakeWidgetReloader()
+        let (model, location, h) = try makeModel(reloader: reloader)
+        location.authorization = .denied
+        h.places.add(h.paris)
+        model.settings.selectedPlaceID = h.paris.id
+        await model.refresh()
+        let before = h.fetcher.forecastURLs.count
+        #expect(h.fetcher.forecastURLs.last?.query?.contains("models=") == false)
+
+        model.settings.weatherModel = .gfs
+        await model.weatherModelChanged().value
+        #expect(h.fetcher.forecastURLs.count > before)
+        #expect(h.fetcher.forecastURLs.last?.query?.contains("models=gfs_seamless,best_match") == true)
+        try await waitUntil { reloader.count >= 2 }
+    }
+
     /// The app's times follow the clock setting: the model hands it to the display clock now and on every change.
     @Test func publishesTheClockSetting() async throws {
         let h = try Harness()

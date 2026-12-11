@@ -138,7 +138,8 @@ extension AppModel {
             speedUnitKey: settings.speedUnit.flatMap(UnitKeys.key(for:)),
             timeDisplayUTC: settings.timeDisplay == .utc,
             ignoreMoonForDeepSky: settings.ignoreMoonForDeepSky,
-            clockKey: settings.clock?.rawValue
+            clockKey: settings.clock?.rawValue,
+            weatherModelKey: settings.weatherModel == .bestMatch ? nil : settings.weatherModel.rawValue
         )
     }
 }

@@ -18,12 +18,14 @@ public static class ForecastRequest
     internal static readonly string[] LevelPrefixes =
         ["wind_speed", "wind_direction", "temperature", "relative_humidity", "geopotential_height"];
 
-    public static string Url(Coordinate coordinate)
+    /// A model other than best match also asks for best match, to fill its gaps (see OpenMeteoDecoder).
+    public static string Url(Coordinate coordinate, WeatherModel model = WeatherModel.BestMatch)
     {
         var levelVariables = PressureLevels.All.SelectMany(level => LevelPrefixes.Select(prefix => $"{prefix}_{(int)level}hPa"));
-        return "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinate)
+        var url = "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.Items(coordinate)
             + "&timezone=auto&forecast_days=8&timeformat=unixtime&wind_speed_unit=ms&hourly="
             + string.Join(",", SurfaceVariables.Concat(levelVariables));
+        return model == WeatherModel.BestMatch ? url : url + $"&models={model.Id()},{WeatherModel.BestMatch.Id()}";
     }
 }
 

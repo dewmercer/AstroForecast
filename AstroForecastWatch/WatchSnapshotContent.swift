@@ -12,6 +12,8 @@ struct WatchDisplay: Equatable, Sendable {
     let clock: ClockFormat?
     /// The locale times are formatted with, on that clock.
     let locale: Locale
+    /// The phone's weather model.
+    let weatherModel: WeatherModel
 
     init(snapshot: WatchSnapshot?, locale: Locale = .current) {
         temperatureUnit = UnitKeys.resolved(UnitKeys.temperatureUnit(forKey: snapshot?.temperatureUnitKey), locale: locale)
@@ -19,6 +21,7 @@ struct WatchDisplay: Equatable, Sendable {
         timeDisplay = snapshot?.timeDisplayUTC == true ? .utc : .local
         clock = snapshot?.clockKey.flatMap(ClockFormat.init)
         self.locale = ClockFormat.locale(clock, base: locale)
+        weatherModel = snapshot?.weatherModelKey.flatMap(WeatherModel.init) ?? .bestMatch
     }
 
     /// The zone to show a place's times in.

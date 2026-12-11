@@ -39,9 +39,14 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
 
     private readonly Func<double> _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
 
-    public async Task<ForecastResult> ForecastAsync(Coordinate coordinate, bool forceRefresh, CancellationToken cancellationToken)
+    public Task<ForecastResult> ForecastAsync(Coordinate coordinate, bool forceRefresh, CancellationToken cancellationToken) =>
+        ForecastAsync(coordinate, WeatherModel.BestMatch, forceRefresh, cancellationToken);
+
+    /// The forecast from `model` (best match filling its gaps), cached per model.
+    public async Task<ForecastResult> ForecastAsync(
+        Coordinate coordinate, WeatherModel model, bool forceRefresh, CancellationToken cancellationToken)
     {
-        var cached = cache.Load(coordinate);
+        var cached = cache.Load(coordinate, model);
         if (cached is not null)
         {
             var age = _now() - cached.FetchedAt;
@@ -49,13 +54,13 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
             if (age >= 0 && age < limit) return new ForecastResult(cached, false);
         }
 
-        var weatherTask = fetcher.GetAsync(ForecastRequest.Url(coordinate), cancellationToken);
+        var weatherTask = fetcher.GetAsync(ForecastRequest.Url(coordinate, model), cancellationToken);
         var aerosolTask = fetcher.GetAsync(AirQualityRequest.Url(coordinate), cancellationToken);
 
         WeatherForecast weather;
         try
         {
-            weather = OpenMeteoDecoder.Forecast(await weatherTask.ConfigureAwait(false));
+            weather = OpenMeteoDecoder.Forecast(await weatherTask.ConfigureAwait(false), model);
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
@@ -79,7 +84,7 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
         var bundle = new ForecastBundle(weather, aerosol, _now());
         try
         {
-            cache.Save(bundle, coordinate);
+            cache.Save(bundle, coordinate, model);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

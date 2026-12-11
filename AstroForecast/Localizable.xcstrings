@@ -696,6 +696,76 @@
         }
       }
     },
+    "Best match" : {
+      "comment" : "Weather model: Open-Meteo's choice of model for each place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste Auswahl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mejor opción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meilleur choix"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste keuze"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melhor opção"
+          }
+        }
+      }
+    },
+    "Best match picks the most suitable model for each place. Any other model is filled in from best match where it has no data." : {
+      "comment" : "Footer of the weather model setting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste Auswahl nimmt für jeden Ort das passendste Modell. Fehlen einem anderen Modell Daten, werden sie aus Beste Auswahl ergänzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mejor opción elige el modelo más adecuado para cada lugar. Los datos que le falten a otro modelo se completan con Mejor opción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meilleur choix retient le modèle le plus adapté à chaque lieu. Les données manquantes d’un autre modèle sont complétées par Meilleur choix."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beste keuze kiest voor elke plaats het meest geschikte model. Ontbrekende gegevens van een ander model worden aangevuld uit Beste keuze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melhor opção escolhe o modelo mais adequado para cada lugar. Dados que faltarem em outro modelo vêm da Melhor opção."
+          }
+        }
+      }
+    },
     "Best window %@" : {
       "comment" : "A score's best stretch of hours, e.g. 'Best window 01:00–04:00'",
       "localizations" : {
@@ -5054,6 +5124,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dados meteorológicos fornecidos por Open-Meteo.com"
+          }
+        }
+      }
+    },
+    "Weather model" : {
+      "comment" : "Setting: the Open-Meteo weather model forecasts come from",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wettermodell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelo meteorológico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modèle météo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Weermodel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelo meteorológico"
           }
         }
       }

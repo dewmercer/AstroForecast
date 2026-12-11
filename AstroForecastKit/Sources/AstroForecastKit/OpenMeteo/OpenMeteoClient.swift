@@ -39,8 +39,11 @@ public actor OpenMeteoClient {
         self.now = now
     }
 
-    public func forecast(for coordinate: Coordinate, forceRefresh: Bool) async throws -> ForecastResult {
-        let cached = cache.load(for: coordinate)
+    /// The forecast from `model` (best match filling its gaps), cached per model.
+    public func forecast(
+        for coordinate: Coordinate, model: WeatherModel = .bestMatch, forceRefresh: Bool
+    ) async throws -> ForecastResult {
+        let cached = cache.load(for: coordinate, model: model)
         if let cached {
             let age = now().timeIntervalSince(cached.fetchedAt)
             let limit = forceRefresh ? Self.manualRefreshInterval : Self.freshnessInterval
@@ -50,14 +53,14 @@ public actor OpenMeteoClient {
         }
 
         let fetcher = self.fetcher
-        async let weatherData = fetcher.data(from: ForecastRequest.url(for: coordinate))
+        async let weatherData = fetcher.data(from: ForecastRequest.url(for: coordinate, model: model))
         async let aerosolData = fetcher.data(from: AirQualityRequest.url(for: coordinate))
 
         let weather: WeatherForecast
         do {
             let data = try await weatherData
             do {
-                weather = try OpenMeteoDecoder.forecast(from: data)
+                weather = try OpenMeteoDecoder.forecast(from: data, model: model)
             } catch {
                 throw OpenMeteoError.decoding
             }
@@ -75,7 +78,7 @@ public actor OpenMeteoClient {
 
         let aerosol = (try? AirQualityDecoder.aerosolOpticalDepth(from: try await aerosolData)) ?? [:]
         let bundle = ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: now())
-        try? cache.save(bundle, for: coordinate)
+        try? cache.save(bundle, for: coordinate, model: model)
         return ForecastResult(bundle: bundle, servedFromCacheAfterError: false)
     }
 

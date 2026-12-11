@@ -12,12 +12,15 @@ internal sealed class FixtureFetcher : IHttpFetcher
 {
     public bool Offline;
     public int Calls;
+    /// Every weather forecast request, oldest first.
+    public readonly List<string> ForecastUrls = [];
 
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
 
     public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
     {
         Calls++;
+        if (new Uri(url).Host == "api.open-meteo.com") ForecastUrls.Add(url);
         if (Offline) return Task.FromException<byte[]>(new HttpRequestException("offline"));
         return Task.FromResult(new Uri(url).Host == "air-quality-api.open-meteo.com" ? Read("air-quality-london") : Read("forecast-london"));
     }

@@ -14,6 +14,7 @@ import Testing
             timeDisplayUTC: true,
             ignoreMoonForDeepSky: true,
             clockKey: "twelveHour",
+            weatherModelKey: "gfs_seamless",
             version: version
         )
     }
@@ -38,6 +39,7 @@ import Testing
         let context: [String: Any] = ["snapshot": try JSONSerialization.data(withJSONObject: json)]
         let snapshot = try #require(WatchSnapshot(context: context))
         #expect(snapshot.clockKey == nil)
+        #expect(snapshot.weatherModelKey == "gfs_seamless")
         #expect(snapshot.speedUnitKey == "kn")
     }
 

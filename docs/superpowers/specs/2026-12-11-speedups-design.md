@@ -30,3 +30,10 @@ Asked for on 2026-12-11 ("implement the speedups"); my calls below.
   complications and evening check still fetch one place at a time.
 - Tests: off by default in `ForecastViewModel`/`NightsViewModel` (the app turns it on), so tests that count
   requests are unaffected.
+
+## What's up cached per night
+
+- `SkyCache.shared` (C# `SkyCache.Shared`) keeps each night's `SkyTonight` per place (keyed on the night's start
+  and end and the exact coordinate), the 32 most recent. The night detail (Apple, Windows) and the watch use it,
+  so redraws and returning to a night don't recompute 7 planets and 50 deep-sky objects at 10-minute steps.
+- In memory only; nothing to invalidate, as the sky for a given night and place never changes.

@@ -96,7 +96,7 @@ public sealed class NightDetailViewModel
         {
             var sky = new SkyText(p.Text, p.Formats);
             SkyHeading = p.Text["What's up"];
-            Sky = sky.Lines(SkyTonight.Compute(night.Window, place.Coordinate), night.Window.EveningDate, p.Zone(night));
+            Sky = sky.Lines(SkyCache.Shared.Sky(night.Window, place.Coordinate), night.Window.EveningDate, p.Zone(night));
             ShareText = ForecastShareText.Text(night, isTonight, place.Name, p);
         }
         var zone = p.Zone(night);

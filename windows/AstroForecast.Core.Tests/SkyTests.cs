@@ -98,6 +98,23 @@ public class SkyTests
         Assert.Equal(50, DeepSkyCatalog.Objects.Count);
     }
 
+    /// Port of skyCacheComputesEachNightOnce.
+    [Fact]
+    public void SkyCacheComputesEachNightOnce()
+    {
+        var calls = 0;
+        var cache = new SkyCache(2, (w, c) => { calls++; return SkyTonight.Compute(w, c); });
+        var paris = Coordinate.Create(48.8566, 2.3522)!.Value;
+        Assert.Equal(SkyTonight.Compute(Night(2026, 12, 10), London).DeepSky, cache.Sky(Night(2026, 12, 10), London).DeepSky);
+        cache.Sky(Night(2026, 12, 10), London);
+        Assert.Equal(1, calls);
+        cache.Sky(Night(2026, 12, 10), paris);
+        cache.Sky(Night(2026, 12, 11), London);
+        Assert.Equal(3, calls);
+        cache.Sky(Night(2026, 12, 10), London);
+        Assert.Equal(4, calls);
+    }
+
     [Fact]
     public void PlanetsUpOnADecemberNight()
     {

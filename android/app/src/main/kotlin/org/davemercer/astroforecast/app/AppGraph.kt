@@ -3,6 +3,7 @@ package org.davemercer.astroforecast.app
 import android.content.Context
 import android.text.format.DateFormat
 import org.davemercer.astroforecast.app.alert.WorkAlertScheduler
+import org.davemercer.astroforecast.app.widget.WidgetRefreshWorker
 import org.davemercer.astroforecast.core.openmeteo.ForecastCache
 import org.davemercer.astroforecast.core.openmeteo.OpenMeteoClient
 import org.davemercer.astroforecast.core.openmeteo.UrlConnectionFetcher
@@ -30,6 +31,9 @@ class AppGraph(context: Context) {
         DisplayContext(app.resources.configuration.locales[0], DateFormat.is24HourFormat(app), ZoneId.systemDefault())
 
     fun text(): Text = Text(strings, display().locale)
+
+    /** Redraws the Home Screen widgets soon (the app's places, settings or forecast changed). */
+    fun refreshWidgets() = WidgetRefreshWorker.refreshNow(app)
 
     companion object {
         @Volatile private var instance: AppGraph? = null

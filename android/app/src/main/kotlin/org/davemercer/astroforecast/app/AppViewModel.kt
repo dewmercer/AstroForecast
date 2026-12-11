@@ -68,6 +68,10 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
         nights.load()
         // The app may have been updated or the phone's clock or zone changed: make the schedule match the settings.
         alert.sync()
+        // The widgets follow the app ("Same as app") and share its forecast cache: redraw them after each load.
+        viewModelScope.launch {
+            nights.nights.drop(1).collect { if (it.isNotEmpty()) graph.refreshWidgets() }
+        }
         // A change of place, location or weather model loads; any other change (units, Bortle, ignoring the Moon)
         // rebuilds from the forecast already loaded.
         viewModelScope.launch {

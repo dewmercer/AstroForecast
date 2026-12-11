@@ -31,6 +31,28 @@
                 <data android:scheme="astroforecast" android:host="night" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- Labels are the catalog's "Tonight" and "Next nights" (generated string resources). -->
+        <receiver android:name=".widget.TonightWidgetReceiver" android:exported="true" android:label="@string/s_8a7adbce0a68cbd3">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tonight_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.NightsWidgetReceiver" android:exported="true" android:label="@string/s_14a885776f28dba6">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nights_widget_info" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="org.davemercer.astroforecast.android.share"

@@ -246,6 +246,41 @@
         }
       }
     },
+    "Log a night to compare what you saw with the forecast.": {
+      "comment": "Observing log on Windows: shown while it is empty",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protokolliere eine Nacht, um das Gesehene mit der Vorhersage zu vergleichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registra una noche para comparar lo que viste con la previsión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consignez une nuit pour comparer ce que vous avez vu aux prévisions."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leg een nacht vast om te vergelijken wat je zag met de verwachting."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registre uma noite para comparar o que você viu com a previsão."
+          }
+        }
+      }
+    },
     "Move down": {
       "comment": "Button: move a saved place down the list",
       "localizations": {
@@ -417,6 +452,41 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ajuste del teléfono"
+          }
+        }
+      }
+    },
+    "Share": {
+      "comment": "Night detail button that shares the night's forecast",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partager"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Teilen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartilhar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartir"
           }
         }
       }

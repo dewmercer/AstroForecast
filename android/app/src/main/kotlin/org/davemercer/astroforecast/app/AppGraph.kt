@@ -7,6 +7,7 @@ import org.davemercer.astroforecast.core.openmeteo.OpenMeteoClient
 import org.davemercer.astroforecast.core.openmeteo.UrlConnectionFetcher
 import org.davemercer.astroforecast.viewmodels.AppStore
 import org.davemercer.astroforecast.viewmodels.DisplayContext
+import org.davemercer.astroforecast.viewmodels.LogStore
 import org.davemercer.astroforecast.viewmodels.Strings
 import org.davemercer.astroforecast.viewmodels.Text
 import java.io.File
@@ -17,6 +18,7 @@ class AppGraph(context: Context) {
     private val app = context.applicationContext
 
     val store = AppStore(File(app.filesDir, "store").apply { mkdirs() })
+    val log = LogStore(File(app.filesDir, "store"))
     val cache = ForecastCache(File(app.cacheDir, "forecast"))
     val client = OpenMeteoClient(UrlConnectionFetcher(), cache)
     val strings: Strings = ResourceStrings({ app.resources }, app.packageName)

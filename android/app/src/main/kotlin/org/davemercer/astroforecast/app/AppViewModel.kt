@@ -11,7 +11,9 @@ import org.davemercer.astroforecast.core.widget.NightLink
 import org.davemercer.astroforecast.app.location.LocationProvider
 import org.davemercer.astroforecast.viewmodels.AddPlaceViewModel
 import org.davemercer.astroforecast.viewmodels.DisplayContext
+import org.davemercer.astroforecast.viewmodels.LogViewModel
 import org.davemercer.astroforecast.viewmodels.PlacesViewModel
+import org.davemercer.astroforecast.core.log.LogEntry
 import org.davemercer.astroforecast.viewmodels.NightsViewModel
 import java.util.UUID
 
@@ -25,6 +27,23 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
     }
 
     val places = PlacesViewModel(graph.store, location, graph.strings, display)
+
+    val log = LogViewModel(graph.log, graph.strings, { graph.store.settings.value }, display)
+
+    /** The log entry being edited: a draft from the night on screen for a new one. */
+    var editing: LogEntry? = null
+        private set
+
+    fun newLogEntry() {
+        val now = System.currentTimeMillis() / 1000.0
+        editing = LogViewModel.draft(nights.selectedNight.value?.night, nights.place, now)
+        push(Screen.LogEditor)
+    }
+
+    fun editLogEntry(id: UUID) {
+        editing = log.entry(id) ?: return
+        push(Screen.LogEditor)
+    }
 
     /** A fresh add-place search each time the screen opens. */
     fun addPlace() = AddPlaceViewModel(graph.client, graph.strings, display, graph.store)
@@ -96,4 +115,4 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
 }
 
 /** The app's screens, as a back stack. */
-enum class Screen { Nights, Night, Places, AddPlace, Settings, About, Log }
+enum class Screen { Nights, Night, Places, AddPlace, Settings, About, Log, LogEditor }

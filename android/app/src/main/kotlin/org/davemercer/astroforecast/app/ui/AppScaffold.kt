@@ -33,6 +33,8 @@ import org.davemercer.astroforecast.app.ui.nights.NightsActions
 import org.davemercer.astroforecast.app.ui.nights.NightsScreen
 import org.davemercer.astroforecast.app.ui.places.AddPlaceScreen
 import org.davemercer.astroforecast.app.ui.places.PlacesScreen
+import org.davemercer.astroforecast.app.ui.log.LogEntryEditor
+import org.davemercer.astroforecast.app.ui.log.LogScreen
 import org.davemercer.astroforecast.app.ui.settings.AboutScreen
 import org.davemercer.astroforecast.app.ui.settings.SettingsScreen
 
@@ -101,6 +103,8 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
                 top == Screen.AddPlace -> AddPlaceScreen(model, onBack = { model.pop() }, onAdded = { model.home() })
                 top == Screen.Settings -> SettingsScreen(model, onBack = { model.pop() })
                 top == Screen.About -> AboutScreen(onBack = { model.pop() })
+                top == Screen.Log -> LogScreen(model, onBack = { model.pop() })
+                top == Screen.LogEditor -> model.editing?.let { LogEntryEditor(model, it, onDone = { model.pop() }) } ?: Placeholder("")
                 else -> Placeholder(top.name)
             }
         }

@@ -1,5 +1,14 @@
 package org.davemercer.astroforecast.app.ui.night
 
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import org.davemercer.astroforecast.app.share.ShareNight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +57,11 @@ fun NightDetailScreen(
     actions: @Composable () -> Unit = {},
 ) {
     val text = LocalText.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val background = MaterialTheme.colorScheme.background
+    // The night's scores and grid, recorded as they're drawn, for the shared picture.
+    val picture = rememberGraphicsLayer()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -57,7 +71,17 @@ fun NightDetailScreen(
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = text["Back"]) }
                     }
                 },
-                actions = { actions() },
+                actions = {
+                    actions()
+                    detail.shareText?.let { shareText ->
+                        IconButton(onClick = {
+                            scope.launch {
+                                val image = runCatching { picture.toImageBitmap().asAndroidBitmap() }.getOrNull()
+                                ShareNight.share(context, shareText, image)
+                            }
+                        }) { Icon(Icons.Default.Share, contentDescription = text["Share"]) }
+                    }
+                },
             )
         },
     ) { padding ->
@@ -65,7 +89,16 @@ fun NightDetailScreen(
             Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+        ) { Column(
+            Modifier
+                .drawWithContent {
+                    picture.record {
+                        drawRect(background)
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(picture)
+                }
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -90,7 +123,7 @@ fun NightDetailScreen(
                 HorizontalDivider()
                 WhatsUp(heading, detail.sky)
             }
-        }
+        } }
     }
 }
 

@@ -18,8 +18,10 @@ the forecasts can be judged and remembered nights found again.
   the log outgrows that, move to CloudKit (the per-entry format carries over).
 - The local file (`observing-log.json` in Application Support) is the source the UI reads. At launch the file and
   iCloud are merged both ways. Other devices' changes arrive by notification: a newer copy replaces ours, a
-  removed key deletes. Known gap: with no tombstones, an entry deleted on one device while another is offline
-  comes back when that device next launches.
+  removed key deletes. Deleting writes a tombstone (`{"id", "deleted"}`) under the entry's key, kept locally in
+  `observing-log-deleted.json` and in iCloud for 90 days (`ObservingLog.tombstoneLifetime`): a deletion beats
+  copies edited before it, so a device that was offline deletes its copy instead of re-sending it. Only a device
+  offline for longer than 90 days can still bring a deleted entry back. (Added 2026-12-11.)
 - UI: a book button (iPhone toolbar, iPad sidebar header, Mac toolbar) opens the log: entries newest first, each
   with date, place, the sky as seen and as forecast, and targets. "+" starts an entry from the night on screen
   (its dark-hours start, place and forecast). Tap to edit; swipe or context menu to delete.

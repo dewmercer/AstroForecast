@@ -18,11 +18,14 @@ extension NSUbiquitousKeyValueStore: KeyValueSyncing {
 }
 
 /// The observing log: kept in a local file and, signed in to iCloud, synced through iCloud's key-value store with
-/// the user's other devices (one key per entry; the later edit of an entry wins).
+/// the user's other devices (one key per entry; the later edit of an entry wins). A deleted entry's key holds a
+/// tombstone for `ObservingLog.tombstoneLifetime`, so devices that were offline delete their copies too.
 @MainActor @Observable
 final class ObservingLogStore {
     /// Newest observation first.
     private(set) var entries: [LogEntry] = []
+    /// Deletions still remembered, kept beside the log file.
+    @ObservationIgnored private var tombstones: [LogTombstone] = []
 
     @ObservationIgnored private let fileURL: URL?
     @ObservationIgnored private let cloud: KeyValueSyncing?
@@ -36,6 +39,10 @@ final class ObservingLogStore {
         self.now = now
         if let fileURL, let data = try? Data(contentsOf: fileURL), let saved = ObservingLog.decodeAll(data) {
             entries = ObservingLog.sorted(saved)
+        }
+        if let url = tombstonesURL, let data = try? Data(contentsOf: url),
+           let saved = ObservingLog.decodeTombstones(data) {
+            tombstones = saved
         }
         mergeWithCloud()
     }
@@ -59,51 +66,78 @@ final class ObservingLogStore {
         var entry = entry
         entry.modified = now()
         entries = ObservingLog.sorted(entries.filter { $0.id != entry.id } + [entry])
+        tombstones.removeAll { $0.id == entry.id }
         persist()
         if let data = ObservingLog.encode(entry) { cloud?.set(data, forKey: ObservingLog.key(for: entry.id)) }
     }
 
     func delete(id: UUID) {
         entries.removeAll { $0.id == id }
+        let tombstone = LogTombstone(id: id, deleted: now())
+        tombstones = tombstones.filter { $0.id != id } + [tombstone]
         persist()
-        cloud?.removeObject(forKey: ObservingLog.key(for: id))
+        if let data = ObservingLog.encode(tombstone) { cloud?.set(data, forKey: ObservingLog.key(for: id)) }
     }
 
-    /// Applies other devices' changes to these keys: a newer copy replaces ours, a removed key deletes the entry.
+    /// Applies other devices' changes to these keys: a newer copy or a later deletion replaces ours, and a removed
+    /// key (an older version's delete, or an expired tombstone) deletes the entry.
     func cloudChanged(keys: [String]) {
         guard let cloud else { return }
-        var changed = false
+        var remoteEntries: [LogEntry] = []
+        var remoteTombstones: [LogTombstone] = []
+        var removed: Set<UUID> = []
         for key in keys {
             guard let id = ObservingLog.id(fromKey: key) else { continue }
-            if let data = cloud.data(forKey: key), let remote = ObservingLog.decode(data) {
-                let local = entries.first { $0.id == id }
-                guard local.map({ remote.modified > $0.modified }) ?? true else { continue }
-                entries = ObservingLog.sorted(entries.filter { $0.id != id } + [remote])
-                changed = true
-            } else if entries.contains(where: { $0.id == id }) {
-                entries.removeAll { $0.id == id }
-                changed = true
+            switch cloud.data(forKey: key).flatMap(ObservingLog.decodeRecord) {
+            case let .entry(entry): remoteEntries.append(entry)
+            case let .deleted(tombstone): remoteTombstones.append(tombstone)
+            case nil: removed.insert(id)
             }
         }
-        if changed { persist() }
+        let resolved = ObservingLog.resolve(entries: entries.filter { !removed.contains($0.id) } + remoteEntries,
+                                            tombstones: tombstones + remoteTombstones, now: now())
+        apply(resolved)
     }
 
-    /// Merges iCloud's entries with ours, and sends iCloud the ones it lacks or has older copies of. An entry
-    /// deleted on another device while this one was offline comes back: without tombstones a missing key can't
-    /// be told from a new entry.
+    /// Merges iCloud's records with ours (see `ObservingLog.resolve`), then makes iCloud match: entries and
+    /// tombstones it lacks or holds older copies of are sent, and expired tombstones are removed.
     private func mergeWithCloud() {
         guard let cloud else { return }
-        let remote = cloud.allKeys.compactMap { key -> LogEntry? in
-            guard ObservingLog.id(fromKey: key) != nil, let data = cloud.data(forKey: key) else { return nil }
-            return ObservingLog.decode(data)
+        var remote: [UUID: LogRecord] = [:]
+        for key in cloud.allKeys {
+            guard ObservingLog.id(fromKey: key) != nil,
+                  let record = cloud.data(forKey: key).flatMap(ObservingLog.decodeRecord) else { continue }
+            remote[record.id] = record
         }
-        let merged = ObservingLog.merged(entries, remote)
-        for entry in merged where !remote.contains(entry) {
-            if let data = ObservingLog.encode(entry) { cloud.set(data, forKey: ObservingLog.key(for: entry.id)) }
+        let remoteEntries = remote.values.compactMap { if case let .entry(e) = $0 { e } else { nil } }
+        let remoteTombstones = remote.values.compactMap { if case let .deleted(t) = $0 { t } else { nil } }
+        let resolved = ObservingLog.resolve(entries: entries + remoteEntries, tombstones: tombstones + remoteTombstones,
+                                            now: now())
+        let wanted = resolved.entries.map(LogRecord.entry) + resolved.tombstones.map(LogRecord.deleted)
+        for record in wanted where remote[record.id] != record {
+            let data: Data? = switch record {
+            case let .entry(entry): ObservingLog.encode(entry)
+            case let .deleted(tombstone): ObservingLog.encode(tombstone)
+            }
+            if let data { cloud.set(data, forKey: ObservingLog.key(for: record.id)) }
         }
-        if merged != entries {
-            entries = merged
-            persist()
+        let wantedIDs = Set(wanted.map(\.id))
+        for id in remote.keys where !wantedIDs.contains(id) { cloud.removeObject(forKey: ObservingLog.key(for: id)) }
+        apply(resolved)
+    }
+
+    private func apply(_ resolved: (entries: [LogEntry], tombstones: [LogTombstone])) {
+        guard resolved.entries != entries || resolved.tombstones != tombstones else { return }
+        entries = resolved.entries
+        tombstones = resolved.tombstones
+        persist()
+    }
+
+    /// "observing-log.json" keeps its tombstones in "observing-log-deleted.json".
+    private var tombstonesURL: URL? {
+        fileURL.map {
+            $0.deletingLastPathComponent()
+                .appendingPathComponent($0.deletingPathExtension().lastPathComponent + "-deleted.json")
         }
     }
 
@@ -112,6 +146,7 @@ final class ObservingLogStore {
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try (ObservingLog.encode(entries) ?? Data()).write(to: fileURL, options: .atomic)
+            if let tombstonesURL { try (ObservingLog.encode(tombstones) ?? Data()).write(to: tombstonesURL, options: .atomic) }
         } catch {
             Logger(subsystem: "org.davemercer.astroforecast", category: "ObservingLog")
                 .error("Could not save the log: \(error.localizedDescription, privacy: .public)")

@@ -51,5 +51,6 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 - App Group ids: iOS `group.org.davemercer.astroforecast`; macOS `439DFSB44F.org.davemercer.astroforecast` (team-prefixed). The watch app and its complications share their own watch App Group `group.org.davemercer.astroforecast.watch`.
 - Deep links: `astroforecast://night?place=…&date=…`, used by the widgets.
 - Mac: the Mac build uses the hand-kept `AstroForecast/Info-macOS.plist` (the iOS one is generated from `project.yml`); `scripts/check-mac-infoplist.py` catches drift. It has no evening alert. The app icon sources are in `design/icon/`.
+- Windows engine parity: scoring changes in the Kit must be ported to `windows/AstroForecast.Core` in the same commit; regenerate parity fixtures with `swift run --package-path AstroForecastKit ParityExport export windows/Parity` (see `windows/Parity/README.md`).
 - Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
 - Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.

@@ -1,0 +1,536 @@
+{
+  "decisions" : [
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 5
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 5
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 5
+    }
+  ],
+  "id" : "nulls",
+  "nights" : [
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1767196800,
+        1767200400,
+        1767204000,
+        1767207600,
+        1767211200,
+        1767214800,
+        1767218400,
+        1767222000,
+        1767225600,
+        1767229200,
+        1767232800,
+        1767236400,
+        1767240000,
+        1767243600,
+        1767247200,
+        1767250800,
+        1767254400
+      ],
+      "darkInterval" : [
+        1767204300,
+        1767247350
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:89",
+        "rating" : 1,
+        "window" : [
+          1767225600,
+          1767229200
+        ]
+      },
+      "end" : 1767268800,
+      "eveningDate" : "2025-12-31",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:89",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 52.122639768923356,
+          "moonIllumination" : 0.91395155476943835,
+          "planetary" : {
+            "factor" : "cloud:89",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 29.670000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 3.1628688580545257,
+            "rating" : 4,
+            "windGusts" : 8.3000000000000007
+          },
+          "sunAltitude" : -61.497782822988462,
+          "time" : 1767225600,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 34.884313887610411,
+          "moonIllumination" : 0.91947936564262789,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 39.329999999999998,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.5774545686780357,
+            "rating" : 3,
+            "windGusts" : 9.5999999999999996
+          },
+          "sunAltitude" : -53.791967391715609,
+          "time" : 1767232800,
+          "transparency" : 2
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767184968.75
+          },
+          {
+            "kind" : "set",
+            "time" : 1767248943.75
+          }
+        ],
+        "illumination" : 0.90653365411513687,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.91395155476943835,
+      "planetary" : {
+        "factor" : "cloud:89",
+        "rating" : 1,
+        "window" : [
+          1767225600,
+          1767229200
+        ]
+      },
+      "seeingConfidence" : "normal",
+      "start" : 1767182400,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1767283200,
+        1767286800,
+        1767290400,
+        1767294000,
+        1767297600,
+        1767301200,
+        1767304800,
+        1767308400,
+        1767312000,
+        1767315600,
+        1767319200,
+        1767322800,
+        1767326400,
+        1767330000,
+        1767333600,
+        1767337200,
+        1767340800
+      ],
+      "darkInterval" : [
+        1767290775,
+        1767333750
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767355200,
+      "eveningDate" : "2026-01-01",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767273918.75
+          },
+          {
+            "kind" : "set",
+            "time" : 1767339993.75
+          }
+        ],
+        "illumination" : 0.96551501548711671,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.96867965429841485,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "normal",
+      "start" : 1767268800,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1767369600,
+        1767373200,
+        1767376800,
+        1767380400,
+        1767384000,
+        1767387600,
+        1767391200,
+        1767394800,
+        1767398400,
+        1767402000,
+        1767405600,
+        1767409200,
+        1767412800,
+        1767416400,
+        1767420000,
+        1767423600,
+        1767427200
+      ],
+      "darkInterval" : [
+        1767377212.5,
+        1767420150
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767441600,
+      "eveningDate" : "2026-01-02",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767363993.75
+          },
+          {
+            "kind" : "set",
+            "time" : 1767429768.75
+          }
+        ],
+        "illumination" : 0.99492296647189793,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.99585748961264309,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "low",
+      "start" : 1767355200,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1767456000,
+        1767459600,
+        1767463200,
+        1767466800,
+        1767470400,
+        1767474000,
+        1767477600,
+        1767481200,
+        1767484800,
+        1767488400,
+        1767492000,
+        1767495600,
+        1767499200,
+        1767502800,
+        1767506400,
+        1767510000,
+        1767513600
+      ],
+      "darkInterval" : [
+        1767463687.5,
+        1767506550
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767528000,
+      "eveningDate" : "2026-01-03",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767455231.25
+          },
+          {
+            "kind" : "set",
+            "time" : 1767518456.25
+          }
+        ],
+        "illumination" : 0.9930379776897349,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.99405979684592038,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "low",
+      "start" : 1767441600,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1767542400,
+        1767546000,
+        1767549600,
+        1767553200,
+        1767556800,
+        1767560400,
+        1767564000,
+        1767567600,
+        1767571200,
+        1767574800,
+        1767578400,
+        1767582000,
+        1767585600,
+        1767589200,
+        1767592800,
+        1767596400,
+        1767600000
+      ],
+      "darkInterval" : [
+        1767550125,
+        1767592950
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767614400,
+      "eveningDate" : "2026-01-04",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767547068.75
+          },
+          {
+            "kind" : "set",
+            "time" : 1767606356.25
+          }
+        ],
+        "illumination" : 0.96159725619714009,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.96473146898270246,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "low",
+      "start" : 1767528000,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1767632400,
+        1767636000,
+        1767639600,
+        1767643200,
+        1767646800,
+        1767650400,
+        1767654000,
+        1767657600,
+        1767661200,
+        1767664800,
+        1767668400,
+        1767672000,
+        1767675600,
+        1767679200,
+        1767682800,
+        1767686400
+      ],
+      "darkInterval" : [
+        1767636600,
+        1767679312.5
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767700800,
+      "eveningDate" : "2026-01-05",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767638831.25
+          },
+          {
+            "kind" : "set",
+            "time" : 1767693843.75
+          }
+        ],
+        "illumination" : 0.90487663387268058,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.9116522005903136,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "low",
+      "start" : 1767614400,
+      "timeZone" : "Europe/London"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1767718800,
+        1767722400,
+        1767726000,
+        1767729600,
+        1767733200,
+        1767736800,
+        1767740400,
+        1767744000,
+        1767747600,
+        1767751200,
+        1767754800,
+        1767758400,
+        1767762000,
+        1767765600,
+        1767769200,
+        1767772800
+      ],
+      "darkInterval" : [
+        1767723075,
+        1767765712.5
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "end" : 1767787200,
+      "eveningDate" : "2026-01-06",
+      "hours" : [
+
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1767730368.75
+          },
+          {
+            "kind" : "set",
+            "time" : 1767781031.25
+          }
+        ],
+        "illumination" : 0.82893291303866712,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.8399491408091887,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 1,
+        "window" : null
+      },
+      "seeingConfidence" : "low",
+      "start" : 1767700800,
+      "timeZone" : "Europe/London"
+    }
+  ],
+  "now" : 1767225600,
+  "tonight" : {
+    "nextNightStarts" : [
+      1767268800,
+      1767355200
+    ],
+    "nightStart" : 1767182400,
+    "timeZone" : "Europe/London"
+  }
+}

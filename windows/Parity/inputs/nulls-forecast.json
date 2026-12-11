@@ -1,0 +1,261 @@
+{
+ "timezone": "Europe/London",
+ "utc_offset_seconds": 0,
+ "hourly": {
+  "time": [
+   1767225600,
+   1767229200,
+   1767232800
+  ],
+  "temperature_2m": [
+   11.8,
+   null,
+   10.8
+  ],
+  "dew_point_2m": [
+   9.5,
+   9.2,
+   9.0
+  ],
+  "relative_humidity_2m": [
+   86,
+   86,
+   89
+  ],
+  "wind_speed_10m": [
+   3.8,
+   3.6,
+   4.4
+  ],
+  "wind_gusts_10m": [
+   8.3,
+   7.8,
+   9.6
+  ],
+  "visibility": [
+   24300.0,
+   20360.0,
+   17160.0
+  ],
+  "cloud_cover": [
+   89,
+   100,
+   100
+  ],
+  "cloud_cover_low": [
+   89,
+   78,
+   98
+  ],
+  "cloud_cover_mid": [
+   0,
+   100,
+   100
+  ],
+  "cloud_cover_high": [
+   0,
+   100,
+   100
+  ],
+  "wind_speed_1000hPa": [
+   8.8,
+   8.0,
+   9.3
+  ],
+  "wind_direction_1000hPa": [
+   270,
+   268,
+   256
+  ],
+  "temperature_1000hPa": [
+   10.3,
+   10.0,
+   9.3
+  ],
+  "relative_humidity_1000hPa": [
+   92,
+   93,
+   97
+  ],
+  "geopotential_height_1000hPa": [
+   174.0,
+   170.0,
+   162.0
+  ],
+  "wind_speed_925hPa": [
+   10.28,
+   12.29,
+   14.97
+  ],
+  "wind_direction_925hPa": [
+   297,
+   292,
+   284
+  ],
+  "temperature_925hPa": [
+   8.8,
+   7.2,
+   7.0
+  ],
+  "relative_humidity_925hPa": [
+   91,
+   93,
+   89
+  ],
+  "geopotential_height_925hPa": [
+   820.0,
+   815.0,
+   805.0
+  ],
+  "wind_speed_850hPa": [
+   15.44,
+   15.19,
+   16.71
+  ],
+  "wind_direction_850hPa": [
+   288,
+   288,
+   278
+  ],
+  "temperature_850hPa": [
+   6.2,
+   6.0,
+   5.4
+  ],
+  "relative_humidity_850hPa": [
+   64,
+   61,
+   68
+  ],
+  "geopotential_height_850hPa": [
+   1518.0,
+   1510.0,
+   1500.0
+  ],
+  "wind_speed_700hPa": [
+   15.0,
+   17.07,
+   18.45
+  ],
+  "wind_direction_700hPa": [
+   300,
+   300,
+   288
+  ],
+  "temperature_700hPa": [
+   -4.4,
+   -2.9,
+   -2.3
+  ],
+  "relative_humidity_700hPa": [
+   72,
+   56,
+   43
+  ],
+  "geopotential_height_700hPa": [
+   3080.0,
+   3075.0,
+   3065.0
+  ],
+  "wind_speed_500hPa": [
+   21.67,
+   27.0,
+   24.0
+  ],
+  "wind_direction_500hPa": [
+   315,
+   320,
+   305
+  ],
+  "temperature_500hPa": [
+   -18.4,
+   -18.4,
+   -19.4
+  ],
+  "relative_humidity_500hPa": [
+   60,
+   83,
+   89
+  ],
+  "geopotential_height_500hPa": [
+   5661.0,
+   5655.0,
+   5649.0
+  ],
+  "wind_speed_300hPa": [
+   26.33,
+   24.67,
+   25.67
+  ],
+  "wind_direction_300hPa": [
+   310,
+   300,
+   290
+  ],
+  "temperature_300hPa": [
+   -48.0,
+   -48.5,
+   -48.5
+  ],
+  "relative_humidity_300hPa": [
+   58,
+   80,
+   82
+  ],
+  "geopotential_height_300hPa": [
+   9254.84,
+   9248.39,
+   9237.1
+  ],
+  "wind_speed_250hPa": [
+   28.0,
+   34.0,
+   null
+  ],
+  "wind_direction_250hPa": [
+   305,
+   300,
+   300
+  ],
+  "temperature_250hPa": [
+   -57.5,
+   -59.0,
+   -57.5
+  ],
+  "relative_humidity_250hPa": [
+   53,
+   69,
+   44
+  ],
+  "geopotential_height_250hPa": [
+   10430.48,
+   10417.14,
+   10411.43
+  ],
+  "wind_speed_200hPa": [
+   29.67,
+   32.33,
+   39.33
+  ],
+  "wind_direction_200hPa": [
+   305,
+   310,
+   315
+  ],
+  "temperature_200hPa": [
+   -66.5,
+   -64.5,
+   -65.0
+  ],
+  "relative_humidity_200hPa": [
+   13,
+   8,
+   5
+  ],
+  "geopotential_height_200hPa": [
+   11809.3,
+   11797.67,
+   11795.35
+  ]
+ }
+}

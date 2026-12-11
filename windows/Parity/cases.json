@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "london",
+      "name": "London",
+      "latitude": 51.51,
+      "longitude": -0.13,
+      "placeID": "00000000-0000-0000-0000-000000000001",
+      "ignoreMoon": false,
+      "now": 1796914800
+    },
+    {
+      "id": "london-ignoremoon",
+      "inputs": "london",
+      "name": "London",
+      "latitude": 51.51,
+      "longitude": -0.13,
+      "placeID": "00000000-0000-0000-0000-000000000001",
+      "ignoreMoon": true,
+      "now": 1796914800
+    },
+    {
+      "id": "nulls",
+      "name": "London",
+      "latitude": 51.51,
+      "longitude": -0.13,
+      "placeID": "00000000-0000-0000-0000-000000000002",
+      "ignoreMoon": false,
+      "now": 1767225600
+    },
+    {
+      "id": "tromso",
+      "name": "Tromsø",
+      "latitude": 69.65,
+      "longitude": 18.96,
+      "placeID": "00000000-0000-0000-0000-000000000003",
+      "ignoreMoon": false
+    },
+    {
+      "id": "ushuaia",
+      "name": "Ushuaia",
+      "latitude": -54.8,
+      "longitude": -68.3,
+      "placeID": "00000000-0000-0000-0000-000000000004",
+      "ignoreMoon": false
+    },
+    {
+      "id": "auckland",
+      "name": "Auckland",
+      "latitude": -36.85,
+      "longitude": 174.76,
+      "placeID": "00000000-0000-0000-0000-000000000005",
+      "ignoreMoon": false
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "latitude": -33.87,
+      "longitude": 151.21,
+      "placeID": "00000000-0000-0000-0000-000000000006",
+      "ignoreMoon": false
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "placeID": "00000000-0000-0000-0000-000000000007",
+      "ignoreMoon": false
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "latitude": 35.68,
+      "longitude": 139.69,
+      "placeID": "00000000-0000-0000-0000-000000000008",
+      "ignoreMoon": false
+    },
+    {
+      "id": "honolulu",
+      "name": "Honolulu",
+      "latitude": 21.31,
+      "longitude": -157.86,
+      "placeID": "00000000-0000-0000-0000-000000000009",
+      "ignoreMoon": false
+    }
+  ]
+}

@@ -8,37 +8,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AstroForecast"
+            "value" : "Astro Forecast"
           }
         }
       }

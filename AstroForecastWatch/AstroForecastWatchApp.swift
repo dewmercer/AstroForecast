@@ -81,7 +81,7 @@ struct WatchRootView: View {
                     }
                 }
             case .setUp:
-                WatchMessageView(text: Text("Open AstroForecast on your iPhone", comment: "Apple Watch: no places or settings have arrived from the iPhone yet"))
+                WatchMessageView(text: Text("Open Astro Forecast on your iPhone", comment: "Apple Watch: no places or settings have arrived from the iPhone yet"))
             case .loading:
                 VStack(spacing: 8) {
                     ProgressView()

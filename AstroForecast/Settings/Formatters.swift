@@ -1,18 +1,19 @@
 import AstroForecastKit
 import Foundation
 
-/// Display formatting for times, nights and units. Everything goes through Foundation formatters.
+/// Display formatting for times, nights and units. Everything goes through Foundation formatters. Times use the
+/// app's clock setting (`DisplayClock`) unless a locale is passed.
 enum Formatters {
     /// Hour and minute in the place's time zone, e.g. "06:00" (or "06:00 AM" where the locale uses 12-hour time).
     /// Two-digit hours keep columns of times aligned.
-    static func time(_ date: Date, in timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func time(_ date: Date, in timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         var style = Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
         style.timeZone = timeZone
         return date.formatted(style)
     }
 
     /// "18:02–05:41" in the place's time zone.
-    static func interval(_ interval: DateInterval, in timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func interval(_ interval: DateInterval, in timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         let start = time(interval.start, in: timeZone, locale: locale)
         let end = time(interval.end, in: timeZone, locale: locale)
         return String(localized: "\(start)–\(end)", locale: locale, comment: "A time range: start–end")
@@ -21,7 +22,7 @@ enum Formatters {
     /// The shortest form of a range of whole hours, for tight spaces such as the Lock Screen: "5–8 AM" in a
     /// 12-hour locale, "05:00–08:00" in a 24-hour one. A range that does not start and end on the hour
     /// falls back to `interval`.
-    static func compactInterval(_ interval: DateInterval, in timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func compactInterval(_ interval: DateInterval, in timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let onTheHour = [interval.start, interval.end].allSatisfy { calendar.component(.minute, from: $0) == 0 }
@@ -36,7 +37,7 @@ enum Formatters {
     }
 
     /// "Best window 01:00–04:00", flagged "(1 h only)" when the window is short.
-    static func bestWindow(_ window: DateInterval, in timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func bestWindow(_ window: DateInterval, in timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         let interval = interval(window, in: timeZone, locale: locale)
         if isShortWindow(window) {
             return String(
@@ -85,7 +86,7 @@ enum Formatters {
     }
 
     /// The hour alone in the place's time zone, for grid headers, e.g. "18" (or "6 PM").
-    static func hour(_ date: Date, in timeZone: TimeZone, locale: Locale = .current) -> String {
+    static func hour(_ date: Date, in timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         var style = Date.FormatStyle(locale: locale).hour(.defaultDigits(amPM: .narrow))
         style.timeZone = timeZone
         return date.formatted(style)

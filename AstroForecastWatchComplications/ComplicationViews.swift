@@ -31,7 +31,7 @@ struct ComplicationFamilyView: View {
         case .setUp, .chooseAPlace:
             ComplicationMessageView(
                 family: family, symbol: ComplicationSymbol.setUp,
-                message: Text("Open AstroForecast on your iPhone", comment: "Apple Watch: no places or settings have arrived from the iPhone yet")
+                message: Text("Open Astro Forecast on your iPhone", comment: "Apple Watch: no places or settings have arrived from the iPhone yet")
             )
         case .unavailable:
             ComplicationMessageView(family: family, symbol: ComplicationSymbol.noForecast, message: ComplicationText.cantUpdate)
@@ -60,7 +60,7 @@ struct ComplicationRectangularView: View {
                 if !summary.isStale, let window = better.score.window, better.score.rating > .bad {
                     HStack(spacing: 2) {
                         KindGlyph(kind: better.kind)
-                        Text(verbatim: Formatters.compactInterval(window, in: entry.displayTimeZone(for: summary)))
+                        Text(verbatim: Formatters.compactInterval(window, in: entry.displayTimeZone(for: summary), locale: entry.display.locale))
                     }
                     .font(.caption)
                 }

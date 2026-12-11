@@ -22,9 +22,11 @@ and start it). Unzip it over the old folder, or into a new one.
 - [ ] **Units.** Temperature and speed follow your region on **Automatic (region)**; choosing °F, mph or knots
       changes the night detail at once (the Jet, Gusts and Temp rows).
 - [ ] **Time display.** UTC shows "Times are UTC." and shifts the hours.
+- [ ] **Clock.** 12-hour and 24-hour change every time in the app (the night list, the detail grid, the alert time
+      picker); **Windows setting** follows Windows' own time format.
 - [ ] **Coordinates.** Degrees, minutes, seconds changes how **Manage places…** lists them.
 - [ ] **Ignore the Moon for deep sky.** On a bright-Moon night, deep sky changes and the reason no longer says Moon.
-- [ ] **About.** Settings → **About AstroForecast** shows how it works, the data sources (the Open-Meteo and
+- [ ] **About.** Settings → **About Astro Forecast** shows how it works, the data sources (the Open-Meteo and
       licence links open in the browser) and the version. **Esc** or the back arrow returns.
 
 ## Languages
@@ -50,7 +52,7 @@ Start the app from a terminal in its folder with `--lang`:
 - [ ] In Settings → **Evening alert**, turn it on, pick a place, **Either**, **At least: Bad**, and set the time two
       minutes from now. If Windows shows a "Notifications are off" banner, follow its **Open Settings** button first.
 - [ ] Open **Task Scheduler** (Start → "Task Scheduler") → **Task Scheduler Library**: an
-      **AstroForecast Evening Check** task runs daily at that time.
+      **Astro Forecast Evening Check** task runs daily at that time.
 - [ ] Close the app. At the set time a notification says **Observing forecast** with a score, rating, best window
       and the place, e.g. "Planetary: Fair 01:00–04:00 · London".
 - [ ] Click the notification: the app opens on that place and tonight's night. Click it again with the app open on

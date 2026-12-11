@@ -176,41 +176,6 @@
         }
       }
     },
-    "Clock": {
-      "comment": "Setting: show times on a 12- or 24-hour clock",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Format horaire"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Uhrzeitformat"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tijdnotatie"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Formato de hora"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Formato de hora"
-          }
-        }
-      }
-    },
     "Windows setting": {
       "comment": "Clock setting option: follow the time format chosen in Windows",
       "localizations": {
@@ -242,76 +207,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Configuración de Windows"
-          }
-        }
-      }
-    },
-    "12-hour": {
-      "comment": "Clock setting option: 12-hour times, e.g. 6:00 PM",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "12 heures"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "12 Stunden"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "12-uurs"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "12 horas"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "12 horas"
-          }
-        }
-      }
-    },
-    "24-hour": {
-      "comment": "Clock setting option: 24-hour times, e.g. 18:00",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "24 heures"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "24 Stunden"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "24-uurs"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "24 horas"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "24 horas"
           }
         }
       }

@@ -15,7 +15,7 @@ struct AboutView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(
-                        "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings.",
+                        "Astro Forecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings.",
                         comment: "About: the two scores"
                     )
                     Text(

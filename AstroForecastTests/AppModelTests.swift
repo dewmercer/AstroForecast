@@ -82,12 +82,28 @@ struct AppModelTests {
         try await waitUntil { reloader.count == 4 }
         model.settings.timeDisplay = .utc
         try await waitUntil { reloader.count == 5 }
-        model.settings.ignoreMoonForDeepSky = true
+        model.settings.clock = .twelveHour
         try await waitUntil { reloader.count == 6 }
-        model.settings.selectedPlaceID = h.paris.id
+        model.settings.ignoreMoonForDeepSky = true
         try await waitUntil { reloader.count == 7 }
+        model.settings.selectedPlaceID = h.paris.id
+        try await waitUntil { reloader.count == 8 }
         model.deletePlace(id: h.paris.id)
         try await waitUntil { reloader.count >= 8 }
+    }
+
+    /// The app's times follow the clock setting: the model hands it to the display clock now and on every change.
+    @Test func publishesTheClockSetting() async throws {
+        let h = try Harness()
+        h.settings.clock = .twentyFourHour
+        let clock = DisplayClock(base: Locale(identifier: "en_US"))
+        let model = AppModel(
+            places: h.places, location: FakeLocation(), forecast: h.viewModel, client: h.client, settings: h.settings,
+            reloader: FakeWidgetReloader(), clock: clock
+        )
+        #expect(clock.format == .twentyFourHour)
+        model.settings.clock = .twelveHour
+        try await waitUntil { clock.format == .twelveHour }
     }
 
     @Test func refreshStoresLocationAndGeocodedName() async throws {

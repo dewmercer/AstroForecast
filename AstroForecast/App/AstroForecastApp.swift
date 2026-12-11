@@ -29,7 +29,7 @@ struct AstroForecastApp: App {
         .onChange(of: scenePhase, initial: true) { _, phase in scenePhaseChanged(phase) }
         #else
         // One main window, so there is one selected place (and the widget's "Same as app" follows it).
-        Window(Text(verbatim: "AstroForecast"), id: MacWindow.main) {
+        Window(Text(verbatim: "Astro Forecast"), id: MacWindow.main) {
             mainContent
                 .frame(minWidth: 900, minHeight: 600)
         }
@@ -46,7 +46,7 @@ struct AstroForecastApp: App {
                 .environment(model.settings)
         }
 
-        Window(Text("About AstroForecast", comment: "Mac: title of the About window and its menu item"), id: MacWindow.about) {
+        Window(Text("About Astro Forecast", comment: "Mac: title of the About window and its menu item"), id: MacWindow.about) {
             AboutView()
                 .frame(width: 460, height: 560)
                 .preferredColorScheme(.dark)
@@ -117,7 +117,7 @@ private struct AboutCommand: View {
         Button {
             openWindow(id: MacWindow.about)
         } label: {
-            Text("About AstroForecast", comment: "Mac: title of the About window and its menu item")
+            Text("About Astro Forecast", comment: "Mac: title of the About window and its menu item")
         }
     }
 }

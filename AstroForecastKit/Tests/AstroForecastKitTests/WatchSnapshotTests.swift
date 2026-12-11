@@ -13,6 +13,7 @@ import Testing
             speedUnitKey: "kn",
             timeDisplayUTC: true,
             ignoreMoonForDeepSky: true,
+            clockKey: "twelveHour",
             version: version
         )
     }
@@ -28,6 +29,16 @@ import Testing
         #expect(WatchSnapshot(context: [:]) == nil)
         #expect(WatchSnapshot(context: ["snapshot": "nope"]) == nil)
         #expect(WatchSnapshot(context: ["snapshot": Data("{}".utf8)]) == nil)
+    }
+
+    /// A phone without the clock setting sends no `clockKey`: the watch follows its own clock.
+    @Test func readsSnapshotWithoutClock() throws {
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(sample())) as! [String: Any]
+        json.removeValue(forKey: "clockKey")
+        let context: [String: Any] = ["snapshot": try JSONSerialization.data(withJSONObject: json)]
+        let snapshot = try #require(WatchSnapshot(context: context))
+        #expect(snapshot.clockKey == nil)
+        #expect(snapshot.speedUnitKey == "kn")
     }
 
     @Test func rejectsNewerVersion() throws {

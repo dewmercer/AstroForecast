@@ -79,9 +79,9 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", s["Places"], null, manage));
 
         Body.Children.Add(Cards.Section(s["About"]));
-        var about = new Button { Content = s["About AstroForecast"] };
+        var about = new Button { Content = s["About Astro Forecast"] };
         about.Click += (_, _) => AboutRequested?.Invoke(this, EventArgs.Empty);
-        Body.Children.Add(Cards.Card("", "AstroForecast", AboutPage.VersionText(s), about));
+        Body.Children.Add(Cards.Card("", "Astro Forecast", AboutPage.VersionText(s), about));
     }
 
     private static FrameworkElement AlertSection(AlertSettingsViewModel alert, SettingsViewModel settings, AppStore store, IStrings s)
@@ -98,7 +98,7 @@ internal sealed class SettingsPage : BackPage
                 IsOpen = true,
                 IsClosable = false,
                 Severity = InfoBarSeverity.Warning,
-                Message = s["Notifications are off for AstroForecast. To get the evening alert, allow notifications in Settings."],
+                Message = s["Notifications are off for Astro Forecast. To get the evening alert, allow notifications in Settings."],
                 ActionButton = open,
                 Margin = new Thickness(0, 0, 0, 4),
             });
@@ -151,13 +151,13 @@ internal sealed class SettingsPage : BackPage
 /// What the scores mean, the data sources with their licences, and the version.
 internal sealed class AboutPage : BackPage
 {
-    public AboutPage(IStrings s) : base(s, s["About AstroForecast"])
+    public AboutPage(IStrings s) : base(s, s["About Astro Forecast"])
     {
         Body.Children.Add(Cards.Section(s["What it does and how"]));
         var how = new StackPanel { Spacing = 12, Padding = new Thickness(16) };
         foreach (var key in new[]
                  {
-                     "AstroForecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings.",
+                     "Astro Forecast gives each night two scores from 1 (Bad) to 5 (Excellent). Planetary is about steadiness, the “seeing” that sharpens planets, the Moon and double stars. Deep sky is about clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it is up. You can tell deep sky to ignore the Moon in Settings.",
                      "Each score comes with a best window: the longest stretch of the night at or near its best, so a clear spell before dawn isn’t hidden by a cloudy evening.",
                      "Seeing is estimated from the jet-stream speed, the wind shear between altitude layers, how the temperature is layered, and the surface wind. Stronger winds and shear mean more turbulent air.",
                      "Forecasts get less certain further ahead. From the fourth night on they are faded and marked low confidence.",

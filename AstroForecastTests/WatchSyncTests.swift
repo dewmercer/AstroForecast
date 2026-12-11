@@ -58,8 +58,10 @@ struct WatchSyncTests {
         model.settings.timeDisplay = .utc
         try await waitUntil { sender.contexts.count == 3 }
         #expect(sender.snapshots.last?.timeDisplayUTC == true)
+        model.settings.clock = .twentyFourHour
+        try await waitUntil { sender.snapshots.last?.clockKey == "twentyFourHour" }
         h.places.add(Place(name: "Odd", coordinate: Coordinate(latitude: 48.8566, longitude: 2.3522)!))
-        try await waitUntil { sender.contexts.count == 4 }
+        try await waitUntil { sender.contexts.count == 5 }
         #expect(sender.snapshots.last?.saved.last?.coordinate == Coordinate(latitude: 48.86, longitude: 2.35))
     }
 }

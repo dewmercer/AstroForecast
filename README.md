@@ -1,12 +1,12 @@
-# AstroForecast
+# Astro Forecast
 
-**Is it worth setting up tonight?** AstroForecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
+**Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications, for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 <table>
   <tr>
     <td><img src="docs/images/iphone-forecast.png" width="250" alt="Main screen: tonight's planetary and deep-sky scores above the next nights"></td>
     <td><img src="docs/images/iphone-night.png" width="250" alt="Night detail: both scores and the hourly grid, with each score's best window highlighted"></td>
-    <td><img src="docs/images/iphone-settings.png" width="250" alt="Settings: units, time display, ignoring the Moon and the evening alert"></td>
+    <td><img src="docs/images/iphone-settings.png" width="250" alt="Settings: units, time display and clock, ignoring the Moon and the evening alert"></td>
   </tr>
 </table>
 
@@ -34,7 +34,7 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
 - **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.
 - **Apple Watch and complications.** A watch app shows tonight, the next nights and an hourly list for each night, and watch-face complications (circular, corner, rectangular and inline) show tonight's ratings. It runs on watchOS 10 or later, including the Series 4. The iPhone sends your places and settings to the watch, which fetches the forecast itself. The one-line complication shows ratings as n/5.
-- **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC.
+- **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
 ## Windows
@@ -43,11 +43,11 @@ There is also a Windows app, for friends without an Apple device. It runs on Win
 
 <img src="docs/images/windows-window.png" width="760" alt="The Windows app: the nights list beside a night's hourly detail">
 
-**Getting it.** The installer isn't published anywhere: ask the person who shared AstroForecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds AstroForecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
+**Getting it.** The installer isn't published anywhere: ask the person who shared Astro Forecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds Astro Forecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
 
 **"Windows protected your PC".** The installer isn't signed, so SmartScreen warns about it the first time. Choose **More info**, then **Run anyway**.
 
-**The evening alert** is a Windows notification. Turning it on adds a task, "AstroForecast Evening Check", to Task Scheduler, which checks tonight at the time you choose. It only fires while the PC is on and you're signed in; if the PC was off at that time, it fires soon after you sign in, as long as tonight's best window hasn't ended.
+**The evening alert** is a Windows notification. Turning it on adds a task, "Astro Forecast Evening Check", to Task Scheduler, which checks tonight at the time you choose. It only fires while the PC is on and you're signed in; if the PC was off at that time, it fires soon after you sign in, as long as tonight's best window hasn't ended.
 
 The Windows app is C# and WinUI 3 (Windows App SDK). Its forecast engine is a port of the Swift one, checked against it by parity tests. See [Building](#building).
 

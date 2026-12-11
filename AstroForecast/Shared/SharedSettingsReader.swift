@@ -7,13 +7,14 @@ enum SettingsKey {
     static let speedUnit = "speedUnit"
     static let coordinateFormat = "coordinateFormat"
     static let timeDisplay = "timeDisplay"
+    static let clock = "clock"
     static let ignoreMoonForDeepSky = "ignoreMoonForDeepSky"
     static let notificationRule = "notificationRule"
     static let sentNightKeys = "sentNightKeys"
     static let selectedPlaceID = "selectedPlaceID"
 
     static let all = [
-        temperatureUnit, speedUnit, coordinateFormat, timeDisplay, ignoreMoonForDeepSky, notificationRule,
+        temperatureUnit, speedUnit, coordinateFormat, timeDisplay, clock, ignoreMoonForDeepSky, notificationRule,
         sentNightKeys, selectedPlaceID,
     ]
 }
@@ -24,6 +25,8 @@ struct SharedSettingsReader: Sendable {
     let speedUnit: UnitSpeed
     let temperatureUnit: UnitTemperature
     let timeDisplay: TimeDisplay
+    /// nil follows the device.
+    let clock: ClockFormat?
     let ignoreMoonForDeepSky: Bool
     let selectedPlaceID: UUID?
     /// False until the app has copied its places and settings into the App Group.
@@ -35,6 +38,7 @@ struct SharedSettingsReader: Sendable {
             UnitKeys.temperatureUnit(forKey: defaults.string(forKey: SettingsKey.temperatureUnit)), locale: locale
         )
         timeDisplay = defaults.string(forKey: SettingsKey.timeDisplay).flatMap(TimeDisplay.init) ?? .local
+        clock = defaults.string(forKey: SettingsKey.clock).flatMap(ClockFormat.init)
         ignoreMoonForDeepSky = defaults.bool(forKey: SettingsKey.ignoreMoonForDeepSky)
         selectedPlaceID = defaults.string(forKey: SettingsKey.selectedPlaceID).flatMap(UUID.init(uuidString:))
         hasMigrated = defaults.bool(forKey: SharedStorageMigration.flagKey)

@@ -37,7 +37,7 @@ struct TonightView: View {
                     if summary.isStale {
                         WatchText.cantUpdate
                     } else {
-                        let time = Formatters.time(summary.fetchedAt, in: timeZone)
+                        let time = Formatters.time(summary.fetchedAt, in: timeZone, locale: display.locale)
                         Text("as of \(time)", comment: "Widget: when the forecast was fetched, e.g. 'as of 16:05'")
                     }
                 }
@@ -84,8 +84,8 @@ private struct WatchScoreView: View {
     private var detail: Text {
         let reason = Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: display.speedUnit))
         guard let window = score.window, score.rating > .bad else { return reason }
-        let interval = Formatters.compactInterval(window, in: timeZone)
-        return Text(Image(systemName: "clock")).accessibilityLabel(Formatters.bestWindow(window, in: timeZone))
+        let interval = Formatters.compactInterval(window, in: timeZone, locale: display.locale)
+        return Text(Image(systemName: "clock")).accessibilityLabel(Formatters.bestWindow(window, in: timeZone, locale: display.locale))
             + Text(verbatim: " \(interval) · ").accessibilityLabel(Text(verbatim: ", ")) + reason
     }
 }

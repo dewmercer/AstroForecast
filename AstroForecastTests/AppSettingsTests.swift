@@ -43,6 +43,16 @@ struct AppSettingsTests {
         #expect(reloaded.timeDisplay == .utc)
     }
 
+    @Test func clockPersists() {
+        let storage = TestStorage()
+        let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
+        #expect(settings.clock == nil)
+        settings.clock = .twentyFourHour
+        #expect(AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter()).clock == .twentyFourHour)
+        settings.clock = nil
+        #expect(AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter()).clock == nil)
+    }
+
     @Test func selectedPlacePersists() {
         let id = UUID()
         let settings = makeSettings()

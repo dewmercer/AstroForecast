@@ -81,7 +81,9 @@ enum BackgroundRefresh {
                   tonight: tonight, placeID: place.id, rule: rule, alreadySent: settings.sentNightKeys
               )
         else { return }
-        let scheduled = try await NotificationScheduler().scheduleIfNeeded(
+        var scheduler = NotificationScheduler()
+        scheduler.locale = ClockFormat.locale(settings.clock)
+        let scheduled = try await scheduler.scheduleIfNeeded(
             decision: decision, placeName: place.name, rule: rule, now: now,
             displayTimeZone: settings.displayTimeZone(for: tonight.window.timeZone), center: center
         )

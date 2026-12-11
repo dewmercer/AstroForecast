@@ -197,7 +197,9 @@ public sealed class AlertSettingsViewModel : ObservableObject
 /// possible after a missed start, as the signed-in user, on battery too, for at most 10 minutes.
 public static class EveningTaskXml
 {
-    public const string TaskName = "AstroForecast Evening Check";
+    public const string TaskName = "Astro Forecast Evening Check";
+    /// The task's name before the app was renamed "Astro Forecast"; deleted whenever the task is set up or removed.
+    public const string LegacyTaskName = "AstroForecast Evening Check";
 
     public static string Build(int hour, int minute, string executable, string user, LocalDate today)
     {
@@ -205,7 +207,7 @@ public static class EveningTaskXml
         System.Xml.Linq.XElement E(string name, params object[] content) => new(ns + name, content);
         var start = today.At(new LocalTime(hour, minute)).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
         var task = E("Task", new System.Xml.Linq.XAttribute("version", "1.2"),
-            E("RegistrationInfo", E("Description", "Checks tonight's observing forecast and shows the AstroForecast evening alert.")),
+            E("RegistrationInfo", E("Description", "Checks tonight's observing forecast and shows the Astro Forecast evening alert.")),
             E("Triggers", E("CalendarTrigger", E("StartBoundary", start), E("Enabled", "true"), E("ScheduleByDay", E("DaysInterval", "1")))),
             E("Principals", E("Principal", new System.Xml.Linq.XAttribute("id", "Author"),
                 E("UserId", user), E("LogonType", "InteractiveToken"), E("RunLevel", "LeastPrivilege"))),

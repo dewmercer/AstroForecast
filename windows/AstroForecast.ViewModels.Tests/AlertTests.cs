@@ -267,6 +267,9 @@ public class EveningTaskXmlTests
         Assert.Equal(@"PC\A & B", doc.Descendants(ns + "UserId").Single().Value);
         Assert.Equal(@"C:\Users\A & B\AstroForecast\AstroForecast.exe", doc.Descendants(ns + "Command").Single().Value);
         Assert.Equal("--evening-check", doc.Descendants(ns + "Arguments").Single().Value);
-        Assert.Equal("AstroForecast Evening Check", EveningTaskXml.TaskName);
+        Assert.Equal("Astro Forecast Evening Check", EveningTaskXml.TaskName);
+        // The name before the rename, removed when the alert is set up again so no copy keeps running.
+        Assert.Equal("AstroForecast Evening Check", EveningTaskXml.LegacyTaskName);
+        Assert.Contains("Astro Forecast evening alert", doc.Descendants(ns + "Description").Single().Value);
     }
 }

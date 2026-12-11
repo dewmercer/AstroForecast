@@ -1,4 +1,4 @@
-; AstroForecast for Windows: a per-user installer (no admin rights), unsigned, for x64.
+; Astro Forecast for Windows: a per-user installer (no admin rights), unsigned, for x64.
 ; Built by .github/workflows/windows.yml:
 ;   iscc /DAppVersion=1.0.42 /DSourceDir=<published app folder> /DOutputDir=<folder> windows\installer\AstroForecast.iss
 ; Installs to %LOCALAPPDATA%\Programs\AstroForecast with a Start menu shortcut and an entry in Settings > Apps.
@@ -17,10 +17,10 @@
 
 [Setup]
 AppId={{86B31B6A-052B-47B1-AC30-EC119F51E4EA}
-AppName=AstroForecast
+AppName=Astro Forecast
 AppVersion={#AppVersion}
-AppVerName=AstroForecast {#AppVersion}
-AppPublisher=AstroForecast
+AppVerName=Astro Forecast {#AppVersion}
+AppPublisher=Astro Forecast
 VersionInfoVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\AstroForecast
 DisableDirPage=yes
@@ -34,7 +34,7 @@ OutputDir={#OutputDir}
 OutputBaseFilename=AstroForecast-Setup-{#AppVersion}-x64
 SetupIconFile=..\AstroForecast.App\Assets\AstroForecast.ico
 UninstallDisplayIcon={app}\AstroForecast.exe
-UninstallDisplayName=AstroForecast
+UninstallDisplayName=Astro Forecast
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -60,17 +60,23 @@ es.DeleteData=¿Eliminar también tus lugares, ajustes y previsiones guardadas?%
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; The Start menu shortcut from before the app was renamed "Astro Forecast".
+Type: files; Name: "{autoprograms}\AstroForecast.lnk"
+
 [Icons]
-Name: "{autoprograms}\AstroForecast"; Filename: "{app}\AstroForecast.exe"
+Name: "{autoprograms}\Astro Forecast"; Filename: "{app}\AstroForecast.exe"
 
 [Run]
-Filename: "{app}\AstroForecast.exe"; Description: "{cm:LaunchProgram,AstroForecast}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\AstroForecast.exe"; Description: "{cm:LaunchProgram,Astro Forecast}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; Removes the notification registration (registry entries that point at the app) while the app is still there.
 Filename: "{app}\AstroForecast.exe"; Parameters: "--unregister"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterNotifications"
 ; The evening alert's task (see ScheduledTaskService); nothing happens when there is none.
-Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""AstroForecast Evening Check"""; Flags: runhidden; RunOnceId: "DeleteEveningTask"
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""Astro Forecast Evening Check"""; Flags: runhidden; RunOnceId: "DeleteEveningTask"
+; The task under the app's old name, if a version from before the rename made it.
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""AstroForecast Evening Check"""; Flags: runhidden; RunOnceId: "DeleteLegacyEveningTask"
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

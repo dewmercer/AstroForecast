@@ -208,9 +208,23 @@ public sealed partial class MainWindow : Window
             foreach (var place in places)
                 PlacePicker.Items.Add(new ComboBoxItem { Content = place.IsCurrentLocation ? "⌖  " + place.Name : place.Name, Tag = place.Id });
             PlacePicker.Items.Add(new ComboBoxItem { Content = _strings["Manage places…"], Tag = ManageTag });
-            var selected = _store.SelectedPlace;
-            PlacePicker.SelectedIndex = selected is null ? -1 : places.ToList().FindIndex(p => p.Id == selected.Id);
             PlacePicker.PlaceholderText = _strings["No place"];
+        }
+        finally
+        {
+            _updatingPicker = false;
+        }
+        SelectShownPlace();
+    }
+
+    /// Puts the picker on the place shown, without touching its items.
+    private void SelectShownPlace()
+    {
+        _updatingPicker = true;
+        try
+        {
+            var selected = _store.SelectedPlace;
+            PlacePicker.SelectedIndex = selected is null ? -1 : _store.AllPlaces.ToList().FindIndex(p => p.Id == selected.Id);
         }
         finally
         {
@@ -218,13 +232,18 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnPlacePicked(object sender, SelectionChangedEventArgs e)
+    private void OnPlacePicked(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingPicker || PlacePicker.SelectedItem is not ComboBoxItem item) return;
         if (Equals(item.Tag, ManageTag))
         {
-            UpdatePlaces();  // Put the picker back on the place shown.
-            await ManagePlacesAsync();
+            // Clearing the picker's items while its dropdown closes crashes WinUI (0x8000FFFF), so only move the
+            // selection back to the place shown, once this selection change has finished, then open the dialog.
+            DispatcherQueue.TryEnqueue(async () =>
+            {
+                SelectShownPlace();
+                await ManagePlacesAsync();
+            });
             return;
         }
         if (item.Tag is not Guid id || id == _store.SelectedPlace?.Id) return;

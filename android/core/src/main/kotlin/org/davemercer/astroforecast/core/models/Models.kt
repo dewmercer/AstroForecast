@@ -100,6 +100,8 @@ data class Place(
     val bortle: Int? = null,
 )
 
+/** Encoded as its number, 1...5, like the Kit's `Rating: Int` raw values. */
+@Serializable(with = RatingSerializer::class)
 enum class Rating(val value: Int) {
     Bad(1), Poor(2), Fair(3), Good(4), Excellent(5);
 
@@ -114,6 +116,15 @@ enum class Rating(val value: Int) {
             if (!value.isFinite()) return Bad
             return of(min(5.0, max(1.0, floor(value + 0.5))).toInt())
         }
+    }
+}
+
+object RatingSerializer : KSerializer<Rating> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Rating", PrimitiveKind.INT)
+    override fun serialize(encoder: Encoder, value: Rating) = encoder.encodeInt(value.value)
+    override fun deserialize(decoder: Decoder): Rating {
+        val raw = decoder.decodeInt()
+        return Rating.entries.firstOrNull { it.value == raw } ?: throw SerializationException("Rating out of range: $raw")
     }
 }
 

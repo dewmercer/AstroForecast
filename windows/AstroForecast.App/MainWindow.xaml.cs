@@ -1,0 +1,342 @@
+using System.ComponentModel;
+using AstroForecast.App.Views;
+using AstroForecast.Core.Models;
+using AstroForecast.ViewModels;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.Graphics;
+using Windows.System;
+
+namespace AstroForecast.App;
+
+/// The main window: Mica, a custom title bar with the place picker, Refresh and Settings, the nights list and the
+/// selected night's detail; Settings and About replace the nights while open. Texts come from `IStrings` so they
+/// follow the String Catalogs.
+public sealed partial class MainWindow : Window
+{
+    private const string ManageTag = "manage";
+    private readonly NightsViewModel _nights;
+    private readonly PlacesViewModel _places;
+    private readonly SettingsViewModel _settings;
+    private readonly AlertSettingsViewModel _alert;
+    private readonly Func<AddPlaceViewModel> _addPlace;
+    private readonly AppStore _store;
+    private readonly IStrings _strings;
+    private bool _updatingPicker, _dialogOpen;
+    /// The place whose forecast is loaded or loading, to tell a place change (reload) from a settings change (rebuild).
+    private Place? _shownPlace;
+
+    public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings, AlertSettingsViewModel alert,
+        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings)
+    {
+        _nights = nights;
+        _places = places;
+        _settings = settings;
+        _alert = alert;
+        _addPlace = addPlace;
+        _store = store;
+        _strings = strings;
+        InitializeComponent();
+
+        Title = "AstroForecast";
+        SystemBackdrop = new MicaBackdrop();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(TitleBarDrag);
+        AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
+        AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        AppWindow.Resize(new SizeInt32(1180, 780));
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = 760;
+            presenter.PreferredMinimumHeight = 540;
+        }
+        var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AstroForecast.ico");
+        if (File.Exists(icon)) AppWindow.SetIcon(icon);
+
+        ToolTipService.SetToolTip(RefreshButton, strings["Refresh"] + " (F5)");
+        ToolTipService.SetToolTip(SettingsButton, strings["Settings"]);
+        AutomationName(RefreshButton, strings["Refresh"]);
+        AutomationName(SettingsButton, strings["Settings"]);
+        AutomationName(PlacePicker, strings["Place"]);
+        LoadingText.Text = strings["Loading forecast…"];
+        NoDarkHoursText.Text = strings["No dark hours tonight"];
+
+        Accelerator(VirtualKey.N, VirtualKeyModifiers.Control, () => _ = AddPlaceAsync());
+        Accelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => _ = LoadAsync(true));
+        Accelerator(VirtualKey.R, VirtualKeyModifiers.Control, () => _ = LoadAsync(true));
+
+        _nights.PropertyChanged += OnNightsChanged;
+        _places.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlacesViewModel.LocationMessage)) UpdateState();
+        };
+        MessageSecondary.Content = strings["Open Settings"];
+        _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(OnStoreChanged);
+        Root.Loaded += async (_, _) =>
+        {
+            UpdatePlaces();
+            UpdateState();
+            var startup = LoadAsync(false);
+            await _places.RefreshLocationAsync();  // A new fix reloads through OnStoreChanged.
+            await startup;
+        };
+    }
+
+    private static void AutomationName(UIElement element, string name) =>
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(element, name);
+
+    private void Accelerator(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
+    {
+        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            action();
+        };
+        Root.KeyboardAccelerators.Add(accelerator);
+    }
+
+    private async Task LoadAsync(bool forceRefresh)
+    {
+        _shownPlace = _store.SelectedPlace;
+        try
+        {
+            await _nights.LoadAsync(forceRefresh);
+        }
+        catch (Exception)
+        {
+            // The view model turns fetch failures into states; anything else leaves the screen as it was.
+        }
+    }
+
+    /// A different place, or the current location moving, reloads; anything else (units, time display, the Moon
+    /// option, renames) rebuilds the nights already loaded.
+    private void OnStoreChanged()
+    {
+        UpdatePlaces();
+        var selected = _store.SelectedPlace;
+        if (selected?.Id != _shownPlace?.Id || selected?.Coordinate != _shownPlace?.Coordinate) _ = LoadAsync(false);
+        else _nights.Rebuild();
+    }
+
+    private void OnNightsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(NightsViewModel.Nights):
+                NightList.ItemsSource = _nights.Nights;
+                SyncListSelection();
+                break;
+            case nameof(NightsViewModel.SelectedNight):
+                SyncListSelection();
+                break;
+            case nameof(NightsViewModel.Detail):
+                Detail.Model = _nights.Detail;
+                DetailScroller.ChangeView(null, 0, null, true);
+                break;
+            case nameof(NightsViewModel.IsRefreshing):
+                RefreshRing.IsActive = _nights.IsRefreshing;
+                RefreshRing.Visibility = _nights.IsRefreshing ? Visibility.Visible : Visibility.Collapsed;
+                RefreshIcon.Visibility = _nights.IsRefreshing ? Visibility.Collapsed : Visibility.Visible;
+                break;
+            case nameof(NightsViewModel.Place):
+            case nameof(NightsViewModel.Places):
+                UpdatePlaces();
+                break;
+            default:
+                UpdateState();
+                break;
+        }
+    }
+
+    private void SyncListSelection()
+    {
+        if (!ReferenceEquals(NightList.SelectedItem, _nights.SelectedNight)) NightList.SelectedItem = _nights.SelectedNight;
+    }
+
+    private void UpdateState()
+    {
+        var state = _nights.State;
+        var listed = state is NightsState.Forecast or NightsState.NoDarkHours;
+        ListPane.Visibility = DetailPane.Visibility = listed ? Visibility.Visible : Visibility.Collapsed;
+        DetailScroller.Visibility = state == NightsState.Forecast ? Visibility.Visible : Visibility.Collapsed;
+        NoDarkHoursText.Visibility = state == NightsState.NoDarkHours ? Visibility.Visible : Visibility.Collapsed;
+        LoadingPanel.Visibility = state == NightsState.Loading ? Visibility.Visible : Visibility.Collapsed;
+        NightList.Opacity = _nights.IsDimmed ? 0.5 : 1;
+        StaleBar.IsOpen = _nights.IsStale;
+        StaleBar.Message = _nights.StaleBanner ?? "";
+
+        switch (state)
+        {
+            case NightsState.Unavailable:
+                ShowMessage("", _strings["Couldn’t load the forecast"], _nights.ErrorMessage ?? "", _strings["Retry"]);
+                break;
+            case NightsState.NoPlace:
+                ShowMessage("", _strings["Add a place or allow location"], _places.LocationMessage ?? "", _strings["Add a place"]);
+                // Location access is off: offer the Windows location settings too.
+                MessageSecondary.Visibility = _places.LocationMessage is null ? Visibility.Collapsed : Visibility.Visible;
+                break;
+            default:
+                MessagePanel.Visibility = Visibility.Collapsed;
+                break;
+        }
+    }
+
+    private void ShowMessage(string glyph, string title, string body, string action)
+    {
+        MessageSecondary.Visibility = Visibility.Collapsed;
+        MessageIcon.Glyph = glyph;
+        MessageTitle.Text = title;
+        MessageBody.Text = body;
+        MessageBody.Visibility = body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        MessageAction.Content = action;
+        MessagePanel.Visibility = Visibility.Visible;
+    }
+
+    /// The place picker lists the current location first, then the saved places, then "Manage places…".
+    private void UpdatePlaces()
+    {
+        _updatingPicker = true;
+        try
+        {
+            var places = _store.AllPlaces;
+            PlacePicker.Items.Clear();
+            foreach (var place in places)
+                PlacePicker.Items.Add(new ComboBoxItem { Content = place.IsCurrentLocation ? "⌖  " + place.Name : place.Name, Tag = place.Id });
+            PlacePicker.Items.Add(new ComboBoxItem { Content = _strings["Manage places…"], Tag = ManageTag });
+            var selected = _store.SelectedPlace;
+            PlacePicker.SelectedIndex = selected is null ? -1 : places.ToList().FindIndex(p => p.Id == selected.Id);
+            PlacePicker.PlaceholderText = _strings["No place"];
+        }
+        finally
+        {
+            _updatingPicker = false;
+        }
+    }
+
+    private async void OnPlacePicked(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingPicker || PlacePicker.SelectedItem is not ComboBoxItem item) return;
+        if (Equals(item.Tag, ManageTag))
+        {
+            UpdatePlaces();  // Put the picker back on the place shown.
+            await ManagePlacesAsync();
+            return;
+        }
+        if (item.Tag is not Guid id || id == _store.SelectedPlace?.Id) return;
+        _store.SelectedPlaceId = id;  // Reloads through OnStoreChanged.
+    }
+
+    private void OnNightSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (NightList.SelectedItem is NightCardViewModel card && !ReferenceEquals(card, _nights.SelectedNight))
+        {
+            _nights.SelectedNight = card;
+            // A night without dark hours isn't selectable: the view model kept the default.
+            SyncListSelection();
+        }
+    }
+
+    private async void OnRefresh(object sender, RoutedEventArgs e) => await LoadAsync(true);
+
+    private void OnSettings(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private async void OnOpenLocationSettings(object sender, RoutedEventArgs e) =>
+        await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+
+    private async void OnMessageAction(object sender, RoutedEventArgs e)
+    {
+        if (_nights.State == NightsState.NoPlace) await AddPlaceAsync();
+        else await LoadAsync(false);
+    }
+
+    private void ShowSettings()
+    {
+        var page = new SettingsPage(_settings, _alert, _store, _strings);
+        page.ManagePlacesRequested += async (_, _) => await ManagePlacesAsync();
+        page.AboutRequested += (_, _) =>
+        {
+            var about = new AboutPage(_strings);
+            about.BackRequested += (_, _) => ShowSettings();
+            ShowPage(about);
+        };
+        page.BackRequested += (_, _) => HidePage();
+        ShowPage(page);
+    }
+
+    /// Opens a night link (a notification click) on its place and night, bringing the window forward.
+    public void OpenLink(string? link)
+    {
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
+        Activate();
+        if (NightLink.Parse(link) is not { } night) return;
+        HidePage();
+        _shownPlace = _store.AllPlaces.FirstOrDefault(p => p.Id == night.PlaceId) ?? _shownPlace;
+        _ = OpenNightAsync(night.PlaceId, night.Date);
+    }
+
+    private async Task OpenNightAsync(Guid placeId, NodaTime.LocalDate date)
+    {
+        try
+        {
+            await _nights.OpenNightAsync(placeId, date);
+        }
+        catch (Exception)
+        {
+            // States cover load failures.
+        }
+    }
+
+    private void ShowPage(BackPage page)
+    {
+        PageHost.Children.Clear();
+        PageHost.Children.Add(page);
+        PageHost.Visibility = Visibility.Visible;
+        MainContent.Visibility = Visibility.Collapsed;
+    }
+
+    private void HidePage()
+    {
+        PageHost.Children.Clear();
+        PageHost.Visibility = Visibility.Collapsed;
+        MainContent.Visibility = Visibility.Visible;
+    }
+
+    private async Task ManagePlacesAsync()
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        bool add;
+        try
+        {
+            _ = _places.RefreshLocationAsync();
+            var dialog = new PlacesDialog(_places, _strings, Root.XamlRoot);
+            await dialog.ShowAsync();
+            add = dialog.AddRequested;
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+        if (add) await AddPlaceAsync();
+    }
+
+    private async Task AddPlaceAsync()
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            await new AddPlaceDialog(_addPlace(), _strings, Root.XamlRoot).ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+        if (PageHost.Visibility == Visibility.Visible && _store.SelectedPlace?.Id != _shownPlace?.Id) HidePage();
+    }
+}

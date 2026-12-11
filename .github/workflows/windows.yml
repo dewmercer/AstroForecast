@@ -1,0 +1,117 @@
+# Tests the Windows engine and view models, then builds the unpackaged WinUI app and uploads it.
+name: Windows
+
+on:
+  push:
+    paths:
+      - "windows/**"
+      - "scripts/**"
+      - "AstroForecast/Localizable.xcstrings"
+      - "AstroForecastKit/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - "scripts/**"
+      - "AstroForecast/Localizable.xcstrings"
+      - "AstroForecastKit/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly.
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check and generate the string resources
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          python scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings windows/Strings/Windows.xcstrings
+          python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \
+            AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings
+
+      - name: Test Core and ViewModels
+        run: dotnet test windows/AstroForecast.sln -c Release --logger "console;verbosity=normal"
+
+      # The Apple marketing version (project.yml) plus the run number as the build number, e.g. 1.0.42.
+      - name: Version
+        shell: bash
+        run: |
+          marketing=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9.]*\)"\{0,1\}.*/\1/p' project.yml | head -1)
+          echo "MARKETING=${marketing}" >> "$GITHUB_ENV"
+          echo "VERSION=${marketing}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "Version ${marketing}.${GITHUB_RUN_NUMBER}"
+
+      - name: Build the app (unpackaged, self-contained, x64)
+        shell: bash
+        run: >
+          dotnet publish windows/AstroForecast.App/AstroForecast.App.csproj
+          -c Release -r win-x64 --self-contained -p:Platform=x64
+          -p:Version="${VERSION}" -p:InformationalVersion="${MARKETING}+${GITHUB_RUN_NUMBER}"
+          -o publish/AstroForecast
+
+      # Without its PRI (strings) and compiled XAML the app can't start, and the publish doesn't fail by itself.
+      - name: Check the build has its resources
+        shell: bash
+        run: |
+          ls publish/AstroForecast/*.pri
+          ls publish/AstroForecast | grep -qiE '^(resources|AstroForecast)\.pri$'
+          find publish/AstroForecast -iname 'MainWindow.xbf' | grep -q . || {
+            echo "MainWindow.xbf missing: checking the PRI for embedded XAML"
+            grep -qa "MainWindow.xbf" publish/AstroForecast/*.pri
+          }
+
+      # Installer_ManifestIsPerUser: the installer must never ask for admin rights.
+      - name: Check the installer is per-user
+        shell: bash
+        run: |
+          grep -qx 'PrivilegesRequired=lowest' windows/installer/AstroForecast.iss
+          ! grep -qi 'PrivilegesRequiredOverridesAllowed' windows/installer/AstroForecast.iss
+          grep -qx 'DefaultDirName={localappdata}\\Programs\\AstroForecast' windows/installer/AstroForecast.iss
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y | Out-Null
+          }
+          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\publish\AstroForecast" "/DOutputDir=$PWD\installer-out" windows\installer\AstroForecast.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem installer-out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroForecast-Setup-${{ env.VERSION }}-x64
+          path: installer-out/AstroForecast-Setup-${{ env.VERSION }}-x64.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish/AstroForecast/* -DestinationPath AstroForecast-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroForecast-win-x64
+          path: AstroForecast-win-x64.zip
+          retention-days: 14

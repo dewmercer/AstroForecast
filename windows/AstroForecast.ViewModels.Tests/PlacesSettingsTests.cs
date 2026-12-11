@@ -1,0 +1,202 @@
+using System.Globalization;
+using AstroForecast.Core.Models;
+using AstroForecast.Core.OpenMeteo;
+using AstroForecast.Core.Widget;
+using AstroForecast.ViewModels;
+using NodaTime;
+
+namespace AstroForecast.ViewModels.Tests;
+
+internal sealed class FakeLocation(LocationFix fix) : ILocationService
+{
+    public LocationFix Fix = fix;
+    public Task<LocationFix> LocateAsync(CancellationToken cancellationToken) => Task.FromResult(Fix);
+}
+
+public class PlacesSettingsTests
+{
+    private static readonly Place Paris = new(Guid.Parse("00000000-0000-0000-0000-000000000002"), "Paris", Coordinate.Create(48.86, 2.35)!.Value);
+    private static readonly DisplayContext EnGb = new(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero);
+
+    private static PlacesViewModel Places(Harness h, LocationFix fix) =>
+        new(h.Store, new FakeLocation(fix), new SourceStrings(), EnGb);
+
+    [Fact]
+    public async Task PlacesViewModel_WithoutLocation_UsesSavedPlaces()
+    {
+        var h = new Harness();
+        h.Store.AddPlace(Paris);
+        h.Store.UpdateCurrentLocation(Coordinate.Create(40.71, -74.01)!.Value, "Current location");
+        var places = Places(h, new LocationFix(LocationStatus.Denied));
+
+        await places.RefreshLocationAsync();
+
+        Assert.Null(h.Store.Current);
+        Assert.Equal(["London", "Paris"], places.Rows.Select(r => r.Name));
+        Assert.Equal("London", h.Store.SelectedPlace?.Name);
+        Assert.Equal("Location access is off. You can turn it on in Settings.", places.LocationMessage);
+    }
+
+    [Fact]
+    public async Task PlacesViewModel_KeepsTheLastFixWhenLocationIsUnavailable()
+    {
+        var h = new Harness();
+        h.Store.UpdateCurrentLocation(Coordinate.Create(40.71, -74.01)!.Value, "Current location");
+        var places = Places(h, new LocationFix(LocationStatus.Unavailable));
+
+        await places.RefreshLocationAsync();
+
+        Assert.NotNull(h.Store.Current);
+        Assert.True(places.Rows[0].IsCurrentLocation);
+        Assert.False(places.Rows[0].CanEdit);
+        Assert.Null(places.LocationMessage);
+    }
+
+    [Fact]
+    public async Task LocationIsRoundedBeforeUse()
+    {
+        var h = new Harness(withPlace: false);
+        var places = Places(h, new LocationFix(LocationStatus.Found, 51.507351, -0.127758));
+
+        await places.RefreshLocationAsync();
+
+        Assert.Equal(Coordinate.Create(51.51, -0.13), h.Store.Current?.Coordinate);
+        Assert.Equal("Current location", h.Store.Current?.Name);
+        Assert.Equal(LocationRounding.Round(51.507351, -0.127758), Coordinate.Create(51.51, -0.13));
+        Assert.DoesNotContain("51.5073", File.ReadAllText(Path.Combine(h.Directory, "places.json")));
+    }
+
+    [Fact]
+    public void PlacesViewModel_DeleteSelected_FallsBack()
+    {
+        var h = new Harness();
+        h.Store.AddPlace(Paris);
+        h.Store.SelectedPlaceId = Paris.Id;
+        var places = Places(h, new LocationFix(LocationStatus.Denied));
+
+        places.Delete(Paris.Id);
+
+        var expected = WidgetPlace.Resolve(WidgetPlaceChoice.SameAsApp, h.Store.Current, h.Store.Saved, h.Store.SelectedPlaceId);
+        Assert.Equal(expected, h.Store.SelectedPlace);
+        Assert.Equal("London", h.Store.SelectedPlace?.Name);
+        Assert.Null(h.Store.SelectedPlaceId);
+    }
+
+    [Fact]
+    public void PlacesViewModel_RenamesAndReorders()
+    {
+        var h = new Harness();
+        h.Store.AddPlace(Paris);
+        var places = Places(h, new LocationFix(LocationStatus.Denied));
+
+        places.Rename(Paris.Id, "  Paris Observatory  ");
+        places.Rename(Paris.Id, "   ");  // blank names are ignored
+        places.MoveUp(Paris.Id);
+
+        Assert.Equal(["Paris Observatory", "London"], places.Rows.Select(r => r.Name));
+        Assert.Equal("51.51°, -0.13°", places.Rows[1].Detail);
+        Assert.False(places.Rows[0].CanMoveUp);
+        Assert.True(places.Rows[0].CanMoveDown);
+    }
+
+    [Fact]
+    public async Task CoordinateEntry_AcceptsLocaleDecimal()
+    {
+        var h = new Harness(withPlace: false);
+        var fr = new DisplayContext(CultureInfo.GetCultureInfo("fr-FR"), _ => Offset.Zero);
+        var client = new OpenMeteoClient(h.Fetcher, new ForecastCache(Path.Combine(h.Directory, "cache")), () => h.Now);
+        var add = new AddPlaceViewModel(client, new SourceStrings(), fr, h.Store, debounce: TimeSpan.Zero);
+
+        add.Query = "48,85 2,35";
+        await add.UpdateAsync();
+        Assert.Equal(Coordinate.Create(48.85, 2.35), add.ParsedCoordinate);
+        Assert.Equal(0, h.Fetcher.Calls);
+
+        add.Query = "48,85; 2,35";
+        await add.UpdateAsync();
+        Assert.Equal(Coordinate.Create(48.85, 2.35), add.ParsedCoordinate);
+
+        // Unnamed coordinates are named after themselves, in the locale's format.
+        var place = add.PlaceFrom(add.ParsedCoordinate!.Value, "  ");
+        Assert.Equal("48,85°, 2,35°", place.Name);
+
+        add.Query = "95 200";
+        await add.UpdateAsync();
+        Assert.Null(add.ParsedCoordinate);
+    }
+
+    [Fact]
+    public void Coordinates_FormatAsDegreesMinutesSeconds()
+    {
+        var f = new Formats(new Text(new SourceStrings(), CultureInfo.GetCultureInfo("en-GB")), EnGb);
+        var london = Coordinate.Create(51.5072, -0.1276)!.Value;
+        Assert.Equal("51°30′26″N, 0°07′39″W", f.Coordinate(london, CoordinateFormat.DegreesMinutesSeconds));
+        Assert.Equal("51.51°, -0.13°", f.Coordinate(london, CoordinateFormat.Decimal));
+    }
+
+    [Fact]
+    public void Settings_AutomaticUnitsFollowRegion()
+    {
+        DisplayContext Region(string culture) => new(CultureInfo.GetCultureInfo(culture), _ => Offset.Zero);
+        var h = new Harness();
+
+        var us = new SettingsViewModel(h.Store, new SourceStrings(), Region("en-US"));
+        Assert.Equal(SpeedUnit.MilesPerHour, us.EffectiveSpeedUnit);
+        Assert.Equal(TemperatureUnit.Fahrenheit, us.EffectiveTemperatureUnit);
+        Assert.Equal("Automatic (region)", us.SpeedOptions[0].Label);
+        Assert.Null(us.SpeedOptions[0].Value);
+
+        var fr = new SettingsViewModel(h.Store, new SourceStrings(), Region("fr-FR"));
+        Assert.Equal(SpeedUnit.KilometersPerHour, fr.EffectiveSpeedUnit);
+        Assert.Equal(TemperatureUnit.Celsius, fr.EffectiveTemperatureUnit);
+
+        var gb = new SettingsViewModel(h.Store, new SourceStrings(), Region("en-GB"));
+        Assert.Equal(SpeedUnit.MilesPerHour, gb.EffectiveSpeedUnit);
+        Assert.Equal(TemperatureUnit.Celsius, gb.EffectiveTemperatureUnit);
+
+        // An explicit choice overrides the region, and is stored with the Apple apps' unit keys.
+        gb.SpeedUnit = SpeedUnit.Knots;
+        gb.TemperatureUnit = TemperatureUnit.Fahrenheit;
+        Assert.Equal(SpeedUnit.Knots, gb.EffectiveSpeedUnit);
+        var json = File.ReadAllText(Path.Combine(h.Directory, "settings.json"));
+        Assert.Contains("\"speedUnit\": \"kn\"", json);
+        Assert.Contains("\"temperatureUnit\": \"F\"", json);
+        Assert.Equal(SpeedUnit.Knots, new AppStore(h.Directory).Settings.SpeedUnit);
+    }
+
+    [Fact]
+    public void Settings_ChangesRaiseOneEventAndRoundTrip()
+    {
+        var h = new Harness();
+        var settings = new SettingsViewModel(h.Store, new SourceStrings(), EnGb);
+        var changes = 0;
+        h.Store.Changed += (_, _) => changes++;
+
+        settings.TimeDisplay = TimeDisplay.Utc;
+        settings.TimeDisplay = TimeDisplay.Utc;
+        settings.IgnoreMoonForDeepSky = true;
+        settings.CoordinateFormat = CoordinateFormat.DegreesMinutesSeconds;
+
+        Assert.Equal(3, changes);
+        var reloaded = new AppStore(h.Directory).Settings;
+        Assert.Equal(TimeDisplay.Utc, reloaded.TimeDisplay);
+        Assert.True(reloaded.IgnoreMoonForDeepSky);
+        Assert.Equal(CoordinateFormat.DegreesMinutesSeconds, reloaded.CoordinateFormat);
+    }
+
+    [Fact]
+    public void StringKey_MatchesTheResourceGenerator()
+    {
+        // The same names scripts/xcstrings-to-resw.py writes (see its tests).
+        Assert.Equal("S_0e91610117029a62", StringKey.Name("Refresh"));
+        Assert.Equal("S_ca31a603705d00e5", StringKey.Name("Cloud %lld%%"));
+    }
+
+    [Fact]
+    public void AppleFormat_FillsDotNetPlaceholders()
+    {
+        var fr = CultureInfo.GetCultureInfo("fr-FR");
+        Assert.Equal("Nuages 80 %", AppleFormat.Apply(fr, "Nuages {0} %", 80));
+        Assert.Equal("B de A", AppleFormat.Apply(fr, "{1} de {0}", "A", "B"));
+    }
+}

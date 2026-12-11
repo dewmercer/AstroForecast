@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WinUI 3 app: unpackaged, self-contained (bundles .NET and the Windows App SDK), x64. Builds on Windows only;
+       CI builds it. Core and ViewModels hold everything testable. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>AstroForecast.App</RootNamespace>
+    <AssemblyName>AstroForecast</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AstroForecast.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Unpackaged apps still need the MSIX tooling to build their resources.pri (strings) and compiled XAML. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <SelfContained>true</SelfContained>
+    <!-- Generated XAML code and the SDK's own targets warn; the libraries keep warnings as errors. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Program.cs is the entry point: headless evening-check runs and single-instance redirection. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>1.0.0</Version>
+    <Product>AstroForecast</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The window's title bar and taskbar icon (AppWindow.SetIcon reads it from the output folder). -->
+    <Content Include="Assets\AstroForecast.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AstroForecast.ViewModels\AstroForecast.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

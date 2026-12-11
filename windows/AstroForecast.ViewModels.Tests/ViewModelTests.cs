@@ -1,0 +1,271 @@
+using System.Globalization;
+using AstroForecast.Core.Forecast;
+using AstroForecast.Core.Models;
+using AstroForecast.Core.Notifications;
+using AstroForecast.Core.OpenMeteo;
+using AstroForecast.ViewModels;
+using NodaTime;
+
+namespace AstroForecast.ViewModels.Tests;
+
+internal sealed class FixtureFetcher : IHttpFetcher
+{
+    public bool Offline;
+    public int Calls;
+
+    private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
+
+    public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
+    {
+        Calls++;
+        if (Offline) return Task.FromException<byte[]>(new HttpRequestException("offline"));
+        return Task.FromResult(new Uri(url).Host == "air-quality-api.open-meteo.com" ? Read("air-quality-london") : Read("forecast-london"));
+    }
+
+    /// The first hour of the London fixture.
+    public static double FirstHour => OpenMeteoDecoder.Forecast(Read("forecast-london")).Hours[0].Time;
+}
+
+internal sealed class Harness
+{
+    public readonly string Directory = Path.Combine(Path.GetTempPath(), "AFTest-" + Guid.NewGuid());
+    public readonly FixtureFetcher Fetcher = new();
+    public double Now = FixtureFetcher.FirstHour + 15 * 3600;  // 15:00 London on the fixture's first day
+    public readonly AppStore Store;
+    public readonly NightsViewModel Nights;
+    public static readonly Place London = new(Guid.Parse("00000000-0000-0000-0000-000000000001"), "London", Coordinate.Create(51.51, -0.13)!.Value);
+
+    public Harness(bool withPlace = true)
+    {
+        Store = new AppStore(Directory);
+        if (withPlace) Store.AddPlace(London);
+        var client = new OpenMeteoClient(Fetcher, new ForecastCache(Path.Combine(Directory, "cache")), () => Now);
+        var display = new DisplayContext(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero);
+        Nights = new NightsViewModel(client, Store, new SourceStrings(), display, () => Now);
+    }
+}
+
+public class NightsViewModelTests
+{
+    [Fact]
+    public async Task NightsViewModel_ShowsUnavailableWithoutCache()
+    {
+        var h = new Harness();
+        h.Fetcher.Offline = true;
+        await h.Nights.LoadAsync();
+        Assert.Equal(NightsState.Unavailable, h.Nights.State);
+        Assert.Equal("You’re offline and there’s no saved forecast for this place yet.", h.Nights.ErrorMessage);
+        Assert.Empty(h.Nights.Nights);
+    }
+
+    [Fact]
+    public async Task NightsViewModel_ShowsNoPlaceWithoutPlaces()
+    {
+        var h = new Harness(withPlace: false);
+        await h.Nights.LoadAsync();
+        Assert.Equal(NightsState.NoPlace, h.Nights.State);
+        Assert.Equal(0, h.Fetcher.Calls);
+    }
+
+    [Fact]
+    public async Task NightsViewModel_MarksStaleAfterSixHours()
+    {
+        var h = new Harness();
+        await h.Nights.LoadAsync();
+        Assert.Equal(NightsState.Forecast, h.Nights.State);
+        Assert.False(h.Nights.IsStale);
+
+        h.Fetcher.Offline = true;
+        h.Now += 2 * 3600;
+        await h.Nights.LoadAsync();
+        Assert.True(h.Nights.IsStale);
+        Assert.False(h.Nights.IsDimmed);
+        Assert.StartsWith("Offline — showing forecast from ", h.Nights.StaleBanner);
+
+        h.Now += 4 * 3600 + 1;
+        await h.Nights.LoadAsync();
+        Assert.True(h.Nights.IsStale);
+        Assert.True(h.Nights.IsDimmed);
+
+        h.Fetcher.Offline = false;
+        await h.Nights.LoadAsync(forceRefresh: true);
+        Assert.False(h.Nights.IsStale);
+        Assert.False(h.Nights.IsDimmed);
+        Assert.Null(h.Nights.StaleBanner);
+    }
+
+    [Fact]
+    public async Task NightsViewModel_DefaultsToTonightFirstNightWithDarkHours()
+    {
+        var h = new Harness();
+        await h.Nights.LoadAsync();
+        Assert.Equal(7, h.Nights.Nights.Count);
+        var expected = NightForecast.DefaultNight(null, h.Nights.Nights.Select(n => n.Night).ToList());
+        Assert.NotNull(expected);
+        Assert.Equal(expected!.Id, h.Nights.SelectedNight!.Id);
+        Assert.True(h.Nights.Nights[0].IsTonight);
+        Assert.StartsWith("Tonight · ", h.Nights.Nights[0].Title);
+        Assert.Equal(expected.Id, h.Nights.Detail!.Night.Id);
+
+        var later = h.Nights.Nights[3];
+        h.Nights.SelectedNight = later;
+        Assert.Equal(later.Id, h.Nights.Detail!.Night.Id);
+
+        // A night without dark hours can't be selected: the default stays.
+        await h.Nights.LoadAsync();
+        Assert.Equal(later.Id, h.Nights.SelectedNight!.Id);
+    }
+
+    [Fact]
+    public async Task NightCards_ShowScoresReasonsAndWindows()
+    {
+        var h = new Harness();
+        await h.Nights.LoadAsync();
+        var tonight = h.Nights.Nights[0];
+        Assert.Equal("Planetary", tonight.Planetary.Name);
+        Assert.Equal("Deep sky", tonight.DeepSky.Name);
+        Assert.InRange(tonight.Planetary.Rating, 1, 5);
+        Assert.False(string.IsNullOrEmpty(tonight.Planetary.Reason));
+        Assert.Matches(@"^(Dark|No full darkness|No darkness)", tonight.DarknessLine);
+        Assert.Equal(tonight.Night.Planetary.Rating > Rating.Bad && tonight.Night.Planetary.Window is not null,
+            tonight.Planetary.BestWindow is not null);
+        Assert.True(h.Nights.Nights[4].IsLowConfidence);
+        Assert.Equal("Low confidence", h.Nights.Nights[4].LowConfidenceText);
+    }
+}
+
+public class AppStoreTests
+{
+    [Fact]
+    public void AppStore_RoundTripsPlacesAndSelection()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "AFStore-" + Guid.NewGuid());
+        var store = new AppStore(directory);
+        var paris = new Place(Guid.NewGuid(), "Paris", Coordinate.Create(48.856613, 2.352222)!.Value);
+        store.AddPlace(Harness.London);
+        store.AddPlace(paris);
+        store.UpdateCurrentLocation(Coordinate.Create(40.712776, -74.005974)!.Value, "New York");
+        store.SelectedPlaceId = paris.Id;
+        store.UpdateSettings(s => s with
+        {
+            SpeedUnit = SpeedUnit.Knots,
+            TimeDisplay = TimeDisplay.Utc,
+            IgnoreMoonForDeepSky = true,
+            NotificationRule = new NotificationRule(true, paris.Id, ScoreKind.DeepSky, Rating.Excellent, 19, 30),
+        });
+
+        var reopened = new AppStore(directory);
+        Assert.Equal(["London", "Paris"], reopened.Saved.Select(p => p.Name));
+        // Coordinates are rounded to 2 places before storage.
+        Assert.Equal(Coordinate.Create(48.86, 2.35), reopened.Saved[1].Coordinate);
+        Assert.Equal(paris.Id, reopened.Saved[1].Id);
+        Assert.Equal("New York", reopened.Current!.Name);
+        Assert.True(reopened.Current.IsCurrentLocation);
+        Assert.Equal(Coordinate.Create(40.71, -74.01), reopened.Current.Coordinate);
+        Assert.Equal(paris.Id, reopened.SelectedPlaceId);
+        Assert.Equal(SpeedUnit.Knots, reopened.Settings.SpeedUnit);
+        Assert.Null(reopened.Settings.TemperatureUnit);
+        Assert.Equal(TimeDisplay.Utc, reopened.Settings.TimeDisplay);
+        Assert.True(reopened.Settings.IgnoreMoonForDeepSky);
+        Assert.Equal(new NotificationRule(true, paris.Id, ScoreKind.DeepSky, Rating.Excellent, 19, 30), reopened.Settings.NotificationRule);
+
+        reopened.DeletePlace(paris.Id);
+        Assert.Equal(["London"], new AppStore(directory).Saved.Select(p => p.Name));
+    }
+
+    [Fact]
+    public void AppStore_StartsEmptyOnAMissingOrCorruptFile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "AFStore-" + Guid.NewGuid());
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "places.json"), "{ not json");
+        File.WriteAllText(Path.Combine(directory, "settings.json"), """{"timeDisplay":"mars"}""");
+        var store = new AppStore(directory);
+        Assert.Empty(store.Saved);
+        Assert.Null(store.Current);
+        Assert.Equal(new AppSettings(), store.Settings);
+    }
+
+    [Fact]
+    public void AppStore_WritesInvariantNumbersUnderFrFR()
+    {
+        var saved = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
+        try
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "AFStore-" + Guid.NewGuid());
+            new AppStore(directory).AddPlace(Harness.London);
+            Assert.Contains("51.51", File.ReadAllText(Path.Combine(directory, "places.json")));
+            Assert.Equal(51.51, new AppStore(directory).Saved[0].Coordinate.Latitude);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = saved;
+        }
+    }
+}
+
+public class NightDetailTests
+{
+    /// The Mac grid's rows, in order (NightDetailView.rows).
+    private static readonly GridRowKind[] MacRows =
+    [
+        GridRowKind.Hour, GridRowKind.Planetary, GridRowKind.DeepSky, GridRowKind.Cloud, GridRowKind.CloudLow,
+        GridRowKind.CloudMid, GridRowKind.CloudHigh, GridRowKind.Seeing, GridRowKind.Transparency, GridRowKind.Haze,
+        GridRowKind.JetStream, GridRowKind.Wind, GridRowKind.Temperature, GridRowKind.DewPoint,
+        GridRowKind.MoonAltitude, GridRowKind.MoonIllumination, GridRowKind.Dew,
+    ];
+
+    [Fact]
+    public async Task NightDetail_RowsMatchMacGrid()
+    {
+        var h = new Harness();
+        h.Store.UpdateSettings(s => s with { SpeedUnit = SpeedUnit.KilometersPerHour, TemperatureUnit = TemperatureUnit.Celsius });
+        await h.Nights.LoadAsync();
+        var detail = h.Nights.Detail!;
+        Assert.Equal(MacRows, detail.Rows.Select(r => r.Kind));
+        Assert.Equal(
+            ["", "Planetary", "Deep sky", "Cloud", "Low cloud", "Mid cloud", "High cloud", "Seeing", "Transparency",
+             "Haze (AOD)", "Jet (km/h)", "Wind (km/h)", "Temp (°C)", "Dew point (°C)", "Moon alt.", "Moon lit", "Dew on optics"],
+            detail.Rows.Select(r => r.Title));
+
+        Assert.Equal(detail.Night.Hours.Count, detail.Columns.Count);
+        var hour = detail.Night.Hours[0];
+        var column = detail.Columns[0];
+        Assert.Equal(MacRows.Length, column.Cells.Count);
+        Assert.Equal(((int)hour.Planetary.Rating).ToString(CultureInfo.InvariantCulture), column.Cells[1].Text);
+        Assert.Equal((int)hour.Planetary.Rating, column.Cells[1].Rating);
+        Assert.Equal(Math.Round(hour.Weather.CloudCover, MidpointRounding.AwayFromZero) + "%", column.Cells[3].Text);
+        Assert.Equal(Math.Round(hour.Weather.WindSpeed10m * 3.6, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture),
+            column.Cells[11].Text);
+        Assert.StartsWith("≈", column.Cells[7].Tooltip);
+        Assert.All(detail.Columns, c => Assert.Equal(MacRows.Length, c.Cells.Count));
+
+        // The highlighted cells are the night's best window.
+        var window = detail.Night.Planetary.Window!.Value;
+        for (var i = 0; i < detail.Columns.Count; i++)
+        {
+            var inside = detail.Night.Hours[i].Time >= window.Start && detail.Night.Hours[i].Time < window.End;
+            Assert.Equal(detail.Night.Planetary.Rating > Rating.Bad && inside, detail.Columns[i].Cells[1].IsHighlighted);
+        }
+    }
+
+    [Fact]
+    public async Task NightDetail_UsesMilesPerHourAndFahrenheitWhenChosen()
+    {
+        var h = new Harness();
+        h.Store.UpdateSettings(s => s with { SpeedUnit = SpeedUnit.MilesPerHour, TemperatureUnit = TemperatureUnit.Fahrenheit });
+        await h.Nights.LoadAsync();
+        var rows = h.Nights.Detail!.Rows.Select(r => r.Title).ToList();
+        Assert.Contains("Wind (mph)", rows);
+        Assert.Contains("Temp (°F)", rows);
+    }
+
+    [Fact]
+    public void AppleFormat_FillsSpecifiers()
+    {
+        Assert.Equal("Cloud 80%", AppleFormat.Apply("Cloud %lld%%", 80));
+        Assert.Equal("Moon 78% · rises 21:40", AppleFormat.Apply("Moon %@ · %@", "78%", "rises 21:40"));
+        Assert.Equal("b a", AppleFormat.Apply("%2$@ %1$@", "a", "b"));
+    }
+}

@@ -1,0 +1,181 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Back": {
+      "comment": "Button: leave Settings or About",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retour"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zurück"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terug"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voltar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atrás"
+          }
+        }
+      }
+    },
+    "Move down": {
+      "comment": "Button: move a saved place down the list",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Descendre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nach unten"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Omlaag"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mover para baixo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bajar"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "comment": "Button: move a saved place up the list",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Monter"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nach oben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Omhoog"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mover para cima"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Subir"
+          }
+        }
+      }
+    },
+    "Seeing is a forecast estimate. Point to a seeing value for its likely range in arcseconds.": {
+      "comment": "Night detail legend on Windows: hovering a seeing value shows its range",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le seeing est une estimation prévisionnelle. Pointez une valeur de seeing pour voir sa plage probable en secondes d’arc."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Seeing ist ein geschätzter Vorhersagewert. Zeige auf einen Seeing-Wert, um den wahrscheinlichen Bereich in Bogensekunden zu sehen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seeing is een geschatte voorspelling. Wijs een seeingwaarde aan voor het waarschijnlijke bereik in boogseconden."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O seeing é uma estimativa de previsão. Aponte para um valor de seeing para ver sua faixa provável em segundos de arco."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El seeing es una estimación de la previsión. Señala un valor de seeing para ver su rango probable en segundos de arco."
+          }
+        }
+      }
+    },
+    "The alert only fires while the PC is on and you’re signed in.": {
+      "comment": "Settings: the Windows evening alert needs the PC on and the user signed in",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’alerte ne se déclenche que si le PC est allumé et que votre session est ouverte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Benachrichtigung kommt nur, wenn der PC eingeschaltet ist und du angemeldet bist."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De melding komt alleen als de pc aanstaat en je bent aangemeld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O alerta só é exibido com o PC ligado e você conectado."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La alerta solo se muestra si el PC está encendido y has iniciado sesión."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

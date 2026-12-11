@@ -1,0 +1,2256 @@
+{
+  "decisions" : [
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "planetary",
+      "threshold" : 5
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "deepSky",
+      "threshold" : 5
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 2
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 4
+    },
+    {
+      "decision" : null,
+      "scoreKind" : "either",
+      "threshold" : 5
+    }
+  ],
+  "id" : "auckland",
+  "nights" : [
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1796976000,
+        1796979600,
+        1796983200,
+        1796986800,
+        1796990400,
+        1796994000,
+        1796997600,
+        1797001200,
+        1797004800
+      ],
+      "darkInterval" : [
+        1796981062.5,
+        1797001425
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:100",
+        "rating" : 1,
+        "window" : [
+          1796976000,
+          1797008400
+        ]
+      },
+      "end" : 1797030000,
+      "eveningDate" : "2026-12-11",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : 0.089999999999999997,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 14.95961333119234,
+          "moonIllumination" : 0.047550122220661128,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 39.799999999999997,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.3601455226139612,
+            "rating" : 3,
+            "windGusts" : 13.199999999999999
+          },
+          "sunAltitude" : -5.3886896557387907,
+          "time" : 1796976000,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.089999999999999997,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 4.3182565666538242,
+          "moonIllumination" : 0.049209062777753498,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 38.32,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.3320262820116886,
+            "rating" : 3,
+            "windGusts" : 13.199999999999999
+          },
+          "sunAltitude" : -14.672234883228624,
+          "time" : 1796979600,
+          "transparency" : 1
+        },
+        {
+          "aerosolOpticalDepth" : 0.10000000000000001,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -5.5111977799888576,
+          "moonIllumination" : 0.050895805770133307,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.950000000000003,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.6706120186507505,
+            "rating" : 3,
+            "windGusts" : 13.4
+          },
+          "sunAltitude" : -22.299280881026633,
+          "time" : 1796983200,
+          "transparency" : 1
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -14.196833164222245,
+          "moonIllumination" : 0.052610251181769763,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 38.649999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 8.1511761682128601,
+            "rating" : 3,
+            "windGusts" : 13.699999999999999
+          },
+          "sunAltitude" : -27.631667777400796,
+          "time" : 1796986800,
+          "transparency" : 1
+        },
+        {
+          "aerosolOpticalDepth" : 0.10000000000000001,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -21.298722870972409,
+          "moonIllumination" : 0.054352298052026127,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.280000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.8227315438983469,
+            "rating" : 3,
+            "windGusts" : 13.699999999999999
+          },
+          "sunAltitude" : -30.037643545080524,
+          "time" : 1796990400,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.089999999999999997,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -26.285844274421056,
+          "moonIllumination" : 0.056121844600702353,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 40.07,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 5.6133345334631626,
+            "rating" : 3,
+            "windGusts" : 12.6
+          },
+          "sunAltitude" : -29.162550343757609,
+          "time" : 1796994000,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.10000000000000001,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -28.642469942011772,
+          "moonIllumination" : 0.05791878818440066,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 41.850000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.0683187116215684,
+            "rating" : 3,
+            "windGusts" : 12.699999999999999
+          },
+          "sunAltitude" : -25.141223393890623,
+          "time" : 1796997600,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.080000000000000002,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -28.068162835917093,
+          "moonIllumination" : 0.059743025243597869,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 41.119999999999997,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.4175332840701724,
+            "rating" : 3,
+            "windGusts" : 13.699999999999999
+          },
+          "sunAltitude" : -18.512222387144014,
+          "time" : 1797001200,
+          "transparency" : 1
+        },
+        {
+          "aerosolOpticalDepth" : 0.070000000000000007,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -24.638199828694137,
+          "moonIllumination" : 0.061594451435239006,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 40.789999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 5.2593131262562114,
+            "rating" : 3,
+            "windGusts" : 14.4
+          },
+          "sunAltitude" : -9.9371480038405284,
+          "time" : 1797004800,
+          "transparency" : 4
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "set",
+            "time" : 1796981456.25
+          },
+          {
+            "kind" : "rise",
+            "time" : 1797015956.25
+          }
+        ],
+        "illumination" : 0.0498199054644239,
+        "isUpAtStart" : true
+      },
+      "moonIlluminationAtMidnight" : 0.052610251181769763,
+      "planetary" : {
+        "factor" : "cloud:100",
+        "rating" : 1,
+        "window" : [
+          1796976000,
+          1797008400
+        ]
+      },
+      "seeingConfidence" : "normal",
+      "start" : 1796943600,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1797062400,
+        1797066000,
+        1797069600,
+        1797073200,
+        1797076800,
+        1797080400,
+        1797084000,
+        1797087600,
+        1797091200,
+        1797094800
+      ],
+      "darkInterval" : [
+        1797067537.5,
+        1797087825
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:47",
+        "rating" : 3,
+        "window" : [
+          1797066000,
+          1797080400
+        ]
+      },
+      "end" : 1797116400,
+      "eveningDate" : "2026-12-12",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : 0.13,
+          "deepSky" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 22.531713611799361,
+          "moonIllumination" : 0.094826709551632027,
+          "planetary" : {
+            "factor" : "cloud:71",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 41.530000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.6170776729962366,
+            "rating" : 3,
+            "windGusts" : 10.5
+          },
+          "sunAltitude" : -5.2579830086805837,
+          "time" : 1797062400,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:39",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 11.235346895702028,
+          "moonIllumination" : 0.097123611446342795,
+          "planetary" : {
+            "factor" : "cloud:39",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 41.329999999999998,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.2545182917395037,
+            "rating" : 3,
+            "windGusts" : 9.5999999999999996
+          },
+          "sunAltitude" : -14.545316783494071,
+          "time" : 1797066000,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:44",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 0.5027377949344799,
+          "moonIllumination" : 0.099445690169404688,
+          "planetary" : {
+            "factor" : "cloud:44",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 41.07,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 5.6628990858573394,
+            "rating" : 3,
+            "windGusts" : 9.6999999999999993
+          },
+          "sunAltitude" : -22.180456493776958,
+          "time" : 1797069600,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:44",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -9.3988945286452719,
+          "moonIllumination" : 0.10179282703698539,
+          "planetary" : {
+            "factor" : "cloud:44",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 39.240000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.8160768862960959,
+            "rating" : 3,
+            "windGusts" : 10
+          },
+          "sunAltitude" : -27.527286828066412,
+          "time" : 1797073200,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:47",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -18.104967781587142,
+          "moonIllumination" : 0.10416490260283989,
+          "planetary" : {
+            "factor" : "cloud:47",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.920000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.061825280249117,
+            "rating" : 3,
+            "windGusts" : 10.4
+          },
+          "sunAltitude" : -29.954961401580238,
+          "time" : 1797076800,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:87",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -25.124676720131635,
+          "moonIllumination" : 0.10656179682252087,
+          "planetary" : {
+            "factor" : "cloud:87",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.68,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.4496216056756728,
+            "rating" : 3,
+            "windGusts" : 10.699999999999999
+          },
+          "sunAltitude" : -29.106829442439338,
+          "time" : 1797080400,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:96",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -29.863553627998808,
+          "moonIllumination" : 0.10898338898005117,
+          "planetary" : {
+            "factor" : "cloud:96",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.420000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.5828284498698446,
+            "rating" : 3,
+            "windGusts" : 10.800000000000001
+          },
+          "sunAltitude" : -25.113307578011479,
+          "time" : 1797084000,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -31.763126536241938,
+          "moonIllumination" : 0.11142955761080398,
+          "planetary" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 37.390000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.0448773820155104,
+            "rating" : 3,
+            "windGusts" : 10.4
+          },
+          "sunAltitude" : -18.509045425666685,
+          "time" : 1797087600,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "twilight",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -30.550626006565071,
+          "moonIllumination" : 0.11390018066806418,
+          "planetary" : {
+            "factor" : "cloud:29",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 37.030000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.2890955513660165,
+            "rating" : 4,
+            "windGusts" : 8.1999999999999993
+          },
+          "sunAltitude" : -9.9539962405102251,
+          "time" : 1797091200,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.13,
+          "deepSky" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -26.402133097468237,
+          "moonIllumination" : 0.11639513544623542,
+          "planetary" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 35.640000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.8842561926801773,
+            "rating" : 4,
+            "windGusts" : 6.5999999999999996
+          },
+          "sunAltitude" : -0.026699799926872873,
+          "time" : 1797094800,
+          "transparency" : 4
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "set",
+            "time" : 1797070068.75
+          },
+          {
+            "kind" : "rise",
+            "time" : 1797105918.75
+          }
+        ],
+        "illumination" : 0.095808882145324334,
+        "isUpAtStart" : true
+      },
+      "moonIlluminationAtMidnight" : 0.10179282703698539,
+      "planetary" : {
+        "factor" : "cloud:47",
+        "rating" : 3,
+        "window" : [
+          1797066000,
+          1797080400
+        ]
+      },
+      "seeingConfidence" : "normal",
+      "start" : 1797030000,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "normal",
+      "darkHours" : [
+        1797148800,
+        1797152400,
+        1797156000,
+        1797159600,
+        1797163200,
+        1797166800,
+        1797170400,
+        1797174000,
+        1797177600,
+        1797181200
+      ],
+      "darkInterval" : [
+        1797153975,
+        1797174225
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:30",
+        "rating" : 3,
+        "window" : [
+          1797166800,
+          1797174000
+        ]
+      },
+      "end" : 1797202800,
+      "eveningDate" : "2026-12-13",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : 0.14000000000000001,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 29.500762110445734,
+          "moonIllumination" : 0.15665381945713058,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 35.640000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.3446725712003866,
+            "rating" : 4,
+            "windGusts" : 6.5999999999999996
+          },
+          "sunAltitude" : -5.1316236947387939,
+          "time" : 1797148800,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.13,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 17.775815645958044,
+          "moonIllumination" : 0.15952086245428593,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 34.609999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.1481245413620123,
+            "rating" : 4,
+            "windGusts" : 4.5999999999999996
+          },
+          "sunAltitude" : -14.423547233258233,
+          "time" : 1797152400,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:93",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 6.3764675148051202,
+          "moonIllumination" : 0.16241005216903481,
+          "planetary" : {
+            "factor" : "cloud:93",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 34.100000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.2116310330024387,
+            "rating" : 4,
+            "windGusts" : 3.6000000000000001
+          },
+          "sunAltitude" : -22.067647223296106,
+          "time" : 1797156000,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.13,
+          "deepSky" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -4.4669786929743749,
+          "moonIllumination" : 0.1653212543472819,
+          "planetary" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 33.340000000000003,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 8.6450418410063445,
+            "rating" : 4,
+            "windGusts" : 3.1000000000000001
+          },
+          "sunAltitude" : -27.429720849584115,
+          "time" : 1797159600,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.13,
+          "deepSky" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -14.459671075578674,
+          "moonIllumination" : 0.16825433398898182,
+          "planetary" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 31.670000000000002,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.6227142226176001,
+            "rating" : 5,
+            "windGusts" : 3.1000000000000001
+          },
+          "sunAltitude" : -29.879638235854561,
+          "time" : 1797163200,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.14000000000000001,
+          "deepSky" : {
+            "factor" : "cloud:25",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -23.190189800175681,
+          "moonIllumination" : 0.17120915554019439,
+          "planetary" : {
+            "factor" : "cloud:25",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 30.350000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 6.4256999985993,
+            "rating" : 5,
+            "windGusts" : 3
+          },
+          "sunAltitude" : -29.058617646713707,
+          "time" : 1797166800,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.16,
+          "deepSky" : {
+            "factor" : "cloud:30",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -30.091697175366193,
+          "moonIllumination" : 0.1741855827946111,
+          "planetary" : {
+            "factor" : "cloud:30",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 27.350000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 4.4741020648521665,
+            "rating" : 5,
+            "windGusts" : 2.7999999999999998
+          },
+          "sunAltitude" : -25.092680492654939,
+          "time" : 1797170400,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.16,
+          "deepSky" : {
+            "factor" : "cloud:52",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -34.474435169707299,
+          "moonIllumination" : 0.17718347878713664,
+          "planetary" : {
+            "factor" : "cloud:52",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 26.359999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 4.5967553935664505,
+            "rating" : 5,
+            "windGusts" : 2.7000000000000002
+          },
+          "sunAltitude" : -18.512712626531698,
+          "time" : 1797174000,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.16,
+          "deepSky" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -35.724833692626994,
+          "moonIllumination" : 0.18020270598938537,
+          "planetary" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 26.280000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 5.8994371194913988,
+            "rating" : 5,
+            "windGusts" : 2.6000000000000001
+          },
+          "sunAltitude" : -9.9771704710491598,
+          "time" : 1797177600,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : 0.14999999999999999,
+          "deepSky" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -33.634558240620017,
+          "moonIllumination" : 0.18324312620649796,
+          "planetary" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 25.719999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 8.5136698384653187,
+            "rating" : 5,
+            "windGusts" : 2.6000000000000001
+          },
+          "sunAltitude" : -0.064743879056843673,
+          "time" : 1797181200,
+          "transparency" : 5
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "set",
+            "time" : 1797158381.25
+          },
+          {
+            "kind" : "rise",
+            "time" : 1797195918.75
+          }
+        ],
+        "illumination" : 0.15514198134159027,
+        "isUpAtStart" : true
+      },
+      "moonIlluminationAtMidnight" : 0.1653212543472819,
+      "planetary" : {
+        "factor" : "cloud:30",
+        "rating" : 3,
+        "window" : [
+          1797166800,
+          1797174000
+        ]
+      },
+      "seeingConfidence" : "low",
+      "start" : 1797116400,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1797235200,
+        1797238800,
+        1797242400,
+        1797246000,
+        1797249600,
+        1797253200,
+        1797256800,
+        1797260400,
+        1797264000,
+        1797267600
+      ],
+      "darkInterval" : [
+        1797240450,
+        1797260625
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "moon:24",
+        "rating" : 4,
+        "window" : [
+          1797246000,
+          1797253200
+        ]
+      },
+      "end" : 1797289200,
+      "eveningDate" : "2026-12-14",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:95",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 35.606654023135441,
+          "moonIllumination" : 0.23129647686953625,
+          "planetary" : {
+            "factor" : "cloud:95",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 26.140000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.0479522353067141,
+            "rating" : 5,
+            "windGusts" : 6.2999999999999998
+          },
+          "sunAltitude" : -5.0097113735002887,
+          "time" : 1797235200,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:57",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 23.777382732942996,
+          "moonIllumination" : 0.23465661592430465,
+          "planetary" : {
+            "factor" : "cloud:57",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 26.309999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.9252564871273581,
+            "rating" : 5,
+            "windGusts" : 3
+          },
+          "sunAltitude" : -14.30701643364652,
+          "time" : 1797238800,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:27",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 11.994735340496277,
+          "moonIllumination" : 0.23803548927834017,
+          "planetary" : {
+            "factor" : "cloud:27",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 25.940000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.1083395586170064,
+            "rating" : 5,
+            "windGusts" : 2.1000000000000001
+          },
+          "sunAltitude" : -21.9609290275734,
+          "time" : 1797242400,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.10000000000000001,
+          "deepSky" : {
+            "factor" : "moon:24",
+            "rating" : 4
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 0.50123102598275804,
+          "moonIllumination" : 0.24143294542875021,
+          "planetary" : {
+            "factor" : "none",
+            "rating" : 5
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 27.129999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.6090722262032298,
+            "rating" : 5,
+            "windGusts" : 1.8
+          },
+          "sunAltitude" : -27.339027542432483,
+          "time" : 1797246000,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.10000000000000001,
+          "deepSky" : {
+            "factor" : "transparency",
+            "rating" : 4
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -10.450863058702124,
+          "moonIllumination" : 0.24484883191989798,
+          "planetary" : {
+            "factor" : "none",
+            "rating" : 5
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 28.5,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 4.4532328137310797,
+            "rating" : 5,
+            "windGusts" : 2.6000000000000001
+          },
+          "sunAltitude" : -29.81171175124198,
+          "time" : 1797249600,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:33",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -20.532043118695004,
+          "moonIllumination" : 0.24828299555771638,
+          "planetary" : {
+            "factor" : "cloud:33",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 27.890000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.3156171326082347,
+            "rating" : 5,
+            "windGusts" : 2.7999999999999998
+          },
+          "sunAltitude" : -29.017932766578266,
+          "time" : 1797253200,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.11,
+          "deepSky" : {
+            "factor" : "cloud:72",
+            "rating" : 2
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -29.266888018962121,
+          "moonIllumination" : 0.25173528228334852,
+          "planetary" : {
+            "factor" : "cloud:72",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 29.329999999999998,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.1284240608107026,
+            "rating" : 5,
+            "windGusts" : 3.1000000000000001
+          },
+          "sunAltitude" : -25.079340282741107,
+          "time" : 1797256800,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -35.978922753094487,
+          "moonIllumination" : 0.25520553704124682,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 30.18,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 4.1442561490185126,
+            "rating" : 5,
+            "windGusts" : 3.5
+          },
+          "sunAltitude" : -18.523202728775878,
+          "time" : 1797260400,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -39.842560472288092,
+          "moonIllumination" : 0.25869360399780206,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 29.559999999999999,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 4.0956934077350633,
+            "rating" : 5,
+            "windGusts" : 3.8999999999999999
+          },
+          "sunAltitude" : -10.006631054655623,
+          "time" : 1797264000,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : 0.12,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -40.190212749289444,
+          "moonIllumination" : 0.26219932640868315,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 27.91,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 3.4801383887164974,
+            "rating" : 5,
+            "windGusts" : 4.2999999999999998
+          },
+          "sunAltitude" : -0.10856332401272659,
+          "time" : 1797267600,
+          "transparency" : 2
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "set",
+            "time" : 1797246431.25
+          },
+          {
+            "kind" : "rise",
+            "time" : 1797285918.75
+          }
+        ],
+        "illumination" : 0.22605486278405271,
+        "isUpAtStart" : true
+      },
+      "moonIlluminationAtMidnight" : 0.24143294542875021,
+      "planetary" : {
+        "factor" : "none",
+        "rating" : 5,
+        "window" : [
+          1797246000,
+          1797253200
+        ]
+      },
+      "seeingConfidence" : "low",
+      "start" : 1797202800,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1797321600,
+        1797325200,
+        1797328800,
+        1797332400,
+        1797336000,
+        1797339600,
+        1797343200,
+        1797346800,
+        1797350400,
+        1797354000
+      ],
+      "darkInterval" : [
+        1797326887.5,
+        1797347025
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:59",
+        "rating" : 2,
+        "window" : [
+          1797343200,
+          1797354000
+        ]
+      },
+      "end" : 1797375600,
+      "eveningDate" : "2026-12-15",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : 0.14999999999999999,
+          "deepSky" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 40.484934422401558,
+          "moonIllumination" : 0.31679422268079738,
+          "planetary" : {
+            "factor" : "cloud:92",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 25.039999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.1233551235462036,
+            "rating" : 4,
+            "windGusts" : 13.300000000000001
+          },
+          "sunAltitude" : -4.8923440711204238,
+          "time" : 1797321600,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.14999999999999999,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 29.029250967662769,
+          "moonIllumination" : 0.3205603013758157,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.010000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.2794038018689156,
+            "rating" : 4,
+            "windGusts" : 12.9
+          },
+          "sunAltitude" : -14.195812314872786,
+          "time" : 1797325200,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : 0.14999999999999999,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 17.2275584199622,
+          "moonIllumination" : 0.32434121419753803,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 30.670000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.1182208700667138,
+            "rating" : 4,
+            "windGusts" : 11.699999999999999
+          },
+          "sunAltitude" : -21.860375136713166,
+          "time" : 1797328800,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 5.4136896085532111,
+          "moonIllumination" : 0.32813678494644549,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 34.799999999999997,
+            "largestPenalty" : "gusts",
+            "maxShear" : 9.8853167310511871,
+            "rating" : 3,
+            "windGusts" : 10.1
+          },
+          "sunAltitude" : -27.255261622697965,
+          "time" : 1797332400,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -6.1552315982088519,
+          "moonIllumination" : 0.33194683601490388,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 4,
+            "arcsecondsMin" : 2.5,
+            "jetStreamSpeed" : 37.170000000000002,
+            "largestPenalty" : "shear",
+            "maxShear" : 12.670556608101418,
+            "rating" : 2,
+            "windGusts" : 9.0999999999999996
+          },
+          "sunAltitude" : -29.751216521294513,
+          "time" : 1797336000,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:82",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -17.205673596886257,
+          "moonIllumination" : 0.33577118862133742,
+          "planetary" : {
+            "factor" : "cloud:82",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 35.899999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 11.079613392352492,
+            "rating" : 3,
+            "windGusts" : 9.1999999999999993
+          },
+          "sunAltitude" : -28.984789312522448,
+          "time" : 1797339600,
+          "transparency" : 5
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:59",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -27.367763665597142,
+          "moonIllumination" : 0.3396096626568339,
+          "planetary" : {
+            "factor" : "cloud:59",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 2.5,
+            "arcsecondsMin" : 1.5,
+            "jetStreamSpeed" : 32.950000000000003,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.5069848107092811,
+            "rating" : 3,
+            "windGusts" : 9.9000000000000004
+          },
+          "sunAltitude" : -25.07328160607408,
+          "time" : 1797343200,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:47",
+            "rating" : 3
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -36.081476033357163,
+          "moonIllumination" : 0.34346207653279448,
+          "planetary" : {
+            "factor" : "cloud:47",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 30.59,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.5016293237532077,
+            "rating" : 4,
+            "windGusts" : 10.5
+          },
+          "sunAltitude" : -18.540490895390981,
+          "time" : 1797346800,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:59",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -42.513973589579756,
+          "moonIllumination" : 0.34732824741275636,
+          "planetary" : {
+            "factor" : "cloud:59",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 29.030000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.3895695006480748,
+            "rating" : 4,
+            "windGusts" : 10.6
+          },
+          "sunAltitude" : -10.042334852335523,
+          "time" : 1797350400,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:82",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -45.650694213229059,
+          "moonIllumination" : 0.35120799105984979,
+          "planetary" : {
+            "factor" : "cloud:82",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.789999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.2668821225087745,
+            "rating" : 4,
+            "windGusts" : 10.6
+          },
+          "sunAltitude" : -0.15809854698807457,
+          "time" : 1797354000,
+          "transparency" : 4
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "set",
+            "time" : 1797334331.25
+          }
+        ],
+        "illumination" : 0.30661889954028504,
+        "isUpAtStart" : true
+      },
+      "moonIlluminationAtMidnight" : 0.32813678494644549,
+      "planetary" : {
+        "factor" : "cloud:59",
+        "rating" : 2,
+        "window" : [
+          1797343200,
+          1797354000
+        ]
+      },
+      "seeingConfidence" : "low",
+      "start" : 1797289200,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1797408000,
+        1797411600,
+        1797415200,
+        1797418800,
+        1797422400,
+        1797426000,
+        1797429600,
+        1797433200,
+        1797436800,
+        1797440400
+      ],
+      "darkInterval" : [
+        1797413325,
+        1797433462.5
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:100",
+        "rating" : 1,
+        "window" : [
+          1797408000,
+          1797444000
+        ]
+      },
+      "end" : 1797462000,
+      "eveningDate" : "2026-12-16",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 43.669286703888481,
+          "moonIllumination" : 0.41090296708419938,
+          "planetary" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 29.190000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.7885358000361702,
+            "rating" : 4,
+            "windGusts" : 12.9
+          },
+          "sunAltitude" : -4.7796180684832956,
+          "time" : 1797408000,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 33.255415535945723,
+          "moonIllumination" : 0.41497356563205157,
+          "planetary" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 30.18,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.3851510108208167,
+            "rating" : 4,
+            "windGusts" : 11.4
+          },
+          "sunAltitude" : -14.090020445177341,
+          "time" : 1797411600,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 21.913628775211098,
+          "moonIllumination" : 0.41905436365532861,
+          "planetary" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 30.449999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.8173410501026792,
+            "rating" : 4,
+            "windGusts" : 10.800000000000001
+          },
+          "sunAltitude" : -21.766055979329447,
+          "time" : 1797415200,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 10.170767637574317,
+          "moonIllumination" : 0.42314514700218542,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 30.379999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.3762250739543722,
+            "rating" : 4,
+            "windGusts" : 10.800000000000001
+          },
+          "sunAltitude" : -27.178474769542998,
+          "time" : 1797418800,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -1.6446626019587143,
+          "moonIllumination" : 0.42724569944209573,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 29.670000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.2233073508963406,
+            "rating" : 4,
+            "windGusts" : 10.800000000000001
+          },
+          "sunAltitude" : -29.698183954093651,
+          "time" : 1797422400,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -13.268364051722349,
+          "moonIllumination" : 0.43135580290909126,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 28.670000000000002,
+            "largestPenalty" : "gusts",
+            "maxShear" : 3.9690616512591252,
+            "rating" : 4,
+            "windGusts" : 10.9
+          },
+          "sunAltitude" : -28.959198477282055,
+          "time" : 1797426000,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -24.409695395548361,
+          "moonIllumination" : 0.43547523733374716,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.699999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.4225947798696685,
+            "rating" : 4,
+            "windGusts" : 11.199999999999999
+          },
+          "sunAltitude" : -25.074495635501933,
+          "time" : 1797429600,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -34.655777951255885,
+          "moonIllumination" : 0.43960378047212201,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.59,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.8292067342181033,
+            "rating" : 4,
+            "windGusts" : 11.300000000000001
+          },
+          "sunAltitude" : -18.564548736742008,
+          "time" : 1797433200,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -43.338324174472397,
+          "moonIllumination" : 0.44374120815296181,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.329999999999998,
+            "largestPenalty" : "gusts",
+            "maxShear" : 5.4182598737178624,
+            "rating" : 4,
+            "windGusts" : 11.1
+          },
+          "sunAltitude" : -10.08423527776737,
+          "time" : 1797436800,
+          "transparency" : 1
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -49.400922365256484,
+          "moonIllumination" : 0.44788729410660144,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 26.52,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.3080021596863043,
+            "rating" : 4,
+            "windGusts" : 10.800000000000001
+          },
+          "sunAltitude" : -0.2132867836454064,
+          "time" : 1797440400,
+          "transparency" : 1
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1797375881.25
+          },
+          {
+            "kind" : "set",
+            "time" : 1797422156.25
+          }
+        ],
+        "illumination" : 0.40084747900859918,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.42314514700218542,
+      "planetary" : {
+        "factor" : "cloud:100",
+        "rating" : 1,
+        "window" : [
+          1797408000,
+          1797444000
+        ]
+      },
+      "seeingConfidence" : "low",
+      "start" : 1797375600,
+      "timeZone" : "Pacific/Auckland"
+    },
+    {
+      "confidence" : "low",
+      "darkHours" : [
+        1797494400,
+        1797498000,
+        1797501600,
+        1797505200,
+        1797508800,
+        1797512400,
+        1797516000,
+        1797519600,
+        1797523200,
+        1797526800
+      ],
+      "darkInterval" : [
+        1797499800,
+        1797519862.5
+      ],
+      "darkness" : "astronomical",
+      "deepSky" : {
+        "factor" : "cloud:100",
+        "rating" : 1,
+        "window" : [
+          1797494400,
+          1797530400
+        ]
+      },
+      "end" : 1797548400,
+      "eveningDate" : "2026-12-17",
+      "hours" : [
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "twilight",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 44.680893560123273,
+          "moonIllumination" : 0.51095688332034661,
+          "planetary" : {
+            "factor" : "twilight",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 16.280000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.0134127232715926,
+            "rating" : 4,
+            "windGusts" : 8.4000000000000004
+          },
+          "sunAltitude" : -4.6716277868546419,
+          "time" : 1797494400,
+          "transparency" : 4
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "moon:52",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 36.117345648611213,
+          "moonIllumination" : 0.51520888597605241,
+          "planetary" : {
+            "factor" : "cloud:43",
+            "rating" : 3
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 14.52,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.1965723718752725,
+            "rating" : 4,
+            "windGusts" : 8.4000000000000004
+          },
+          "sunAltitude" : -13.989723935935158,
+          "time" : 1797498000,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:66",
+            "rating" : 2
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 25.845360131458431,
+          "moonIllumination" : 0.51946534754693474,
+          "planetary" : {
+            "factor" : "cloud:66",
+            "rating" : 2
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 19.609999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 6.1241066449320583,
+            "rating" : 4,
+            "windGusts" : 8.4000000000000004
+          },
+          "sunAltitude" : -21.678039112100393,
+          "time" : 1797501600,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:85",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : 14.649571141285486,
+          "moonIllumination" : 0.52372599855720459,
+          "planetary" : {
+            "factor" : "cloud:85",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 25.75,
+            "largestPenalty" : "gusts",
+            "maxShear" : 7.0596742028559865,
+            "rating" : 4,
+            "windGusts" : 8.3000000000000007
+          },
+          "sunAltitude" : -27.108715574647931,
+          "time" : 1797505200,
+          "transparency" : 3
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : 3.0024978737426444,
+          "moonIllumination" : 0.52799056669089428,
+          "planetary" : {
+            "factor" : "cloud:98",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 31.789999999999999,
+            "largestPenalty" : "gusts",
+            "maxShear" : 8.9302566548071578,
+            "rating" : 4,
+            "windGusts" : 8.0999999999999996
+          },
+          "sunAltitude" : -29.652642259430138,
+          "time" : 1797508800,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -8.7811935317175269,
+          "moonIllumination" : 0.5322587770501962,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 35.030000000000001,
+            "largestPenalty" : "jetStream",
+            "maxShear" : 7.8771521940592155,
+            "rating" : 4,
+            "windGusts" : 7.7999999999999998
+          },
+          "sunAltitude" : -28.941168121718633,
+          "time" : 1797512400,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -20.438874881487472,
+          "moonIllumination" : 0.5365303519802046,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 29.850000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 3.6878585986221903,
+            "rating" : 4,
+            "windGusts" : 7.4000000000000004
+          },
+          "sunAltitude" : -25.082970065651818,
+          "time" : 1797516000,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -31.671596776052741,
+          "moonIllumination" : 0.54080501090038424,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1.5,
+            "arcsecondsMin" : 1,
+            "jetStreamSpeed" : 27.620000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.0278278965897867,
+            "rating" : 4,
+            "windGusts" : 7
+          },
+          "sunAltitude" : -18.595344341090897,
+          "time" : 1797519600,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "dewRisk" : false,
+          "moonAltitude" : -42.028007540151073,
+          "moonIllumination" : 0.54508247056019121,
+          "planetary" : {
+            "factor" : "cloud:100",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 26.59,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.285848355840594,
+            "rating" : 5,
+            "windGusts" : 6.5999999999999996
+          },
+          "sunAltitude" : -10.13228235522352,
+          "time" : 1797523200,
+          "transparency" : 2
+        },
+        {
+          "aerosolOpticalDepth" : null,
+          "deepSky" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "dewRisk" : true,
+          "moonAltitude" : -50.709055599518074,
+          "moonIllumination" : 0.54936244486993013,
+          "planetary" : {
+            "factor" : "cloud:99",
+            "rating" : 1
+          },
+          "seeing" : {
+            "arcsecondsMax" : 1,
+            "arcsecondsMin" : 0.5,
+            "jetStreamSpeed" : 25.940000000000001,
+            "largestPenalty" : "gusts",
+            "maxShear" : 4.5852453163975992,
+            "rating" : 5,
+            "windGusts" : 6.2999999999999998
+          },
+          "sunAltitude" : -0.27406217980755565,
+          "time" : 1797526800,
+          "transparency" : 2
+        }
+      ],
+      "moon" : {
+        "events" : [
+          {
+            "kind" : "rise",
+            "time" : 1797465881.25
+          },
+          {
+            "kind" : "set",
+            "time" : 1797509981.25
+          }
+        ],
+        "illumination" : 0.50320609871388089,
+        "isUpAtStart" : false
+      },
+      "moonIlluminationAtMidnight" : 0.52372599855720459,
+      "planetary" : {
+        "factor" : "cloud:66",
+        "rating" : 2,
+        "window" : [
+          1797494400,
+          1797505200
+        ]
+      },
+      "seeingConfidence" : "low",
+      "start" : 1797462000,
+      "timeZone" : "Pacific/Auckland"
+    }
+  ],
+  "now" : 1796952679,
+  "tonight" : {
+    "nextNightStarts" : [
+      1797030000,
+      1797116400
+    ],
+    "nightStart" : 1796943600,
+    "timeZone" : "Pacific/Auckland"
+  }
+}

@@ -9,6 +9,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "AstroForecastKit"),
+        // Dev tool: writes the Windows engine's parity fixtures (see windows/Parity).
+        .executableTarget(name: "ParityExport", dependencies: ["AstroForecastKit"]),
         .testTarget(
             name: "AstroForecastKitTests",
             dependencies: ["AstroForecastKit"],

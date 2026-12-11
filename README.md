@@ -37,6 +37,20 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC.
 - **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
+## Windows
+
+There is also a Windows app, for friends without an Apple device. It runs on Windows 10 (version 1809) and Windows 11, on 64-bit Intel and AMD PCs, and has the same forecast, nights list, hourly detail, places, settings, six languages and optional evening alert. It has no widgets.
+
+<img src="docs/images/windows-window.png" width="760" alt="The Windows app: the nights list beside a night's hourly detail">
+
+**Getting it.** The installer isn't published anywhere: ask the person who shared AstroForecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds AstroForecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
+
+**"Windows protected your PC".** The installer isn't signed, so SmartScreen warns about it the first time. Choose **More info**, then **Run anyway**.
+
+**The evening alert** is a Windows notification. Turning it on adds a task, "AstroForecast Evening Check", to Task Scheduler, which checks tonight at the time you choose. It only fires while the PC is on and you're signed in; if the PC was off at that time, it fires soon after you sign in, as long as tonight's best window hasn't ended.
+
+The Windows app is C# and WinUI 3 (Windows App SDK). Its forecast engine is a port of the Swift one, checked against it by parity tests. See [Building](#building).
+
 ## How the forecast works
 
 Weather comes from the [Open-Meteo](https://open-meteo.com) forecast API. Wind and temperature at eight pressure levels, from the ground up to about 12 km, let the app estimate seeing. The estimate draws on:
@@ -92,15 +106,32 @@ To build for your own device, set `DEVELOPMENT_TEAM` in `project.yml` to your te
 
 The background evening check uses BGTaskScheduler, which only runs on a real device.
 
+### Windows
+
+The engine and view models build and test anywhere with the [.NET 8 SDK](https://dotnet.microsoft.com/download), including a Mac:
+
+```sh
+dotnet test windows/AstroForecast.sln
+```
+
+The WinUI app (`windows/AstroForecast.App`) and its installer build only on Windows. The [Windows workflow](.github/workflows/windows.yml) does it on every push that touches `windows/`: it tests, generates the string resources, publishes the app unpackaged and self-contained for x64, builds the Inno Setup installer, and uploads `AstroForecast-win-x64.zip` and `AstroForecast-Setup-<version>-x64.exe` as artifacts. To build the app yourself on Windows, generate the strings first:
+
+```sh
+python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \
+  AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings
+dotnet publish windows/AstroForecast.App -c Release -r win-x64 --self-contained -p:Platform=x64 -o publish/AstroForecast
+```
+
 ### Project layout
 
 - `AstroForecastKit/`: the forecast engine. It fetches and caches Open-Meteo data, computes astronomy, runs the seeing, transparency and dew models, scores each night and decides notifications. It imports only Foundation, so future watchOS, macOS and Windows versions can share it.
 - `AstroForecast/`: the SwiftUI app for iPhone, iPad and Mac. It handles screens, location, notifications, background refresh, settings and String Catalogs. `AstroForecast/Shared/` is the code the app and the widgets both compile: App Group storage and migration.
 - `AstroForecastWidgets/`: the WidgetKit extension (Home Screen, Lock Screen, Mac desktop and Notification Center widgets).
 - `AstroForecastWatch/` and `AstroForecastWatchComplications/`: the Apple Watch app and its watch-face complications (watchOS 10.0 or later).
+- `windows/`: the Windows app. `AstroForecast.Core` is the C# port of the Kit, kept in step with it by parity tests against fixtures the Swift code exports (`windows/Parity`); `AstroForecast.ViewModels` holds the screens' logic; `AstroForecast.App` is the WinUI 3 app; `installer/` is the Inno Setup script; `Strings/Windows.xcstrings` holds the Windows-only strings.
 - `design/icon/`: the app icon sources (SVG).
 - `docs/`: the seeing algorithm, the design spec and the implementation plan.
-- `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one.
+- `scripts/`: `check-localizations.py` checks that every string has all five translations with matching format specifiers; `check-mac-infoplist.py` checks that the hand-kept Mac Info.plist keeps the shared keys of the iOS one; `xcstrings-to-resw.py` turns the String Catalogs into the Windows app's `.resw` resources.
 
 ## Contributing
 

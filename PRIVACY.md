@@ -63,10 +63,10 @@ If you have an Apple Watch, the iPhone sends your places (rounded to 2
 decimal places) and settings to your paired watch, which fetches the same
 forecast with the same rounded coordinates.
 
-None of this leaves your device. On iPhone and iPad, deleting the app removes
-it. On a Mac, it stays in the app's containers in your Library folder
-(`~/Library/Containers` and `~/Library/Group Containers`) until you remove
-them.
+None of this leaves your devices: your iPhone, iPad or Mac, and your paired
+watch. On iPhone and iPad, deleting the app removes it. On a Mac, it stays in
+the app's containers in your Library folder (`~/Library/Containers` and
+`~/Library/Group Containers`) until you remove them.
 
 ## Notifications and background refresh
 

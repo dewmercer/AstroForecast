@@ -42,6 +42,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.weather</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Used to forecast observing conditions where you are.</string>
 </dict>

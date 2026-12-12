@@ -130,6 +130,10 @@ xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecastWatch \
 
 To build for your own device, set `DEVELOPMENT_TEAM` in `project.yml` to your team.
 
+To build the Mac DMG for a release, run `scripts/make-dmg.sh --version <version>`. It archives the app, exports it with Developer ID signing, builds `build/dmg/AstroForecast-<version>.dmg`, and has Apple notarize and staple it. It asks for your Apple ID, then for an app-specific password (create one at account.apple.com). Add `--skip-notarize` for a local test run.
+
+To upload the iPhone/iPad app (with the watch app) and the Mac app to App Store Connect for TestFlight and the App Store, run `scripts/app-store-upload.sh`. It uses the Apple account signed in to Xcode. See [docs/app-store.md](docs/app-store.md) for setting up the apps in App Store Connect, the store text, privacy answers and screenshots.
+
 The background evening check uses BGTaskScheduler, which only runs on a real device.
 
 ### Windows

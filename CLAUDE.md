@@ -26,6 +26,10 @@ xcodebuild test -project AstroForecast.xcodeproj -scheme AstroForecast \
 # The hand-kept Mac Info.plist must keep the shared keys of the generated iOS one (run xcodegen generate first)
 python3 scripts/check-mac-infoplist.py
 python3 scripts/check-mac-infoplist.py --self-test
+# Mac release: archive, Developer ID export, DMG, notarize (prompts for the Apple ID and app-specific password), staple
+scripts/make-dmg.sh --version 1.0.0          # --skip-notarize for a local test run; output build/dmg/AstroForecast-<version>.dmg
+# TestFlight / App Store: archive, sign and upload the iOS (with watch) and Mac apps; see docs/app-store.md
+scripts/app-store-upload.sh [--platform ios|mac|all] [--testflight-only] [--export-only]
 # iPad layout (split view at regular width): build or run on 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)'
 
 # Apple Watch (watchOS 10.5 simulator, the owner's Series 4); run xcodegen generate first

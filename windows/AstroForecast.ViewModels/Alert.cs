@@ -78,10 +78,11 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         if (result.ServedFromCacheAfterError) return null;
         // The settings changed while fetching: the next run uses the new ones.
         if (store.Settings.NotificationRule != rule || store.Settings.IgnoreMoonForDeepSky != settings.IgnoreMoonForDeepSky
+            || !Equals(store.Settings.NightRating, settings.NightRating)
             || store.Settings.WeatherModel != settings.WeatherModel) return null;
 
         var time = _now();
-        var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky, place.Bortle));
+        var nights = ForecastBuilder.Build(result.Bundle, place.Coordinate, time, options: new ScoringOptions(settings.IgnoreMoonForDeepSky, place.Bortle, settings.NightRating));
         if (nights.Count == 0) return null;
         EveningAlert? first = null;
         foreach (var alert in new[] { Decide(nights[0], place, settings, time), DecideBest(nights, place, settings, time) })

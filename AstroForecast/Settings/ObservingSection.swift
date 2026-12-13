@@ -36,12 +36,17 @@ struct ObservingSection: View {
             Toggle(isOn: binding(\.ignoreTwilight)) {
                 Text("Ignore twilight", comment: "Toggle: leave twilight hours out of the night's scores")
             }
-            Stepper(value: binding(\.consecutiveHours), in: NightRatingOptions.consecutiveHoursRange) {
-                LabeledContent {
+            LabeledContent {
+                HStack {
                     Text(verbatim: options.consecutiveHours.formatted())
-                } label: {
-                    Text("Consecutive hours", comment: "Setting: how many hours in a row a night is scored by")
+                        .monospacedDigit()
+                    Stepper(value: binding(\.consecutiveHours), in: NightRatingOptions.consecutiveHoursRange) {
+                        Text("Consecutive hours", comment: "Setting: how many hours in a row a night is scored by")
+                    }
+                    .labelsHidden()
                 }
+            } label: {
+                Text("Consecutive hours", comment: "Setting: how many hours in a row a night is scored by")
             }
         } header: {
             Text("Observing", comment: "Settings section: when the user observes")

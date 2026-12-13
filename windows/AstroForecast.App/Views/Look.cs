@@ -35,6 +35,13 @@ internal static class Look
     public static Brush Highlight() =>
         new SolidColorBrush(WithAlpha(Application.Current.Resources["SystemAccentColor"] is Color c ? c : Colors.DodgerBlue, 0.28));
 
+    /// The observation window bar: the accent colour.
+    public static Brush Accent() =>
+        new SolidColorBrush(Application.Current.Resources["SystemAccentColor"] is Color c ? c : Colors.DodgerBlue);
+
+    /// The frame around the hours the scores were computed from: white on dark, black on light.
+    public static Brush Frame(bool dark) => new SolidColorBrush(WithAlpha(dark ? Colors.White : Colors.Black, 0.85));
+
     public static Color Dew => Rgb(0.45, 0.62, 0.85);
 
     public static Brush Secondary => Theme("TextFillColorSecondaryBrush");

@@ -28,7 +28,8 @@ public static class ForecastBuilder
                     bundle.Aerosol.TryGetValue(time, out var aod) ? aod : null, coordinate, options));
             }
             var spreads = hours.Where(h => bundle.Spread.ContainsKey(h.Time)).Select(h => bundle.Spread[h.Time]).ToList();
-            return NightOf(window, hours, index, coordinate, spreads.Count == 0 ? null : spreads.Average());
+            return NightOf(window, hours, index, coordinate, spreads.Count == 0 ? null : spreads.Average(),
+                options.Night ?? new NightRatingOptions());
         }).ToList();
     }
 
@@ -61,14 +62,15 @@ public static class ForecastBuilder
     }
 
     private static NightForecast NightOf(NightWindow window, IReadOnlyList<HourForecast> hours, int index, Coordinate coordinate,
-        double? cloudSpread)
+        double? cloudSpread, NightRatingOptions rating)
     {
         // Later nights are less certain; so is any night the global models disagree on.
         var disagree = (cloudSpread ?? 0) >= ModelSpread.Disagreement;
         var deepSky = window.Darkness == Darkness.None
             ? new NightScore(Rating.Bad, null, LimitingFactor.Twilight)
-            : NightScoreOf(hours, h => h.DeepSky);
-        return new NightForecast(window, hours, NightScoreOf(hours, h => h.Planetary), deepSky,
+            : NightScoreOf(hours, h => h.DeepSky, rating, NightRatingOptions.DeepSkyTwilightAltitude, window.TimeZone);
+        var planetary = NightScoreOf(hours, h => h.Planetary, rating, NightRatingOptions.PlanetaryTwilightAltitude, window.TimeZone);
+        return new NightForecast(window, hours, planetary, deepSky,
             index < 3 && !disagree ? Confidence.Normal : Confidence.Low,
             index < 2 && !disagree ? Confidence.Normal : Confidence.Low,
             Lunar.Illumination(window.Start + 12 * 3600),
@@ -76,10 +78,40 @@ public static class ForecastBuilder
             cloudSpread);
     }
 
-    public static NightScore NightScoreOf(IReadOnlyList<HourForecast> hours, Func<HourForecast, Score> score)
+    /// The night's score from the hours `options` rate, taking each observation window on its own (the whole night with
+    /// none) and keeping the best: the highest rating, then the longer best window, then the earlier. Twilight is left
+    /// out when ignored (the Sun at or above `twilightAltitude`). With one consecutive hour a window's score is its best
+    /// window (`BestWindow.Find`); with more, its best average over that many consecutive hours (`BestWindow.BestAverage`),
+    /// so a shorter window has none. With no score in any window the night is Bad, limited by twilight when a window had
+    /// one before twilight was left out, else by having no observing window.
+    public static NightScore NightScoreOf(IReadOnlyList<HourForecast> hours, Func<HourForecast, Score> score,
+        NightRatingOptions? options = null, double twilightAltitude = NightRatingOptions.DeepSkyTwilightAltitude,
+        DateTimeZone? zone = null)
     {
-        if (BestWindow.Find(hours.Select(h => (h.Time, score(h).Rating)).ToList()) is not { } best)
-            return new NightScore(Rating.Bad, null, LimitingFactor.None);
+        if (hours.Count == 0) return new NightScore(Rating.Bad, null, LimitingFactor.None);
+        options ??= new NightRatingOptions();
+        (Rating Rating, Interval Interval)? Best(IReadOnlyList<HourForecast> rated)
+        {
+            var series = rated.Select(h => (h.Time, score(h).Rating)).ToList();
+            return options.ConsecutiveHours <= 1 ? BestWindow.Find(series) : BestWindow.BestAverage(series, options.ConsecutiveHours);
+        }
+        var windows = options.HoursByWindow(hours, h => h.Time, zone ?? DateTimeZone.Utc);
+        var candidates = windows
+            .Select(w => options.IgnoreTwilight ? w.Where(h => h.SunAltitude < twilightAltitude).ToList() : w)
+            .Select(Best).OfType<(Rating Rating, Interval Interval)>().ToList();
+        if (candidates.Count == 0)
+        {
+            var factor = options.IgnoreTwilight && windows.Any(w => Best(w) is not null)
+                ? LimitingFactor.Twilight : LimitingFactor.NoObservingWindow;
+            return new NightScore(Rating.Bad, null, factor);
+        }
+        var best = candidates[0];
+        foreach (var next in candidates.Skip(1))
+        {
+            if (next.Rating != best.Rating) { if (next.Rating > best.Rating) best = next; continue; }
+            if (next.Interval.Duration != best.Interval.Duration) { if (next.Interval.Duration > best.Interval.Duration) best = next; continue; }
+            if (next.Interval.Start < best.Interval.Start) best = next;
+        }
         var factors = hours.Where(h => h.Time >= best.Interval.Start && h.Time < best.Interval.End)
             .Select(h => score(h).LimitingFactor);
         return new NightScore(best.Rating, best.Interval, MostFrequent(factors));

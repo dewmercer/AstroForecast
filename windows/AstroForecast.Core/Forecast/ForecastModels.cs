@@ -85,6 +85,27 @@ public static class BestWindow
         return (peak.Rating, new Interval(peak.Time, peak.Time + Hour));
     }
 
+    /// The run of exactly `length` consecutive hours with the highest mean rating (the earliest on a tie), rated by that
+    /// mean rounded half up. Hours must be one hour apart to be consecutive. Null when no run is that long.
+    public static (Rating Rating, Interval Interval)? BestAverage(IReadOnlyList<(double Time, Rating Rating)> hours, int length)
+    {
+        if (length < 1) return null;
+        (int Total, int Start)? best = null;
+        var runStart = 0;
+        for (var index = 0; index < hours.Count; index++)
+        {
+            if (index > 0 && hours[index].Time - hours[index - 1].Time != Hour) runStart = index;
+            var start = index - length + 1;
+            if (start < runStart) continue;
+            var total = 0;
+            for (var i = start; i <= index; i++) total += (int)hours[i].Rating;
+            if (total > (best?.Total ?? int.MinValue)) best = (total, start);
+        }
+        if (best is not { } b) return null;
+        return (RatingMath.Clamping((double)b.Total / length),
+            new Interval(hours[b.Start].Time, hours[b.Start + length - 1].Time + Hour));
+    }
+
     private static List<(int Start, int Count)> Runs(IReadOnlyList<(double Time, Rating Rating)> hours, Rating threshold)
     {
         var result = new List<(int, int)>();

@@ -1,3 +1,4 @@
+using AstroForecast.Core.Forecast;
 using AstroForecast.Core.OpenMeteo;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -31,6 +32,8 @@ public sealed record AppSettings
     public WeatherModel WeatherModel { get; init; } = WeatherModel.BestMatch;
     /// Rate deep sky by twilight alone, e.g. for narrowband imaging.
     public bool IgnoreMoonForDeepSky { get; init; }
+    /// The observation windows, whether twilight counts and the run of hours a night is scored by.
+    public NightRatingOptions NightRating { get; init; } = new();
     public NotificationRule NotificationRule { get; init; } = new();
     /// The place last viewed, so the app reopens on it. Null means the default.
     public Guid? SelectedPlaceId { get; init; }
@@ -39,7 +42,8 @@ public sealed record AppSettings
         other is not null && TemperatureUnit == other.TemperatureUnit && SpeedUnit == other.SpeedUnit
         && CoordinateFormat == other.CoordinateFormat && TimeDisplay == other.TimeDisplay && Clock == other.Clock
         && WeatherModel == other.WeatherModel
-        && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && NotificationRule == other.NotificationRule
+        && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && Equals(NightRating, other.NightRating)
+        && NotificationRule == other.NotificationRule
         && SelectedPlaceId == other.SelectedPlaceId;
 
     public override int GetHashCode() => HashCode.Combine(TemperatureUnit, SpeedUnit, TimeDisplay, NotificationRule, SelectedPlaceId);

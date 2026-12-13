@@ -203,6 +203,7 @@ public sealed class ScoreText(Text text, Formats formats)
         FactorKind.Twilight => text["Twilight"],
         FactorKind.Moon => text.T("Moon %lld%%", (int)factor.Value),
         FactorKind.LightPollution => text.T("Light pollution (Bortle %lld)", (int)factor.Value),
+        FactorKind.NoObservingWindow => text["No observing window"],
         _ => kind == NightScoreKind.Planetary ? text["Clear and steady"] : text["Clear and dark"],
     };
 

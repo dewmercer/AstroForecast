@@ -332,6 +332,7 @@ public sealed partial class MainWindow : Window
             about.BackRequested += (_, _) => ShowSettings();
             ShowPage(about);
         };
+        page.ResetCompleted += (_, _) => ShowSettings();
         page.BackRequested += (_, _) => HidePage();
         ShowPage(page);
     }

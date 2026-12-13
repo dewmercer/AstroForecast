@@ -5,7 +5,7 @@ namespace AstroForecast.Core.Seeing;
 
 // Port of Seeing/Scoring.swift.
 
-public enum FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, None }
+public enum FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, NoObservingWindow, None }
 
 /// Why a score is what it is. `Value` is the cloud %, jet or gust m/s, AOD (to 0.1), Moon % or Bortle class; 0 for the other kinds.
 public readonly record struct LimitingFactor(FactorKind Kind, double Value = 0)
@@ -24,6 +24,8 @@ public readonly record struct LimitingFactor(FactorKind Kind, double Value = 0)
     public static readonly LimitingFactor Cooling = new(FactorKind.Cooling);
     public static readonly LimitingFactor Transparency = new(FactorKind.Transparency);
     public static readonly LimitingFactor Twilight = new(FactorKind.Twilight);
+    /// The user's observation windows hold no run of their chosen consecutive hours.
+    public static readonly LimitingFactor NoObservingWindow = new(FactorKind.NoObservingWindow);
     public static readonly LimitingFactor None = new(FactorKind.None);
 
     /// How bad the value is, for comparing hours of the same kind; 0 for kinds without one.
@@ -53,7 +55,8 @@ public readonly record struct Score(Rating Rating, LimitingFactor LimitingFactor
 /// Choices that change how hours are scored.
 /// <param name="IgnoreMoon">Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.</param>
 /// <param name="Bortle">The place's Bortle class, which caps deep sky (see <see cref="Scoring.LightPollutionCap"/>); null when unknown.</param>
-public sealed record ScoringOptions(bool IgnoreMoon = false, int? Bortle = null);
+/// <param name="Night">Which hours rate the night: observation windows, twilight and the run length; null is the default.</param>
+public sealed record ScoringOptions(bool IgnoreMoon = false, int? Bortle = null, Forecast.NightRatingOptions? Night = null);
 
 /// Aerosol optical depth (AOD) thresholds for the smoke and haze caps.
 public static class AerosolThresholds

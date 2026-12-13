@@ -42,11 +42,13 @@ internal abstract class BackPage : UserControl
     }
 }
 
-/// Settings: units, time display, coordinates, the Moon option, places and About.
+/// Settings: units, time display, coordinates, the Moon option, observing, the evening alert, places, reset and About.
 internal sealed class SettingsPage : BackPage
 {
     public event EventHandler? ManagePlacesRequested;
     public event EventHandler? AboutRequested;
+    /// Raised after the settings were reset, so the window can show the page afresh with the default values.
+    public event EventHandler? ResetCompleted;
 
     public SettingsPage(SettingsViewModel settings, AlertSettingsViewModel alert, AppStore store, IStrings s) : base(s, s["Settings"])
     {
@@ -75,6 +77,9 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", s["Ignore the Moon for deep sky"],
             s["For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible."], moon));
 
+        Body.Children.Add(Cards.Section(s["Observing"]));
+        Body.Children.Add(ObservingSection(settings, s));
+
         Body.Children.Add(Cards.Section(s["Evening alert"]));
         Body.Children.Add(AlertSection(alert, settings, store, s));
 
@@ -83,10 +88,108 @@ internal sealed class SettingsPage : BackPage
         manage.Click += (_, _) => ManagePlacesRequested?.Invoke(this, EventArgs.Empty);
         Body.Children.Add(Cards.Card("", s["Places"], null, manage));
 
+        Body.Children.Add(Cards.Section(s["Reset Settings"]));
+        var reset = new Button { Content = s["Reset Settings"] };
+        reset.Click += async (_, _) =>
+        {
+            var dialog = new ContentDialog
+            {
+                Title = s["Reset all settings to their defaults?"],
+                Content = s["Your places and observing log are kept."],
+                PrimaryButtonText = s["Reset Settings"],
+                CloseButtonText = s["Cancel"],
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot,
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            settings.ResetToDefaults();
+            // The alert is off now: remove its scheduled task.
+            alert.Sync();
+            ResetCompleted?.Invoke(this, EventArgs.Empty);
+        };
+        Body.Children.Add(Cards.Card("\uE777", s["Reset Settings"], s["Your places and observing log are kept."], reset));
+
         Body.Children.Add(Cards.Section(s["About"]));
         var about = new Button { Content = s["About Astro Forecast"] };
         about.Click += (_, _) => AboutRequested?.Invoke(this, EventArgs.Empty);
         Body.Children.Add(Cards.Card("", "Astro Forecast", AboutPage.VersionText(s), about));
+    }
+
+    /// Up to two observation windows (each a start and end hour, with a remove button), ignoring twilight and the
+    /// number of consecutive hours. The window cards are rebuilt after each add or remove.
+    private static FrameworkElement ObservingSection(SettingsViewModel settings, IStrings s)
+    {
+        var section = new StackPanel();
+        var windows = new StackPanel();
+        void BuildWindows()
+        {
+            windows.Children.Clear();
+            if (settings.ObservationWindows.Count == 0)
+                windows.Children.Add(Cards.Card("\uE823", s["Observation windows"], s["All night"], null));
+            for (var index = 0; index < settings.ObservationWindows.Count; index++)
+            {
+                var i = index;
+                var window = settings.ObservationWindows[i];
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                var start = Cards.Choice(settings.StartHourOptions, window.StartHour, h => settings.SetObservationWindow(i, startHour: h));
+                start.MinWidth = 110;
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(start, s["Start"]);
+                var end = Cards.Choice(settings.EndHourOptions, window.EndHour, h => settings.SetObservationWindow(i, endHour: h));
+                end.MinWidth = 110;
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(end, s["End"]);
+                row.Children.Add(start);
+                row.Children.Add(new TextBlock { Text = "–", VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(end);
+                row.Children.Add(Cards.IconButton("\uE74D", s["Remove observation window"], (_, _) =>
+                {
+                    settings.RemoveObservationWindow(i);
+                    BuildWindows();
+                }));
+                windows.Children.Add(Cards.Card("\uE823", settings.WindowLabel(i), null, row));
+            }
+            if (settings.CanAddObservationWindow)
+            {
+                var add = new Button { Content = s["Add observation window"] };
+                add.Click += (_, _) =>
+                {
+                    settings.AddObservationWindow();
+                    BuildWindows();
+                };
+                windows.Children.Add(Cards.Card("\uE710", s["Add observation window"], null, add));
+            }
+        }
+        BuildWindows();
+        section.Children.Add(windows);
+
+        var twilight = new ToggleSwitch { IsOn = settings.IgnoreTwilight, OnContent = "", OffContent = "", MinWidth = 0 };
+        twilight.Toggled += (_, _) => settings.IgnoreTwilight = twilight.IsOn;
+        section.Children.Add(Cards.Card("\uE708", s["Ignore twilight"], null, twilight));
+
+        var hours = new NumberBox
+        {
+            Value = settings.ConsecutiveHours,
+            Minimum = AstroForecast.Core.Forecast.NightRatingOptions.MinimumConsecutiveHours,
+            Maximum = AstroForecast.Core.Forecast.NightRatingOptions.MaximumConsecutiveHours,
+            SmallChange = 1,
+            SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
+            MinWidth = 120,
+        };
+        hours.ValueChanged += (_, e) =>
+        {
+            if (double.IsNaN(e.NewValue)) hours.Value = settings.ConsecutiveHours;
+            else settings.ConsecutiveHours = (int)Math.Round(e.NewValue);
+        };
+        section.Children.Add(Cards.Card("\uE916", s["Consecutive hours"], null, hours));
+
+        section.Children.Add(new TextBlock
+        {
+            Text = s["Nights are rated only within your windows, in each place’s own time, or all night without one. Ignoring twilight leaves out hours before full dark. With more than one consecutive hour, a night is rated by its best run of that many hours, and a window shorter than that is skipped."],
+            FontSize = 12,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Look.Secondary,
+            Margin = new Thickness(2, 4, 2, 0),
+        });
+        return section;
     }
 
     private static FrameworkElement AlertSection(AlertSettingsViewModel alert, SettingsViewModel settings, AppStore store, IStrings s)

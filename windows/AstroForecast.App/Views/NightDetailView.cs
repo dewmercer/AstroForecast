@@ -83,6 +83,14 @@ public sealed class NightDetailView : UserControl
 
         var legend = new StackPanel { Spacing = 4 };
         foreach (var line in m.Legend) legend.Children.Add(ScoreLineView.Secondary(line, 12));
+        if (m.WindowLegend is { } windowLegend)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            row.Children.Add(new Rectangle { Width = 14, Height = 3, Fill = Look.Accent(), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(ScoreLineView.Secondary(windowLegend, 12));
+            legend.Children.Add(row);
+        }
+        if (m.TwilightLegend is { } twilightLegend) legend.Children.Add(ScoreLineView.Secondary(twilightLegend, 12));
         if (m.DewLegend is { } dew)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -159,8 +167,22 @@ public sealed class NightDetailView : UserControl
                 cell.Opacity = m.Rows[i].IsFaded ? 0.5 : 1;
                 stack.Children.Add(cell);
             }
-            _columns.Add(stack);
-            columns.Children.Add(stack);
+            // Hours outside the observation windows are dimmed.
+            stack.Opacity = column.IsInWindows ? 1 : 0.35;
+            // The scored hours are framed and faintly filled; the window bar runs along the top of the window hours.
+            var holder = new Grid { Background = column.IsScored ? Look.Shade(0.06, dark) : null };
+            holder.Children.Add(stack);
+            if (column.ShowsWindowBar)
+                holder.Children.Add(new Rectangle { Height = 3, Fill = Look.Accent(), VerticalAlignment = VerticalAlignment.Top });
+            if (column.IsScored)
+                holder.Children.Add(new Border
+                {
+                    BorderBrush = Look.Frame(dark),
+                    BorderThickness = new Thickness(column.FramedBefore ? 0 : 1.5, 1.5, column.FramedAfter ? 0 : 1.5, 1.5),
+                });
+            if (column.AccessibilityValue is { } value) AutomationProperties.SetHelpText(holder, value);
+            _columns.Add(holder);
+            columns.Children.Add(holder);
         }
         var scroller = new ScrollViewer
         {

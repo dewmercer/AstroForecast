@@ -84,7 +84,12 @@ public sealed record GridCell(string Text, int? Rating = null, bool IsHighlighte
     bool IsPlaceholder = false, bool IsDew = false, string? Tooltip = null);
 
 /// One hour's column. `TwilightShade` is the blue tint's opacity: 0.22 while the Sun is above −12°, 0.11 above −18°.
-public sealed record GridColumn(double Time, double TwilightShade, IReadOnlyList<GridCell> Cells);
+/// `IsInWindows` is false for an hour outside the observation windows (dimmed); `ShowsWindowBar` marks the hours in
+/// them when any are set. `IsScored` marks an hour a night score was computed from (framed); `FramedBefore` and
+/// `FramedAfter` say whether the neighbouring column is framed too, so one frame runs around each run of them.
+public sealed record GridColumn(double Time, double TwilightShade, IReadOnlyList<GridCell> Cells, bool IsInWindows = true,
+    bool ShowsWindowBar = false, bool IsScored = false, bool FramedBefore = false, bool FramedAfter = false,
+    string? AccessibilityValue = null);
 
 /// The night detail: header lines, both scores in full, the hourly grid and its legend.
 public sealed class NightDetailViewModel
@@ -111,12 +116,32 @@ public sealed class NightDetailViewModel
         TimeZoneNote = p.Formats.TimeZoneNote(night.Window.TimeZone, p.Settings.TimeDisplay, p.Now);
         Rows = RowsFor(p.Text, p.SpeedUnit, p.TemperatureUnit)
             .Select(r => r with { IsFaded = Fades(r.Kind, night) }).ToList();
-        Columns = night.Hours.Select(hour => Column(hour, night, zone, p)).ToList();
+        var rating = p.Settings.NightRating;
+        var hasWindows = rating.Windows.Count > 0;
+        var scored = night.Hours.Select(h => IsScored(h, night)).ToList();
+        Columns = night.Hours.Select((hour, i) =>
+        {
+            var inWindows = rating.IsInWindows(hour.Time, night.Window.TimeZone);
+            return Column(hour, night, zone, p) with
+            {
+                IsInWindows = inWindows,
+                ShowsWindowBar = hasWindows && inWindows,
+                IsScored = scored[i],
+                FramedBefore = i > 0 && scored[i - 1],
+                FramedAfter = i < scored.Count - 1 && scored[i + 1],
+                AccessibilityValue = scored[i] ? p.Text["Used for the score"]
+                    : hasWindows && !inWindows ? p.Text["Outside your observation windows"] : null,
+            };
+        }).ToList();
+        HasObservationWindows = hasWindows;
         Legend =
         [
-            p.Text["Highlighted scores are each score’s best window. Shaded columns are twilight."],
+            p.Text["Framed columns are the hours the scores were computed from; each score’s own hours are highlighted. Shaded columns are twilight."],
             p.Text["Seeing is a forecast estimate. Point to a seeing value for its likely range in arcseconds."],
         ];
+        WindowLegend = hasWindows
+            ? p.Text["The bar marks your observation windows. Dimmed hours are outside them and don’t count toward the scores."] : null;
+        TwilightLegend = rating.IgnoreTwilight ? p.Text["Twilight hours don’t count toward the scores."] : null;
         DewLegend = night.Hours.Any(h => h.DewRisk)
             ? p.Text["Dew likely on optics: air near its dew point with light wind. Use a dew heater or shield."] : null;
     }
@@ -137,6 +162,11 @@ public sealed class NightDetailViewModel
     public IReadOnlyList<GridRow> Rows { get; }
     public IReadOnlyList<GridColumn> Columns { get; }
     public IReadOnlyList<string> Legend { get; }
+    public bool HasObservationWindows { get; }
+    /// Explains the window bar and dimming, when windows are set.
+    public string? WindowLegend { get; }
+    /// Shown when twilight is ignored.
+    public string? TwilightLegend { get; }
     public string? DewLegend { get; }
 
     public static IReadOnlyList<GridRow> RowsFor(Text text, SpeedUnit speed, TemperatureUnit temperature)
@@ -172,6 +202,14 @@ public sealed class NightDetailViewModel
         GridRowKind.Planetary or GridRowKind.Seeing or GridRowKind.JetStream => night.SeeingConfidence == Confidence.Low,
         _ => night.Confidence == Confidence.Low,
     };
+
+    /// Whether the hour is one a night score was computed from: in the planetary or deep-sky score's window (the same
+    /// hours whose rating cells are highlighted).
+    private static bool IsScored(HourForecast hour, NightForecast night)
+    {
+        bool In(NightScore score) => score.Rating > Rating.Bad && score.Window is { } w && hour.Time >= w.Start && hour.Time < w.End;
+        return In(night.Planetary) || In(night.DeepSky);
+    }
 
     private static GridColumn Column(HourForecast hour, NightForecast night, DateTimeZone zone, NightPresenter p)
     {

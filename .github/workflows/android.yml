@@ -1,8 +1,7 @@
 # .github/workflows/android.yml
 #
 # Purpose:
-#   GitHub Actions: tests, lints and builds the Android app on each push or pull request that touches
-#   it.
+#   GitHub Actions: tests, lints and builds the Android app on every push and pull request.
 #
 # Copyright (c) 2026 David Mercer
 # SPDX-License-Identifier: MIT
@@ -11,22 +10,10 @@
 # locally (`./gradlew :app:releaseApk`), because the signing key never leaves the owner's Mac.
 name: Android
 
-# When the workflow runs.
+# When the workflow runs: every push and pull request, so it can be a required check on main.
 on:
   push:
-    paths:
-      - "android/**"
-      - "windows/Parity/**"
-      - "scripts/**"
-      - "AstroForecast/Localizable.xcstrings"
-      - ".github/workflows/android.yml"
   pull_request:
-    paths:
-      - "android/**"
-      - "windows/Parity/**"
-      - "scripts/**"
-      - "AstroForecast/Localizable.xcstrings"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 # The token's permissions: read the repository only.
@@ -35,7 +22,7 @@ permissions:
 
 # The jobs.
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is

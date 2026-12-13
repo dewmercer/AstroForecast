@@ -147,7 +147,7 @@ The engine and view models build and test anywhere with the [.NET 8 SDK](https:/
 dotnet test windows/AstroForecast.sln
 ```
 
-The WinUI app (`windows/AstroForecast.App`) and its installer build only on Windows. The [Windows workflow](.github/workflows/windows.yml) does it on every push that touches `windows/`: it tests, generates the string resources, publishes the app unpackaged and self-contained for x64, builds the Inno Setup installer, and uploads `AstroForecast-win-x64.zip` and `AstroForecast-Setup-<version>-x64.exe` as artifacts. To build the app yourself on Windows, generate the strings first:
+The WinUI app (`windows/AstroForecast.App`) and its installer build only on Windows. The [Windows workflow](.github/workflows/windows.yml) does it on every push and pull request: it tests, generates the string resources, publishes the app unpackaged and self-contained for x64, builds the Inno Setup installer, and uploads `AstroForecast-win-x64.zip` and `AstroForecast-Setup-<version>-x64.exe` as artifacts. To build the app yourself on Windows, generate the strings first:
 
 ```sh
 python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \

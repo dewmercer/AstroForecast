@@ -1,0 +1,100 @@
+# .github/workflows/codeql.yml
+#
+# Purpose:
+#   GitHub Actions: CodeQL code scanning of the Swift, Kotlin, C# and Python code and of the workflows themselves,
+#   on every push and pull request to main and weekly; findings appear under Security › Code scanning.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+name: CodeQL
+
+# When the workflow runs: pushes to main, pull requests into it, and weekly, as new queries arrive.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+# The token's permissions: read the repository only (each job adds what it needs to upload results).
+permissions:
+  contents: read
+
+# The jobs.
+jobs:
+  # Languages CodeQL reads without building: the workflows, the scripts, the Windows app (C#) and the Android app
+  # (Kotlin).
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python, csharp, java-kotlin]
+    steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-and-quality
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}
+
+  # Swift needs a build: the Kit with SwiftPM, then the app, widgets and shared code for macOS, unsigned.
+  swift:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      # The same plain-git checkout; macOS's base64 doesn't wrap lines, so it needs no -w0.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: swift
+          build-mode: manual
+          queries: security-and-quality
+
+      - name: Build
+        run: |
+          brew install xcodegen
+          xcodegen generate --quiet
+          swift build --package-path AstroForecastKit
+          xcodebuild build -project AstroForecast.xcodeproj -scheme AstroForecast -destination 'generic/platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:swift

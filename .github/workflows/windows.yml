@@ -10,22 +10,10 @@
 # Tests the Windows engine and view models, then builds the unpackaged WinUI app and uploads it.
 name: Windows
 
-# When the workflow runs.
+# When the workflow runs: every push and pull request, so it can be a required check on main.
 on:
   push:
-    paths:
-      - "windows/**"
-      - "scripts/**"
-      - "AstroForecast/Localizable.xcstrings"
-      - "AstroForecastKit/**"
-      - ".github/workflows/windows.yml"
   pull_request:
-    paths:
-      - "windows/**"
-      - "scripts/**"
-      - "AstroForecast/Localizable.xcstrings"
-      - "AstroForecastKit/**"
-      - ".github/workflows/windows.yml"
   workflow_dispatch:
 
 # The token's permissions: read the repository only.
@@ -34,7 +22,7 @@ permissions:
 
 # The jobs.
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is

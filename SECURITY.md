@@ -1,13 +1,3 @@
-<!--
-  SECURITY.md
-
-  Purpose:
-    How to report a security vulnerability in Astro Forecast privately, and what is in scope.
-
-  Copyright (c) 2026 David Mercer
-  SPDX-License-Identifier: MIT
--->
-
 # Security policy
 
 ## Reporting a vulnerability

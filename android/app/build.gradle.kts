@@ -37,7 +37,7 @@ android {
         applicationId = "org.davemercer.astroforecast.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         // Matches MARKETING_VERSION in project.yml.
         versionName = "1.1.0"
     }

@@ -1,8 +1,22 @@
+// AstroForecastKit/Sources/AstroForecastKit/Widget/WidgetSchedule.swift
+//
+// Purpose:
+//   When a widget's timeline should reload: hourly through the night, every three hours otherwise.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// The widget reload schedule.
 public enum WidgetSchedule {
     /// When the widget should reload: after `now`, up to and including the next local noon.
     /// On the hour from dusk - 2 h until dawn (the night's dark hours), every 3 h on the hour otherwise.
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - night: The night shown.
+    ///   - timeZone: The place's time zone.
+    /// - Returns: The reload times, earliest first.
     public static func reloadDates(after now: Date, night: NightForecast, timeZone: TimeZone) -> [Date] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

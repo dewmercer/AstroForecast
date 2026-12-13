@@ -1,18 +1,34 @@
+// AstroForecastTests/PlaceStoreTests.swift
+//
+// Purpose:
+//   Tests for the place store: saving, loading, ordering and the current location.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Place Store.
 @MainActor
 struct PlaceStoreTests {
+    /// A unique places file.
     private let fileURL = FileManager.default.temporaryDirectory
         .appendingPathComponent("PlaceStoreTests-\(UUID().uuidString)")
         .appendingPathComponent("places.json")
 
+    /// - Parameters:
+    ///   - name: The name.
+    ///   - lat: The latitude.
+    ///   - lon: The longitude.
+    /// - Returns: The place.
     private func place(_ name: String, _ lat: Double, _ lon: Double) -> Place {
         Place(name: name, coordinate: Coordinate(latitude: lat, longitude: lon)!)
     }
 
+    /// Test: Finds saved place within about one kilometre.
     @Test func findsSavedPlaceWithinAboutOneKilometre() {
         let store = PlaceStore(fileURL: fileURL)
         let paris = place("Paris", 48.8566, 2.3522)
@@ -21,6 +37,7 @@ struct PlaceStoreTests {
         #expect(store.savedPlace(near: Coordinate(latitude: 48.90, longitude: 2.35)!) == nil)
     }
 
+    /// Test: Persists across instances.
     @Test func persistsAcrossInstances() {
         let store = PlaceStore(fileURL: fileURL)
         let paris = place("Paris", 48.85, 2.35)
@@ -36,6 +53,7 @@ struct PlaceStoreTests {
         #expect(reloaded.current?.name == "London")
     }
 
+    /// Test: Current location rounded.
     @Test func currentLocationRounded() {
         let store = PlaceStore(fileURL: fileURL)
         store.updateCurrentLocation(Coordinate(latitude: 51.50735, longitude: -0.12776)!, name: "London")
@@ -49,6 +67,7 @@ struct PlaceStoreTests {
         #expect(store.current?.name == "Paris")
     }
 
+    /// Test: Reorder and delete.
     @Test func reorderAndDelete() {
         let store = PlaceStore(fileURL: fileURL)
         let a = place("A", 10, 10), b = place("B", 20, 20), c = place("C", 30, 30)
@@ -63,6 +82,8 @@ struct PlaceStoreTests {
         #expect(PlaceStore(fileURL: fileURL).saved.map(\.name) == ["C", "A"])
     }
 
+    /// Test: Missing or corrupt file starts empty.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func missingOrCorruptFileStartsEmpty() throws {
         #expect(PlaceStore(fileURL: fileURL).saved.isEmpty)
 

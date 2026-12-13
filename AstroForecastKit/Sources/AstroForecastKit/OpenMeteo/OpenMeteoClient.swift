@@ -1,19 +1,42 @@
+// AstroForecastKit/Sources/AstroForecastKit/OpenMeteo/OpenMeteoClient.swift
+//
+// Purpose:
+//   The Open-Meteo client: fetches a place's forecast, aerosols and model spread together, serves a
+//   fresh cached copy when it can, falls back to the cache when the network fails, prefetches other
+//   places in combined requests, and runs place searches.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
 
+/// Something that can fetch a URL's body; the client's only network dependency, so tests can replace it.
 public protocol HTTPFetching: Sendable {
+    /// Fetches a URL.
+    /// - Parameter url: The URL.
+    /// - Returns: The response body.
+    /// - Throws: A network error, or `OpenMeteoError.http` for a non-2xx status.
     func data(from url: URL) async throws -> Data
 }
 
+/// Fetches over `URLSession`, treating any status outside 200...299 as an error.
 public struct URLSessionFetcher: HTTPFetching {
+    /// The session requests go through.
     private let session: URLSession
 
+    /// Creates a fetcher.
+    /// - Parameter session: The session to use; the shared session by default.
     public init(session: URLSession = .shared) {
         self.session = session
     }
 
+    /// Fetches a URL.
+    /// - Parameter url: The URL.
+    /// - Returns: The response body.
+    /// - Throws: `URLError` when the request fails, or `OpenMeteoError.http` for a non-2xx status.
     public func data(from url: URL) async throws -> Data {
         let (data, response) = try await session.data(from: url)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
@@ -23,16 +46,25 @@ public struct URLSessionFetcher: HTTPFetching {
     }
 }
 
+/// Fetches and caches forecasts and searches for places. An actor, so concurrent requests are serialized.
 public actor OpenMeteoClient {
     /// Cache younger than this is served without fetching.
     static let freshnessInterval: TimeInterval = 3600
     /// Cache younger than this is served even when a manual refresh is requested.
     static let manualRefreshInterval: TimeInterval = 600
 
+    /// How URLs are fetched.
     private let fetcher: HTTPFetching
+    /// Where bundles are cached.
     private let cache: ForecastCache
+    /// The current time (replaceable in tests).
     private let now: @Sendable () -> Date
 
+    /// Creates a client.
+    /// - Parameters:
+    ///   - fetcher: How URLs are fetched.
+    ///   - cache: Where bundles are cached.
+    ///   - now: The current time; the system clock by default.
     public init(fetcher: HTTPFetching, cache: ForecastCache, now: @escaping @Sendable () -> Date = Date.init) {
         self.fetcher = fetcher
         self.cache = cache
@@ -40,6 +72,15 @@ public actor OpenMeteoClient {
     }
 
     /// The forecast from `model` (best match filling its gaps), cached per model.
+    /// - Parameters:
+    ///   - coordinate: The place.
+    ///   - model: The weather model; best match by default.
+    ///   - forceRefresh: True for a manual refresh, which refetches a cache older than ten minutes instead of an
+    ///     hour.
+    /// - Returns: The fresh or cached forecast. Aerosols and the model spread are best effort and may be empty.
+    /// - Throws: `OpenMeteoError.decoding` when the weather can't be decoded, `OpenMeteoError.http` for a failed
+    ///   status, or `OpenMeteoError.offlineNoCache` when the fetch failed otherwise; each only when there is no
+    ///   cached forecast to fall back on.
     public func forecast(
         for coordinate: Coordinate, model: WeatherModel = .bestMatch, forceRefresh: Bool
     ) async throws -> ForecastResult {
@@ -91,6 +132,9 @@ public actor OpenMeteoClient {
     /// Warms the cache for these places (the other saved places, say) without returning anything: places whose
     /// cache is fresh are skipped, and the rest come in one request per endpoint, so switching to one later needs
     /// no network. Best effort: a failure leaves the caches as they were.
+    /// - Parameters:
+    ///   - coordinates: The places; ones on the same forecast-grid point are fetched once.
+    ///   - model: The weather model; best match by default.
     public func prefetch(_ coordinates: [Coordinate], model: WeatherModel = .bestMatch) async {
         var seen: Set<Coordinate> = []
         let stale = coordinates.filter { coordinate in
@@ -108,6 +152,11 @@ public actor OpenMeteoClient {
         }
     }
 
+    /// Fetches several places in one request per endpoint and caches each place's bundle. Best effort: a place
+    /// whose weather fails to decode is skipped, and missing aerosols or spread leave those parts empty.
+    /// - Parameters:
+    ///   - coordinates: The places (at most `prefetchBatch`).
+    ///   - model: The weather model.
     private func fetchTogether(_ coordinates: [Coordinate], model: WeatherModel) async {
         let fetcher = self.fetcher
         async let weatherData = fetcher.data(from: ForecastRequest.url(for: coordinates, model: model))
@@ -132,12 +181,22 @@ public actor OpenMeteoClient {
 
     /// A combined response's places, each as the data of a single-place response; nil unless it is an array of
     /// `count` objects.
+    /// - Parameters:
+    ///   - data: The combined response body.
+    ///   - count: The number of places requested.
+    /// - Returns: One body per place, in request order, or nil.
     static func split(_ data: Data, count: Int) -> [Data]? {
         guard let array = try? JSONSerialization.jsonObject(with: data) as? [Any], array.count == count else { return nil }
         let parts = array.compactMap { try? JSONSerialization.data(withJSONObject: $0) }
         return parts.count == count ? parts : nil
     }
 
+    /// Searches for places by name.
+    /// - Parameters:
+    ///   - query: The name typed by the user.
+    ///   - languageCode: The language for result names, e.g. "en".
+    /// - Returns: Up to ten matches.
+    /// - Throws: The fetcher's error when the request fails, or `OpenMeteoError.decoding` for a malformed answer.
     public func search(_ query: String, languageCode: String) async throws -> [GeocodingResult] {
         let data = try await fetcher.data(from: GeocodingRequest.url(query: query, languageCode: languageCode))
         do {

@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/settings/ObservingSection.kt
+//
+// Purpose:
+//   The Observing section of Settings (observation windows, twilight, consecutive hours) and the Reset
+//   Settings section.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.settings
 
 import androidx.compose.foundation.layout.Box
@@ -33,6 +42,9 @@ import org.davemercer.astroforecast.viewmodels.SettingsViewModel
  * How the user observes: up to two observation windows (a start and end hour each, with a delete button), ignoring
  * twilight and the number of consecutive hours a night is scored by. [rating] is the saved options, so the section
  * recomposes when they change.
+ *
+ * @param settings The settings view model.
+ * @param rating The saved night rating options.
  */
 @Composable
 fun ObservingSection(settings: SettingsViewModel, rating: NightRatingOptions) {
@@ -86,7 +98,14 @@ fun ObservingSection(settings: SettingsViewModel, rating: NightRatingOptions) {
     )
 }
 
-/** An hour shown as a button; tapping lists the hours to choose from. */
+/**
+ * An hour shown as a button; tapping lists the hours to choose from.
+ *
+ * @param name The hour's name, for accessibility (e.g. "Start").
+ * @param options The hours to choose from.
+ * @param selected The hour selected.
+ * @param onSelect Called with the hour chosen.
+ */
 @Composable
 private fun HourChoice(name: String, options: List<Option<Int>>, selected: Int, onSelect: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
@@ -107,7 +126,11 @@ private fun HourChoice(name: String, options: List<Option<Int>>, selected: Int, 
     }
 }
 
-/** Reset Settings, after a confirmation. [onReset] puts the settings back and re-syncs the alert. */
+/**
+ * Reset Settings, after a confirmation. [onReset] puts the settings back and re-syncs the alert.
+ *
+ * @param onReset Puts the settings back to their defaults.
+ */
 @Composable
 fun ResetSection(onReset: () -> Unit) {
     val text = LocalText.current

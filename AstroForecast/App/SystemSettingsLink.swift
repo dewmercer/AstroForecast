@@ -1,3 +1,11 @@
+// AstroForecast/App/SystemSettingsLink.swift
+//
+// Purpose:
+//   The system settings link for turning location access back on, per platform.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 #if os(iOS)
 import UIKit

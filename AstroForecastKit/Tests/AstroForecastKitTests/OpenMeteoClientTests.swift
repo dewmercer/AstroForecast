@@ -1,21 +1,45 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/OpenMeteoClientTests.swift
+//
+// Purpose:
+//   Tests for the Open-Meteo client: caching, freshness, fallback on failure, prefetching and search.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// A fake network: answers each Open-Meteo endpoint with a fixture, records every URL asked for, and can fail on
+/// request.
 private final class StubFetcher: HTTPFetching, @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// Every URL fetched, in order.
     private var _calls: [URL] = []
+    /// When set, every fetch throws this.
     private var _failAll: Error?
+    /// When true, the air-quality endpoint fails with HTTP 500.
     private var _failAirQuality = false
+    /// When true, the forecast endpoint answers with something that isn't JSON.
     private var _garbageForecast = false
 
+    /// Every URL fetched, in order.
     var calls: [URL] { lock.withLock { _calls } }
+    /// How many fetches there were.
     var callCount: Int { calls.count }
 
+    /// - Parameter error: The error every fetch throws, or nil to stop failing.
     func setFailAll(_ error: Error?) { lock.withLock { _failAll = error } }
+    /// - Parameter value: Whether the air-quality endpoint fails.
     func setFailAirQuality(_ value: Bool) { lock.withLock { _failAirQuality = value } }
+    /// - Parameter value: Whether the forecast endpoint answers with garbage.
     func setGarbageForecast(_ value: Bool) { lock.withLock { _garbageForecast = value } }
 
+    /// Records the URL and answers it; a multi-place request gets an array of the single-place answer.
+    /// - Parameter url: The URL.
+    /// - Returns: The fixture body.
+    /// - Throws: The `setFailAll` error, or whatever `answer` throws.
     func data(from url: URL) async throws -> Data {
         let failAll = lock.withLock {
             _calls.append(url)
@@ -33,6 +57,11 @@ private final class StubFetcher: HTTPFetching, @unchecked Sendable {
         return try await answer(url)
     }
 
+    /// The single-place answer for a URL.
+    /// - Parameter url: The URL.
+    /// - Returns: The fixture body for its endpoint.
+    /// - Throws: `OpenMeteoError.http(500)` for a failing air-quality endpoint, `URLError(.badURL)` for an unknown
+    ///   host, or an error reading a fixture.
     private func answer(_ url: URL) async throws -> Data {
         let (failAQ, garbage) = lock.withLock { (_failAirQuality, _garbageForecast) }
         switch url.host {
@@ -56,26 +85,43 @@ private final class StubFetcher: HTTPFetching, @unchecked Sendable {
      "cloud_cover_ecmwf_ifs025":[10,50],"cloud_cover_gfs_seamless":[30,50],"cloud_cover_icon_seamless":[70,null]}}
     """
 
+    /// Reads a JSON fixture bundled with the tests.
+    /// - Parameter name: The fixture's file name, without the extension.
+    /// - Returns: The file's contents.
+    /// - Throws: An error when the fixture file is missing or unreadable.
     static func fixture(_ name: String) throws -> Data {
         let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
         return try Data(contentsOf: url)
     }
 }
 
+/// A settable clock for the client.
 private final class Clock: @unchecked Sendable {
+    /// Guards `_now`.
     private let lock = NSLock()
+    /// The current time.
     private var _now = Date(timeIntervalSince1970: 1_800_000_000)
+    /// The current time.
     var now: Date { lock.withLock { _now } }
+    /// Moves the clock on.
+    /// - Parameter minutes: How far.
     func advance(minutes: Double) { lock.withLock { _now = _now.addingTimeInterval(minutes * 60) } }
 }
 
+/// A client wired to the stub fetcher, the clock and a fresh temporary cache.
 private struct Harness {
+    /// The fake network.
     let fetcher = StubFetcher()
+    /// The clock.
     let clock = Clock()
+    /// The cache, in a new temporary folder.
     let cache: ForecastCache
+    /// The client under test.
     let client: OpenMeteoClient
+    /// London.
     let london = Coordinate(latitude: 51.5074, longitude: -0.1278)!
 
+    /// Creates the harness.
     init() {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("AFCache-\(UUID().uuidString)")
         cache = ForecastCache(directory: dir)
@@ -84,7 +130,10 @@ private struct Harness {
     }
 }
 
+/// Tests for Open Meteo Client.
 struct OpenMeteoClientTests {
+    /// Test: First fetch populates cache.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func firstFetchPopulatesCache() async throws {
         let h = Harness()
         let result = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -94,6 +143,8 @@ struct OpenMeteoClientTests {
         #expect(h.cache.load(for: h.london) == result.bundle)
     }
 
+    /// Test: Fresh cache skips network.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func freshCacheSkipsNetwork() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -103,6 +154,8 @@ struct OpenMeteoClientTests {
         #expect(!result.servedFromCacheAfterError)
     }
 
+    /// Test: Stale cache refetches.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func staleCacheRefetches() async throws {
         let h = Harness()
         let first = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -112,6 +165,8 @@ struct OpenMeteoClientTests {
         #expect(second.bundle.fetchedAt > first.bundle.fetchedAt)
     }
 
+    /// Test: Force refresh throttled.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forceRefreshThrottled() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -123,6 +178,8 @@ struct OpenMeteoClientTests {
         #expect(h.fetcher.callCount == 6)
     }
 
+    /// Test: Air quality failure is non fatal.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func airQualityFailureIsNonFatal() async throws {
         let h = Harness()
         h.fetcher.setFailAirQuality(true)
@@ -131,6 +188,8 @@ struct OpenMeteoClientTests {
         #expect(!result.servedFromCacheAfterError)
     }
 
+    /// Test: Offline with cache serves cache.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineWithCacheServesCache() async throws {
         let h = Harness()
         let first = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -141,6 +200,8 @@ struct OpenMeteoClientTests {
         #expect(result.bundle == first.bundle)
     }
 
+    /// Test: Offline without cache throws.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineWithoutCacheThrows() async throws {
         let h = Harness()
         h.fetcher.setFailAll(URLError(.notConnectedToInternet))
@@ -149,6 +210,8 @@ struct OpenMeteoClientTests {
         }
     }
 
+    /// Test: Http error without cache throws http.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func httpErrorWithoutCacheThrowsHTTP() async throws {
         let h = Harness()
         h.fetcher.setFailAll(OpenMeteoError.http(503))
@@ -157,6 +220,8 @@ struct OpenMeteoClientTests {
         }
     }
 
+    /// Test: Decoding failure without cache throws decoding.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func decodingFailureWithoutCacheThrowsDecoding() async throws {
         let h = Harness()
         h.fetcher.setGarbageForecast(true)
@@ -165,6 +230,8 @@ struct OpenMeteoClientTests {
         }
     }
 
+    /// Test: Decoding failure with cache serves cache.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func decodingFailureWithCacheServesCache() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -176,6 +243,7 @@ struct OpenMeteoClientTests {
 
     /// The cache is keyed on the 0.05° grid the request uses: places a couple of km apart share a forecast, and
     /// either side of 0° shares one file.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func cacheKeyedOnTheForecastGrid() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -189,6 +257,7 @@ struct OpenMeteoClientTests {
     }
 
     /// Each model has its own cache: switching model fetches, switching back serves the first one's cache.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func modelsAreFetchedAndCachedSeparately() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, model: .bestMatch, forceRefresh: false)
@@ -205,6 +274,8 @@ struct OpenMeteoClientTests {
         #expect(h.cache.load(for: h.london) != nil)
     }
 
+    /// Test: Search returns results and hits geocoding host.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func searchReturnsResultsAndHitsGeocodingHost() async throws {
         let h = Harness()
         let results = try await h.client.search("Paris", languageCode: "fr")
@@ -212,6 +283,8 @@ struct OpenMeteoClientTests {
         #expect(h.fetcher.calls.first?.host == "geocoding-api.open-meteo.com")
     }
 
+    /// Test: Search propagates errors.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func searchPropagatesErrors() async throws {
         let h = Harness()
         h.fetcher.setFailAll(OpenMeteoError.http(503))
@@ -222,6 +295,7 @@ struct OpenMeteoClientTests {
 
     /// The three global models' cloud cover comes in a small request of its own, and its spread is cached
     /// with the forecast; its failure, like the air quality's, costs only the spread.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func cloudSpreadIsFetchedAndCached() async throws {
         let h = Harness()
         let result = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -234,6 +308,7 @@ struct OpenMeteoClientTests {
 
     /// Other places' forecasts come in one request per endpoint (three in all), and each lands in its own cache;
     /// places already fresh, or on the same grid point, are not asked for again.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func prefetchFetchesSeveralPlacesInOneRequest() async throws {
         let h = Harness()
         _ = try await h.client.forecast(for: h.london, forceRefresh: false)
@@ -253,6 +328,7 @@ struct OpenMeteoClientTests {
     }
 
     /// One place left to fetch is an ordinary request; a failure leaves the caches as they were.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func prefetchOfOnePlaceAndFailures() async throws {
         let h = Harness()
         await h.client.prefetch([h.london], model: .bestMatch)

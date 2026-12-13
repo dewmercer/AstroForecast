@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/places/PlacesScreen.kt
+//
+// Purpose:
+//   The places screen: the current location and saved places, with rename, light pollution, reordering
+//   and delete.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.places
 
 import androidx.compose.foundation.clickable
@@ -56,6 +65,11 @@ import java.util.UUID
 /**
  * The current location and the saved places. Tapping one shows it; each saved place's menu renames it, sets its
  * light pollution, moves it up or down, or deletes it (with Undo).
+ *
+ * @param model The app's view model.
+ * @param onBack Goes back.
+ * @param onAdd Opens the add-place search.
+ * @param onOpenAppSettings Opens the system's page for the app, to allow location.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,6 +145,18 @@ fun PlacesScreen(model: AppViewModel, onBack: () -> Unit, onAdd: () -> Unit, onO
     }
 }
 
+/**
+ * A place in the list, with its menu for a saved place.
+ *
+ * @param row The place's row.
+ * @param selected Whether it is the place shown.
+ * @param onOpen Shows the place.
+ * @param onRename Opens the rename dialog.
+ * @param onBortle Opens the light-pollution dialog.
+ * @param onMoveUp Moves the place up one.
+ * @param onMoveDown Moves the place down one.
+ * @param onDelete Deletes the place.
+ */
 @Composable
 private fun PlaceRow(
     row: PlaceRowViewModel,
@@ -169,6 +195,13 @@ private fun PlaceRow(
     )
 }
 
+/**
+ * Renames a place.
+ *
+ * @param name The current name.
+ * @param onDismiss Closes the dialog.
+ * @param onSave Called with the new name.
+ */
 @Composable
 private fun RenameDialog(name: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     val text = LocalText.current
@@ -182,6 +215,14 @@ private fun RenameDialog(name: String, onDismiss: () -> Unit, onSave: (String) -
     )
 }
 
+/**
+ * Sets or clears a place's Bortle class.
+ *
+ * @param model The app's view model.
+ * @param id The place's id.
+ * @param current The class set, or null.
+ * @param onDismiss Closes the dialog.
+ */
 @Composable
 private fun BortleDialog(model: AppViewModel, id: UUID, current: Int?, onDismiss: () -> Unit) {
     val text = LocalText.current

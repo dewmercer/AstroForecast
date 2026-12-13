@@ -1,4 +1,13 @@
 #!/bin/bash
+# scripts/app-store-upload.sh
+#
+# Purpose:
+#   Archives, signs and uploads the iPhone/iPad app (with the watch app) and the Mac app to App Store
+#   Connect for TestFlight and the App Store.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 # Archives the iPhone/iPad app (with its widgets and the Apple Watch app) and the Mac app (with its widgets), signs
 # them for the App Store and uploads them to App Store Connect. Every upload lands in TestFlight; the same build is
 # then submitted to the App Store from App Store Connect (see docs/app-store.md).
@@ -20,10 +29,15 @@
 # org.davemercer.astroforecast.mac).
 set -euo pipefail
 
+# The Apple developer team that signs the apps.
 TEAM_ID=439DFSB44F
+# The repository root.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# Where archives, export options and exports go.
 OUT="$ROOT/build/appstore"
 
+# The options, with their defaults: which apps, the build number, internal testers only, upload or export, and
+# whether uncommitted changes are allowed.
 platform=all
 build=$(date +%Y%m%d%H%M)
 internal_only=false
@@ -36,7 +50,7 @@ while [ $# -gt 0 ]; do
         --testflight-only) internal_only=true; shift ;;
         --export-only) destination=export; shift ;;
         --allow-dirty) allow_dirty=true; shift ;;
-        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        -h|--help) sed -n '11,29p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -57,7 +71,9 @@ if [ -n "${ASC_KEY_PATH:-}" ]; then
     auth=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 fi
 
+# The marketing version, from project.yml.
 version=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9.]*\)"\{0,1\}.*/\1/p' "$ROOT/project.yml" | head -1)
+# Prints a step heading.
 step() { printf '\n==> %s\n' "$*"; }
 
 cd "$ROOT"

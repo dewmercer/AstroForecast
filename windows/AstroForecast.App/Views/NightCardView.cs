@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/Views/NightCardView.cs
+//
+// Purpose:
+//   A night in the list, and the score line shared with the night detail.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.ViewModels;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -7,11 +15,19 @@ using Microsoft.UI.Xaml.Shapes;
 
 namespace AstroForecast.App.Views;
 
+/// <summary>
 /// One score: "Planetary ●●●●○ Turbulent air" (compact), or with the rating label, reason and best window (full).
+/// </summary>
 internal static class ScoreLineView
 {
+    /// <summary>The score name column's width.</summary>
     public const double NameWidth = 96;
 
+    /// <summary>Builds a score's line.</summary>
+    /// <param name="line">The score.</param>
+    /// <param name="full">True for the full form (tonight and the detail), false for the compact one.</param>
+    /// <param name="dark">True for the dark theme.</param>
+    /// <returns>The line.</returns>
     public static FrameworkElement Build(ScoreLineViewModel line, bool full, bool dark)
     {
         var grid = new Grid { ColumnSpacing = 10, RowSpacing = 2, Opacity = line.IsFaded ? 0.5 : 1 };
@@ -42,7 +58,10 @@ internal static class ScoreLineView
         return grid;
     }
 
-    /// Five dots, the first `rating` of them filled.
+    /// <summary>Five dots, the first <c>rating</c> of them filled.</summary>
+    /// <param name="rating">The rating, 1–5.</param>
+    /// <param name="dark">True for the dark theme.</param>
+    /// <returns>The dots.</returns>
     public static FrameworkElement Dots(int rating, bool dark)
     {
         var dots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
@@ -61,9 +80,18 @@ internal static class ScoreLineView
         return dots;
     }
 
+    /// <summary>Secondary text that wraps.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="size">The font size; 13 by default.</param>
+    /// <returns>The text block.</returns>
     public static TextBlock Secondary(string text, double size = 13) =>
         new() { Text = text, FontSize = size, Foreground = Look.Secondary, TextWrapping = TextWrapping.Wrap };
 
+    /// <summary>Puts an element in a grid cell.</summary>
+    /// <param name="grid">The grid.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="row">The row.</param>
+    /// <param name="column">The column.</param>
     private static void Add(Grid grid, FrameworkElement element, int row, int column)
     {
         Grid.SetRow(element, row);
@@ -72,21 +100,27 @@ internal static class ScoreLineView
     }
 }
 
-/// A night in the list: tonight's card, or a later night's row. Built in code from its view model, and rebuilt when
-/// the theme changes so rating colours suit it.
+/// <summary>
+/// A night in the list: tonight's card, or a later night's row. Built in code from its view model, and rebuilt when the
+/// theme changes so rating colours suit it.
+/// </summary>
 public sealed class NightCardView : UserControl
 {
+    /// <summary>Identifies the <c>Card</c> property; a change rebuilds the view.</summary>
     public static readonly DependencyProperty CardProperty = DependencyProperty.Register(
         nameof(Card), typeof(object), typeof(NightCardView), new PropertyMetadata(null, (d, _) => ((NightCardView)d).Build()));
 
+    /// <summary>Creates the view; a theme change rebuilds it.</summary>
     public NightCardView() => ActualThemeChanged += (_, _) => Build();
 
+    /// <summary>The night shown: a <c>NightCardViewModel</c>, or null for nothing.</summary>
     public object? Card
     {
         get => GetValue(CardProperty);
         set => SetValue(CardProperty, value);
     }
 
+    /// <summary>Builds the card: the title and any low-confidence caption, tonight's darkness and Moon lines, both scores, and the time zone note.</summary>
     private void Build()
     {
         if (Card is not NightCardViewModel card)

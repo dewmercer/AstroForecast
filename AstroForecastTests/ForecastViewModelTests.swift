@@ -1,11 +1,22 @@
+// AstroForecastTests/ForecastViewModelTests.swift
+//
+// Purpose:
+//   Tests for the forecast view model: loading, caching, staleness, place changes and overlapping
+//   loads.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Forecast View Model.
 @MainActor
 struct ForecastViewModelTests {
     /// The selection is saved in the settings, so a new view model over them reopens on the same place.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func selectionIsRememberedAcrossLaunches() throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -24,6 +35,7 @@ struct ForecastViewModelTests {
 
     /// After a place loads, the app warms the other places' caches in one combined request; switching to one
     /// later needs no network.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func loadPrefetchesTheOtherPlaces() async throws {
         let h = try Harness()
         let rome = Place(name: "Rome", coordinate: Coordinate(latitude: 41.9, longitude: 12.5)!)
@@ -45,6 +57,7 @@ struct ForecastViewModelTests {
     }
 
     /// A newer load cancels the one in flight; the older one's late result never lands.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func overlappingLoadsEndInSecondResult() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -74,6 +87,7 @@ struct ForecastViewModelTests {
     }
 
     /// Reloading the place already on screen keeps the nights visible instead of showing `.loading`.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func reloadOfSamePlaceRefreshesInPlace() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -102,6 +116,7 @@ struct ForecastViewModelTests {
     }
 
     /// Switching place shows `.loading` rather than the previous place's nights.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func switchingPlaceShowsLoading() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -119,6 +134,8 @@ struct ForecastViewModelTests {
         await load.value
     }
 
+    /// Test: No places gives no place state.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func noPlacesGivesNoPlaceState() async throws {
         let h = try Harness()
         await h.viewModel.load()
@@ -126,6 +143,8 @@ struct ForecastViewModelTests {
         #expect(h.fetcher.callCount == 0)
     }
 
+    /// Test: Loads nights.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func loadsNights() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -140,6 +159,8 @@ struct ForecastViewModelTests {
         #expect(!isStale)
     }
 
+    /// Test: Offline first launch fails.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineFirstLaunchFails() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -148,6 +169,8 @@ struct ForecastViewModelTests {
         #expect(h.viewModel.state == .failed(.offlineNoCache))
     }
 
+    /// Test: Offline with cache is stale.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineWithCacheIsStale() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -167,6 +190,7 @@ struct ForecastViewModelTests {
     }
 
     /// Setting the shown place's Bortle class rebuilds its nights, capped by the sky glow, without a fetch.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bortleRebuildsTheShownPlace() async throws {
         let h = try CloudyThenClear.harness()
         h.places.add(h.london)
@@ -200,6 +224,7 @@ struct ForecastViewModelTests {
 
     /// Ignoring the Moon rebuilds the nights on screen from the loaded forecast without a fetch, even
     /// once the cache is too old to be served.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func scoringOptionsRebuildWithoutFetching() async throws {
         let h = try MoonlitLondon.harness()
         h.places.add(h.london)
@@ -235,6 +260,8 @@ struct ForecastViewModelTests {
         #expect(h.fetcher.callCount == 0)
     }
 
+    /// Test: Default selection prefers current location.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func defaultSelectionPrefersCurrentLocation() async throws {
         let h = try Harness()
         h.places.add(Place(name: "Nowhere", coordinate: Coordinate(latitude: 0, longitude: 0)!))

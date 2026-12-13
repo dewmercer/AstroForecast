@@ -1,18 +1,31 @@
+// AstroForecastWidgets/TonightWidgetViews.swift
+//
+// Purpose:
+//   The Tonight widget's views for every family: small and medium (Home Screen, Mac desktop), and the
+//   Lock Screen's rectangular, circular and inline, plus the set-up and no-forecast messages.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 import WidgetKit
 
 /// Every Tonight family: the summary when there is one, otherwise a short message.
 struct TonightWidgetView: View {
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// The widget's family.
     @Environment(\.widgetFamily) private var family
 
+    /// The view's content.
     var body: some View {
         content
             .widgetURL(link)
             .containerBackground(.fill.tertiary, for: .widget)
     }
 
+    /// The view for the widget's family and content.
     @ViewBuilder private var content: some View {
         switch entry.content {
         case let .summary(summary):
@@ -45,6 +58,7 @@ struct TonightWidgetView: View {
         }
     }
 
+    /// The deep link to tonight at the widget's place, or nil without a summary.
     private var link: URL? {
         guard case let .summary(summary) = entry.content else { return nil }
         return NightLink(placeID: summary.placeID, nightStart: summary.night.window.start, timeZone: summary.timeZone).url
@@ -55,9 +69,12 @@ struct TonightWidgetView: View {
 
 /// The place, "Tonight", a dot row and rating word per score, and how fresh the forecast is.
 struct TonightSmallView: View {
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TonightHeading(summary: summary)
@@ -73,9 +90,12 @@ struct TonightSmallView: View {
 
 /// The small widget's content, plus each score's reason and best window and a strip of the next two nights.
 struct TonightMediumView: View {
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             TonightSmallView(entry: entry, summary: summary)
@@ -100,8 +120,10 @@ struct TonightMediumView: View {
 
 /// The place's name over "Tonight".
 private struct TonightHeading: View {
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: summary.placeName)
@@ -116,10 +138,14 @@ private struct TonightHeading: View {
 
 /// A score's name over its dots and rating word.
 private struct WidgetScoreRow: View {
+    /// Which score.
     let kind: NightScoreKind
+    /// The score.
     let score: NightScore
+    /// Whether the forecast is stale.
     let isStale: Bool
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(kind.name)
@@ -141,11 +167,16 @@ private struct WidgetScoreRow: View {
 
 /// A score's reason and, unless it is Bad all night, its best window.
 private struct ScoreDetail: View {
+    /// Which score.
     let kind: NightScoreKind
+    /// The score.
     let score: NightScore
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // "Planetary · Cloud 59%": the score's name, then its reason.
@@ -165,9 +196,12 @@ private struct ScoreDetail: View {
 
 /// A later night: its date and both scores' dots.
 private struct NextNightCell: View {
+    /// The night shown.
     let night: NightForecast
+    /// Whether the forecast is stale.
     let isStale: Bool
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: Formatters.nightTitle(night.window, isTonight: false))
@@ -183,10 +217,14 @@ private struct NextNightCell: View {
 
 /// "as of 16:05", or "Can’t update" once the forecast is stale.
 private struct FreshnessText: View {
+    /// Tonight's summary.
     let summary: TonightSummary
+    /// The zone times are shown in.
     let timeZone: TimeZone
+    /// The locale times are formatted with.
     let locale: Locale
 
+    /// The view's content.
     var body: some View {
         Group {
             if summary.isStale {
@@ -208,9 +246,12 @@ private struct FreshnessText: View {
 
 /// "Tonight" and the best window (or "Can’t update" when stale), then the dots for both scores.
 struct TonightRectangularView: View {
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
@@ -237,6 +278,11 @@ struct TonightRectangularView: View {
     /// The score whose best window is shown.
     private var chosen: (kind: NightScoreKind, score: NightScore) { entry.score.pick(from: summary.night) }
 
+    /// One score's glyph and dots.
+    /// - Parameters:
+    ///   - kind: Which score.
+    ///   - score: The score.
+    /// - Returns: The row.
     private func row(_ kind: NightScoreKind, _ score: NightScore) -> some View {
         HStack(spacing: 6) {
             KindDots(kind: kind, rating: score.rating)
@@ -253,9 +299,12 @@ struct TonightRectangularView: View {
 
 /// A 1–5 gauge for the chosen score; "Both" shows the better one.
 struct TonightCircularView: View {
+    /// The timeline entry shown.
     let entry: TonightEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         let chosen = entry.score.pick(from: summary.night)
         let rating = chosen.score.rating
@@ -273,8 +322,10 @@ struct TonightCircularView: View {
 
 /// "Tonight: Good / Poor": planetary, then deep sky.
 struct TonightInlineView: View {
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         if summary.isStale {
             let status = String(localized: "Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
@@ -292,9 +343,12 @@ struct TonightInlineView: View {
 
 /// Set-up and no-forecast messages, fitted to each family.
 private struct TonightMessageView: View {
+    /// The widget's family.
     let family: WidgetFamily
+    /// The message.
     let message: Text
 
+    /// The view's content.
     var body: some View {
         switch family {
         #if os(iOS)
@@ -325,18 +379,24 @@ private struct TonightMessageView: View {
     }
 }
 
+/// Text the widget views share.
 private enum WidgetText {
+    /// "Tonight".
     static var tonight: Text {
         Text("Tonight", comment: "Widget title: tonight's observing conditions")
     }
 
+    /// "Can't update", shown once the forecast is stale.
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
     }
 }
 
+/// Picking the score shown.
 extension ScoreChoice {
     /// The score shown when only one fits: the chosen one, or the better of the two for "Both".
+    /// - Parameter night: The night.
+    /// - Returns: The score's kind and the score.
     func pick(from night: NightForecast) -> (kind: NightScoreKind, score: NightScore) {
         switch self {
         case .planetary: (.planetary, night.planetary)

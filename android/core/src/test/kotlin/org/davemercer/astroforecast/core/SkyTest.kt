@@ -1,3 +1,11 @@
+// android/core/src/test/kotlin/org/davemercer/astroforecast/core/SkyTest.kt
+//
+// Purpose:
+//   Tests for What's up: planets, deep-sky objects, meteor showers and lunar eclipses.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core
 
 import org.davemercer.astroforecast.core.astronomy.AstroMath
@@ -32,13 +40,33 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 // Mirrors SkyTests.swift via SkyTests.cs.
+/** Tests for What's up: planets, deep-sky objects, meteor showers and lunar eclipses. */
 class SkyTest {
+    /** London. */
     private val london = Coordinate.create(51.51, -0.13)!!
+    /** London's time zone. */
     private val londonZone = ZoneId.of("Europe/London")
 
+    /**
+     * A UTC date and time as Unix seconds.
+     *
+     * @param year The year.
+     * @param month The month.
+     * @param day The day of the month.
+     * @param hour The hour; 0 by default.
+     * @param minute The minute; 0 by default.
+     * @return Unix seconds.
+     */
     private fun utc(year: Int, month: Int, day: Int, hour: Int = 0, minute: Int = 0) =
         LocalDateTime.of(year, month, day, hour, minute).toEpochSecond(ZoneOffset.UTC).toDouble()
 
+    /**
+     * The angle between two positions on the sky.
+     *
+     * @param a One position.
+     * @param b The other.
+     * @return The angle, degrees.
+     */
     private fun separation(a: Equatorial, b: Equatorial): Double {
         fun r(d: Double) = d * Math.PI / 180
         val c = sin(r(a.declination)) * sin(r(b.declination)) +
@@ -57,12 +85,21 @@ class SkyTest {
         "Uranus,0,61.08240,20.63176", "Uranus,1,82.46695,23.36631",
         "Neptune,0,2.03587,-0.63538", "Neptune,1,14.70182,4.61633",
     )
+    /**
+     * JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree.
+     *
+     * @param planet The planet.
+     * @param whenIndex 0 for 2026-12-10, 1 for 2031-06-15.
+     * @param ra The right ascension expected, hours.
+     * @param dec The declination expected, degrees.
+     */
     fun planetPositionsMatchJpl(planet: Planet, whenIndex: Int, ra: Double, dec: Double) {
         val time = if (whenIndex == 0) utc(2026, 12, 10) else utc(2031, 6, 15, 12)
         val position = Planets.equatorial(planet, AstroMath.julianDay(time))
         assertTrue(separation(position, Equatorial(ra, dec)) < 0.1, "$planet $whenIndex")
     }
 
+    /** Test: Finds Known Lunar Eclipses. */
     @Test
     fun findsKnownLunarEclipses() {
         val eclipses = LunarEclipses.inRange(utc(2025, 1, 1), utc(2029, 1, 1))
@@ -81,6 +118,7 @@ class SkyTest {
         }
     }
 
+    /** Test: Meteor Showers Follow The Calendar. */
     @Test
     fun meteorShowersFollowTheCalendar() {
         val december = MeteorShowers.active(LocalDate.of(2026, 12, 10))
@@ -92,6 +130,14 @@ class SkyTest {
         assertTrue(MeteorShowers.active(LocalDate.of(2027, 3, 5)).isEmpty())
     }
 
+    /**
+     * The London night starting on a date.
+     *
+     * @param year The year.
+     * @param month The month.
+     * @param day The day of the month.
+     * @return The night window.
+     */
     private fun night(year: Int, month: Int, day: Int): NightWindow {
         val noon = LocalDateTime.of(year, month, day, 12, 0).atZone(londonZone).toEpochSecond().toDouble()
         return NightCalendar.nights(noon, 1, londonZone, london)[0]
@@ -109,6 +155,7 @@ class SkyTest {
         assertEquals(50, DeepSkyCatalog.OBJECTS.size)
     }
 
+    /** Test: Sky Cache Computes Each Night Once. */
     @Test
     fun skyCacheComputesEachNightOnce() {
         var calls = 0
@@ -124,6 +171,7 @@ class SkyTest {
         assertEquals(4, calls)
     }
 
+    /** Test: Planets Up On ADecember Night. */
     @Test
     fun planetsUpOnADecemberNight() {
         val sky = SkyTonight.compute(night(2026, 12, 10), london)
@@ -139,6 +187,7 @@ class SkyTest {
         assertEquals(sky.planets.map { it.highestAt }.sorted(), sky.planets.map { it.highestAt })
     }
 
+    /** Test: Lunar Eclipses Seen From The Place Only. */
     @Test
     fun lunarEclipsesSeenFromThePlaceOnly() {
         assertEquals(EclipseKind.Total, SkyTonight.compute(night(2025, 9, 7), london).lunarEclipse?.kind)

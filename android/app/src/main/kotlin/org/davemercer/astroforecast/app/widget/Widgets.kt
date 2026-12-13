@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/widget/Widgets.kt
+//
+// Purpose:
+//   The Glance Home Screen widgets (Tonight and Nights), their receivers and their layouts.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.widget
 
 import android.content.Context
@@ -40,6 +48,12 @@ import org.davemercer.astroforecast.app.ui.theme.RatingColors
 
 /** Tonight at one place: both ratings in their colours. Tapping opens tonight. */
 class TonightWidget : GlanceAppWidget() {
+    /**
+     * Loads tonight for the widget and shows it, reloading when a refresh bumps the widget's version.
+     *
+     * @param context The widget's context.
+     * @param id The widget's Glance id.
+     */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val initial = WidgetData.load(context, appWidgetId, count = 1)
@@ -57,6 +71,12 @@ class TonightWidget : GlanceAppWidget() {
 
 /** Tonight and the next two nights, side by side. Tapping a night opens it. */
 class NightsWidget : GlanceAppWidget() {
+    /**
+     * Loads three nights for the widget and shows them, reloading when a refresh bumps the widget's version.
+     *
+     * @param context The widget's context.
+     * @param id The widget's Glance id.
+     */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val initial = WidgetData.load(context, appWidgetId, count = 3)
@@ -72,34 +92,67 @@ class NightsWidget : GlanceAppWidget() {
     }
 }
 
+/** Receives the Tonight widget's broadcasts. */
 class TonightWidgetReceiver : GlanceAppWidgetReceiver() {
+    /**
+     * Schedules the periodic refresh when the first widget is added.
+     *
+     * @param context The receiver's context.
+     */
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         WidgetRefreshWorker.schedulePeriodic(context)
     }
 
+    /** The Tonight widget. */
     override val glanceAppWidget: GlanceAppWidget = TonightWidget()
 
+    /**
+     * Forgets the removed widgets' place choices.
+     *
+     * @param context The receiver's context.
+     * @param appWidgetIds The removed widgets' ids.
+     */
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         appWidgetIds.forEach { WidgetData.forget(context, it) }
     }
 }
 
+/** Receives the Nights widget's broadcasts. */
 class NightsWidgetReceiver : GlanceAppWidgetReceiver() {
+    /**
+     * Schedules the periodic refresh when the first widget is added.
+     *
+     * @param context The receiver's context.
+     */
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         WidgetRefreshWorker.schedulePeriodic(context)
     }
 
+    /** The Nights widget. */
     override val glanceAppWidget: GlanceAppWidget = NightsWidget()
 
+    /**
+     * Forgets the removed widgets' place choices.
+     *
+     * @param context The receiver's context.
+     * @param appWidgetIds The removed widgets' ids.
+     */
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         appWidgetIds.forEach { WidgetData.forget(context, it) }
     }
 }
 
+/**
+ * The tap action: opens the app at a night link, or just opens the app.
+ *
+ * @param context The widget's context.
+ * @param link The night link, or null.
+ * @return The action.
+ */
 private fun open(context: Context, link: String?) = actionStartActivity(
     Intent(context, MainActivity::class.java).apply {
         if (link != null) {
@@ -110,6 +163,13 @@ private fun open(context: Context, link: String?) = actionStartActivity(
     },
 )
 
+/**
+ * The widget's background, rounded, opening [link] when tapped.
+ *
+ * @param context The widget's context.
+ * @param link The night link, or null.
+ * @param content What it shows.
+ */
 @Composable
 private fun Frame(context: Context, link: String?, content: @Composable () -> Unit) {
     Column(
@@ -123,6 +183,12 @@ private fun Frame(context: Context, link: String?, content: @Composable () -> Un
     ) { content() }
 }
 
+/**
+ * Tonight's widget: the place, the day and both scores, or a message.
+ *
+ * @param context The widget's context.
+ * @param content What to show.
+ */
 @Composable
 private fun Tonight(context: Context, content: WidgetContent) {
     val night = content.nights.firstOrNull()
@@ -140,6 +206,12 @@ private fun Tonight(context: Context, content: WidgetContent) {
     }
 }
 
+/**
+ * The Nights widget: the place and up to three nights' scores side by side, or a message.
+ *
+ * @param context The widget's context.
+ * @param content What to show.
+ */
 @Composable
 private fun Nights(context: Context, content: WidgetContent) {
     Frame(context, content.nights.firstOrNull()?.link) {
@@ -163,13 +235,24 @@ private fun Nights(context: Context, content: WidgetContent) {
     }
 }
 
+/**
+ * A message in place of the nights, e.g. no forecast.
+ *
+ * @param message The message, or null for none.
+ */
 @Composable
 private fun Message(message: String?) {
     Spacer(GlanceModifier.height(8.dp))
     Text(message ?: "", style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
 }
 
-/** "Planetary" over a coloured dot and "Good". */
+/**
+ * "Planetary" over a coloured dot and "Good".
+ *
+ * @param name The score's name.
+ * @param rating The rating.
+ * @param label The rating's label.
+ */
 @Composable
 private fun Score(name: String, rating: Int?, label: String) {
     Column {

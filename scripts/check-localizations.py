@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# scripts/check-localizations.py
+#
+# Purpose:
+#   Checks that String Catalogs are fully translated, with matching format specifiers in every
+#   language.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 """Check that String Catalogs (.xcstrings) are fully translated.
 
 Usage:
@@ -14,6 +23,7 @@ import json
 import re
 import sys
 
+# The languages every key must be translated into, besides the English source.
 REQUIRED_LANGUAGES = ["fr", "de", "nl", "pt-BR", "es"]
 
 # printf-style specifiers as used by Foundation: optional position (1$),
@@ -25,7 +35,15 @@ SPECIFIER = re.compile(
 
 
 def specifiers(text):
-    """Return the sorted (position, length+conversion) pairs in text, as a tuple."""
+    """Return the format specifiers in text, sorted, as a tuple.
+
+    Args:
+        text: A source string or translation.
+
+    Returns:
+        A tuple of (position, length modifier + conversion) pairs; unnumbered specifiers are numbered in order,
+        and %% is skipped.
+    """
     found = []
     next_position = 1
     for match in SPECIFIER.finditer(text):
@@ -40,7 +58,14 @@ def specifiers(text):
 
 
 def string_values(localization):
-    """Yield (label, value) for a localization's stringUnit and every variation."""
+    """Yield a localization's string and every variation's (plural, device), recursively.
+
+    Args:
+        localization: One language's entry from a catalog.
+
+    Yields:
+        (label, value) pairs; the label is empty for the stringUnit and names the variation otherwise.
+    """
     unit = localization.get("stringUnit")
     if unit is not None:
         yield "", unit.get("value", "")
@@ -51,7 +76,14 @@ def string_values(localization):
 
 
 def check_catalog(catalog):
-    """Return a list of problem descriptions for one parsed catalog."""
+    """Return the problems in one parsed catalog: missing languages and mismatched specifiers.
+
+    Args:
+        catalog: The catalog's parsed JSON.
+
+    Returns:
+        A list of problem descriptions; empty when the catalog is complete.
+    """
     problems = []
     source_language = catalog.get("sourceLanguage", "en")
     for key, entry in catalog.get("strings", {}).items():
@@ -85,6 +117,11 @@ def check_catalog(catalog):
 
 
 def self_test():
+    """Checks check_catalog against a small catalog with known problems.
+
+    Returns:
+        0 when every expected problem is found and no others, otherwise 1.
+    """
     catalog = {
         "sourceLanguage": "en",
         "strings": {
@@ -137,6 +174,18 @@ def self_test():
 
 
 def main(argv):
+    """Checks each catalog named, or runs the self-test.
+
+    Args:
+        argv: The command-line arguments: catalog paths, or --self-test.
+
+    Returns:
+        The exit status: 0 when every catalog is complete, 1 on problems, 2 for usage.
+
+    Raises:
+        OSError: A catalog can't be read.
+        json.JSONDecodeError: A catalog isn't valid JSON.
+    """
     if argv == ["--self-test"]:
         return self_test()
     if not argv:

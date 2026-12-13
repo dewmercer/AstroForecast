@@ -1,3 +1,12 @@
+// AstroForecast/Places/AddPlaceView.swift
+//
+// Purpose:
+//   The add-place screen and its view model: typed coordinates are used directly, anything else is a
+//   debounced name search; picking a result saves (or selects) the place.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Observation
@@ -6,22 +15,34 @@ import SwiftUI
 /// Drives the add-place screen: a typed coordinate is used directly, anything else is a name search.
 @MainActor @Observable
 final class AddPlaceViewModel {
+    /// The text typed.
     var query = ""
+    /// The search results.
     private(set) var results: [GeocodingResult] = []
+    /// The coordinate typed, when the text parses as one.
     private(set) var parsedCoordinate: Coordinate?
     /// True when the text is only numbers and coordinate punctuation, isn't a valid coordinate, and
     /// the name search answered with nothing for it either. A failed search sets `searchFailed` instead.
     private(set) var coordinatesOutOfRange = false
+    /// True while a search is running.
     private(set) var isSearching = false
     /// True when the last search failed (offline or a bad response).
     private(set) var searchFailed = false
 
+    /// The search client.
     @ObservationIgnored private let client: OpenMeteoClient
+    /// How long typing must pause before a search.
     @ObservationIgnored private let debounce: Duration
+    /// The language for result names.
     @ObservationIgnored private let languageCode: String
 
+    /// The shortest text searched.
     private static let minimumQueryLength = 2
 
+    /// - Parameters:
+    ///   - client: The search client.
+    ///   - debounce: The typing pause; 300 ms by default.
+    ///   - languageCode: The language for result names; the device's by default.
     init(
         client: OpenMeteoClient, debounce: Duration = .milliseconds(300),
         languageCode: String = Locale.current.language.languageCode?.identifier ?? "en"
@@ -66,25 +87,38 @@ final class AddPlaceViewModel {
         isSearching = false
     }
 
+    /// The characters coordinate text may contain.
     private static let coordinateCharacters = CharacterSet(charactersIn: "0123456789.,;:+-°'\"′″NSEWnsew")
         .union(.whitespaces)
 
     /// Coordinate-like means only coordinate characters and at least two numbers, so a lone
     /// number such as a postal code ("75001") is still searched by name.
+    /// - Parameter text: The text typed.
+    /// - Returns: True when it looks like coordinates.
     private static func looksLikeCoordinates(_ text: String) -> Bool {
         guard text.unicodeScalars.allSatisfy(coordinateCharacters.contains) else { return false }
         return text.matches(of: /\d+(?:[.,]\d+)?/).count >= 2
     }
 
+    /// - Parameter searched: The text a search was for.
+    /// - Returns: True when it is still the text typed.
     private func isCurrent(_ searched: String) -> Bool {
         query.trimmingCharacters(in: .whitespacesAndNewlines) == searched
     }
 
+    /// A place for a search result, named in full.
+    /// - Parameter result: The result.
+    /// - Returns: The place.
     func place(from result: GeocodingResult) -> Place {
         Place(name: result.displayName, coordinate: result.coordinate)
     }
 
     /// A blank name falls back to the coordinate in `format`.
+    /// - Parameters:
+    ///   - coordinate: The coordinate.
+    ///   - name: The name typed.
+    ///   - format: The coordinate format; decimal by default.
+    /// - Returns: The place.
     func place(from coordinate: Coordinate, name: String, format: CoordinateFormat = .decimal) -> Place {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let fallback = Formatters.coordinate(coordinate, format: format)
@@ -94,16 +128,22 @@ final class AddPlaceViewModel {
 
 /// Search by name or type coordinates, then pick the result to save it.
 struct AddPlaceView: View {
+    /// The app's model.
     let model: AppModel
+    /// The search.
     @State private var search: AddPlaceViewModel
+    /// The name for a typed coordinate.
     @State private var coordinateName = ""
+    /// Closes the screen.
     @Environment(\.dismiss) private var dismiss
 
+    /// - Parameter model: The app's model.
     init(model: AppModel) {
         self.model = model
         _search = State(initialValue: AddPlaceViewModel(client: model.client))
     }
 
+    /// The view's content.
     var body: some View {
         NavigationStack {
             List {
@@ -194,10 +234,14 @@ struct AddPlaceView: View {
         .preferredColorScheme(.dark)
     }
 
+    /// The hint about coordinate formats.
     private var coordinateHint: Text {
         Text("Coordinates can be decimal (48.86, 2.35) or degrees, minutes, seconds.", comment: "Hint under the add-place search field")
     }
 
+    /// The name field and button for a typed coordinate.
+    /// - Parameter coordinate: The coordinate.
+    /// - Returns: The section.
     private func coordinateSection(_ coordinate: Coordinate) -> some View {
         Section {
             TextField(text: $coordinateName) {
@@ -215,6 +259,7 @@ struct AddPlaceView: View {
         }
     }
 
+    /// - Parameter place: The place picked.
     private func add(_ place: Place) {
         // A place within about 1 km of a saved one is the same place: select it instead of duplicating.
         let target = model.places.savedPlace(near: place.coordinate) ?? place

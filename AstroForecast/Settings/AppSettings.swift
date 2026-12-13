@@ -1,3 +1,12 @@
+// AstroForecast/Settings/AppSettings.swift
+//
+// Purpose:
+//   The app's settings (units, time display, clock, weather model, Moon, observing options, evening
+//   alert, selected place), saved on every change, and the record of alerts already sent.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Observation
@@ -15,9 +24,11 @@ final class AppSettings {
     var speedUnit: UnitSpeed? {
         didSet { defaults.set(speedUnit.flatMap(UnitKeys.key(for:)), forKey: Key.speedUnit) }
     }
+    /// How coordinates are shown.
     var coordinateFormat: CoordinateFormat {
         didSet { defaults.set(coordinateFormat.rawValue, forKey: Key.coordinateFormat) }
     }
+    /// Local or UTC times.
     var timeDisplay: TimeDisplay {
         didSet { defaults.set(timeDisplay.rawValue, forKey: Key.timeDisplay) }
     }
@@ -70,19 +81,30 @@ final class AppSettings {
         didSet { defaults.set(sentKeys, forKey: Key.sentNightKeys) }
     }
 
+    /// Where the settings are saved.
     @ObservationIgnored private let defaults: UserDefaults
+    /// The locale automatic units follow.
     @ObservationIgnored private let locale: Locale
+    /// The notification center alerts are withdrawn from.
     @ObservationIgnored let notificationCenter: NotificationCenterProtocol
 
+    /// How many sent-alert keys are kept.
     private static let sentKeyLimit = 14
 
     /// The keys the settings are saved under. `SharedStorageMigration` copies all of them.
     typealias Key = SettingsKey
 
     /// The units offered in Settings, with the keys they are saved under.
+    /// The temperature units offered.
     static let temperatureUnits = UnitKeys.temperatureUnits
+    /// The wind-speed units offered.
     static let speedUnits = UnitKeys.speedUnits
 
+    /// Loads the settings.
+    /// - Parameters:
+    ///   - defaults: Where they are saved; the standard defaults by default.
+    ///   - locale: The locale automatic units follow; the current one by default.
+    ///   - notificationCenter: The notification center; the current one by default.
     init(
         defaults: UserDefaults = .standard, locale: Locale = .current,
         notificationCenter: NotificationCenterProtocol = UNUserNotificationCenter.current()
@@ -104,15 +126,19 @@ final class AppSettings {
         selectedPlaceID = defaults.string(forKey: Key.selectedPlaceID).flatMap(UUID.init(uuidString:))
     }
 
+    /// The temperature unit to show, resolving Automatic.
     var resolvedTemperatureUnit: UnitTemperature {
         UnitKeys.resolved(temperatureUnit, locale: locale)
     }
 
+    /// The wind-speed unit to show, resolving Automatic.
     var resolvedSpeedUnit: UnitSpeed {
         UnitKeys.resolved(speedUnit, locale: locale)
     }
 
     /// The zone to show a place's times in. Nights themselves are always computed in the place's zone.
+    /// - Parameter placeTimeZone: The place's time zone.
+    /// - Returns: The zone to show times in.
     func displayTimeZone(for placeTimeZone: TimeZone) -> TimeZone {
         timeDisplay.timeZone(for: placeTimeZone)
     }
@@ -139,6 +165,7 @@ final class AppSettings {
 
     // MARK: Notifications
 
+    /// The keys of the alerts already sent.
     var sentNightKeys: Set<String> { Set(sentKeys) }
 
     /// Withdraws the pending alert and forgets the nights already notified, so tonight is checked afresh.
@@ -147,12 +174,15 @@ final class AppSettings {
         sentKeys = []
     }
 
+    /// Remembers a sent alert, keeping the latest `sentKeyLimit`.
+    /// - Parameter nightKey: The alert's key.
     func recordSent(_ nightKey: String) {
         guard !sentKeys.contains(nightKey) else { return }
         sentKeys = Array((sentKeys + [nightKey]).suffix(Self.sentKeyLimit))
     }
 
     /// Asks for notification permission and turns the rule on only if it is granted. Returns whether it was.
+    /// - Returns: True when permission was granted.
     func enableNotifications() async -> Bool {
         let granted = (try? await notificationCenter.requestAuthorization()) ?? false
         notificationRule.enabled = granted

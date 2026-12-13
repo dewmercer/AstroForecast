@@ -1,3 +1,12 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/input/CoordinateParser.kt
+//
+// Purpose:
+//   Parses typed coordinates in decimal or degrees, minutes and seconds, with signs or hemisphere
+//   letters.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.input
 
 import org.davemercer.astroforecast.core.models.Coordinate
@@ -8,6 +17,12 @@ import org.davemercer.astroforecast.core.models.roundAwayFromZero
  * hemisphere letters, DMS (`51°30'26"N`) and DM (`40° 26.767' N`). Never reads the device locale.
  */
 object CoordinateParser {
+    /**
+     * Parses a typed coordinate pair.
+     *
+     * @param text The text typed.
+     * @return The coordinate, or null when the text isn't a valid pair or is out of range.
+     */
     fun parse(text: String): Coordinate? {
         val tokens = tokenize(resolveCommas(text)) ?: return null
         val components = split(tokens) ?: return null
@@ -22,7 +37,12 @@ object CoordinateParser {
         }
     }
 
-    /** Makes `.` the only decimal mark and whitespace the only separator. */
+    /**
+     * Makes `.` the only decimal mark and whitespace the only separator.
+     *
+     * @param text The text typed.
+     * @return The normalized text.
+     */
     private fun resolveCommas(text: String): String {
         var s = text
         for ((from, to) in listOf("−" to "-", "′" to "'", "’" to "'", "″" to "\"", "”" to "\"", "º" to "°", "˚" to "°")) {
@@ -49,17 +69,49 @@ object CoordinateParser {
         }
     }
 
+    /** A unit mark: °, ′ or ″. */
     private enum class Mark { Degree, Minute, Second }
+    /** Which coordinate a hemisphere letter names. */
     private enum class Axis { Latitude, Longitude }
 
+    /** One lexical piece of the input. */
     private sealed class Token {
+        /**
+         * A number, with whether a minus sign came before it.
+         *
+         * @property value The number's value.
+         * @property negative Whether a minus sign preceded it.
+         */
         data class Number(val value: Double, val negative: Boolean) : Token()
+        /**
+         * A unit mark.
+         *
+         * @property mark The mark.
+         */
         data class MarkToken(val mark: Mark) : Token()
+        /**
+         * A hemisphere letter (N, S, E or W).
+         *
+         * @property axis Which coordinate it names.
+         * @property negative True for S and W.
+         */
         data class Hemisphere(val axis: Axis, val negative: Boolean) : Token()
     }
 
+    /**
+     * Whether a character is an ASCII digit 0–9.
+     *
+     * @param c The character.
+     * @return True for 0–9.
+     */
     private fun isAsciiDigit(c: Char) = c in '0'..'9'
 
+    /**
+     * Splits normalized text into tokens.
+     *
+     * @param s The normalized text.
+     * @return The tokens, or null on an unexpected character.
+     */
     private fun tokenize(s: String): List<Token>? {
         val tokens = mutableListOf<Token>()
         var i = 0
@@ -109,16 +161,33 @@ object CoordinateParser {
         return tokens
     }
 
+    /**
+     * A coordinate component: a number with its sign and unit mark.
+     *
+     * @property value The number.
+     * @property negative Whether a minus sign preceded it.
+     * @property mark Its unit mark, or null when it has none.
+     */
     private class Part(val value: Double, val negative: Boolean, val mark: Mark?)
 
+    /** One coordinate's tokens: an optional leading or trailing hemisphere letter and its numbers. */
     private class Component {
+        /** A hemisphere letter before the numbers, or null. */
         var prefix: Token.Hemisphere? = null
+        /** A hemisphere letter after the numbers, or null. */
         var suffix: Token.Hemisphere? = null
+        /** The numbers, each with its sign and unit mark. */
         val parts = mutableListOf<Part>()
+        /** Whether nothing has been read into the component. */
         val isEmpty get() = parts.isEmpty() && prefix == null && suffix == null
     }
 
-    /** Splits the tokens into one component per latitude/longitude. */
+    /**
+     * Splits the tokens into one component per latitude/longitude.
+     *
+     * @param tokens The tokens.
+     * @return The components, or null when they can't be split.
+     */
     private fun split(tokens: List<Token>): List<Component>? {
         val components = mutableListOf<Component>()
         var current = Component()
@@ -163,6 +232,12 @@ object CoordinateParser {
         return components
     }
 
+    /**
+     * A component's value in decimal degrees, and the axis its letter names.
+     *
+     * @param c The component.
+     * @return The value and axis, or null when the component is malformed.
+     */
     private fun valueOf(c: Component): Pair<Double, Axis?>? {
         if (c.parts.isEmpty()) return null
         if (c.prefix != null && c.suffix != null) return null

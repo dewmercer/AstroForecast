@@ -1,3 +1,12 @@
+// android/app/build.gradle.kts
+//
+// Purpose:
+//   The Android app module's build: SDK levels, release signing, dependencies, the dependency list the
+//   credits test checks, and the releaseApk task.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import java.util.Properties
 
 // The Android app: Compose screens, location, the evening alert (WorkManager) and Home Screen widgets (Glance).
@@ -17,6 +26,7 @@ plugins {
 val releaseKeystore: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
 
+// SDK levels, the app id and version, release signing and the build types.
 android {
     namespace = "org.davemercer.astroforecast.app"
     compileSdk {
@@ -68,6 +78,7 @@ android {
     }
 }
 
+// Builds with JDK 21.
 kotlin {
     jvmToolchain(21)
 }
@@ -85,8 +96,10 @@ val dependencyList = tasks.register("dependencyList") {
     outputs.upToDateWhen { false }
     doLast { output.get().asFile.apply { parentFile.mkdirs() }.writeText(artifacts.get().joinToString("\n") + "\n") }
 }
+// The unit tests read the dependency list (CreditsTest).
 tasks.withType<Test>().configureEach { dependsOn(dependencyList) }
 
+// A release build needs the signing keys.
 tasks.matching { it.name == "packageRelease" }.configureEach {
     doFirst {
         if (releaseKeystore == null) {
@@ -106,6 +119,7 @@ tasks.register<Copy>("releaseApk") {
 // The string resources are generated from the String Catalogs before every build.
 tasks.named("preBuild") { dependsOn(rootProject.tasks.named("generateStrings")) }
 
+// The app's libraries: the core and viewmodels modules, Compose, WorkManager and Glance.
 dependencies {
     implementation(project(":viewmodels"))
     implementation(libs.androidx.core.ktx)

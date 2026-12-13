@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/Views/AddPlaceDialog.cs
+//
+// Purpose:
+//   The add-place dialog: search by name or typed coordinates.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using AstroForecast.Core.OpenMeteo;
 using AstroForecast.ViewModels;
@@ -6,16 +14,27 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AstroForecast.App.Views;
 
+/// <summary>
 /// Add a place by searching for it or typing coordinates (Ctrl+N). Picking a result, or "Use coordinates", saves the
 /// place, shows it and closes the dialog.
+/// </summary>
 internal sealed class AddPlaceDialog : ContentDialog
 {
+    /// <summary>The search and coordinate logic.</summary>
     private readonly AddPlaceViewModel _add;
+    /// <summary>The text lookup.</summary>
     private readonly IStrings _s;
+    /// <summary>The search box.</summary>
     private readonly TextBox _query;
+    /// <summary>The area under the box: coordinates, a warning, results or progress.</summary>
     private readonly StackPanel _body = new() { Spacing = 8, MinHeight = 120 };
+    /// <summary>A name for a place at typed coordinates.</summary>
     private readonly TextBox _coordinateName;
 
+    /// <summary>Builds the dialog; each change to the query searches or parses it.</summary>
+    /// <param name="add">The add-place view model.</param>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="root">The window's XAML root the dialog opens over.</param>
     public AddPlaceDialog(AddPlaceViewModel add, IStrings strings, XamlRoot root)
     {
         _add = add;
@@ -52,6 +71,7 @@ internal sealed class AddPlaceDialog : ContentDialog
         Build();
     }
 
+    /// <summary>Rebuilds the area under the box from the view model's state.</summary>
     private void Build()
     {
         _body.Children.Clear();
@@ -90,6 +110,9 @@ internal sealed class AddPlaceDialog : ContentDialog
         }
     }
 
+    /// <summary>A search result's row: its name, then its area and country.</summary>
+    /// <param name="result">The search result.</param>
+    /// <returns>The row.</returns>
     private static FrameworkElement ResultItem(GeocodingResult result)
     {
         var panel = new StackPanel { Tag = result, Padding = new Thickness(0, 4, 0, 4) };
@@ -99,6 +122,10 @@ internal sealed class AddPlaceDialog : ContentDialog
         return panel;
     }
 
+    /// <summary>A warning line in the caution colour.</summary>
+    /// <param name="glyph">The Segoe Fluent Icons glyph.</param>
+    /// <param name="text">The warning.</param>
+    /// <returns>The line.</returns>
     private static FrameworkElement Warning(string glyph, string text)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -108,6 +135,8 @@ internal sealed class AddPlaceDialog : ContentDialog
         return row;
     }
 
+    /// <summary>Saves the place, shows it and closes the dialog.</summary>
+    /// <param name="place">The place.</param>
     private void Save(AstroForecast.Core.Models.Place place)
     {
         _add.Add(place);

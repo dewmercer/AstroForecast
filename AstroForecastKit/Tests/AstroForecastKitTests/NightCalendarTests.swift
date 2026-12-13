@@ -1,17 +1,40 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/NightCalendarTests.swift
+//
+// Purpose:
+//   Tests for night windows, darkness classes and dark hours across latitudes and time zones.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Night Calendar.
 struct NightCalendarTests {
+    /// London.
     private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
+    /// Tromsø, inside the Arctic Circle.
     private let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
+    /// New York.
     private let newYork = Coordinate(latitude: 40.71, longitude: -74.01)!
+    /// Paris.
     private let paris = Coordinate(latitude: 48.86, longitude: 2.35)!
 
+    /// - Parameter identifier: A time zone identifier.
+    /// - Returns: The time zone.
     private func zone(_ identifier: String) -> TimeZone {
         TimeZone(identifier: identifier)!
     }
 
+    /// An instant from a local date and hour.
+    /// - Parameters:
+    ///   - year: The year.
+    ///   - month: The month.
+    ///   - day: The day.
+    ///   - hour: The hour.
+    ///   - timeZone: The time zone.
+    /// - Returns: The instant.
     private func localDate(
         _ year: Int, _ month: Int, _ day: Int, _ hour: Int, in timeZone: TimeZone
     ) -> Date {
@@ -20,6 +43,7 @@ struct NightCalendarTests {
         return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
 
+    /// Test: London midsummer has no astronomical night.
     @Test func londonMidsummerHasNoAstronomicalNight() {
         let tz = zone("Europe/London")
         let nights = NightCalendar.nights(
@@ -30,6 +54,7 @@ struct NightCalendarTests {
         #expect(nights[0].darkInterval != nil)
     }
 
+    /// Test: Tromso midnight sun.
     @Test func tromsoMidnightSun() {
         let tz = zone("Europe/Oslo")
         let nights = NightCalendar.nights(
@@ -40,6 +65,7 @@ struct NightCalendarTests {
         #expect(nights[0].darkInterval == nil)
     }
 
+    /// Test: Tromso polar night.
     @Test func tromsoPolarNight() {
         let tz = zone("Europe/Oslo")
         let nights = NightCalendar.nights(
@@ -49,6 +75,7 @@ struct NightCalendarTests {
         #expect(nights[0].darkHours.count == 24)
     }
 
+    /// Test: Dst fall back new york.
     @Test func dstFallBackNewYork() {
         let tz = zone("America/New_York")
         let nights = NightCalendar.nights(
@@ -67,6 +94,7 @@ struct NightCalendarTests {
         }
     }
 
+    /// Test: Dst spring paris.
     @Test func dstSpringParis() {
         let tz = zone("Europe/Paris")
         let nights = NightCalendar.nights(
@@ -76,6 +104,7 @@ struct NightCalendarTests {
         #expect(nights[0].eveningDate.day == 28)
     }
 
+    /// Test: After midnight belongs to previous evening.
     @Test func afterMidnightBelongsToPreviousEvening() {
         let tz = zone("Europe/London")
         let nights = NightCalendar.nights(
@@ -85,6 +114,7 @@ struct NightCalendarTests {
         #expect(nights[0].start == localDate(2026, 12, 9, 12, in: tz))
     }
 
+    /// Test: Seven nights.
     @Test func sevenNights() {
         let tz = zone("Europe/London")
         let nights = NightCalendar.nights(
@@ -96,6 +126,8 @@ struct NightCalendarTests {
         }
     }
 
+    /// Test: Dark interval brackets the astronomical threshold.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func darkIntervalBracketsTheAstronomicalThreshold() throws {
         let tz = zone("Europe/London")
         let night = NightCalendar.nights(

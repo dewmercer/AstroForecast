@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/ScoringTests.cs
+//
+// Purpose:
+//   Tests for the seeing, transparency and dew models, best windows and the hour scores.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
 using AstroForecast.Core.OpenMeteo;
@@ -6,9 +14,10 @@ using L = AstroForecast.Core.Seeing.LimitingFactor;
 
 namespace AstroForecast.Core.Tests;
 
-/// Ports of the Swift `WeatherHour.fixture` helper and its `var` edits.
+/// <summary>Ports of the Swift <c>WeatherHour.fixture</c> helper and its <c>var</c> edits.</summary>
 internal static class Hours
 {
+    /// <summary>Each pressure level's height, metres.</summary>
     private static readonly Dictionary<PressureLevel, double> Heights = new()
     {
         [PressureLevel.HPa1000] = 110, [PressureLevel.HPa925] = 760, [PressureLevel.HPa850] = 1460,
@@ -16,7 +25,16 @@ internal static class Hours
         [PressureLevel.HPa250] = 10360, [PressureLevel.HPa200] = 11790,
     };
 
-    /// Levels 1000...500 hPa use `shearProfile` wind speed; 300/250/200 hPa use `jet`. All winds share one direction.
+    /// <summary>
+    /// Levels 1000...500 hPa use <c>shearProfile</c> wind speed; 300/250/200 hPa use <c>jet</c>. All winds share one
+    /// direction.
+    /// </summary>
+    /// <param name="jet">The wind speed at 300 hPa and above, m/s.</param>
+    /// <param name="shearProfile">The wind speed below 300 hPa, m/s; 5 by default.</param>
+    /// <param name="gusts">The 10 m gusts, m/s; 2 by default.</param>
+    /// <param name="levels">The levels to include; all by default.</param>
+    /// <param name="temperature">The 2 m temperature, °C; 15 by default.</param>
+    /// <returns>The hour.</returns>
     public static WeatherHour Fixture(double jet, double shearProfile = 5, double gusts = 2,
         IEnumerable<PressureLevel>? levels = null, double temperature = 15)
     {
@@ -31,11 +49,25 @@ internal static class Hours
         return new WeatherHour(0, temperature, 5, 50, 2, gusts, null, 0, 0, 0, 0, data);
     }
 
+    /// <summary>An hour without pressure levels.</summary>
+    /// <param name="time">The hour's start, Unix seconds.</param>
+    /// <param name="temperature">The 2 m temperature, °C; 5 by default.</param>
+    /// <param name="dewPoint">The dew point, °C; 0 by default.</param>
+    /// <param name="wind">The 10 m wind, m/s; 1 by default.</param>
+    /// <param name="gusts">The 10 m gusts, m/s; 2 by default.</param>
+    /// <param name="visibility">The visibility in metres, or null.</param>
+    /// <param name="cloud">The total cloud cover, %; 0 by default.</param>
+    /// <returns>The hour.</returns>
     public static WeatherHour Plain(double time, double temperature = 5, double dewPoint = 0, double wind = 1,
         double gusts = 2, double? visibility = null, double cloud = 0) =>
         new(time, temperature, dewPoint, 50, wind, gusts, visibility, cloud, 0, 0, 0,
             new Dictionary<PressureLevel, LevelData>());
 
+    /// <summary>The hour with one pressure level changed.</summary>
+    /// <param name="hour">The hour.</param>
+    /// <param name="level">The level.</param>
+    /// <param name="change">The change to its data.</param>
+    /// <returns>The changed hour (unchanged when the level is missing).</returns>
     public static WeatherHour WithLevel(this WeatherHour hour, PressureLevel level, Func<LevelData, LevelData> change)
     {
         var levels = hour.Levels.ToDictionary(p => p.Key, p => p.Value);
@@ -43,18 +75,27 @@ internal static class Hours
         return hour with { Levels = levels };
     }
 
+    /// <summary>The hour with this relative humidity at 850, 700 and 500 hPa.</summary>
+    /// <param name="hour">The hour.</param>
+    /// <param name="rh">The relative humidity, %.</param>
+    /// <returns>The changed hour.</returns>
     public static WeatherHour WithHumidity(this WeatherHour hour, double rh) =>
         new[] { PressureLevel.HPa850, PressureLevel.HPa700, PressureLevel.HPa500 }
             .Aggregate(hour, (h, level) => h.WithLevel(level, d => d with { RelativeHumidity = rh }));
 }
 
 // Ported from SeeingModelTests.swift, TransparencyTests.swift and DewTests.swift.
+/// <summary>Tests for Seeing model.</summary>
 public class SeeingModelTests
 {
+    /// <summary>The seeing rating of an hour.</summary>
+    /// <param name="h">The hour.</param>
+    /// <returns>The rating.</returns>
     private static Rating Rating(WeatherHour h) => SeeingModel.Estimate(h, null).Rating;
 
     [Fact] public void CalmStableIsExcellent() => Assert.Equal(Models.Rating.Excellent, Rating(Hours.Fixture(10, gusts: 2)));
 
+    /// <summary>Test: Jet onset25 puts excellent good boundary at32 5.</summary>
     [Fact]
     public void JetOnset25PutsExcellentGoodBoundaryAt32_5()
     {
@@ -64,6 +105,7 @@ public class SeeingModelTests
 
     [Fact] public void StrongJetIsPoorOrWorse() => Assert.True(Rating(Hours.Fixture(55)) <= Models.Rating.Poor);
 
+    /// <summary>Test: Jet shear and gusts are monotonic.</summary>
     [Fact]
     public void JetShearAndGustsAreMonotonic()
     {
@@ -82,6 +124,7 @@ public class SeeingModelTests
         Monotonic(Enumerable.Range(0, 21).Select(g => Hours.Fixture(10, gusts: g)));
     }
 
+    /// <summary>Test: Missing upper levels caps at fair.</summary>
     [Fact]
     public void MissingUpperLevelsCapsAtFair()
     {
@@ -90,6 +133,7 @@ public class SeeingModelTests
         Assert.Null(e.JetStreamSpeed);
     }
 
+    /// <summary>Test: Arcseconds match rating.</summary>
     [Fact]
     public void ArcsecondsMatchRating()
     {
@@ -98,6 +142,7 @@ public class SeeingModelTests
         Assert.Equal((1.0, 1.5), (e.ArcsecondsMin, e.ArcsecondsMax));
     }
 
+    /// <summary>Test: Cooling adds penalty.</summary>
     [Fact]
     public void CoolingAddsPenalty()
     {
@@ -107,6 +152,7 @@ public class SeeingModelTests
         Assert.Equal(Models.Rating.Good, SeeingModel.Estimate(now, prev).Rating);
     }
 
+    /// <summary>Test: Stable layer amplifies shear.</summary>
     [Fact]
     public void StableLayerAmplifiesShear()
     {
@@ -117,6 +163,7 @@ public class SeeingModelTests
         Assert.True(Math.Abs(SeeingModel.Estimate(h, null).MaxShear!.Value - 3.75) < 0.01);
     }
 
+    /// <summary>Test: Opposing winds shear more than aligned winds.</summary>
     [Fact]
     public void OpposingWindsShearMoreThanAlignedWinds()
     {
@@ -129,6 +176,7 @@ public class SeeingModelTests
         Assert.True(o.Rating < a.Rating);
     }
 
+    /// <summary>Test: Largest penalty names the term.</summary>
     [Fact]
     public void LargestPenaltyNamesTheTerm()
     {
@@ -143,8 +191,14 @@ public class SeeingModelTests
     }
 }
 
+/// <summary>Tests for Transparency and dew.</summary>
 public class TransparencyAndDewTests
 {
+    /// <summary>An hour for the transparency tests.</summary>
+    /// <param name="rh">The mid-level relative humidity, %.</param>
+    /// <param name="highCloud">The high cloud cover, %; 0 by default.</param>
+    /// <param name="visibility">The visibility in metres, or null.</param>
+    /// <returns>The hour.</returns>
     private static WeatherHour Hour(double rh, double highCloud = 0, double? visibility = null) =>
         Hours.Fixture(10).WithHumidity(rh) with { CloudCoverHigh = highCloud, Visibility = visibility };
 
@@ -152,10 +206,14 @@ public class TransparencyAndDewTests
     [Fact] public void HumidHazyIsPoor() => Assert.True(TransparencyModel.Rating(Hour(85), 0.4) <= Rating.Poor);
     [Fact] public void MissingAodIgnored() => Assert.Equal(Rating.Excellent, TransparencyModel.Rating(Hour(20), null));
 
+    /// <summary>Test: No pressure levels means no humidity penalty.</summary>
     [Fact]
     public void NoPressureLevelsMeansNoHumidityPenalty() =>
         Assert.Equal(Rating.Excellent, TransparencyModel.Rating(Hour(90) with { Levels = new Dictionary<PressureLevel, LevelData>() }, null));
 
+    /// <summary>A mild, damp hour (dew point 1.5 °C below the air) with this wind.</summary>
+    /// <param name="wind">The 10 m wind, m/s.</param>
+    /// <returns>The hour.</returns>
     private static WeatherHour DewHour(double wind) => Hours.Fixture(10, temperature: 10) with { DewPoint = 8.5, WindSpeed10m = wind };
 
     [Fact] public void DewRiskWhenSpreadSmallAndCalm() => Assert.True(DewModel.IsRisk(DewHour(1)));
@@ -163,15 +221,24 @@ public class TransparencyAndDewTests
 }
 
 // Ported from BestWindowTests.swift.
+/// <summary>Tests for Best window.</summary>
 public class BestWindowTests
 {
+    /// <summary>An arbitrary base instant, Unix seconds.</summary>
     private const double T0 = 1_800_000_000;
 
+    /// <summary>Consecutive hourly ratings from <c>T0</c>.</summary>
+    /// <param name="values">The ratings, 1–5.</param>
+    /// <returns>The hours.</returns>
     private static List<(double Time, Rating Rating)> Of(params int[] values) =>
         values.Select((v, i) => (T0 + i * 3600.0, (Rating)v)).ToList();
 
+    /// <summary>An interval as hour offsets from <c>T0</c>.</summary>
+    /// <param name="i">The interval.</param>
+    /// <returns>[start, end] in hours.</returns>
     private static int[] Span(Interval i) => [(int)((i.Start - T0) / 3600), (int)((i.End - T0) / 3600)];
 
+    /// <summary>Test: Prefers two hour run over single peak.</summary>
     [Fact]
     public void PrefersTwoHourRunOverSinglePeak()
     {
@@ -183,6 +250,7 @@ public class BestWindowTests
     [Fact] public void LongestRunWins() => Assert.Equal([3, 6], Span(BestWindow.Find(Of(4, 4, 2, 4, 4, 4))!.Value.Interval));
     [Fact] public void EarliestOnTie() => Assert.Equal([0, 2], Span(BestWindow.Find(Of(4, 4, 2, 4, 4))!.Value.Interval));
 
+    /// <summary>Test: Single hour fallback.</summary>
     [Fact]
     public void SingleHourFallback()
     {
@@ -191,6 +259,7 @@ public class BestWindowTests
         Assert.Equal([1, 2], Span(r.Interval));
     }
 
+    /// <summary>Test: Gaps break runs.</summary>
     [Fact]
     public void GapsBreakRuns() =>
         Assert.Equal([0, 1], Span(BestWindow.Find([(T0, Rating.Good), (T0 + 7200, Rating.Good)])!.Value.Interval));
@@ -199,13 +268,22 @@ public class BestWindowTests
 }
 
 // Ported from ScoringTests.swift.
+/// <summary>Tests for Scoring.</summary>
 public class ScoringTests
 {
+    /// <summary>A seeing estimate of 1–2″.</summary>
+    /// <param name="rating">The rating.</param>
+    /// <param name="jet">The jet stream speed, m/s, or null.</param>
+    /// <param name="largest">The largest seeing term, or null.</param>
+    /// <param name="gusts">The gusts, m/s, or null.</param>
+    /// <returns>The estimate.</returns>
     private static SeeingEstimate Seeing(Rating rating, double? jet = null, SeeingTerm? largest = null, double? gusts = null) =>
         new(rating, 1, 2, jet, null, largest, gusts);
 
+    /// <summary>A fully dark, moonless night's darkness rating.</summary>
     private static readonly (Rating, L) Night = Scoring.Darkness(-30, -10, 0.5);
 
+    /// <summary>Test: Heavy cloud caps both.</summary>
     [Fact]
     public void HeavyCloudCapsBoth()
     {
@@ -213,6 +291,7 @@ public class ScoringTests
         Assert.Equal(new Score(Rating.Bad, L.Cloud(90)), Scoring.DeepSky(90, Rating.Excellent, Night));
     }
 
+    /// <summary>Test: Bortle caps deep sky.</summary>
     [Fact]
     public void BortleCapsDeepSky()
     {
@@ -224,14 +303,17 @@ public class ScoringTests
         Assert.Equal(Rating.Excellent, Scoring.DeepSky(0, Rating.Excellent, Night).Rating);
     }
 
+    /// <summary>Test: Moon is named before light pollution.</summary>
     [Fact]
     public void MoonIsNamedBeforeLightPollution() =>
         Assert.Equal(new Score(Rating.Fair, L.Moon(50)), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-30, 20, 0.5), bortle: 5));
 
+    /// <summary>Test: Bright moon limits deep sky.</summary>
     [Fact]
     public void BrightMoonLimitsDeepSky() =>
         Assert.Equal(new Score(Rating.Poor, L.Moon(78)), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-30, 20, 0.78)));
 
+    /// <summary>Test: Ignored moon leaves twilight only.</summary>
     [Fact]
     public void IgnoredMoonLeavesTwilightOnly()
     {
@@ -239,15 +321,18 @@ public class ScoringTests
         Assert.Equal((Rating.Fair, L.Twilight), Scoring.Darkness(-15, 20, 1, ignoreMoon: true));
     }
 
+    /// <summary>Test: Moon below horizon ignored.</summary>
     [Fact]
     public void MoonBelowHorizonIgnored() =>
         Assert.Equal(new Score(Rating.Excellent, L.None), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-30, -5, 1)));
 
+    /// <summary>Test: Planetary limited by jet.</summary>
     [Fact]
     public void PlanetaryLimitedByJet() =>
         Assert.Equal(new Score(Rating.Poor, L.JetStream(50)),
             Scoring.Planetary(0, -30, Seeing(Rating.Poor, 50, SeeingTerm.JetStream), Rating.Excellent));
 
+    /// <summary>Test: Planetary names largest seeing penalty.</summary>
     [Fact]
     public void PlanetaryNamesLargestSeeingPenalty()
     {
@@ -260,11 +345,13 @@ public class ScoringTests
         Assert.Equal(L.Seeing, Factor(null));
     }
 
+    /// <summary>Test: Gusty night with moderate jet names gusts.</summary>
     [Fact]
     public void GustyNightWithModerateJetNamesGusts() =>
         Assert.Equal(new Score(Rating.Fair, L.Gusts(12)),
             Scoring.Planetary(0, -30, SeeingModel.Estimate(Hours.Fixture(36, gusts: 12), null), Rating.Excellent));
 
+    /// <summary>Test: Planetary seeing and transparency.</summary>
     [Fact]
     public void PlanetarySeeingAndTransparency()
     {
@@ -274,10 +361,12 @@ public class ScoringTests
         Assert.Equal(new Score(Rating.Excellent, L.None), Scoring.Planetary(0, -30, Seeing(Rating.Excellent), Rating.Excellent));
     }
 
+    /// <summary>Test: Twilight limits deep sky.</summary>
     [Fact]
     public void TwilightLimitsDeepSky() =>
         Assert.Equal(new Score(Rating.Poor, L.Twilight), Scoring.DeepSky(0, Rating.Excellent, Scoring.Darkness(-10, -5, 0)));
 
+    /// <summary>Test: Planetary capped in civil twilight.</summary>
     [Fact]
     public void PlanetaryCappedInCivilTwilight()
     {
@@ -290,6 +379,7 @@ public class ScoringTests
         Assert.Equal(new Score(Rating.Poor, L.Cloud(60)), P(-4, 60));
     }
 
+    /// <summary>Test: Cloud cap thresholds.</summary>
     [Fact]
     public void CloudCapThresholds()
     {
@@ -299,6 +389,11 @@ public class ScoringTests
         Assert.Equal(Rating.Bad, Scoring.CloudCap(80));
     }
 
+    /// <summary>Both scores for an hour with this aerosol optical depth.</summary>
+    /// <param name="aod">The aerosol optical depth.</param>
+    /// <param name="cloud">The total cloud cover, %; 0 by default.</param>
+    /// <param name="darkness">The darkness; a dark night by default.</param>
+    /// <returns>The planetary and deep-sky scores.</returns>
     private static (Score Planetary, Score DeepSky) Scores(double aod, double cloud = 0, (Rating, L)? darkness = null)
     {
         var transparency = TransparencyModel.Rating(Hours.Fixture(10).WithHumidity(20), aod);
@@ -306,6 +401,7 @@ public class ScoringTests
             Scoring.DeepSky(cloud, transparency, darkness ?? Night, aod));
     }
 
+    /// <summary>Test: Smoke and haze caps.</summary>
     [Fact]
     public void SmokeAndHazeCaps()
     {
@@ -322,6 +418,7 @@ public class ScoringTests
         Assert.Equal(new Score(Rating.Bad, L.Haze(1.5)), Scores(1.5, darkness: Scoring.Darkness(-30, 20, 0.9, ignoreMoon: true)).DeepSky);
     }
 
+    /// <summary>Test: Aerosol cap thresholds use the displayed aod.</summary>
     [Fact]
     public void AerosolCapThresholdsUseTheDisplayedAod()
     {
@@ -343,10 +440,12 @@ public class ScoringTests
         Assert.NotEqual(L.Haze(0.4), Scores(0.44).DeepSky.LimitingFactor);
     }
 
+    /// <summary>Test: Planetary seeing wins atie with haze.</summary>
     [Fact]
     public void PlanetarySeeingWinsATieWithHaze() =>
         Assert.Equal(new Score(Rating.Poor, L.Seeing), Scoring.Planetary(0, -30, Seeing(Rating.Poor), Rating.Excellent, 1.5));
 
+    /// <summary>Test: Missing aod changes nothing.</summary>
     [Fact]
     public void MissingAodChangesNothing()
     {
@@ -361,6 +460,7 @@ public class ScoringTests
         }
     }
 
+    /// <summary>Test: Parity strings match the exporter.</summary>
     [Fact]
     public void ParityStringsMatchTheExporter()
     {

@@ -1,8 +1,18 @@
+// AstroForecast/Shared/TonightEntryContent.swift
+//
+// Purpose:
+//   What a Tonight widget or complication shows, built without WidgetKit: resolving the place, loading
+//   and scoring the forecast, sample content, and the timeline's later entries.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 
 /// What a Tonight widget shows. Built without WidgetKit, so the app's tests can cover it.
 enum TonightEntryContent: Equatable, Sendable {
+    /// Tonight's summary.
     case summary(TonightSummary)
     /// The app has not yet moved its places and settings into the App Group.
     case setUp
@@ -16,6 +26,15 @@ enum TonightEntryContent: Equatable, Sendable {
     /// Resolves the widget's place, fetches (or reuses the cache) and summarizes tonight, scored with the
     /// given settings. Takes plain values, so the iOS widget (through `SharedSettingsReader`) and the watch
     /// complications (through the watch's `WatchSnapshot`) share it.
+    /// - Parameters:
+    ///   - choice: The widget's place choice.
+    ///   - places: The current-location place and the saved places.
+    ///   - appSelected: The app's selected place, or nil.
+    ///   - ignoreMoon: Rate deep sky by the Sun alone.
+    ///   - nightRating: The observing options; the defaults by default.
+    ///   - fetch: Fetches a place's forecast.
+    ///   - now: The current time.
+    /// - Returns: The content.
     static func makeContent(
         choice: WidgetPlaceChoice,
         places: (current: Place?, saved: [Place]),
@@ -46,6 +65,14 @@ enum TonightEntryContent: Equatable, Sendable {
         case loaded(TonightSummary, nights: [NightForecast])
     }
 
+    /// Fetches a place's forecast and summarizes tonight.
+    /// - Parameters:
+    ///   - place: The place.
+    ///   - ignoreMoon: Rate deep sky by the Sun alone.
+    ///   - nightRating: The observing options; the defaults by default.
+    ///   - fetch: Fetches a place's forecast.
+    ///   - now: The current time.
+    /// - Returns: The result.
     static func load(
         place: Place, ignoreMoon: Bool, nightRating: NightRatingOptions = NightRatingOptions(),
         fetch: (Coordinate) async throws -> ForecastResult, now: Date
@@ -64,6 +91,8 @@ enum TonightEntryContent: Equatable, Sendable {
     /// Sample nights for widget placeholders and galleries: the bundled London forecast
     /// (`sample-forecast.json`), mid-afternoon on its first day, as in the app's tests. `.unavailable`
     /// when the bundle lacks it.
+    /// - Parameter bundle: The bundle holding the sample; the main bundle by default.
+    /// - Returns: The sample content.
     static func sample(in bundle: Bundle = .main) -> TonightEntryContent {
         let place = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
         guard let url = bundle.url(forResource: "sample-forecast", withExtension: "json"),
@@ -81,6 +110,10 @@ enum TonightEntryContent: Equatable, Sendable {
     /// The timeline's entries: `content` now and, for a fresh summary, later entries so a deferred reload
     /// never leaves old data looking current. At dawn the next night becomes tonight (or, with none, the
     /// ended night stays, shown as stale), and once the forecast is `staleAfter` old it is shown as stale.
+    /// - Parameters:
+    ///   - content: The content now.
+    ///   - now: The current time.
+    /// - Returns: The entries, earliest first.
     static func timelineEntries(
         for content: TonightEntryContent, now: Date
     ) -> [(date: Date, content: TonightEntryContent)] {

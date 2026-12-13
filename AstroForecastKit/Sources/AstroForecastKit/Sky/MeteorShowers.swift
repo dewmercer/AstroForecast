@@ -1,8 +1,18 @@
+// AstroForecastKit/Sources/AstroForecastKit/Sky/MeteorShowers.swift
+//
+// Purpose:
+//   The major annual meteor showers, their activity dates, peaks, rates and radiants, and which are
+//   active on a given night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// The major annual meteor showers (International Meteor Organization calendar). Dates move by a day or so from
 /// year to year; the table's are typical.
 public enum MeteorShower: String, CaseIterable, Sendable {
+    /// The showers, in calendar order of their peaks.
     case quadrantids, lyrids, etaAquariids, southernDeltaAquariids, perseids, draconids, orionids, leonids, geminids,
          ursids
 
@@ -55,19 +65,28 @@ public enum MeteorShower: String, CaseIterable, Sendable {
     }
 }
 
+/// A shower active on a night, with the date of its peak.
 public struct ActiveShower: Sendable, Equatable {
+    /// The shower.
     public var shower: MeteorShower
     /// The peak's year, month and day.
     public var peak: DateComponents
 
+    /// Creates an active shower.
+    /// - Parameters:
+    ///   - shower: The shower.
+    ///   - peak: The peak's year, month and day.
     public init(shower: MeteorShower, peak: DateComponents) {
         self.shower = shower
         self.peak = peak
     }
 }
 
+/// Looks up the showers active on a night.
 public enum MeteorShowers {
     /// The showers active on the night that starts on `evening` (year, month, day), with the date of each one's peak.
+    /// - Parameter evening: The night's evening date.
+    /// - Returns: The active showers, or none when the date is incomplete.
     public static func active(onEvening evening: DateComponents) -> [ActiveShower] {
         guard let year = evening.year, let month = evening.month, let day = evening.day else { return [] }
         let today = month * 100 + day

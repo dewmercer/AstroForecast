@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/settings/Controls.kt
+//
+// Purpose:
+//   The settings screens' shared controls: section headers, choices, switches and links.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.settings
 
 import androidx.compose.foundation.clickable
@@ -28,7 +36,11 @@ import androidx.compose.ui.unit.dp
 import org.davemercer.astroforecast.app.ui.LocalText
 import org.davemercer.astroforecast.viewmodels.Option
 
-/** A section title in a settings list. */
+/**
+ * A section title in a settings list.
+ *
+ * @param title The section's title.
+ */
 @Composable
 fun SectionHeader(title: String) {
     Text(
@@ -39,7 +51,15 @@ fun SectionHeader(title: String) {
     )
 }
 
-/** A row showing the chosen option; tapping lists them all. */
+/**
+ * A row showing the chosen option; tapping lists them all.
+ *
+ * @param title The setting's title.
+ * @param options The choices.
+ * @param selected The value selected.
+ * @param note A note under the setting, or null.
+ * @param onSelect Called with the value chosen.
+ */
 @Composable
 fun <T> ChoiceSetting(title: String, options: List<Option<T>>, selected: T?, note: String? = null, onSelect: (T?) -> Unit) {
     val text = LocalText.current
@@ -79,7 +99,15 @@ fun <T> ChoiceSetting(title: String, options: List<Option<T>>, selected: T?, not
     }
 }
 
-/** An on/off row. */
+/**
+ * An on/off row.
+ *
+ * @param title The setting's title.
+ * @param checked Whether the switch is on.
+ * @param note A note under the setting, or null.
+ * @param enabled Whether it is enabled; true by default.
+ * @param onChange Called with the new state.
+ */
 @Composable
 fun SwitchSetting(title: String, checked: Boolean, note: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     ListItem(
@@ -90,7 +118,13 @@ fun SwitchSetting(title: String, checked: Boolean, note: String? = null, enabled
     )
 }
 
-/** A row that opens something (a link or a system page). */
+/**
+ * A row that opens something (a link or a system page).
+ *
+ * @param title The setting's title.
+ * @param detail A line under the title, or null.
+ * @param onClick Called on a tap.
+ */
 @Composable
 fun LinkSetting(title: String, detail: String? = null, onClick: () -> Unit) {
     ListItem(

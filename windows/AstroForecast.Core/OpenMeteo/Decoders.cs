@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core/OpenMeteo/Decoders.cs
+//
+// Purpose:
+//   Decodes Open-Meteo forecast, air-quality, cloud spread and geocoding responses.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using AstroForecast.Core.Models;
 using NodaTime;
@@ -6,13 +14,22 @@ namespace AstroForecast.Core.OpenMeteo;
 
 // Ports of OpenMeteoDecoder.swift, AirQualityDecoder and GeocodingDecoder.
 
+/// <summary>Why an Open-Meteo request failed.</summary>
 public enum OpenMeteoFailure { Http, Decoding, OfflineNoCache }
 
+/// <summary>An Open-Meteo failure: an HTTP error, a response that couldn't be decoded, or offline with nothing cached.</summary>
 public sealed class OpenMeteoException : Exception
 {
+    /// <summary>Which kind of failure.</summary>
     public OpenMeteoFailure Failure { get; }
+    /// <summary>The HTTP status, for an HTTP failure.</summary>
     public int? StatusCode { get; }
 
+    /// <summary>Creates a failure.</summary>
+    /// <param name="failure">Which kind of failure.</param>
+    /// <param name="statusCode">The HTTP status, for an HTTP failure; null otherwise.</param>
+    /// <param name="message">A message; by default the failure and status.</param>
+    /// <param name="inner">The underlying exception, or null.</param>
     public OpenMeteoException(OpenMeteoFailure failure, int? statusCode = null, string? message = null, Exception? inner = null)
         : base(message ?? (statusCode is { } s ? $"{failure} {s}" : failure.ToString()), inner)
     {
@@ -20,17 +37,36 @@ public sealed class OpenMeteoException : Exception
         StatusCode = statusCode;
     }
 
+    /// <summary>An HTTP failure.</summary>
+    /// <param name="status">The HTTP status code.</param>
+    /// <returns>The exception.</returns>
     public static OpenMeteoException Http(int status) => new(OpenMeteoFailure.Http, status);
+    /// <summary>A response that wasn't the expected JSON.</summary>
+    /// <param name="message">What was wrong.</param>
+    /// <param name="inner">The underlying exception, or null.</param>
+    /// <returns>The exception.</returns>
     public static OpenMeteoException Decoding(string message, Exception? inner = null) =>
         new(OpenMeteoFailure.Decoding, message: message, inner: inner);
 }
 
+/// <summary>Decodes Open-Meteo forecast responses.</summary>
 public static class OpenMeteoDecoder
 {
-    /// Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level
-    /// needs all five of its values; the other surface values default to 0 (visibility stays null).
-    /// With a model other than best match each variable comes twice, suffixed with the model: the model's value is
-    /// used and best match fills its nulls. Unsuffixed names are read too.
+    /// <summary>
+    /// Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level needs
+    /// all five of its values; the other surface values default to 0 (visibility stays null). With a model other than
+    /// best match each variable comes twice, suffixed with the model: the model's value is used and best match fills
+    /// its nulls. Unsuffixed names are read too.
+    /// </summary>
+    /// <param name="data">The JSON body of one place's forecast response.</param>
+    /// <param name="model">The model requested; best match by default.</param>
+    /// <returns>
+    /// The forecast. Hours missing a time, temperature, dew point or cloud cover are left out, and a pressure level is
+    /// kept only when all of its variables are present.
+    /// </returns>
+    /// <exception cref="OpenMeteoException">
+    /// A decoding failure when the body isn't the expected JSON or names an unknown time zone.
+    /// </exception>
     public static WeatherForecast Forecast(byte[] data, WeatherModel model = WeatherModel.BestMatch)
     {
         return Json.Parse(data, root =>
@@ -93,9 +129,13 @@ public static class OpenMeteoDecoder
     }
 }
 
+/// <summary>Decodes Open-Meteo air-quality responses.</summary>
 public static class AirQualityDecoder
 {
-    /// Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted.
+    /// <summary>Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted.</summary>
+    /// <param name="data">The JSON body of one place's air-quality response.</param>
+    /// <returns>Aerosol optical depth by the start of each hour.</returns>
+    /// <exception cref="OpenMeteoException">A decoding failure when the body isn't the expected JSON.</exception>
     public static IReadOnlyDictionary<double, double> AerosolOpticalDepth(byte[] data) =>
         Json.Parse(data, root =>
         {
@@ -109,9 +149,15 @@ public static class AirQualityDecoder
         });
 }
 
+/// <summary>Decodes the models' cloud spread response (see <c>ModelSpread</c>).</summary>
 public static class ModelSpreadDecoder
 {
+    /// <summary>
     /// Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models cover.
+    /// </summary>
+    /// <param name="data">The JSON body of one place's spread response.</param>
+    /// <returns>The spread in percentage points by the start of each hour (Unix seconds).</returns>
+    /// <exception cref="OpenMeteoException">A decoding failure when the body isn't the expected JSON.</exception>
     public static IReadOnlyDictionary<double, double> CloudSpread(byte[] data) =>
         Json.Parse(data, root =>
         {
@@ -132,15 +178,27 @@ public static class ModelSpreadDecoder
         });
 }
 
+/// <summary>One place found by a name search.</summary>
+/// <param name="Id">Open-Meteo's (GeoNames) id for the place.</param>
+/// <param name="Name">The place's name, e.g. "London".</param>
+/// <param name="Admin1">Its first-level administrative area (state, county), when known.</param>
+/// <param name="Country">Its country, when known.</param>
+/// <param name="Coordinate">Where it is.</param>
 public sealed record GeocodingResult(int Id, string Name, string? Admin1, string? Country, Coordinate Coordinate)
 {
-    /// "name, admin1, country", skipping missing parts.
+    /// <summary>"name, admin1, country", skipping missing parts.</summary>
     public string DisplayName => string.Join(", ", new[] { Name, Admin1, Country }.Where(part => part is not null));
 }
 
+/// <summary>Decodes Open-Meteo geocoding responses.</summary>
 public static class GeocodingDecoder
 {
-    /// A missing `results` key yields an empty list; entries lacking a valid coordinate are skipped.
+    /// <summary>
+    /// A missing <c>results</c> key yields an empty list; entries lacking a valid coordinate are skipped.
+    /// </summary>
+    /// <param name="data">The JSON body of the search response.</param>
+    /// <returns>The results in Open-Meteo's order.</returns>
+    /// <exception cref="OpenMeteoException">A decoding failure when the body isn't the expected JSON.</exception>
     public static IReadOnlyList<GeocodingResult> Results(byte[] data) =>
         Json.Parse(data, root =>
         {
@@ -161,9 +219,16 @@ public static class GeocodingDecoder
         });
 }
 
+/// <summary>JSON helpers for the decoders.</summary>
 internal static class Json
 {
-    /// Parses `data` and runs `read`, turning any malformed or missing content into a decoding failure.
+    /// <summary>
+    /// Parses <c>data</c> and runs <c>read</c>, turning any malformed or missing content into a decoding failure.
+    /// </summary>
+    /// <param name="data">The response body.</param>
+    /// <param name="read">Reads the parsed document's root.</param>
+    /// <returns>What <c>read</c> returns.</returns>
+    /// <exception cref="OpenMeteoException">The body is malformed or lacks what <c>read</c> needs (a decoding failure), or <c>read</c> threw one itself.</exception>
     public static T Parse<T>(byte[] data, Func<JsonElement, T> read)
     {
         try
@@ -181,12 +246,23 @@ internal static class Json
         }
     }
 
+    /// <summary>A number, or null when the element is null.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>Its value, or null.</returns>
     public static double? NullableDouble(JsonElement element) =>
         element.ValueKind == JsonValueKind.Null ? null : element.GetDouble();
 
+    /// <summary>An optional numeric property.</summary>
+    /// <param name="element">The object.</param>
+    /// <param name="name">The property's name.</param>
+    /// <returns>Its value, or null when it is missing or null.</returns>
     public static double? OptionalDouble(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) ? NullableDouble(value) : null;
 
+    /// <summary>An optional string property.</summary>
+    /// <param name="element">The object.</param>
+    /// <param name="name">The property's name.</param>
+    /// <returns>Its value, or null when it is missing or null.</returns>
     public static string? OptionalString(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null ? value.GetString() : null;
 }

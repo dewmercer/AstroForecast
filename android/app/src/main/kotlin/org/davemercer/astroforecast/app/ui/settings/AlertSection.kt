@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/settings/AlertSection.kt
+//
+// Purpose:
+//   The evening alert section of Settings, with the notification permission prompt.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.settings
 
 import android.Manifest
@@ -33,6 +41,8 @@ import java.time.format.DateTimeFormatter
 /**
  * The evening alert: on/off (asking for notification permission on Android 13+, and staying off if refused), then
  * its place, score, threshold, time and the best-night option.
+ *
+ * @param model The app's view model.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

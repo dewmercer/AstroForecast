@@ -1,3 +1,11 @@
+; windows/installer/AstroForecast.iss
+;
+; Purpose:
+;   The Inno Setup script for the per-user Windows installer.
+;
+; Copyright (c) 2026 David Mercer
+; SPDX-License-Identifier: MIT
+
 ; Astro Forecast for Windows: a per-user installer (no admin rights), unsigned, for x64.
 ; Built by .github/workflows/windows.yml:
 ;   iscc /DAppVersion=1.0.42 /DSourceDir=<published app folder> /DOutputDir=<folder> windows\installer\AstroForecast.iss

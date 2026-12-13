@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/log/LogScreen.kt
+//
+// Purpose:
+//   The observing log screen: the entries and the forecast accuracy summary.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.log
 
 import androidx.compose.foundation.clickable
@@ -35,7 +43,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.ui.LocalText
 
-/** The observing log: how the forecast compared with what was seen, then each night logged, newest first. */
+/**
+ * The observing log: how the forecast compared with what was seen, then each night logged, newest first.
+ *
+ * @param model The app's view model.
+ * @param onBack Goes back.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogScreen(model: AppViewModel, onBack: () -> Unit) {

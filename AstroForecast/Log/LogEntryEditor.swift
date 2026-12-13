@@ -1,13 +1,27 @@
+// AstroForecast/Log/LogEntryEditor.swift
+//
+// Purpose:
+//   The form for adding or editing an observing log entry: date, place, the observer's ratings,
+//   targets and notes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// Adds or edits a log entry.
 struct LogEntryEditor: View {
+    /// The entry being edited.
     @State var entry: LogEntry
+    /// True when adding a new entry.
     let isNew: Bool
+    /// Saves the edited entry.
     let save: (LogEntry) -> Void
+    /// Closes the editor.
     @Environment(\.dismiss) private var dismiss
 
+    /// The view's content.
     var body: some View {
         NavigationStack {
             Form {
@@ -66,6 +80,11 @@ struct LogEntryEditor: View {
         .preferredColorScheme(.dark)
     }
 
+    /// A picker for an optional rating.
+    /// - Parameters:
+    ///   - rating: The rating.
+    ///   - label: The picker's label.
+    /// - Returns: The picker.
     private func ratingPicker(_ rating: Binding<Rating?>, label: () -> Text) -> some View {
         Picker(selection: rating) {
             Text("Not rated", comment: "Observing log: no rating given").tag(Rating?.none)

@@ -1,23 +1,42 @@
+// AstroForecastTests/AppSettingsTests.swift
+//
+// Purpose:
+//   Tests for the app settings: defaults, automatic units by region, persistence, the alert rule and
+//   reset.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for App Settings.
 @MainActor
 struct AppSettingsTests {
+    /// A unique defaults suite name.
     private let suiteName = "AppSettingsTests-\(UUID().uuidString)"
+    /// The test's defaults suite.
     private var defaults: UserDefaults { UserDefaults(suiteName: suiteName)! }
 
+    /// Settings over the test's suite.
+    /// - Parameters:
+    ///   - locale: The locale; en_GB by default.
+    ///   - center: The notification center; a new fake by default.
+    /// - Returns: The settings.
     private func makeSettings(
         locale: Locale = Locale(identifier: "en_GB"), center: FakeNotificationCenter = FakeNotificationCenter()
     ) -> AppSettings {
         AppSettings(defaults: defaults, locale: locale, notificationCenter: center)
     }
 
+    /// Test: Rule defaults off.
     @Test func ruleDefaultsOff() {
         #expect(makeSettings().notificationRule.enabled == false)
     }
 
+    /// Test: Rule persists.
     @Test func rulePersists() {
         let placeID = UUID()
         let settings = makeSettings()
@@ -30,6 +49,7 @@ struct AppSettingsTests {
         ))
     }
 
+    /// Test: Display choices persist.
     @Test func displayChoicesPersist() {
         let settings = makeSettings()
         settings.temperatureUnit = .fahrenheit
@@ -43,6 +63,7 @@ struct AppSettingsTests {
         #expect(reloaded.timeDisplay == .utc)
     }
 
+    /// Test: Weather model persists.
     @Test func weatherModelPersists() {
         let storage = TestStorage()
         let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
@@ -51,6 +72,7 @@ struct AppSettingsTests {
         #expect(AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter()).weatherModel == .ukmo)
     }
 
+    /// Test: Clock persists.
     @Test func clockPersists() {
         let storage = TestStorage()
         let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
@@ -61,6 +83,7 @@ struct AppSettingsTests {
         #expect(AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter()).clock == nil)
     }
 
+    /// Test: Selected place persists.
     @Test func selectedPlacePersists() {
         let id = UUID()
         let settings = makeSettings()
@@ -71,6 +94,7 @@ struct AppSettingsTests {
         #expect(makeSettings().selectedPlaceID == nil)
     }
 
+    /// Test: Sent night keys keep the latest fourteen.
     @Test func sentNightKeysKeepTheLatestFourteen() {
         let settings = makeSettings()
         for day in 1...20 { settings.recordSent("key-\(day)") }
@@ -78,6 +102,11 @@ struct AppSettingsTests {
         #expect(reloaded.sentNightKeys == Set((7...20).map { "key-\($0)" }))
     }
 
+    /// Test: Automatic units follow region.
+    /// - Parameters:
+    ///   - identifier: The locale's identifier.
+    ///   - temperature: The expected temperature unit.
+    ///   - speed: The expected speed unit.
     @Test(arguments: [
         ("en_US", UnitTemperature.fahrenheit, UnitSpeed.milesPerHour),
         ("en_GB", UnitTemperature.celsius, UnitSpeed.milesPerHour),
@@ -91,6 +120,7 @@ struct AppSettingsTests {
         #expect(settings.resolvedSpeedUnit == speed)
     }
 
+    /// Test: Chosen unit overrides region.
     @Test func chosenUnitOverridesRegion() {
         let settings = makeSettings(locale: Locale(identifier: "en_US"))
         settings.speedUnit = .metersPerSecond
@@ -100,6 +130,7 @@ struct AppSettingsTests {
     }
 
     /// Local shows the place's zone; UTC renders a Tokyo 21:00-local hour as "12:00".
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func utcDisplayRendersTimesInUTC() throws {
         let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
         var calendar = Calendar(identifier: .gregorian)
@@ -113,6 +144,7 @@ struct AppSettingsTests {
         #expect(Formatters.time(date, in: settings.displayTimeZone(for: tokyo), locale: gb) == "12:00")
     }
 
+    /// Test: Enabling with permission turns rule on.
     @Test func enablingWithPermissionTurnsRuleOn() async {
         let settings = makeSettings(center: FakeNotificationCenter(grants: true))
         let granted = await settings.enableNotifications()
@@ -120,6 +152,7 @@ struct AppSettingsTests {
         #expect(settings.notificationRule.enabled)
     }
 
+    /// Test: Denied permission leaves rule off.
     @Test func deniedPermissionLeavesRuleOff() async {
         let settings = makeSettings(center: FakeNotificationCenter(grants: false))
         let granted = await settings.enableNotifications()
@@ -129,6 +162,7 @@ struct AppSettingsTests {
 
     /// Any rule change withdraws the pending alert and forgets tonight's sent key, so the new rule
     /// can alert tonight.
+    /// - Parameter change: Which part of the rule changes.
     @Test(arguments: ["threshold", "off", "place", "score", "time"])
     func ruleChangeWithdrawsTonightsAlert(change: String) {
         let center = FakeNotificationCenter()
@@ -149,6 +183,7 @@ struct AppSettingsTests {
         #expect(makeSettings().sentNightKeys.isEmpty)
     }
 
+    /// Test: Ignore moon defaults off and persists.
     @Test func ignoreMoonDefaultsOffAndPersists() {
         let settings = makeSettings()
         #expect(settings.ignoreMoonForDeepSky == false)
@@ -171,6 +206,7 @@ struct AppSettingsTests {
         #expect(makeSettings().sentNightKeys.isEmpty)
     }
 
+    /// Test: Night rating defaults and persists.
     @Test func nightRatingDefaultsAndPersists() {
         let settings = makeSettings()
         #expect(settings.nightRating == NightRatingOptions())
@@ -195,6 +231,7 @@ struct AppSettingsTests {
         #expect(settings.sentNightKeys.isEmpty)
     }
 
+    /// Test: Reset restores defaults and keeps the place.
     @Test func resetRestoresDefaultsAndKeepsThePlace() {
         let center = FakeNotificationCenter()
         let settings = makeSettings(center: center)
@@ -229,6 +266,7 @@ struct AppSettingsTests {
         #expect(center.removedIdentifiers.contains("tonight"))
     }
 
+    /// Test: Unchanged rule keeps sent keys.
     @Test func unchangedRuleKeepsSentKeys() {
         let center = FakeNotificationCenter()
         let settings = makeSettings(center: center)

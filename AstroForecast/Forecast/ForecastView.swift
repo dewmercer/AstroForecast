@@ -1,3 +1,13 @@
+// AstroForecast/Forecast/ForecastView.swift
+//
+// Purpose:
+//   The main screen: tonight's card and the following nights, as a sidebar beside the selected night's
+//   detail (iPad, Mac) or a pushed list (iPhone), with the place menu, toolbar, errors and darkness
+//   text.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
@@ -6,17 +16,24 @@ import SwiftUI
 /// width (iPhone, Slide Over, narrow Split View) tapping a night pushes its detail. The Mac always
 /// shows the sidebar, with the place menu and buttons in the window toolbar.
 struct ForecastView: View {
+    /// The app's model.
     let model: AppModel
     #if os(iOS)
+    /// Whether the settings sheet is up.
     @State private var showingSettings = false
     #endif
+    /// Whether the observing log is up.
     @State private var showingLog = false
+    /// Opens a URL.
     @Environment(\.openURL) private var openURL
     #if os(iOS)
+    /// Compact (iPhone) or regular (iPad) width.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
+    /// The forecast view model.
     private var forecast: ForecastViewModel { model.forecast }
+    /// Location services.
     private var location: any LocationProviding { model.location }
     /// Always on the Mac, where the window is wide enough for the nights beside the detail.
     private var usesSplitView: Bool {
@@ -27,6 +44,7 @@ struct ForecastView: View {
         #endif
     }
 
+    /// The view's content.
     var body: some View {
         @Bindable var model = model
         navigation
@@ -60,6 +78,7 @@ struct ForecastView: View {
             }
     }
 
+    /// The split view or the navigation stack, by width.
     @ViewBuilder private var navigation: some View {
         if usesSplitView {
             NavigationSplitView {
@@ -227,6 +246,11 @@ struct ForecastView: View {
     }
 
     /// A night in the list: a selectable row in the sidebar, or a link that pushes its detail.
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - isTonight: Whether it is tonight.
+    ///   - label: The row's content.
+    /// - Returns: The row or link.
     @ViewBuilder private func nightLink(
         _ night: NightForecast, isTonight: Bool, @ViewBuilder label: () -> some View
     ) -> some View {
@@ -239,6 +263,7 @@ struct ForecastView: View {
         }
     }
 
+    /// The nights, or the loading, no-place or error state.
     @ViewBuilder private var content: some View {
         switch forecast.state {
         case .loading:
@@ -267,6 +292,12 @@ struct ForecastView: View {
         }
     }
 
+    /// The list of nights: tonight's card first, then the later nights, and the data's age.
+    /// - Parameters:
+    ///   - nights: The nights.
+    ///   - fetchedAt: When the forecast was fetched.
+    ///   - isStale: Whether it is a cached forecast served after a failed fetch.
+    /// - Returns: The list.
     private func nightList(_ nights: [NightForecast], fetchedAt: Date, isStale: Bool) -> some View {
         List(selection: usesSplitView ? nightSelection : nil) {
             if isStale {
@@ -309,6 +340,7 @@ struct ForecastView: View {
         .refreshable { await model.refreshNow() }
     }
 
+    /// Shown with no place: asks for location access or a place to be added.
     private var noPlaceView: some View {
         ContentUnavailableView {
             Label {
@@ -333,6 +365,7 @@ struct ForecastView: View {
         }
     }
 
+    /// The place picker, with Add a place and Edit places.
     private var placeMenu: some View {
         Menu {
             Picker(selection: placeSelection) {
@@ -380,6 +413,7 @@ struct ForecastView: View {
         #endif
     }
 
+    /// The place menu's title: the place's name with a location symbol.
     @ViewBuilder private var placeMenuTitle: some View {
         if let place = forecast.selectedPlace {
             Text(verbatim: place.name)
@@ -389,6 +423,7 @@ struct ForecastView: View {
     }
 
     #if os(iOS)
+    /// The Settings button (iOS).
     private var settingsButton: some View {
         Button {
             showingSettings = true
@@ -422,10 +457,12 @@ struct ForecastView: View {
         }
     }
 
+    /// The current location, then the saved places.
     private var allPlaces: [Place] {
         [model.places.current].compactMap { $0 } + model.places.saved
     }
 
+    /// The selected place; choosing one loads its forecast.
     private var placeSelection: Binding<UUID?> {
         Binding(
             get: { forecast.selectedPlace?.id },
@@ -436,6 +473,7 @@ struct ForecastView: View {
         )
     }
 
+    /// Asks for location access, or opens system settings when it was refused.
     private func requestLocation() {
         switch location.authorization {
         case .notDetermined:
@@ -445,6 +483,8 @@ struct ForecastView: View {
         }
     }
 
+    /// - Parameter error: The fetch error.
+    /// - Returns: The message shown.
     private static func message(for error: OpenMeteoError) -> LocalizedStringResource {
         switch error {
         case .offlineNoCache:
@@ -457,16 +497,20 @@ struct ForecastView: View {
     }
 }
 
-/// Tonight's card: both scores with reasons and best windows, the dark interval and, when it is up while dark, the Moon.
 /// A night's card: its title, darkness and Moon, and both scores in full. Tonight's on the main screen; any
 /// night's in a shared image.
 struct NightCard: View {
+    /// The night shown.
     let night: NightForecast
+    /// Whether it is tonight; true by default.
     var isTonight = true
+    /// The display settings.
     @Environment(AppSettings.self) private var settings
 
+    /// The zone times are shown in.
     private var timeZone: TimeZone { settings.displayTimeZone(for: night.window.timeZone) }
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
@@ -498,6 +542,11 @@ struct NightCard: View {
 
 /// How dark the night gets, e.g. "Dark 18:02–05:41", with times in `timeZone` (the display zone).
 enum DarknessText {
+    /// - Parameters:
+    ///   - window: The night.
+    ///   - isTonight: Whether it is tonight.
+    ///   - timeZone: The zone times are shown in.
+    /// - Returns: The text.
     static func text(_ window: NightWindow, isTonight: Bool, timeZone: TimeZone) -> String {
         guard let interval = window.darkInterval, window.darkness != .none else {
             return isTonight
@@ -516,8 +565,12 @@ enum DarknessText {
 
 /// The Mac's pointer feedback on night rows: a faint fill while the pointer is over the row.
 private struct HoverHighlight: ViewModifier {
+    /// Whether the pointer is over the row.
     @State private var isHovered = false
 
+    /// The row with its hover fill on the Mac; unchanged elsewhere.
+    /// - Parameter content: The row.
+    /// - Returns: The row with the effect.
     func body(content: Content) -> some View {
         #if os(macOS)
         content
@@ -533,6 +586,8 @@ private struct HoverHighlight: ViewModifier {
     }
 }
 
+/// Hover feedback.
 private extension View {
+    /// - Returns: The view with the Mac's hover highlight.
     func hoverHighlight() -> some View { modifier(HoverHighlight()) }
 }

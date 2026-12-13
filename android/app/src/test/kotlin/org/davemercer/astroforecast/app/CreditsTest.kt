@@ -1,3 +1,11 @@
+// android/app/src/test/kotlin/org/davemercer/astroforecast/app/CreditsTest.kt
+//
+// Purpose:
+//   Tests that every library in the release APK has a credit.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app
 
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -5,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 
+/** Tests that every library in the release APK has a credit. */
 class CreditsTest {
     /** Every library in the release APK (build/generated/deps.txt, from the dependencyList task) has a credit. */
     @Test
@@ -15,6 +24,7 @@ class CreditsTest {
         assertEquals(emptyList<String>(), uncredited)
     }
 
+    /** Test: Every Credit Names Owner License And Link. */
     @Test
     fun everyCreditNamesOwnerLicenseAndLink() {
         (Credits.libraries + Credits.data).forEach {

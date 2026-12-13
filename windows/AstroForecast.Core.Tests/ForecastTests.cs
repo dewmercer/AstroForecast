@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/ForecastTests.cs
+//
+// Purpose:
+//   Tests for building nights from a forecast, tonight's summary and the alert decisions.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
@@ -12,17 +20,33 @@ using L = AstroForecast.Core.Seeing.LimitingFactor;
 
 namespace AstroForecast.Core.Tests;
 
+/// <summary>Builders for hours and nights shared by the forecast tests.</summary>
 internal static class Builders
 {
+    /// <summary>An arbitrary base instant, Unix seconds.</summary>
     public const double T0 = 1_800_000_000;
+    /// <summary>Good seeing, 1–2″.</summary>
     private static readonly SeeingEstimate GoodSeeing = new(Rating.Good, 1, 2, null, null);
 
+    /// <summary>A plain hour whose planetary and deep-sky scores are the same.</summary>
+    /// <param name="time">The hour's start, Unix seconds.</param>
+    /// <param name="rating">Its rating; Good by default.</param>
+    /// <param name="factor">What limits it; none by default.</param>
+    /// <returns>The hour.</returns>
     public static HourForecast Hour(double time, Rating rating = Rating.Good, L? factor = null)
     {
         var score = new Score(rating, factor ?? L.None);
         return new HourForecast(time, Hours.Plain(time), GoodSeeing, Rating.Good, false, -30, -10, 0, score, score);
     }
 
+    /// <summary>A night lasting a day from <c>start</c>, with one hour 10 h in (or none) and the scores given (Good otherwise).</summary>
+    /// <param name="start">The night's start, Unix seconds.</param>
+    /// <param name="evening">Its evening date.</param>
+    /// <param name="zone">The IANA time zone id.</param>
+    /// <param name="withHours">Whether it has its hour; true by default.</param>
+    /// <param name="planetary">The planetary score, or null for Good.</param>
+    /// <param name="deepSky">The deep-sky score, or null for Good.</param>
+    /// <returns>The night.</returns>
     public static NightForecast Night(double start, LocalDate evening, string zone = "UTC", bool withHours = true,
         NightScore? planetary = null, NightScore? deepSky = null)
     {
@@ -34,11 +58,16 @@ internal static class Builders
 }
 
 // Ported from ForecastBuilderTests.swift (including IgnoreMoonTests).
+/// <summary>Tests for Forecast builder.</summary>
 public class ForecastBuilderTests
 {
+    /// <summary>London.</summary>
     private static readonly Coordinate London = Coordinate.Create(51.51, -0.13)!.Value;
+    /// <summary>Tromsø, above the Arctic Circle.</summary>
     private static readonly Coordinate Tromso = Coordinate.Create(69.65, 18.96)!.Value;
 
+    /// <summary>The London forecast fixture and an afternoon 15 hours after its first hour.</summary>
+    /// <returns>The bundle and the afternoon.</returns>
     private static (ForecastBundle Bundle, double Now) LondonBundle()
     {
         var weather = OpenMeteoDecoder.Forecast(Fixtures.Read("forecast-london"));
@@ -47,14 +76,23 @@ public class ForecastBuilderTests
         return (new ForecastBundle(weather, aerosol, first), first + 15 * 3600);
     }
 
+    /// <summary>Builds the London fixture's nights.</summary>
+    /// <param name="now">The current time, or null for the fixture's afternoon.</param>
+    /// <param name="options">The scoring options, or null for the defaults.</param>
+    /// <returns>The nights.</returns>
     private static IReadOnlyList<NightForecast> BuildLondon(double? now = null, ScoringOptions? options = null)
     {
         var (bundle, afternoon) = LondonBundle();
         return ForecastBuilder.Build(bundle, London, now ?? afternoon, options: options);
     }
 
+    /// <summary>The local date of a moment in a zone.</summary>
+    /// <param name="time">The moment, Unix seconds.</param>
+    /// <param name="zone">The IANA time zone id.</param>
+    /// <returns>The date.</returns>
     private static LocalDate LocalDay(double time, string zone) => NightCalendar.ToInstant(time).InZone(Zone(zone)).Date;
 
+    /// <summary>Test: Builds seven nights of dark hours only.</summary>
     [Fact]
     public void BuildsSevenNightsOfDarkHoursOnly()
     {
@@ -69,6 +107,7 @@ public class ForecastBuilderTests
         }
     }
 
+    /// <summary>Test: Planetary window stops before bright twilight.</summary>
     [Fact]
     public void PlanetaryWindowStopsBeforeBrightTwilight()
     {
@@ -83,6 +122,7 @@ public class ForecastBuilderTests
         Assert.True(checkedNights > 0);
     }
 
+    /// <summary>Test: Each night has its moon rise and set.</summary>
     [Fact]
     public void EachNightHasItsMoonRiseAndSet()
     {
@@ -92,6 +132,7 @@ public class ForecastBuilderTests
         Assert.Contains(nights, n => n.Moon.Events.Count > 0);
     }
 
+    /// <summary>Test: Confidence bands.</summary>
     [Fact]
     public void ConfidenceBands()
     {
@@ -102,6 +143,7 @@ public class ForecastBuilderTests
             nights.Select(n => n.SeeingConfidence));
     }
 
+    /// <summary>Test: Limiting factor ignores hour at window end.</summary>
     [Fact]
     public void LimitingFactorIgnoresHourAtWindowEnd()
     {
@@ -116,9 +158,11 @@ public class ForecastBuilderTests
         Assert.Equal(L.Seeing, score.LimitingFactor);
     }
 
-    /// Two cloudless, calm London days with no AOD, from noon on 23 December 2026.
-    /// Nights the global models disagree on (a mean cloud spread of 40 points or more) are low confidence, for
-    /// both scores; a close agreement leaves the confidence as it was.
+    /// <summary>
+    /// Two cloudless, calm London days with no AOD, from noon on 23 December 2026. Nights the global models disagree on
+    /// (a mean cloud spread of 40 points or more) are low confidence, for both scores; a close agreement leaves the
+    /// confidence as it was.
+    /// </summary>
     [Fact]
     public void ModelDisagreementLowersConfidence()
     {
@@ -133,6 +177,8 @@ public class ForecastBuilderTests
         Assert.True(close.Confidence == Confidence.Normal && close.CloudSpread == 15 && !close.ModelsDisagree);
     }
 
+    /// <summary>Two clear, dry days in London from noon on 23 December, and a moment three hours in.</summary>
+    /// <returns>The bundle and the moment.</returns>
     private static (ForecastBundle Bundle, double Now) ClearBundle()
     {
         var start = Local(2026, 12, 23, 12, zone: "Europe/London");
@@ -142,6 +188,7 @@ public class ForecastBuilderTests
             start + 3 * 3600);
     }
 
+    /// <summary>Test: Smoke limits the night.</summary>
     [Fact]
     public void SmokeLimitsTheNight()
     {
@@ -164,6 +211,7 @@ public class ForecastBuilderTests
         }
     }
 
+    /// <summary>Test: Missing aod leaves scores unchanged.</summary>
     [Fact]
     public void MissingAodLeavesScoresUnchanged()
     {
@@ -181,10 +229,14 @@ public class ForecastBuilderTests
         }
     }
 
+    /// <summary>The deep-sky limiting factor of a Poor night whose hours are limited by these factors.</summary>
+    /// <param name="factors">The limiting factors of the window's hours.</param>
+    /// <returns>The night's limiting factor.</returns>
     private static L Reason(params L[] factors) =>
         ForecastBuilder.NightScoreOf(factors.Select((f, i) => Builders.Hour(Builders.T0 + i * 3600.0, Rating.Poor, f)).ToList(),
             h => h.DeepSky).LimitingFactor;
 
+    /// <summary>Test: Night reason counts afactor across values and shows the most severe.</summary>
     [Fact]
     public void NightReasonCountsAFactorAcrossValuesAndShowsTheMostSevere()
     {
@@ -203,6 +255,7 @@ public class ForecastBuilderTests
         Assert.Equal(L.Cloud(55), ForecastBuilder.NightScoreOf(hours, h => h.DeepSky).LimitingFactor);
     }
 
+    /// <summary>Test: Night rating equals best window rating.</summary>
     [Fact]
     public void NightRatingEqualsBestWindowRating()
     {
@@ -216,6 +269,7 @@ public class ForecastBuilderTests
         }
     }
 
+    /// <summary>Test: Past hours are dropped.</summary>
     [Fact]
     public void PastHoursAreDropped()
     {
@@ -223,6 +277,7 @@ public class ForecastBuilderTests
         Assert.All(BuildLondon().SelectMany(n => n.Hours), h => Assert.True(h.Time >= now - 3600));
     }
 
+    /// <summary>Test: First night follows the time of day.</summary>
     [Fact]
     public void FirstNightFollowsTheTimeOfDay()
     {
@@ -242,6 +297,7 @@ public class ForecastBuilderTests
         Assert.Equal(LocalDay(afternoon, "Europe/London"), BuildLondon()[0].Window.EveningDate);
     }
 
+    /// <summary>Test: Midnight sun afternoon keeps tonight and is bad for deep sky.</summary>
     [Fact]
     public void MidnightSunAfternoonKeepsTonightAndIsBadForDeepSky()
     {
@@ -259,6 +315,7 @@ public class ForecastBuilderTests
         Assert.Equal(new NightScore(Rating.Bad, null, L.Twilight), night.DeepSky);
     }
 
+    /// <summary>Test: Moon limits deep sky unless ignored.</summary>
     [Fact]
     public void MoonLimitsDeepSkyUnlessIgnored()
     {
@@ -282,19 +339,35 @@ public class ForecastBuilderTests
 }
 
 // Ported from TonightSummaryTests.swift.
+/// <summary>Tests for Tonight summary.</summary>
 public class TonightSummaryTests
 {
+    /// <summary>The first night's start.</summary>
     private const double Base = Builders.T0;
 
+    /// <summary>A night <c>day</c> days after the first (9 December 2026).</summary>
+    /// <param name="day">Days after the first night.</param>
+    /// <param name="withHours">Whether it has an hour; true by default.</param>
+    /// <param name="zone">The IANA time zone id.</param>
+    /// <returns>The night.</returns>
     private static NightForecast N(int day, bool withHours = true, string zone = "UTC") =>
         Builders.Night(Base + day * 86_400.0, new LocalDate(2026, 12, 9 + day), zone, withHours);
 
+    /// <summary>A saved place.</summary>
     private static readonly Place Home = new(Guid.NewGuid(), "Home", Coordinate.Create(51, 0)!.Value);
 
+    /// <summary>Tonight's summary from these nights.</summary>
+    /// <param name="nights">The nights, tonight first.</param>
+    /// <param name="fetchedAt">When the forecast was fetched; <c>Base</c> by default.</param>
+    /// <param name="failed">Whether the last fetch failed.</param>
+    /// <param name="now">The current time; <c>Base</c> by default.</param>
+    /// <param name="place">The place; Home by default.</param>
+    /// <returns>The summary, or null.</returns>
     private static TonightSummary? Make(IReadOnlyList<NightForecast> nights, double? fetchedAt = null, bool failed = false,
         double? now = null, Place? place = null) =>
         TonightSummary.Make(place ?? Home, nights, fetchedAt ?? Base, failed, now ?? Base);
 
+    /// <summary>Test: Picks tonight and the two after.</summary>
     [Fact]
     public void PicksTonightAndTheTwoAfter()
     {
@@ -308,6 +381,7 @@ public class TonightSummaryTests
         Assert.Null(Make([]));
     }
 
+    /// <summary>Test: Stale only when fetch failed and older than six hours.</summary>
     [Fact]
     public void StaleOnlyWhenFetchFailedAndOlderThanSixHours()
     {
@@ -318,6 +392,7 @@ public class TonightSummaryTests
         Assert.False(Make(nights, now - 10 * 3600, false, now)!.IsStale);
     }
 
+    /// <summary>Test: Place zone is kept.</summary>
     [Fact]
     public void PlaceZoneIsKept()
     {
@@ -327,6 +402,7 @@ public class TonightSummaryTests
         Assert.Equal((sydney.Id, "Sydney"), (summary.PlaceId, summary.PlaceName));
     }
 
+    /// <summary>Test: Advanced moves to the next dark night.</summary>
     [Fact]
     public void AdvancedMovesToTheNextDarkNight()
     {
@@ -348,6 +424,7 @@ public class TonightSummaryTests
         Assert.Null(last.Advanced());
     }
 
+    /// <summary>Test: Advanced skips nights without dark hours.</summary>
     [Fact]
     public void AdvancedSkipsNightsWithoutDarkHours()
     {
@@ -358,6 +435,7 @@ public class TonightSummaryTests
         Assert.Null(Make([N(0), N(1, false)])!.Advanced());
     }
 
+    /// <summary>Test: Marked stale changes only the flag.</summary>
     [Fact]
     public void MarkedStaleChangesOnlyTheFlag()
     {
@@ -371,30 +449,57 @@ public class TonightSummaryTests
 }
 
 // Ported from NotificationDeciderTests.swift.
+/// <summary>Tests for Notification decider.</summary>
 public class NotificationDeciderTests
 {
+    /// <summary>The place the alerts are for.</summary>
     private static readonly Guid PlaceId = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    /// <summary>The night's evening, Unix seconds.</summary>
     private const double Evening = Builders.T0;
 
+    /// <summary>A span from the evening.</summary>
+    /// <param name="hours">Its length, hours.</param>
+    /// <param name="startOffset">Hours after the evening it starts; 0 by default.</param>
+    /// <returns>The span.</returns>
     private static Interval Span(double hours, double startOffset = 0) =>
         new(Evening + startOffset * 3600, Evening + startOffset * 3600 + hours * 3600);
 
+    /// <summary>Tonight with these scores and no hours.</summary>
+    /// <param name="planetary">The planetary score.</param>
+    /// <param name="deepSky">The deep-sky score.</param>
+    /// <returns>The night.</returns>
     private static NightForecast Night(NightScore planetary, NightScore deepSky) =>
         Builders.Night(Evening, new LocalDate(2026, 12, 9), planetary: planetary, deepSky: deepSky, withHours: false);
 
+    /// <summary>A night score with a window from the evening.</summary>
+    /// <param name="rating">The rating.</param>
+    /// <param name="hours">The window's length in hours, or null for no window.</param>
+    /// <param name="startOffset">Hours after the evening the window starts.</param>
+    /// <returns>The score.</returns>
     private static NightScore S(Rating rating, double? hours = 3, double startOffset = 0) =>
         new(rating, hours is { } h ? Span(h, startOffset) : null, L.None);
 
+    /// <summary>An enabled rule.</summary>
+    /// <param name="kind">Which score it watches; either by default.</param>
+    /// <param name="threshold">The lowest rating worth an alert; Good by default.</param>
+    /// <returns>The rule.</returns>
     private static NotificationRule Enabled(ScoreKind kind = ScoreKind.Either, Rating threshold = Rating.Good) =>
         new(Enabled: true, ScoreKind: kind, Threshold: threshold);
 
+    /// <summary>The decider's alert for tonight.</summary>
+    /// <param name="n">The night.</param>
+    /// <param name="rule">The alert rule.</param>
+    /// <param name="sent">Keys of alerts already sent.</param>
+    /// <returns>The alert, or null.</returns>
     private static NotificationDecision? Decide(NightForecast n, NotificationRule rule, params string[] sent) =>
         NotificationDecider.Decide(n, PlaceId, rule, sent.ToHashSet());
 
+    /// <summary>Test: Default rule is disabled.</summary>
     [Fact]
     public void DefaultRuleIsDisabled() =>
         Assert.Equal(new NotificationRule(false, null, ScoreKind.Either, Rating.Good, 16, 0), new NotificationRule());
 
+    /// <summary>Test: Nothing fires when disabled below threshold or short.</summary>
     [Fact]
     public void NothingFiresWhenDisabledBelowThresholdOrShort()
     {
@@ -405,6 +510,7 @@ public class NotificationDeciderTests
         Assert.Null(Decide(Night(S(Rating.Excellent), S(Rating.Poor)), Enabled(ScoreKind.DeepSky)));
     }
 
+    /// <summary>Test: Two hour good window fires.</summary>
     [Fact]
     public void TwoHourGoodWindowFires()
     {
@@ -413,6 +519,7 @@ public class NotificationDeciderTests
             "11111111-2222-3333-4444-555555555555-2026-12-09", new LocalDate(2026, 12, 9)), d);
     }
 
+    /// <summary>Test: Either picks the higher long enough candidate.</summary>
     [Fact]
     public void EitherPicksTheHigherLongEnoughCandidate()
     {
@@ -422,6 +529,7 @@ public class NotificationDeciderTests
         Assert.Equal(ScoreKind.Planetary, Decide(Night(S(Rating.Good), S(Rating.Excellent, 1)), Enabled())!.Value.Kind);
     }
 
+    /// <summary>Test: Already sent suppresses.</summary>
     [Fact]
     public void AlreadySentSuppresses()
     {
@@ -430,12 +538,17 @@ public class NotificationDeciderTests
         Assert.NotNull(Decide(n, Enabled(), "other"));
     }
 
+    /// <summary>Test: Pre dawn window still fires.</summary>
     [Fact]
     public void PreDawnWindowStillFires() =>
         Assert.Equal(Span(3, 7), Decide(Night(S(Rating.Poor), S(Rating.Good, 3, 7)), Enabled())!.Value.Window);
 
     // Best night this week (mirrors the Kit's tests).
 
+    /// <summary>A week of nights with these deep-sky ratings (Bad planetary), each with a 3 h window.</summary>
+    /// <param name="ratings">Each night's deep-sky rating, tonight first.</param>
+    /// <param name="confidence">The confidence of the fourth night onward.</param>
+    /// <returns>The nights.</returns>
     private static IReadOnlyList<NightForecast> Week(Rating[] ratings, Confidence confidence = Confidence.Normal) =>
         ratings.Select((rating, i) => Night(S(Rating.Bad), new NightScore(rating, Span(3, i * 24), L.None)) with
         {
@@ -443,12 +556,21 @@ public class NotificationDeciderTests
             Confidence = i >= 3 ? confidence : Confidence.Normal,
         }).ToList();
 
+    /// <summary>A deep-sky rule with the best night of the week on.</summary>
+    /// <param name="threshold">The lowest rating worth an alert; Good by default.</param>
+    /// <returns>The rule.</returns>
     private static NotificationRule BestRule(Rating threshold = Rating.Good) =>
         Enabled(ScoreKind.DeepSky, threshold) with { BestNightOfWeek = true };
 
+    /// <summary>The decider's best night of the week.</summary>
+    /// <param name="nights">The nights, tonight first.</param>
+    /// <param name="rule">The alert rule.</param>
+    /// <param name="sent">Keys of alerts already sent.</param>
+    /// <returns>The alert, or null.</returns>
     private static NotificationDecision? Best(IReadOnlyList<NightForecast> nights, NotificationRule rule, params string[] sent) =>
         NotificationDecider.BestNight(nights, PlaceId, rule, sent.ToHashSet());
 
+    /// <summary>Test: Best night is the highest later night.</summary>
     [Fact]
     public void BestNightIsTheHighestLaterNight()
     {
@@ -459,6 +581,7 @@ public class NotificationDeciderTests
         Assert.Equal("best-11111111-2222-3333-4444-555555555555-2026-12-11", best.NightKey);
     }
 
+    /// <summary>Test: Best night needs the option and beats tonight.</summary>
     [Fact]
     public void BestNightNeedsTheOptionAndBeatsTonight()
     {
@@ -469,11 +592,13 @@ public class NotificationDeciderTests
         Assert.Null(Best(Week([Rating.Fair, Rating.Good, Rating.Excellent]), BestRule(), "best-11111111-2222-3333-4444-555555555555-2026-12-11"));
     }
 
+    /// <summary>Test: Best night prefers the earliest confident night.</summary>
     [Fact]
     public void BestNightPrefersTheEarliestConfidentNight() =>
         Assert.Equal(new LocalDate(2026, 12, 10),
             Best(Week([Rating.Fair, Rating.Good, Rating.Good, Rating.Excellent], Confidence.Low), BestRule())!.Value.EveningDate);
 
+    /// <summary>Test: Old rule reads with best night off.</summary>
     [Fact]
     public void OldRuleReadsWithBestNightOff()
     {
@@ -485,12 +610,17 @@ public class NotificationDeciderTests
 }
 
 // Ported from WidgetLogicTests.swift (place resolution).
+/// <summary>Tests for Widget place.</summary>
 public class WidgetPlaceTests
 {
+    /// <summary>A saved place.</summary>
     private static readonly Place A = new(Guid.NewGuid(), "A", Coordinate.Create(51, 0)!.Value);
+    /// <summary>Another saved place.</summary>
     private static readonly Place B = new(Guid.NewGuid(), "B", Coordinate.Create(40, 3)!.Value);
+    /// <summary>The current location.</summary>
     private static readonly Place Here = new(Guid.NewGuid(), "Here", Coordinate.Create(10, 10)!.Value, true);
 
+    /// <summary>Test: Resolve same as app.</summary>
     [Fact]
     public void ResolveSameAsApp()
     {
@@ -500,6 +630,7 @@ public class WidgetPlaceTests
         Assert.Equal(A, WidgetPlace.Resolve(WidgetPlaceChoice.SameAsApp, null, [A, B], Guid.NewGuid()));
     }
 
+    /// <summary>Test: Resolve falls back when saved deleted.</summary>
     [Fact]
     public void ResolveFallsBackWhenSavedDeleted()
     {
@@ -508,6 +639,7 @@ public class WidgetPlaceTests
         Assert.Equal(A, WidgetPlace.Resolve(WidgetPlaceChoice.Saved(Guid.NewGuid()), null, [A, B], null));
     }
 
+    /// <summary>Test: Resolve current without fix uses first saved.</summary>
     [Fact]
     public void ResolveCurrentWithoutFixUsesFirstSaved()
     {
@@ -515,6 +647,7 @@ public class WidgetPlaceTests
         Assert.Equal(A, WidgetPlace.Resolve(WidgetPlaceChoice.CurrentLocation, null, [A, B], B.Id));
     }
 
+    /// <summary>Test: Resolve no places is null.</summary>
     [Fact]
     public void ResolveNoPlacesIsNull()
     {

@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/sky/DeepSkyCatalog.kt
+//
+// Purpose:
+//   The catalogue of bright deep-sky objects for What's up.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.sky
 
 import org.davemercer.astroforecast.core.astronomy.Equatorial
@@ -5,12 +13,32 @@ import kotlin.math.abs
 
 // Port of Sky/DeepSkyCatalog.swift via DeepSkyCatalog.cs (keep the lists the same).
 
+/** The kinds of deep-sky object in the catalogue. */
 enum class DeepSkyType { Galaxy, GlobularCluster, OpenCluster, Nebula, PlanetaryNebula, SupernovaRemnant }
 
-/** A deep-sky object at its J2000 position (precession since 2000 doesn't matter for "is it well up tonight"). */
+/**
+ * A deep-sky object at its J2000 position (precession since 2000 doesn't matter for "is it well up tonight").
+ *
+ * @property id The catalogue designation, e.g. "M31".
+ * @property type What kind of object it is.
+ * @property position Its J2000 right ascension and declination.
+ * @property magnitude Visual magnitude: lower is brighter.
+ */
 data class DeepSkyObject(val id: String, val type: DeepSkyType, val position: Equatorial, val magnitude: Double) {
     companion object {
-        /** From RA h m and Dec ° ′; a declination of "-0° 49′" is written with a negative arcminute, as in the Kit. */
+        /**
+         * From RA h m and Dec ° ′; a declination of "-0° 49′" is written with a negative arcminute, as in the
+         * Kit.
+         *
+         * @param id The catalogue id, e.g. "M31".
+         * @param type The kind of object.
+         * @param raHours Right ascension, hours.
+         * @param raMinutes Right ascension, minutes.
+         * @param decDegrees Declination, whole degrees (negative in the south).
+         * @param decArcminutes Declination, arcminutes (negative when the degrees are zero in the south).
+         * @param magnitude Visual magnitude: lower is brighter.
+         * @return The object.
+         */
         fun of(id: String, type: DeepSkyType, raHours: Double, raMinutes: Double, decDegrees: Double, decArcminutes: Double, magnitude: Double) =
             DeepSkyObject(
                 id, type,
@@ -25,6 +53,7 @@ data class DeepSkyObject(val id: String, val type: DeepSkyType, val position: Eq
 
 /** A curated set of the brighter Messier objects. */
 object DeepSkyCatalog {
+    /** The catalogue, in Messier order. */
     val OBJECTS: List<DeepSkyObject> = listOf(
         DeepSkyObject.of("M1", DeepSkyType.SupernovaRemnant, 5.0, 34.5, 22.0, 1.0, 8.4),
         DeepSkyObject.of("M2", DeepSkyType.GlobularCluster, 21.0, 33.5, -0.0, -49.0, 6.5),

@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/location/LocationProvider.kt
+//
+// Purpose:
+//   The phone's approximate location from the platform LocationManager (no Google Play services).
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.location
 
 import android.Manifest
@@ -24,14 +32,29 @@ import kotlin.coroutines.resume
  * The phone's approximate location (coarse permission only), from the platform LocationManager: no Google Play
  * services. A fresh fix where the platform offers one (Android 11+), else the last known one; 15 s at most. The
  * view model rounds it to 2 decimal places (about 1 km) before storing it.
+ *
+ * @param context Any context; the application context is kept.
  */
 class LocationProvider(context: Context) : LocationService {
+    /** The application context. */
     private val app = context.applicationContext
+    /** The platform location manager, or null when there is none. */
     private val manager = app.getSystemService(LocationManager::class.java)
 
+    /**
+     * Whether coarse location is allowed.
+     *
+     * @return True when it is.
+     */
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * Reads a fix: a fresh one within 15 seconds, else the last known one.
+     * seconds).
+     *
+     * @return The fix, or Denied (no permission) or Unavailable (location off or no fix).
+     */
     override suspend fun locate(): LocationFix {
         if (!hasPermission()) return LocationFix(LocationStatus.Denied)
         if (manager == null || !LocationManagerCompat.isLocationEnabled(manager)) return LocationFix(LocationStatus.Unavailable)
@@ -49,6 +72,8 @@ class LocationProvider(context: Context) : LocationService {
     /**
      * A fresh fix from whichever enabled provider answers first (fused, network or GPS): phones without Google's
      * fused provider, or without network location, still get one.
+     *
+     * @return The fix, or null when no provider answered.
      */
     @SuppressLint("MissingPermission") // checked in locate()
     private suspend fun current(): Location? {
@@ -82,6 +107,11 @@ class LocationProvider(context: Context) : LocationService {
         }
     }
 
+    /**
+     * The newest last-known fix from the enabled providers.
+     *
+     * @return The fix, or null when there is none.
+     */
     @SuppressLint("MissingPermission") // checked in locate()
     private suspend fun lastKnown(): Location? = withContext(Dispatchers.IO) {
         manager.getProviders(true).mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }

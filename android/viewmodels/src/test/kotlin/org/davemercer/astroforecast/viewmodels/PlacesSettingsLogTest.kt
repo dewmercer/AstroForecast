@@ -1,3 +1,11 @@
+// android/viewmodels/src/test/kotlin/org/davemercer/astroforecast/viewmodels/PlacesSettingsLogTest.kt
+//
+// Purpose:
+//   Tests for the places, add-place, settings and log view models.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import kotlinx.coroutines.runBlocking
@@ -21,17 +29,38 @@ import java.time.ZoneOffset
 import java.util.Locale
 import java.util.UUID
 
+/**
+ * A location service that answers with a set fix.
+ *
+ * @property fix The fix it answers with.
+ */
 class FakeLocation(var fix: LocationFix) : LocationService {
+    /**
+     * Answers with `Fix`.
+     *
+     * @return The fix.
+     */
     override suspend fun locate(): LocationFix = fix
 }
 
 // Ported from PlacesSettingsTests.cs and NewFeatureTests.cs.
+/** Tests for the places, add-place and settings view models. */
 class PlacesSettingsTest {
+    /** Paris, with a fixed id. */
     private val paris = Place(UUID.fromString("00000000-0000-0000-0000-000000000002"), "Paris", Coordinate.create(48.86, 2.35)!!)
+    /** British English, 24-hour, on UTC. */
     private val enGb = DisplayContext(Locale.UK, true, ZoneOffset.UTC)
 
+    /**
+     * A places view model over the harness's store, with a fake location.
+     *
+     * @param h The harness.
+     * @param fix The fix it answers with.
+     * @return The view model.
+     */
     private fun places(h: Harness, fix: LocationFix) = PlacesViewModel(h.store, FakeLocation(fix), SourceStrings, enGb)
 
+    /** Test: Without Location Uses Saved Places. */
     @Test
     fun withoutLocationUsesSavedPlaces() {
         val h = Harness()
@@ -45,6 +74,7 @@ class PlacesSettingsTest {
         assertEquals("Location access is off. You can turn it on in Settings.", places.locationMessage.value)
     }
 
+    /** Test: Keeps The Last Fix When Location Is Unavailable. */
     @Test
     fun keepsTheLastFixWhenLocationIsUnavailable() {
         val h = Harness()
@@ -57,6 +87,7 @@ class PlacesSettingsTest {
         assertNull(places.locationMessage.value)
     }
 
+    /** Test: Location Is Rounded Before Use. */
     @Test
     fun locationIsRoundedBeforeUse() {
         val h = Harness(withPlace = false)
@@ -67,6 +98,7 @@ class PlacesSettingsTest {
         assertFalse("51.5073" in File(h.directory, "places.json").readText())
     }
 
+    /** Test: Delete Selected Falls Back. */
     @Test
     fun deleteSelectedFallsBack() {
         val h = Harness()
@@ -94,6 +126,7 @@ class PlacesSettingsTest {
         assertEquals(Harness.london.id, h.store.settings.value.notificationRule.placeId)
     }
 
+    /** Test: Renames And Reorders. */
     @Test
     fun renamesAndReorders() {
         val h = Harness()
@@ -108,6 +141,7 @@ class PlacesSettingsTest {
         assertTrue(places.rows[0].canMoveDown)
     }
 
+    /** Test: Bortle Options And Row Detail. */
     @Test
     fun bortleOptionsAndRowDetail() {
         val h = Harness()
@@ -120,6 +154,7 @@ class PlacesSettingsTest {
         assertTrue(places.rows.first { it.id == Harness.london.id }.detail.endsWith(" · Bortle 9"))
     }
 
+    /** Test: Coordinate Entry Accepts Locale Decimal. */
     @Test
     fun coordinateEntryAcceptsLocaleDecimal() {
         val h = Harness(withPlace = false)
@@ -141,6 +176,7 @@ class PlacesSettingsTest {
         }
     }
 
+    /** Test: Search Finds Places And Adding Selects Them. */
     @Test
     fun searchFindsPlacesAndAddingSelectsThem() {
         val h = Harness(withPlace = false)
@@ -157,6 +193,7 @@ class PlacesSettingsTest {
         assertEquals(place.id, h.store.selectedPlaceId)
     }
 
+    /** Test: Settings Save And Offer Localized Options. */
     @Test
     fun settingsSaveAndOfferLocalizedOptions() {
         val h = Harness()
@@ -186,7 +223,9 @@ class PlacesSettingsTest {
     }
 }
 
+/** Tests for the log view model: saving, editing, deleting and the accuracy summary. */
 class LogViewModelTest {
+    /** Test: Saves Edits And Deletes On The Phone. */
     @Test
     fun savesEditsAndDeletesOnThePhone() {
         val h = Harness()
@@ -215,6 +254,7 @@ class LogViewModelTest {
         assertTrue(LogStore(h.directory).entries.isEmpty())
     }
 
+    /** Test: Draft Takes The Night On Screen. */
     @Test
     fun draftTakesTheNightOnScreen() {
         val h = Harness()
@@ -227,6 +267,7 @@ class LogViewModelTest {
         assertEquals(Harness.london.id, draft.placeId)
     }
 
+    /** Test: Accuracy Lines Match The Apple Wording. */
     @Test
     fun accuracyLinesMatchTheAppleWording() {
         val text = Text(SourceStrings, Locale.UK)

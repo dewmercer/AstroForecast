@@ -1,3 +1,11 @@
+// android/viewmodels/src/main/kotlin/org/davemercer/astroforecast/viewmodels/PlacesViewModel.kt
+//
+// Purpose:
+//   The places and add-place view models, and the location service they use.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import kotlinx.coroutines.CancellationException
@@ -14,20 +22,48 @@ import java.util.UUID
 
 // Port of Places.cs.
 
+/** The outcome of reading the phone's location. */
 enum class LocationStatus { Found, Denied, Unavailable }
 
-/** One location reading. Latitude and longitude are meaningful only when [status] is Found. */
+/**
+ * One location reading. Latitude and longitude are meaningful only when [status] is Found.
+ *
+ * @property status Whether a fix was found.
+ * @property latitude The latitude, degrees; 0 without a fix.
+ * @property longitude The longitude, degrees; 0 without a fix.
+ */
 data class LocationFix(val status: LocationStatus, val latitude: Double = 0.0, val longitude: Double = 0.0)
 
 /** The phone's location (coarse, from the platform's LocationManager in the app). */
 interface LocationService {
+    /**
+     * Reads a fix, waiting at most 15 seconds for a fresh one before falling back to the last known.
+     * seconds).
+     *
+     * @return The fix, or Denied (no permission) or Unavailable.
+     */
     suspend fun locate(): LocationFix
 }
 
-/** One choice in a settings list. A null value is "Automatic" or "Not set". */
+/**
+ * One choice in a settings list. A null value is "Automatic" or "Not set".
+ *
+ * @property label The choice's label.
+ * @property value The value chosen, or null for "Automatic (region)".
+ */
 data class Option<T>(val label: String, val value: T?)
 
-/** One place in the places list. */
+/**
+ * One place in the places list.
+ *
+ * @property id The place's id.
+ * @property name Its name.
+ * @property detail Its coordinates, and its Bortle class when set.
+ * @property isCurrentLocation True for the phone's current location.
+ * @property canMoveUp Whether it can move up the list.
+ * @property canMoveDown Whether it can move down the list.
+ * @property bortle The place's Bortle class, or null.
+ */
 data class PlaceRowViewModel(
     val id: UUID,
     val name: String,
@@ -41,13 +77,21 @@ data class PlaceRowViewModel(
     val canEdit: Boolean get() = !isCurrentLocation
 }
 
-/** Manage places: the current location (when allowed) and saved places, renamed, reordered and deleted. */
+/**
+ * Manage places: the current location (when allowed) and saved places, renamed, reordered and deleted.
+ *
+ * @property store The app's saved state.
+ * @property location The phone's location service.
+ * @property strings The text lookup.
+ * @property display The phone's locale, clock and zone.
+ */
 class PlacesViewModel(
     private val store: AppStore,
     private val location: LocationService,
     private val strings: Strings,
     private val display: DisplayContext,
 ) {
+    /** Backs `LocationMessage`. */
     private val _locationMessage = MutableStateFlow<String?>(null)
 
     /** Why there is no current location, when location access is off. */
@@ -96,6 +140,12 @@ class PlacesViewModel(
         }
     }
 
+    /**
+     * Renames a saved place.
+     *
+     * @param id The place's id.
+     * @param name The new name.
+     */
     fun rename(id: UUID, name: String) {
         val trimmed = name.trim()
         if (trimmed.isNotEmpty()) store.renamePlace(id, trimmed)
@@ -105,15 +155,32 @@ class PlacesViewModel(
     val bortleOptions: List<Option<Int>>
         get() = listOf(Option<Int>(strings["Not set"], null)) + (1..9).map { Option(strings[bortleKey(it)], it) }
 
-    /** Sets a saved place's light pollution; it caps the place's deep-sky score. */
+    /**
+     * Sets a saved place's light pollution; it caps the place's deep-sky score.
+     *
+     * @param id The place's id.
+     * @param bortle The class, clamped to 1–9, or null.
+     */
     fun setBortle(id: UUID, bortle: Int?) = store.setBortle(id, bortle)
 
+    /**
+     * Moves a saved place up one.
+     *
+     * @param id The place's id.
+     */
     fun moveUp(id: UUID) = move(id, -1)
+    /**
+     * Moves a saved place down one.
+     *
+     * @param id The place's id.
+     */
     fun moveDown(id: UUID) = move(id, +1)
 
     /**
      * Deleting the place on screen shows the default place (as WidgetPlace's "same as app"); deleting the alert's
      * place clears it from the rule, so the alert follows the current location (else the first saved place).
+     *
+     * @param id The place's id.
      */
     fun delete(id: UUID) {
         if (store.selectedPlaceId == id) store.selectedPlaceId = null
@@ -123,13 +190,24 @@ class PlacesViewModel(
         store.deletePlace(id)
     }
 
+    /**
+     * Moves a saved place by one.
+     *
+     * @param id The place's id.
+     * @param by -1 to move up, +1 to move down.
+     */
     private fun move(id: UUID, by: Int) {
         val index = store.saved.indexOfFirst { it.id == id }
         if (index >= 0) store.movePlace(index, index + by)
     }
 
     companion object {
-        /** The Apple app's catalog keys for the classes. */
+        /**
+         * The Apple app's catalog keys for the classes.
+         *
+         * @param bortle The place's Bortle class, or null.
+         * @return The catalog key for the class.
+         */
         fun bortleKey(bortle: Int) = when (bortle) {
             1 -> "1 · Excellent dark site"
             2 -> "2 · Typical dark site"
@@ -147,6 +225,12 @@ class PlacesViewModel(
 /**
  * Add a place by name search (Open-Meteo geocoding, debounced) or typed coordinates. The screen calls [update]
  * from a coroutine restarted on every query change, so a newer query cancels an older search.
+ *
+ * @property client The Open-Meteo client, for geocoding.
+ * @property strings The text lookup.
+ * @property display The phone's locale, clock and zone.
+ * @property store The app's saved state.
+ * @property debounceMillis How long typing pauses before a search, milliseconds.
  */
 class AddPlaceViewModel(
     private val client: OpenMeteoClient,
@@ -155,20 +239,29 @@ class AddPlaceViewModel(
     private val store: AppStore,
     private val debounceMillis: Long = 300,
 ) {
+    /** The text typed. */
     var query: String = ""
 
+    /** The search results. */
     private val _results = MutableStateFlow<List<GeocodingResult>>(emptyList())
+    /** Backs `parsedCoordinate`. */
     private val _parsed = MutableStateFlow<Coordinate?>(null)
+    /** Backs `coordinatesOutOfRange`. */
     private val _outOfRange = MutableStateFlow(false)
+    /** Backs `isSearching`. */
     private val _isSearching = MutableStateFlow(false)
+    /** Backs `searchFailed`. */
     private val _searchFailed = MutableStateFlow(false)
 
+    /** The search results. */
     val results: StateFlow<List<GeocodingResult>> = _results.asStateFlow()
     /** The query read as coordinates, when it is one. */
     val parsedCoordinate: StateFlow<Coordinate?> = _parsed.asStateFlow()
     /** The query looks like coordinates but isn't a valid pair. */
     val coordinatesOutOfRange: StateFlow<Boolean> = _outOfRange.asStateFlow()
+    /** True while a search is running. */
     val isSearching: StateFlow<Boolean> = _isSearching.asStateFlow()
+    /** True when the last search failed (offline or a bad response). */
     val searchFailed: StateFlow<Boolean> = _searchFailed.asStateFlow()
 
     /** Re-reads the query: coordinates at once, otherwise a search after the debounce. */
@@ -199,27 +292,51 @@ class AddPlaceViewModel(
         }
     }
 
+    /**
+     * A place from a search result, named by its display name.
+     *
+     * @param result The search result.
+     * @return The place, with a new id.
+     */
     fun placeFrom(result: GeocodingResult) = Place(UUID.randomUUID(), result.displayName, result.coordinate)
 
-    /** A place at typed coordinates, named after them when the name is blank. */
+    /**
+     * A place at typed coordinates, named after them when the name is blank.
+     *
+     * @param coordinate The coordinates.
+     * @param name The name typed; may be blank.
+     * @return The place.
+     */
     fun placeFrom(coordinate: Coordinate, name: String): Place {
         val trimmed = name.trim()
         val formats = Formats(Text(strings, display.locale), display)
         return Place(UUID.randomUUID(), trimmed.ifEmpty { formats.coordinate(coordinate, store.settings.value.coordinateFormat) }, coordinate)
     }
 
-    /** Saves the place and shows it. */
+    /**
+     * Saves the place and shows it.
+     *
+     * @param place The place picked.
+     */
     fun add(place: Place) {
         store.addPlace(place)
         store.selectedPlaceId = place.id
     }
 
     companion object {
+        /** The shortest query searched for. */
         private const val MINIMUM_QUERY_LENGTH = 2
+        /** The characters typed coordinates may contain. */
         private const val ALLOWED = "0123456789.,;:+-−°'\"′″NSEWnsew"
+        /** A number, with a point or comma for decimals. */
         private val NUMBER = Regex("""\d+(?:[.,]\d+)?""")
 
-        /** Digits, signs, separators, degree marks and compass letters only, with at least two numbers. */
+        /**
+         * Digits, signs, separators, degree marks and compass letters only, with at least two numbers.
+         *
+         * @param text The text typed.
+         * @return True when it looks like coordinates.
+         */
         private fun looksLikeCoordinates(text: String): Boolean =
             text.all { it.isWhitespace() || it in ALLOWED } && NUMBER.findAll(text).count() >= 2
     }

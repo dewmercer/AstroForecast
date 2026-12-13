@@ -1,24 +1,44 @@
+// windows/AstroForecast.Core/Astronomy/Lunar.cs
+//
+// Purpose:
+//   The Moon's position, phase and illumination (Meeus).
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Models;
 
 namespace AstroForecast.Core.Astronomy;
 
 // Port of Astronomy/Lunar.swift: apparent position (Meeus ch. 47) and illuminated fraction (ch. 48).
+/// <summary>Apparent position (Meeus ch. 47) and illuminated fraction (Meeus ch. 48) of the Moon.</summary>
 public static partial class Lunar
 {
-    /// The Moon's mean horizontal parallax in degrees.
+    /// <summary>The Moon's mean horizontal parallax in degrees.</summary>
     internal const double Parallax = 0.95;
+    /// <summary>Kilometres in one astronomical unit.</summary>
     private const double KilometresPerAU = 149_597_870.7;
 
+    /// <summary>The Moon's apparent geocentric equatorial position.</summary>
+    /// <param name="julianDay">The Julian Day.</param>
+    /// <returns>Right ascension and declination, degrees.</returns>
     public static Equatorial Equatorial(double julianDay) => Position(julianDay).Equatorial;
 
+    /// <summary>
     /// Altitude of the Moon's centre in degrees, with an approximate topocentric parallax correction and no refraction.
+    /// </summary>
+    /// <param name="time">The moment, Unix seconds.</param>
+    /// <param name="coordinate">The observer.</param>
+    /// <returns>The altitude, degrees.</returns>
     public static double Altitude(double time, Coordinate coordinate)
     {
         var geocentric = AstroMath.Horizontal(Equatorial(AstroMath.JulianDay(time)), time, coordinate);
         return geocentric - Parallax * Math.Cos(AstroMath.Radians(geocentric));
     }
 
-    /// Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1).
+    /// <summary>Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1).</summary>
+    /// <param name="time">The moment, Unix seconds.</param>
+    /// <returns>The illuminated fraction, 0...1.</returns>
     public static double Illumination(double time)
     {
         var julianDay = AstroMath.JulianDay(time);
@@ -35,7 +55,9 @@ public static partial class Lunar
         return (1 + Math.Cos(phaseAngle)) / 2;
     }
 
-    /// Apparent equatorial position and Earth–Moon distance in km (Meeus ch. 47).
+    /// <summary>Apparent equatorial position and Earth–Moon distance in km (Meeus ch. 47).</summary>
+    /// <param name="julianDay">The Julian Day.</param>
+    /// <returns>The position and the distance in kilometres.</returns>
     internal static (Equatorial Equatorial, double Distance) Position(double julianDay)
     {
         var t = AstroMath.Centuries(julianDay);
@@ -85,10 +107,18 @@ public static partial class Lunar
         return (AstroMath.ToEquatorial(longitude, latitude, obliquity), distance);
     }
 
-    /// One row of Meeus Table 47.A or 47.B: multiples of D, M, M′, F and the coefficients.
+    /// <summary>One row of Meeus Table 47.A or 47.B: multiples of D, M, M′, F and the coefficients.</summary>
+    /// <param name="D">
+    /// The multiple of D (the Moon's mean elongation).
+    /// </param>
+    /// <param name="M">The multiple of M (the Sun's mean anomaly).</param>
+    /// <param name="Mp">The multiple of M′ (the Moon's mean anomaly).</param>
+    /// <param name="F">The multiple of F (the Moon's argument of latitude).</param>
+    /// <param name="Coefficient">The longitude (or latitude) coefficient, 1e-6 degree.</param>
+    /// <param name="DistanceCoefficient">The distance coefficient, 1e-3 km (0 in table 47.B).</param>
     private readonly record struct PeriodicTerm(double D, double M, double Mp, double F, double Coefficient, double DistanceCoefficient = 0);
 
-    /// Meeus Table 47.A: Σl (1e-6 degree) and Σr (1e-3 km).
+    /// <summary>Meeus Table 47.A: Σl (1e-6 degree) and Σr (1e-3 km).</summary>
     private static readonly PeriodicTerm[] LongitudeDistanceTerms =
     [
         new(0, 0, 1, 0, 6288774, -20905355),
@@ -153,7 +183,7 @@ public static partial class Lunar
         new(2, 0, -1, -2, 0, 8752),
     ];
 
-    /// Meeus Table 47.B: Σb (1e-6 degree).
+    /// <summary>Meeus Table 47.B: Σb (1e-6 degree).</summary>
     private static readonly PeriodicTerm[] LatitudeTerms =
     [
         new(0, 0, 0, 1, 5128122),

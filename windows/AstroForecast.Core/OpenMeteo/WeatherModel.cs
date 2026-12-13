@@ -1,16 +1,30 @@
+// windows/AstroForecast.Core/OpenMeteo/WeatherModel.cs
+//
+// Purpose:
+//   The weather models a forecast can come from.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 namespace AstroForecast.Core.OpenMeteo;
 
+/// <summary>
 /// Port of OpenMeteo/WeatherModel.swift: the Open-Meteo model a forecast comes from. Any model but best match is
 /// fetched alongside best match, which fills the variables or hours it lacks.
+/// </summary>
 public enum WeatherModel { BestMatch, Ecmwf, Gfs, Icon, Ukmo, MeteoFrance, Gem }
 
+/// <summary>The weather models' identifiers.</summary>
 public static class WeatherModels
 {
+    /// <summary>Every model, best match first, as listed in settings.</summary>
     public static readonly IReadOnlyList<WeatherModel> All =
         [WeatherModel.BestMatch, WeatherModel.Ecmwf, WeatherModel.Gfs, WeatherModel.Icon, WeatherModel.Ukmo,
          WeatherModel.MeteoFrance, WeatherModel.Gem];
 
-    /// The Open-Meteo identifier, as the Kit's raw values.
+    /// <summary>The Open-Meteo identifier, as the Kit's raw values.</summary>
+    /// <param name="model">The model.</param>
+    /// <returns>The identifier, e.g. "ecmwf_ifs025".</returns>
     public static string Id(this WeatherModel model) => model switch
     {
         WeatherModel.Ecmwf => "ecmwf_ifs025",
@@ -22,6 +36,8 @@ public static class WeatherModels
         _ => "best_match",
     };
 
-    /// The model with this identifier; best match for null or an unknown one.
+    /// <summary>The model with this identifier; best match for null or an unknown one.</summary>
+    /// <param name="id">The identifier, or null.</param>
+    /// <returns>The model.</returns>
     public static WeatherModel FromId(string? id) => All.FirstOrDefault(m => m.Id() == id, WeatherModel.BestMatch);
 }

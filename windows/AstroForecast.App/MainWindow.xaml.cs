@@ -1,3 +1,12 @@
+// windows/AstroForecast.App/MainWindow.xaml.cs
+//
+// Purpose:
+//   The main window's code: loading forecasts, the place picker, keyboard shortcuts, dialogs, Settings
+//   and night links.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using AstroForecast.App.Views;
 using AstroForecast.Core.Models;
@@ -13,27 +22,52 @@ using Windows.System;
 
 namespace AstroForecast.App;
 
+/// <summary>
 /// The main window: Mica, a custom title bar with the place picker, Refresh and Settings, the nights list and the
-/// selected night's detail; Settings and About replace the nights while open. Texts come from `IStrings` so they
+/// selected night's detail; Settings and About replace the nights while open. Texts come from <c>IStrings</c> so they
 /// follow the String Catalogs.
+/// </summary>
 public sealed partial class MainWindow : Window
 {
+    /// <summary>The picker item that opens Manage places.</summary>
     private const string ManageTag = "manage";
+    /// <summary>The nights and the selected night's detail.</summary>
     private readonly NightsViewModel _nights;
+    /// <summary>The places and the location.</summary>
     private readonly PlacesViewModel _places;
+    /// <summary>The display and observing settings.</summary>
     private readonly SettingsViewModel _settings;
+    /// <summary>The evening alert's settings.</summary>
     private readonly AlertSettingsViewModel _alert;
+    /// <summary>The observing log.</summary>
     private readonly LogViewModel _log;
+    /// <summary>Makes an add-place view model for each dialog.</summary>
     private readonly Func<AddPlaceViewModel> _addPlace;
+    /// <summary>The app's saved state.</summary>
     private readonly AppStore _store;
+    /// <summary>The text lookup.</summary>
     private readonly IStrings _strings;
+    /// <summary>Whether the picker is being changed in code (so its events are ignored), and whether a dialog is open.</summary>
     private bool _updatingPicker, _dialogOpen;
-    /// The picker's rows as last built, so a store change that leaves the places alone (picking one, a setting)
-    /// only moves the selection instead of rebuilding the items mid-selection.
+    /// <summary>
+    /// The picker's rows as last built, so a store change that leaves the places alone (picking one, a setting) only
+    /// moves the selection instead of rebuilding the items mid-selection.
+    /// </summary>
     private List<string> _pickerRows = [];
+    /// <summary>
     /// The place whose forecast is loaded or loading, to tell a place change (reload) from a settings change (rebuild).
+    /// </summary>
     private Place? _shownPlace;
 
+    /// <summary>Builds the window: Mica, the title bar, labels, keyboard shortcuts and change handlers; the first load starts when it has loaded.</summary>
+    /// <param name="nights">The nights view model.</param>
+    /// <param name="places">The places view model.</param>
+    /// <param name="settings">The display and observing settings.</param>
+    /// <param name="alert">The evening alert's settings.</param>
+    /// <param name="addPlace">Makes an add-place view model for each dialog.</param>
+    /// <param name="store">The app's saved state.</param>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="log">The observing log's view model.</param>
     public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings, AlertSettingsViewModel alert,
         Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings, LogViewModel log)
     {
@@ -94,9 +128,16 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    /// <summary>Sets an element's screen-reader name.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="name">The name read out.</param>
     private static void AutomationName(UIElement element, string name) =>
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(element, name);
 
+    /// <summary>Adds a window-wide keyboard shortcut.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="modifiers">Its modifier keys.</param>
+    /// <param name="action">What it does.</param>
     private void Accelerator(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
     {
         var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
@@ -108,6 +149,8 @@ public sealed partial class MainWindow : Window
         Root.KeyboardAccelerators.Add(accelerator);
     }
 
+    /// <summary>Loads the selected place's forecast; failures show as states.</summary>
+    /// <param name="forceRefresh">True for a manual refresh.</param>
     private async Task LoadAsync(bool forceRefresh)
     {
         _shownPlace = _store.SelectedPlace;
@@ -121,8 +164,10 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// A different place, the current location moving or another weather model reloads; anything else (units, time display, the Moon
-    /// option, renames) rebuilds the nights already loaded.
+    /// <summary>
+    /// A different place, the current location moving or another weather model reloads; anything else (units, time
+    /// display, the Moon option, renames) rebuilds the nights already loaded.
+    /// </summary>
     private void OnStoreChanged()
     {
         UpdatePlaces();
@@ -131,6 +176,9 @@ public sealed partial class MainWindow : Window
         else _nights.Rebuild();
     }
 
+    /// <summary>Updates the window after a change in the nights view model.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private void OnNightsChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
@@ -161,11 +209,13 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Selects the night shown in the list.</summary>
     private void SyncListSelection()
     {
         if (!ReferenceEquals(NightList.SelectedItem, _nights.SelectedNight)) NightList.SelectedItem = _nights.SelectedNight;
     }
 
+    /// <summary>Shows the panes, message, loading and stale banner for the state.</summary>
     private void UpdateState()
     {
         var state = _nights.State;
@@ -194,6 +244,11 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows the message panel instead of the nights.</summary>
+    /// <param name="glyph">The Segoe Fluent Icons glyph.</param>
+    /// <param name="title">The message's title.</param>
+    /// <param name="body">The message's text, or empty.</param>
+    /// <param name="action">The button's label.</param>
     private void ShowMessage(string glyph, string title, string body, string action)
     {
         MessageSecondary.Visibility = Visibility.Collapsed;
@@ -205,7 +260,9 @@ public sealed partial class MainWindow : Window
         MessagePanel.Visibility = Visibility.Visible;
     }
 
+    /// <summary>
     /// The place picker lists the current location first, then the saved places, then "Manage places…".
+    /// </summary>
     private void UpdatePlaces()
     {
         var places = _store.AllPlaces;
@@ -232,7 +289,7 @@ public sealed partial class MainWindow : Window
         SelectShownPlace();
     }
 
-    /// Puts the picker on the place shown, without touching its items.
+    /// <summary>Puts the picker on the place shown, without touching its items.</summary>
     private void SelectShownPlace()
     {
         _updatingPicker = true;
@@ -247,6 +304,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows the place picked, or opens Manage places for its last item.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private void OnPlacePicked(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingPicker || PlacePicker.SelectedItem is not ComboBoxItem item) return;
@@ -265,6 +325,9 @@ public sealed partial class MainWindow : Window
         _store.SelectedPlaceId = id;  // Reloads through OnStoreChanged.
     }
 
+    /// <summary>Shows the night picked in the list.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private void OnNightSelected(object sender, SelectionChangedEventArgs e)
     {
         if (NightList.SelectedItem is NightCardViewModel card && !ReferenceEquals(card, _nights.SelectedNight))
@@ -275,13 +338,22 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Refreshes the forecast.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private async void OnRefresh(object sender, RoutedEventArgs e) => await LoadAsync(true);
 
+    /// <summary>Opens Settings.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private void OnSettings(object sender, RoutedEventArgs e) => ShowSettings();
 
+    /// <summary>Opens the observing log.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private async void OnLog(object sender, RoutedEventArgs e) => await ShowLogAsync();
 
-    /// The log; a new entry starts from the night on screen.
+    /// <summary>The log; a new entry starts from the night on screen.</summary>
     private async Task ShowLogAsync()
     {
         while (!_dialogOpen)
@@ -313,15 +385,22 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Opens Windows' location privacy settings.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private async void OnOpenLocationSettings(object sender, RoutedEventArgs e) =>
         await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
 
+    /// <summary>The message's button: Add a place when there is none, otherwise Retry.</summary>
+    /// <param name="sender">The control that raised the event.</param>
+    /// <param name="e">The event's data.</param>
     private async void OnMessageAction(object sender, RoutedEventArgs e)
     {
         if (_nights.State == NightsState.NoPlace) await AddPlaceAsync();
         else await LoadAsync(false);
     }
 
+    /// <summary>Shows the Settings page, wiring its links to Manage places, About and reset.</summary>
     private void ShowSettings()
     {
         var page = new SettingsPage(_settings, _alert, _store, _strings);
@@ -337,7 +416,10 @@ public sealed partial class MainWindow : Window
         ShowPage(page);
     }
 
+    /// <summary>
     /// Opens a night link (a notification click) on its place and night, bringing the window forward.
+    /// </summary>
+    /// <param name="link">The night link, or null.</param>
     public void OpenLink(string? link)
     {
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
@@ -348,6 +430,9 @@ public sealed partial class MainWindow : Window
         _ = OpenNightAsync(night.PlaceId, night.Date);
     }
 
+    /// <summary>Shows a night; load failures show as states.</summary>
+    /// <param name="placeId">The place's id.</param>
+    /// <param name="date">The night's evening date.</param>
     private async Task OpenNightAsync(Guid placeId, NodaTime.LocalDate date)
     {
         try
@@ -360,6 +445,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows a page in place of the nights.</summary>
+    /// <param name="page">The page.</param>
     private void ShowPage(BackPage page)
     {
         PageHost.Children.Clear();
@@ -368,6 +455,7 @@ public sealed partial class MainWindow : Window
         MainContent.Visibility = Visibility.Collapsed;
     }
 
+    /// <summary>Closes the page and shows the nights again.</summary>
     private void HidePage()
     {
         PageHost.Children.Clear();
@@ -375,6 +463,7 @@ public sealed partial class MainWindow : Window
         MainContent.Visibility = Visibility.Visible;
     }
 
+    /// <summary>The Places dialog; "Add a place" then opens the add-place dialog.</summary>
     private async Task ManagePlacesAsync()
     {
         if (_dialogOpen) return;
@@ -394,6 +483,7 @@ public sealed partial class MainWindow : Window
         if (add) await AddPlaceAsync();
     }
 
+    /// <summary>The add-place dialog; a place added while Settings is open closes Settings to show it.</summary>
     private async Task AddPlaceAsync()
     {
         if (_dialogOpen) return;

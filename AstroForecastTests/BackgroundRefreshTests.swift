@@ -1,3 +1,12 @@
+// AstroForecastTests/BackgroundRefreshTests.swift
+//
+// Purpose:
+//   Tests for the background evening check: refreshing the forecast and scheduling or withdrawing the
+//   alert.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 #if os(iOS)
 import AstroForecastKit
 import CoreLocation
@@ -6,16 +15,29 @@ import Testing
 import UserNotifications
 @testable import AstroForecast
 
+/// Tests for Background Refresh.
 @MainActor
 struct BackgroundRefreshTests {
+    /// A location source with access denied.
     private final class StaticLocation: LocationProviding {
+        /// Location access: denied.
         var authorization: CLAuthorizationStatus = .denied
+        /// Never authorized.
         var isAuthorized: Bool { false }
+        /// Does nothing.
         func requestWhenInUse() {}
+        /// - Returns: Never a fix.
         func currentCoordinate() async -> Coordinate? { nil }
+        /// - Parameter coordinate: Ignored.
+        /// - Returns: Never a name.
         func placeName(for coordinate: Coordinate) async -> String? { nil }
     }
 
+    /// An app model on the harness.
+    /// - Parameters:
+    ///   - h: The harness.
+    ///   - center: The notification center; a new fake by default.
+    /// - Returns: The model.
     private func makeModel(_ h: Harness, center: FakeNotificationCenter = FakeNotificationCenter()) -> AppModel {
         let settings = AppSettings(
             defaults: UserDefaults(suiteName: "BackgroundRefreshTests-\(UUID().uuidString)")!,
@@ -27,6 +49,7 @@ struct BackgroundRefreshTests {
     }
 
     /// With the threshold at Bad, tonight always qualifies: one notification, then none for the same night.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkNotifiesOncePerNight() async throws {
         let h = try Harness()
         let model = makeModel(h)
@@ -45,6 +68,7 @@ struct BackgroundRefreshTests {
 
     /// Tonight is overcast and tomorrow clear and moonless: with the option on, the check announces tomorrow
     /// as the week's best night (once), and nothing for tonight.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkAnnouncesTheBestNightOfTheWeek() async throws {
         let h = try CloudyThenClear.harness()
         let model = makeModel(h)
@@ -65,6 +89,7 @@ struct BackgroundRefreshTests {
     }
 
     /// Without the option the same forecast alerts nothing: tonight is overcast.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkLeavesTheBestNightOutUnlessAsked() async throws {
         let h = try CloudyThenClear.harness()
         let model = makeModel(h)
@@ -77,6 +102,8 @@ struct BackgroundRefreshTests {
         #expect(center.requests.isEmpty)
     }
 
+    /// Test: Check does nothing when disabled.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkDoesNothingWhenDisabled() async throws {
         let h = try Harness()
         let model = makeModel(h)
@@ -89,6 +116,7 @@ struct BackgroundRefreshTests {
 
     /// The run may start an hour before the target time. Once today's lead hour has begun, the next
     /// run is tomorrow's, so the earliest begin date is never in the past.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func earliestBeginIsAnHourBeforeNextTarget() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/London")!
@@ -104,6 +132,7 @@ struct BackgroundRefreshTests {
 
     /// Turning the alert on half an hour before its time schedules tonight's alert at that time; a
     /// second edit five minutes later replaces it rather than adding another.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func editingTheRuleChecksTonightAtOnce() async throws {
         let h = try Harness()
         let center = FakeNotificationCenter()
@@ -131,6 +160,7 @@ struct BackgroundRefreshTests {
 
     /// The alert follows the Moon setting: under a full Moon a deep-sky Excellent rule does not alert,
     /// and ignoring the Moon re-runs tonight's check, which now alerts, from the cached forecast.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func ignoringTheMoonRechecksTonight() async throws {
         let h = try MoonlitLondon.harness()
         let center = FakeNotificationCenter()
@@ -156,6 +186,7 @@ struct BackgroundRefreshTests {
 
     /// A rule edited while the check is fetching leaves that check to the edit: the old rule
     /// schedules nothing.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkSkipsWhenRuleChangesDuringFetch() async throws {
         let h = try Harness()
         let center = FakeNotificationCenter()
@@ -173,6 +204,7 @@ struct BackgroundRefreshTests {
     }
 
     /// A rule edited while the alert is being added withdraws that alert and records nothing.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func checkWithdrawsAlertWhenRuleChangesWhileAdding() async throws {
         let h = try Harness()
         let center = FakeNotificationCenter()
@@ -187,6 +219,7 @@ struct BackgroundRefreshTests {
     }
 
     /// Turning the alert off while tonight's check is fetching schedules nothing.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func disablingMidFetchSchedulesNothing() async throws {
         let h = try Harness()
         let center = FakeNotificationCenter()
@@ -207,6 +240,7 @@ struct BackgroundRefreshTests {
     }
 
     /// Two quick edits of the time leave exactly one alert, at the second time.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func rapidEditsLeaveOneAlertAtTheFinalTime() async throws {
         let h = try Harness()
         let center = FakeNotificationCenter()

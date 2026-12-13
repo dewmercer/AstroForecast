@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/settings/SettingsScreen.kt
+//
+// Purpose:
+//   The Settings screen: units, time display, clock, coordinates, weather model, the Moon, observing,
+//   the evening alert, language and reset.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.settings
 
 import android.content.ActivityNotFoundException
@@ -32,6 +41,10 @@ import org.davemercer.astroforecast.viewmodels.SettingsViewModel
 /**
  * Units, time display, clock, coordinates, weather model, ignoring the Moon, observing, [alertSection] (the evening
  * alert), the app's language (Android 13+, the system's per-app language page) and Reset Settings.
+ *
+ * @param model The app's view model.
+ * @param onBack Goes back.
+ * @param alertSection The evening alert's section; empty by default.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

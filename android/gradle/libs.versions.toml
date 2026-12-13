@@ -1,3 +1,12 @@
+# android/gradle/libs.versions.toml
+#
+# Purpose:
+#   The version catalog: library and plugin versions shared by the modules.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+# Versions shared by several entries below.
 [versions]
 kotlin = "2.4.0"
 agp = "9.5.3"
@@ -11,6 +20,7 @@ coreKtx = "1.19.1"
 glance = "1.2.0"
 work = "2.12.0"
 
+# Libraries, by alias (libs.<alias> in the build scripts).
 [libraries]
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -34,6 +44,7 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material-icons = { module = "androidx.compose.material:material-icons-extended" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 
+# Gradle plugins, by alias (libs.plugins.<alias>).
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

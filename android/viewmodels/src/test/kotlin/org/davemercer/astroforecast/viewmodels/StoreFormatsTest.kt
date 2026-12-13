@@ -1,3 +1,11 @@
+// android/viewmodels/src/test/kotlin/org/davemercer/astroforecast/viewmodels/StoreFormatsTest.kt
+//
+// Purpose:
+//   Tests for the app store and the formats.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import org.davemercer.astroforecast.core.models.Coordinate
@@ -18,13 +26,22 @@ import java.time.ZoneOffset
 import java.util.Locale
 import java.util.UUID
 
+/** Places and folders the view model tests share. */
 object TestPlaces {
+    /** London. */
     val london = Place(UUID.fromString("11111111-1111-1111-1111-111111111111"), "London", Coordinate.create(51.5072, -0.1276)!!)
+    /**
+     * A fresh folder in the temporary folder.
+     *
+     * @return The folder.
+     */
     fun directory(): File = Files.createTempDirectory("AFStore").toFile()
 }
 
 // Ported from ViewModelTests.cs (AppStoreTests) and PlacesSettingsTests.cs.
+/** Tests for the app store: places, settings, sent alerts and their files. */
 class AppStoreTest {
+    /** Test: Round Trips Places And Selection. */
     @Test
     fun roundTripsPlacesAndSelection() {
         val directory = TestPlaces.directory()
@@ -55,6 +72,7 @@ class AppStoreTest {
         assertEquals(listOf("London"), AppStore(directory).saved.map { it.name })
     }
 
+    /** Test: Starts Empty On AMissing Or Corrupt File. */
     @Test
     fun startsEmptyOnAMissingOrCorruptFile() {
         val directory = TestPlaces.directory()
@@ -76,6 +94,7 @@ class AppStoreTest {
         assertNull(store.selectedPlace)
     }
 
+    /** Test: Writes Invariant Numbers Under AFrench Locale. */
     @Test
     fun writesInvariantNumbersUnderAFrenchLocale() {
         val saved = Locale.getDefault()
@@ -90,6 +109,7 @@ class AppStoreTest {
         }
     }
 
+    /** Test: Current Location Is Rounded Before Storage. */
     @Test
     fun currentLocationIsRoundedBeforeStorage() {
         val directory = TestPlaces.directory()
@@ -105,6 +125,7 @@ class AppStoreTest {
         assertNull(AppStore(directory).current)
     }
 
+    /** Test: Renames Reorders And Clamps Bortle. */
     @Test
     fun renamesReordersAndClampsBortle() {
         val store = AppStore(TestPlaces.directory())
@@ -123,6 +144,7 @@ class AppStoreTest {
         assertEquals(store.saved[0], store.savedPlaceNear(Coordinate.create(3.001, 2.999)!!))
     }
 
+    /** Test: Selected Place Falls Back After Delete. */
     @Test
     fun selectedPlaceFallsBackAfterDelete() {
         val store = AppStore(TestPlaces.directory())
@@ -135,6 +157,7 @@ class AppStoreTest {
         assertEquals("London", store.selectedPlace!!.name)
     }
 
+    /** Test: Settings Changes Count Once And Use The Apple Unit Keys. */
     @Test
     fun settingsChangesCountOnceAndUseTheAppleUnitKeys() {
         val directory = TestPlaces.directory()
@@ -154,6 +177,7 @@ class AppStoreTest {
         assertEquals(CoordinateFormat.DegreesMinutesSeconds, reloaded.coordinateFormat)
     }
 
+    /** Test: Sent Night Keys Keep The Latest Fourteen. */
     @Test
     fun sentNightKeysKeepTheLatestFourteen() {
         val directory = TestPlaces.directory()
@@ -166,13 +190,25 @@ class AppStoreTest {
     }
 }
 
+/** Tests for the formats: times, dates, units and coordinates in each locale. */
 class FormatsTest {
+    /**
+     * Formats for a locale and clock.
+     *
+     * @param locale The locale.
+     * @param is24 Whether the phone is on a 24-hour clock; true by default.
+     * @param clock The chosen clock, or null to follow the phone.
+     * @return The formats.
+     */
     private fun formats(locale: Locale, is24: Boolean = true, clock: ClockFormat? = null) =
         Formats(Text(SourceStrings, locale), DisplayContext(locale, is24, ZoneOffset.UTC), clock)
 
+    /** 18:00 UTC on 10 December 2025. */
     private val sixPm = 1_765_389_600.0 // 2025-12-10 18:00 UTC
+    /** UTC. */
     private val utc = ZoneId.of("UTC")
 
+    /** Test: Apple Format Fills Specifiers. */
     @Test
     fun appleFormatFillsSpecifiers() {
         assertEquals("Cloud 80%", AppleFormat.apply(Locale.UK, "Cloud %lld%%", 80))
@@ -183,12 +219,14 @@ class FormatsTest {
         assertEquals("Nuages 80 %", AppleFormat.apply(Locale.FRANCE, "Nuages %d %%", 80))
     }
 
+    /** Test: Resource Names Match The Generator. */
     @Test
     fun resourceNamesMatchTheGenerator() {
         assertEquals("s_0e91610117029a62", StringKey.name("Refresh"))
         assertEquals("s_ca31a603705d00e5", StringKey.name("Cloud %lld%%"))
     }
 
+    /** Test: Coordinates Format As Degrees Minutes Seconds. */
     @Test
     fun coordinatesFormatAsDegreesMinutesSeconds() {
         val f = formats(Locale.UK)
@@ -208,6 +246,7 @@ class FormatsTest {
         assertEquals("-4", f.temperatureValue(-3.5, TemperatureUnit.Celsius))
     }
 
+    /** Test: Twelve Hour Clock In Us Locale. */
     @Test
     fun twelveHourClockInUsLocale() {
         assertEquals("06:00 PM", formats(Locale.US, is24 = false).time(sixPm, utc))
@@ -218,6 +257,7 @@ class FormatsTest {
         assertEquals("06:00 pm", formats(Locale.UK, clock = ClockFormat.TwelveHour).time(sixPm, utc).lowercase())
     }
 
+    /** Test: Units Follow The Region Unless Chosen. */
     @Test
     fun unitsFollowTheRegionUnlessChosen() {
         assertEquals(SpeedUnit.MilesPerHour, DisplayContext(Locale.US, false).defaultSpeedUnit)
@@ -232,6 +272,7 @@ class FormatsTest {
         assertEquals("50", f.temperatureValue(10.0, TemperatureUnit.Fahrenheit))
     }
 
+    /** Test: Dates Follow The Locales Order. */
     @Test
     fun datesFollowTheLocalesOrder() {
         val evening = java.time.LocalDate.of(2026, 12, 15)
@@ -239,6 +280,7 @@ class FormatsTest {
         assertEquals("Tue Dec 15", formats(Locale.US).day(evening))
     }
 
+    /** Test: Zone Labels And Notes. */
     @Test
     fun zoneLabelsAndNotes() {
         val at = java.time.Instant.parse("2026-12-10T12:00:00Z")
@@ -253,6 +295,7 @@ class FormatsTest {
         assertTrue(f.timeZoneNote(ZoneId.of("Asia/Tokyo"), TimeDisplay.Local, now)!!.startsWith("Times are the place’s local time ("))
     }
 
+    /** Test: Score Text Names Ratings And Reasons. */
     @Test
     fun scoreTextNamesRatingsAndReasons() {
         val f = formats(Locale.UK)

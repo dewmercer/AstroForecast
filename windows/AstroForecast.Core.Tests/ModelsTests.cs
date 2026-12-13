@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/ModelsTests.cs
+//
+// Purpose:
+//   Tests for coordinates, coordinate parsing and the shared models.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using AstroForecast.Core.Input;
 using AstroForecast.Core.Models;
@@ -5,8 +13,10 @@ using AstroForecast.Core.Models;
 namespace AstroForecast.Core.Tests;
 
 // Ported from CoordinateParserTests.swift and ModelsTests.swift.
+/// <summary>Tests for Coordinate parser.</summary>
 public class CoordinateParserTests
 {
+    /// <summary>Coordinate text the parser accepts, with the latitude and longitude it reads.</summary>
     public static TheoryData<string, double, double> Accepted => new()
     {
         { "51.5074, -0.1278", 51.5074, -0.1278 },
@@ -24,12 +34,17 @@ public class CoordinateParserTests
         { "40° 26.767′ N 79° 58.933′ W", 40.44612, -79.98222 },
     };
 
+    /// <summary>Coordinate text the parser rejects.</summary>
     public static TheoryData<string> Rejected => new()
     {
         "91, 0", "0, 181", "Paris", "", "51.5", "51°70'N 0°W",
         "-33 S, 151 E", "151 E, 33 S, 5 N", "51.5.3, 2", "40 N, 50 N",
     };
 
+    /// <summary>Test: Parses accepted forms.</summary>
+    /// <param name="input">The text typed.</param>
+    /// <param name="lat">The latitude expected.</param>
+    /// <param name="lon">The longitude expected.</param>
     [Theory, MemberData(nameof(Accepted))]
     public void ParsesAcceptedForms(string input, double lat, double lon)
     {
@@ -39,12 +54,16 @@ public class CoordinateParserTests
         Assert.True(Math.Abs(result.Value.Longitude - lon) < 1e-4);
     }
 
+    /// <summary>Test: Rejects invalid input.</summary>
+    /// <param name="text">The text typed.</param>
     [Theory, MemberData(nameof(Rejected))]
     public void RejectsInvalidInput(string text) => Assert.Null(CoordinateParser.Parse(text));
 }
 
+/// <summary>Tests for Models.</summary>
 public class ModelsTests
 {
+    /// <summary>Test: Coordinate rejects out of range.</summary>
     [Fact]
     public void CoordinateRejectsOutOfRange()
     {
@@ -52,14 +71,17 @@ public class ModelsTests
         Assert.Null(Coordinate.Create(0, -180.5));
     }
 
+    /// <summary>Test: Coordinate rounds to1km.</summary>
     [Fact]
     public void CoordinateRoundsTo1km() =>
         Assert.Equal(Coordinate.Create(51.51, -0.13), Coordinate.Create(51.50735, -0.12776)!.Value.Rounded(2));
 
+    /// <summary>Test: Coordinate rounds half away from zero like swift.</summary>
     [Fact]
     public void CoordinateRoundsHalfAwayFromZeroLikeSwift() =>
         Assert.Equal(Coordinate.Create(0.13, -0.13), Coordinate.Create(0.125, -0.125)!.Value.Rounded(2));
 
+    /// <summary>Test: Coordinate decoding rejects out of range.</summary>
     [Fact]
     public void CoordinateDecodingRejectsOutOfRange()
     {
@@ -69,6 +91,7 @@ public class ModelsTests
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Coordinate>("""{"latitude":0,"longitude":-180.5}"""));
     }
 
+    /// <summary>Test: Rating clamping.</summary>
     [Fact]
     public void RatingClamping()
     {
@@ -79,6 +102,7 @@ public class ModelsTests
         Assert.Equal(Rating.Excellent, Rating.Good.Shifted(3));
     }
 
+    /// <summary>Test: Rating clamping non finite.</summary>
     [Fact]
     public void RatingClampingNonFinite()
     {

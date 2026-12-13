@@ -1,14 +1,27 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/WidgetLogicTests.swift
+//
+// Purpose:
+//   Tests for widget place resolution, reload schedule and night deep links.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Widget Logic.
 struct WidgetLogicTests {
     // MARK: Place resolution
 
+    /// A saved place.
     private let a = Place(name: "A", coordinate: Coordinate(latitude: 51, longitude: 0)!)
+    /// Another saved place.
     private let b = Place(name: "B", coordinate: Coordinate(latitude: 40, longitude: 3)!)
+    /// The current-location place.
     private let here = Place(name: "Here", coordinate: Coordinate(latitude: 10, longitude: 10)!, isCurrentLocation: true)
 
+    /// Test: Resolve same as app.
     @Test func resolveSameAsApp() {
         #expect(WidgetPlace.resolve(.sameAsApp, current: here, saved: [a, b], appSelected: b.id) == b)
         #expect(WidgetPlace.resolve(.sameAsApp, current: here, saved: [a, b], appSelected: here.id) == here)
@@ -16,17 +29,20 @@ struct WidgetLogicTests {
         #expect(WidgetPlace.resolve(.sameAsApp, current: nil, saved: [a, b], appSelected: UUID()) == a)
     }
 
+    /// Test: Resolve falls back when saved deleted.
     @Test func resolveFallsBackWhenSavedDeleted() {
         #expect(WidgetPlace.resolve(.saved(b.id), current: here, saved: [a, b], appSelected: nil) == b)
         #expect(WidgetPlace.resolve(.saved(UUID()), current: here, saved: [a, b], appSelected: a.id) == a)
         #expect(WidgetPlace.resolve(.saved(UUID()), current: nil, saved: [a, b], appSelected: nil) == a)
     }
 
+    /// Test: Resolve current without fix uses first saved.
     @Test func resolveCurrentWithoutFixUsesFirstSaved() {
         #expect(WidgetPlace.resolve(.currentLocation, current: here, saved: [a], appSelected: a.id) == here)
         #expect(WidgetPlace.resolve(.currentLocation, current: nil, saved: [a, b], appSelected: b.id) == a)
     }
 
+    /// Test: Resolve no places is nil.
     @Test func resolveNoPlacesIsNil() {
         for choice in [WidgetPlaceChoice.sameAsApp, .currentLocation, .saved(UUID())] {
             #expect(WidgetPlace.resolve(choice, current: nil, saved: [], appSelected: nil) == nil)
@@ -35,16 +51,29 @@ struct WidgetLogicTests {
 
     // MARK: Fixtures
 
+    /// - Parameter zone: A time zone.
+    /// - Returns: A Gregorian calendar in it.
     private func calendar(_ zone: TimeZone) -> Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = zone
         return c
     }
 
+    /// An instant from local parts.
+    /// - Parameters:
+    ///   - zone: The time zone.
+    ///   - y: The year.
+    ///   - m: The month.
+    ///   - d: The day.
+    ///   - h: The hour.
+    ///   - min: The minute; 0 by default.
+    /// - Returns: The instant.
     private func local(_ zone: TimeZone, _ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date {
         calendar(zone).date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
     }
 
+    /// - Parameter time: The hour's start.
+    /// - Returns: A placeholder scored hour.
     private func hour(_ time: Date) -> HourForecast {
         let weather = WeatherHour(time: time, temperature: 10, dewPoint: 5, relativeHumidity: 50,
                                   windSpeed10m: 2, windGusts10m: 4, visibility: nil, cloudCover: 0,
@@ -58,6 +87,14 @@ struct WidgetLogicTests {
 
     /// A night starting at local noon on the given day, with dark hours from `first` to `last` (local hours,
     /// `last` may be on the next day: pass hour offsets from noon).
+    /// - Parameters:
+    ///   - zone: The time zone.
+    ///   - y: The evening's year.
+    ///   - m: Its month.
+    ///   - d: Its day.
+    ///   - darkFrom: The first dark hour's offset from noon, or nil for no dark hours.
+    ///   - darkTo: The last dark hour's offset from noon.
+    /// - Returns: The night.
     private func night(_ zone: TimeZone, _ y: Int, _ m: Int, _ d: Int, darkFrom: Int?, darkTo: Int = 0) -> NightForecast {
         let start = local(zone, y, m, d, 12)
         let end = calendar(zone).date(byAdding: .day, value: 1, to: start)!
@@ -77,6 +114,7 @@ struct WidgetLogicTests {
 
     // MARK: Schedule
 
+    /// Test: Schedule hourly through the night.
     @Test func scheduleHourlyThroughTheNight() {
         let london = TimeZone(identifier: "Europe/London")!
         // Dark 18:00 to 06:00 (last hour 05:00, dawn 06:00): offsets 6...17 from noon.
@@ -93,6 +131,7 @@ struct WidgetLogicTests {
         #expect(c.component(.hour, from: dates.last!) == 12)
     }
 
+    /// Test: Schedule three hourly by day.
     @Test func scheduleThreeHourlyByDay() {
         let london = TimeZone(identifier: "Europe/London")!
         let n = night(london, 2026, 12, 10, darkFrom: 6, darkTo: 17)
@@ -101,6 +140,7 @@ struct WidgetLogicTests {
         #expect(dates == [local(london, 2026, 12, 10, 9), local(london, 2026, 12, 10, 12)])
     }
 
+    /// Test: Schedule uses place zone.
     @Test func scheduleUsesPlaceZone() {
         let sydney = TimeZone(identifier: "Australia/Sydney")!
         let n = night(sydney, 2026, 12, 10, darkFrom: 9, darkTo: 16)
@@ -115,6 +155,7 @@ struct WidgetLogicTests {
         #expect(dates.contains(local(sydney, 2026, 12, 10, 20)))
     }
 
+    /// Test: Schedule midnight sun has no night hourly.
     @Test func scheduleMidnightSunHasNoNightHourly() {
         let tromso = TimeZone(identifier: "Europe/Oslo")!
         let n = night(tromso, 2026, 6, 20, darkFrom: nil)
@@ -125,6 +166,7 @@ struct WidgetLogicTests {
         #expect(dates == expected)
     }
 
+    /// Test: Schedule during the night runs to dawn then three hourly.
     @Test func scheduleDuringTheNightRunsToDawnThenThreeHourly() {
         let london = TimeZone(identifier: "Europe/London")!
         let n = night(london, 2026, 12, 10, darkFrom: 6, darkTo: 17)
@@ -136,6 +178,7 @@ struct WidgetLogicTests {
 
     // MARK: Deep link
 
+    /// Test: Link round trips.
     @Test func linkRoundTrips() {
         let sydney = TimeZone(identifier: "Australia/Sydney")!
         let link = NightLink(placeID: UUID(), nightStart: local(sydney, 2026, 12, 11, 12), timeZone: sydney)
@@ -144,6 +187,7 @@ struct WidgetLogicTests {
         #expect(link.url.absoluteString.hasSuffix("date=2026-12-11"))
     }
 
+    /// Test: Link date in place zone.
     @Test func linkDateInPlaceZone() {
         let sydney = TimeZone(identifier: "Australia/Sydney")!
         let start = local(sydney, 2026, 12, 11, 12)   // 01:00 UTC on the 11th... still the 11th in UTC
@@ -158,6 +202,7 @@ struct WidgetLogicTests {
             .matches(n, timeZone: sydney))
     }
 
+    /// Test: Link rejects junk.
     @Test func linkRejectsJunk() {
         let id = UUID().uuidString
         #expect(NightLink(url: URL(string: "https://night?place=\(id)&date=2026-12-11")!) == nil)

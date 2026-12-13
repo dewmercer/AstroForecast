@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/nights/NightsScreen.kt
+//
+// Purpose:
+//   The main screen: the place picker, the week's nights, pull to refresh, and the loading, empty and
+//   error states.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.nights
 
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +54,16 @@ import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.ui.LocalText
 import org.davemercer.astroforecast.viewmodels.NightsState
 
-/** Where the overflow menu and the empty state lead. */
+/**
+ * Where the overflow menu and the empty state lead.
+ *
+ * @property onPlaces Opens the places screen.
+ * @property onAddPlace Opens the add-place search.
+ * @property onSettings Opens Settings.
+ * @property onLog Opens the observing log.
+ * @property onAbout Opens About.
+ * @property onOpenAppSettings Opens the system's page for the app.
+ */
 class NightsActions(
     val onPlaces: () -> Unit = {},
     val onAddPlace: () -> Unit = {},
@@ -55,7 +73,14 @@ class NightsActions(
     val onOpenAppSettings: () -> Unit = {},
 )
 
-/** The main list: the place picker, the week's nights, pull to refresh, and the loading, empty and error states. */
+/**
+ * The main list: the place picker, the week's nights, pull to refresh, and the loading, empty and error states.
+ *
+ * @param model The app's view model.
+ * @param onOpenNight Opens a night by its id.
+ * @param actions Where the menu and empty state lead; nowhere by default.
+ * @param selectedId The selected night's id, highlighted in the two-pane layout, or null.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NightsScreen(
@@ -129,6 +154,11 @@ fun NightsScreen(
     }
 }
 
+/**
+ * Centres content on the screen, for the loading, empty and error states.
+ *
+ * @param content What is centred.
+ */
 @Composable
 private fun Centered(content: @Composable () -> Unit) {
     Column(
@@ -138,7 +168,13 @@ private fun Centered(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The selected place's name; tapping lists every place, then "Manage places…". */
+/**
+ * The selected place's name; tapping lists every place, then "Manage places…".
+ *
+ * @param model The app's view model.
+ * @param actions Where "Manage places…" leads.
+ * @param version The store's change count; the places are re-read when it changes.
+ */
 @Composable
 private fun PlacePicker(model: AppViewModel, actions: NightsActions, version: Long) {
     val text = LocalText.current
@@ -175,6 +211,11 @@ private fun PlacePicker(model: AppViewModel, actions: NightsActions, version: Lo
     }
 }
 
+/**
+ * The overflow menu: places, observing log, settings and about.
+ *
+ * @param actions Where its items lead.
+ */
 @Composable
 private fun OverflowMenu(actions: NightsActions) {
     val text = LocalText.current

@@ -1,9 +1,23 @@
+// AstroForecast/Forecast/SkyText.swift
+//
+// Purpose:
+//   The text of a night's "What's up" lines (planets, deep-sky objects, meteor showers, lunar
+//   eclipses), their names, and the section that lists them.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// The lines of a night's "What's up" section.
 enum SkyText {
     /// "Jupiter · up 21:10–06:20 · highest 52° at 04:40"
+    /// - Parameters:
+    ///   - planet: The planet's visibility.
+    ///   - timeZone: The zone times are shown in.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line.
     static func planet(_ planet: PlanetVisibility, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         let name = localized(planet.planet.name, locale)
         let up = Formatters.interval(planet.visible, in: timeZone, locale: locale)
@@ -14,6 +28,11 @@ enum SkyText {
     }
 
     /// "M31 · galaxy · highest 80° at 19:40"
+    /// - Parameters:
+    ///   - visible: The object's visibility.
+    ///   - timeZone: The zone times are shown in.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line.
     static func deepSky(_ visible: DeepSkyVisibility, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         let kind = localized(visible.object.type.name, locale)
         let height = Formatters.degrees(visible.highestAltitude, locale: locale)
@@ -23,6 +42,11 @@ enum SkyText {
     }
 
     /// "Geminids · peak Mon 14 Dec · up to 150 an hour", or "peak tonight" on the night of the peak.
+    /// - Parameters:
+    ///   - active: The active shower.
+    ///   - evening: The night's evening date.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line.
     static func shower(_ active: ActiveShower, evening: DateComponents, locale: Locale = DisplayClock.shared.locale) -> String {
         let name = localized(active.shower.name, locale)
         let rate = active.shower.zenithalHourlyRate
@@ -36,6 +60,11 @@ enum SkyText {
     }
 
     /// "Total lunar eclipse · 17:27–20:56 · totality 18:31–19:53", or "Partial lunar eclipse · 17:27–20:56".
+    /// - Parameters:
+    ///   - eclipse: The eclipse.
+    ///   - timeZone: The zone times are shown in.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line.
     static func eclipse(_ eclipse: LunarEclipse, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         let partial = Formatters.interval(eclipse.partialPhase, in: timeZone, locale: locale)
         if let totality = eclipse.totality {
@@ -47,6 +76,10 @@ enum SkyText {
                       comment: "What's up: a partial lunar eclipse and its span")
     }
 
+    /// - Parameters:
+    ///   - resource: A localized string.
+    ///   - locale: The locale.
+    /// - Returns: The string in that locale.
     private static func localized(_ resource: LocalizedStringResource, _ locale: Locale) -> String {
         var resource = resource
         resource.locale = locale
@@ -54,7 +87,9 @@ enum SkyText {
     }
 }
 
+/// Display names.
 extension Planet {
+    /// The planet's name.
     var name: LocalizedStringResource {
         switch self {
         case .mercury: LocalizedStringResource("Mercury", comment: "Planet")
@@ -68,7 +103,9 @@ extension Planet {
     }
 }
 
+/// Display names.
 extension DeepSkyType {
+    /// The kind's name, in lower case.
     var name: LocalizedStringResource {
         switch self {
         case .galaxy: LocalizedStringResource("galaxy", comment: "What's up: a kind of deep-sky object")
@@ -81,7 +118,9 @@ extension DeepSkyType {
     }
 }
 
+/// Display names.
 extension MeteorShower {
+    /// The shower's name.
     var name: LocalizedStringResource {
         switch self {
         case .quadrantids: LocalizedStringResource("Quadrantids", comment: "Meteor shower")
@@ -100,10 +139,14 @@ extension MeteorShower {
 
 /// A night's "What's up" section: a lunar eclipse first, then planets in the order they are highest, then showers.
 struct SkySection: View {
+    /// What's up.
     let sky: SkyTonight
+    /// The night's evening date.
     let evening: DateComponents
+    /// The zone times are shown in.
     let timeZone: TimeZone
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("What's up", comment: "Heading: planets, meteor showers and eclipses on a night")
@@ -131,6 +174,11 @@ struct SkySection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// One line with its symbol.
+    /// - Parameters:
+    ///   - symbol: The SF Symbol's name.
+    ///   - text: The line.
+    /// - Returns: The row.
     private func row(_ symbol: String, _ text: String) -> some View {
         Label {
             Text(verbatim: text)

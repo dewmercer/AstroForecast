@@ -1,3 +1,13 @@
+// AstroForecastKit/Sources/ParityExport/main.swift
+//
+// Purpose:
+//   Command-line tool that writes the parity fixtures: runs the Swift engine on recorded inputs and
+//   saves the expected output the Windows and Android engines are tested against, or lists the input
+//   URLs.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 // Writes the reference ("golden") outputs that the Windows C# engine must reproduce.
 //
 //   swift run --package-path AstroForecastKit ParityExport export windows/Parity
@@ -8,34 +18,54 @@
 import AstroForecastKit
 import Foundation
 
+/// One parity case from cases.json: a place, its options and which recorded inputs to use.
 struct Case: Decodable {
+    /// The case's id, naming its expected output.
     let id: String
+    /// Another case whose inputs this one reuses, or nil for its own.
     let inputs: String?
+    /// The place's name.
     let name: String
+    /// The place's latitude.
     let latitude: Double
+    /// The place's longitude.
     let longitude: Double
+    /// The place's id (fixed so notification keys are stable).
     let placeID: UUID
+    /// Whether deep sky ignores the Moon.
     let ignoreMoon: Bool
+    /// The place's Bortle class, or nil.
     let bortle: Int?
+    /// A fixed "now" in Unix seconds, or nil to take it from the meta file.
     let now: Double?
 
+    /// The id the input files are named after.
     var inputID: String { inputs ?? id }
 }
 
+/// The cases.json file: its list of cases.
 struct Cases: Decodable { let cases: [Case] }
+/// A meta file: when the inputs were recorded, in Unix seconds.
 struct Meta: Decodable { let now: Double }
 
+/// Prints a message to standard error and exits with status 1.
+/// - Parameter message: The message.
+/// - Returns: Never.
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
     exit(1)
 }
 
+/// The command line: the mode ("export" or "urls") and the parity folder.
 let arguments = CommandLine.arguments
 guard arguments.count == 3, ["export", "urls"].contains(arguments[1]) else {
     fail("usage: ParityExport export|urls <parity dir>")
 }
+/// The parity folder.
 let root = URL(fileURLWithPath: arguments[2])
+/// The folder of recorded inputs.
 let inputs = root.appendingPathComponent("inputs")
+/// The cases to run.
 let cases: [Case]
 do {
     cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: root.appendingPathComponent("cases.json"))).cases
@@ -43,6 +73,9 @@ do {
     fail("cannot read cases.json: \(error)")
 }
 
+/// A case's coordinate; exits on an invalid one.
+/// - Parameter c: The case.
+/// - Returns: The coordinate.
 func coordinate(_ c: Case) -> Coordinate {
     guard let coordinate = Coordinate(latitude: c.latitude, longitude: c.longitude) else { fail("bad coordinate in \(c.id)") }
     return coordinate
@@ -57,13 +90,19 @@ if arguments[1] == "urls" {
 
 // MARK: - Export
 
+/// - Parameter date: A date.
+/// - Returns: It in Unix seconds.
 func time(_ date: Date) -> Double { date.timeIntervalSince1970 }
 
+/// - Parameter interval: A span, or nil.
+/// - Returns: Its start and end in Unix seconds as a JSON object, or JSON null.
 func interval(_ interval: DateInterval?) -> Any {
     guard let interval else { return NSNull() }
     return [time(interval.start), time(interval.end)]
 }
 
+/// - Parameter factor: A limiting factor.
+/// - Returns: Its fixture name, with any value.
 func factor(_ factor: LimitingFactor) -> String {
     switch factor {
     case .cloud(let percent): "cloud:\(percent)"
@@ -81,6 +120,8 @@ func factor(_ factor: LimitingFactor) -> String {
     }
 }
 
+/// - Parameter darkness: A night's darkness.
+/// - Returns: Its fixture name.
 func darkness(_ darkness: Darkness) -> String {
     switch darkness {
     case .astronomical: "astronomical"
@@ -89,6 +130,8 @@ func darkness(_ darkness: Darkness) -> String {
     }
 }
 
+/// - Parameter term: A seeing term, or nil.
+/// - Returns: Its fixture name, or JSON null.
 func term(_ term: SeeingTerm?) -> Any {
     switch term {
     case .jetStream: "jetStream"
@@ -99,8 +142,12 @@ func term(_ term: SeeingTerm?) -> Any {
     }
 }
 
+/// - Parameter value: A number, or nil.
+/// - Returns: The number, or JSON null.
 func optional(_ value: Double?) -> Any { value ?? NSNull() }
 
+/// - Parameter kind: A score kind.
+/// - Returns: Its fixture name.
 func scoreKind(_ kind: ScoreKind) -> String {
     switch kind {
     case .planetary: "planetary"
@@ -109,6 +156,8 @@ func scoreKind(_ kind: ScoreKind) -> String {
     }
 }
 
+/// - Parameter h: A scored hour.
+/// - Returns: Its fixture JSON.
 func hour(_ h: HourForecast) -> [String: Any] {
     [
         "time": time(h.time),
@@ -132,10 +181,14 @@ func hour(_ h: HourForecast) -> [String: Any] {
     ]
 }
 
+/// - Parameter s: A night score.
+/// - Returns: Its fixture JSON.
 func nightScore(_ s: NightScore) -> [String: Any] {
     ["rating": s.rating.rawValue, "window": interval(s.window), "factor": factor(s.limitingFactor)]
 }
 
+/// - Parameter n: A night.
+/// - Returns: Its fixture JSON.
 func night(_ n: NightForecast) -> [String: Any] {
     let date = n.window.eveningDate
     return [
@@ -160,6 +213,7 @@ func night(_ n: NightForecast) -> [String: Any] {
     ]
 }
 
+/// The folder the expected outputs are written to.
 let expected = root.appendingPathComponent("expected")
 try? FileManager.default.createDirectory(at: expected, withIntermediateDirectories: true)
 

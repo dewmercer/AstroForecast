@@ -1,7 +1,17 @@
+// AstroForecastKit/Sources/AstroForecastKit/Sky/DeepSkyCatalog.swift
+//
+// Purpose:
+//   The deep-sky catalogue: a curated list of the brighter Messier objects with their J2000 positions,
+//   types and magnitudes, for the "What's up" list.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// The kinds of deep-sky object in the catalogue.
 public enum DeepSkyType: String, Sendable, Equatable, CaseIterable {
+    /// Galaxy; globular cluster; open cluster; nebula; planetary nebula; supernova remnant.
     case galaxy, globularCluster, openCluster, nebula, planetaryNebula, supernovaRemnant
 }
 
@@ -10,11 +20,22 @@ public enum DeepSkyType: String, Sendable, Equatable, CaseIterable {
 public struct DeepSkyObject: Sendable, Equatable {
     /// The catalogue designation, e.g. "M31".
     public let id: String
+    /// What kind of object it is.
     public let type: DeepSkyType
+    /// Its J2000 right ascension and declination.
     public let position: Equatorial
     /// Visual magnitude: lower is brighter.
     public let magnitude: Double
 
+    /// Creates an object from catalogue notation.
+    /// - Parameters:
+    ///   - id: The designation, e.g. "M31".
+    ///   - type: The kind of object.
+    ///   - hours: Right ascension, hours.
+    ///   - minutes: Right ascension, minutes.
+    ///   - degrees: Declination, whole degrees (negative in the south).
+    ///   - arcminutes: Declination, arcminutes (carrying the sign when `degrees` is 0).
+    ///   - magnitude: Visual magnitude.
     init(_ id: String, _ type: DeepSkyType, ra hours: Double, _ minutes: Double, dec degrees: Double, _ arcminutes: Double,
          mag magnitude: Double) {
         self.id = id
@@ -25,12 +46,18 @@ public struct DeepSkyObject: Sendable, Equatable {
         self.magnitude = magnitude
     }
 
+    /// Objects are equal when their designations are.
+    /// - Parameters:
+    ///   - lhs: One object.
+    ///   - rhs: The other.
+    /// - Returns: True for the same designation.
     public static func == (lhs: DeepSkyObject, rhs: DeepSkyObject) -> Bool { lhs.id == rhs.id }
 }
 
 /// A curated set of the brighter Messier objects: the showpieces of a small telescope or binoculars. Fainter
 /// Messier galaxies and the far-southern sky's showpieces (not in Messier's list) are left out.
 public enum DeepSkyCatalog {
+    /// The catalogue, in Messier order.
     public static let objects: [DeepSkyObject] = [
         .init("M1", .supernovaRemnant, ra: 5, 34.5, dec: 22, 1, mag: 8.4),
         .init("M2", .globularCluster, ra: 21, 33.5, dec: -0, -49, mag: 6.5),

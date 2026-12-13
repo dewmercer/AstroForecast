@@ -1,3 +1,12 @@
+// AstroForecast/App/AppModel.swift
+//
+// Purpose:
+//   The app model: builds and owns the long-lived objects (places, location, forecast, settings, log),
+//   reacts to setting changes, refreshes, opens widget links and runs tonight's alert check.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Observation
@@ -6,16 +15,33 @@ import OSLog
 /// Builds and owns the app's long-lived objects.
 @MainActor @Observable
 final class AppModel {
+    /// The places.
     let places: PlaceStore
+    /// Location services.
     let location: any LocationProviding
+    /// The forecast screen's view model.
     let forecast: ForecastViewModel
+    /// The Open-Meteo client.
     let client: OpenMeteoClient
+    /// The settings.
     let settings: AppSettings
+    /// The observing log.
     let log: ObservingLogStore
+    /// Reloads the widgets.
     @ObservationIgnored private let reloader: any WidgetReloading
     /// Where the app's views read the clock setting from (`Formatters`' default).
     @ObservationIgnored private let displayClock: DisplayClock
 
+    /// Wires the model together.
+    /// - Parameters:
+    ///   - places: The places.
+    ///   - location: Location services.
+    ///   - forecast: The forecast view model.
+    ///   - client: The Open-Meteo client.
+    ///   - settings: The settings.
+    ///   - reloader: Reloads the widgets; WidgetKit by default.
+    ///   - clock: The shared display clock; the app's by default.
+    ///   - log: The observing log; an in-memory one by default.
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
         settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared,
@@ -67,14 +93,17 @@ final class AppModel {
     }
 
     #if os(iOS)
+    /// Sends the watch its snapshot, once started.
     @ObservationIgnored private var watchSync: WatchSync?
 
     /// Starts sending places and settings to the watch: now, and on every change the widgets also follow.
+    /// - Parameter sync: The watch sync.
     func startWatchSync(_ sync: WatchSync) {
         watchSync = sync
         sendToWatch()
     }
 
+    /// Sends the watch the current snapshot.
     private func sendToWatch() {
         watchSync?.update(watchSnapshot())
     }
@@ -110,6 +139,8 @@ final class AppModel {
     /// app's own places and settings into it once. Without the group (e.g. an unsigned test host), or
     /// while that copy has not succeeded, the app's own Application Support, Caches and standard
     /// defaults, so nothing is lost and the copy is retried on the next launch.
+    /// - Parameter fileManager: The file manager; the default one by default.
+    /// - Returns: The support and caches folders and the defaults to use.
     private static func storage(
         fileManager: FileManager = .default
     ) -> (support: URL, caches: URL, defaults: UserDefaults) {
@@ -130,11 +161,13 @@ final class AppModel {
     }
 
     /// Deletes a saved place. An evening alert set for it falls back to the current location.
+    /// - Parameter id: The place's id.
     func deletePlace(id: UUID) {
         places.delete(id: id)
         forgetMissingAlertPlace()
     }
 
+    /// Points the alert at the current location when its saved place no longer exists.
     private func forgetMissingAlertPlace() {
         guard let id = settings.notificationRule.placeID, !places.saved.contains(where: { $0.id == id }) else { return }
         settings.notificationRule.placeID = nil
@@ -150,6 +183,8 @@ final class AppModel {
     /// background. Each call cancels the previous call's check and waits for it to end, so only the
     /// latest rule can schedule an alert. Returns the new check, for tests to await.
     @discardableResult
+    /// - Parameter now: The current time; now by default.
+    /// - Returns: The check.
     func alertRuleChanged(now: Date = .now) -> Task<Void, Never> {
         BackgroundRefresh.scheduleNext(rule: settings.notificationRule, now: now)
         let previous = alertCheckTask
@@ -174,6 +209,8 @@ final class AppModel {
     /// screen from the loaded data, without a fetch, then re-runs tonight's check as a rule edit does,
     /// since tonight's deep-sky score may have changed. Returns the check, for tests to await.
     @discardableResult
+    /// - Parameter now: The current time; now by default.
+    /// - Returns: The check.
     func scoringOptionsChanged(now: Date = .now) -> Task<Void, Never> {
         forecast.scoringOptions = settings.scoringOptions
         return alertRuleChanged(now: now)
@@ -190,6 +227,8 @@ final class AppModel {
     /// cache) and, on iPhone and iPad, re-runs tonight's check, whose scores may have changed. Returns the work,
     /// for tests to await.
     @discardableResult
+    /// - Parameter now: The current time; now by default.
+    /// - Returns: The reload (and check).
     func weatherModelChanged(now: Date = .now) -> Task<Void, Never> {
         forecast.weatherModel = settings.weatherModel
         let forecast = self.forecast
@@ -208,6 +247,7 @@ final class AppModel {
     /// then selects the night when that load finishes (the sidebar's selection on iPad, a push on
     /// iPhone), even if a refresh cancels this load first. An unknown place is ignored. If no loaded
     /// night matches, the place is shown with its default night.
+    /// - Parameter link: The widget link.
     func open(_ link: NightLink) async {
         guard ([places.current].compactMap { $0 } + places.saved).contains(where: { $0.id == link.placeID }) else { return }
         forecast.selectedPlaceID = link.placeID
@@ -272,6 +312,7 @@ final class AppModel {
         reloader.reloadAll()
     }
 
+    /// One refresh: locates (when allowed), updates the current location and its name, and reloads the forecast.
     private func refreshOnce() async {
         guard location.isAuthorized, let coordinate = await location.currentCoordinate() else {
             await forecast.load()

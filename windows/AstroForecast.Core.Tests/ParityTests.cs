@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/ParityTests.cs
+//
+// Purpose:
+//   Checks that the C# engine scores the recorded inputs exactly as the Swift Kit does.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
@@ -7,12 +15,17 @@ using AstroForecast.Core.Seeing;
 
 namespace AstroForecast.Core.Tests;
 
+/// <summary>
 /// The whole engine against the Swift Kit's recorded output (windows/Parity/expected) for every case in cases.json:
 /// ratings, windows, factors and decisions exactly; intermediate values within 1e-6.
+/// </summary>
 public class ParityTests
 {
+    /// <summary>How close C# and Swift numbers must be.</summary>
     private const double Tolerance = 1e-6;
 
+    /// <summary>The parity cases exported from the Swift Kit.</summary>
+    /// <returns>The cases.</returns>
     public static TheoryData<ParityCase> Cases()
     {
         var data = new TheoryData<ParityCase>();
@@ -20,12 +33,17 @@ public class ParityTests
         return data;
     }
 
+    /// <summary>A recorded Open-Meteo response from Parity/inputs.</summary>
+    /// <param name="name">The file's name without .json.</param>
+    /// <returns>Its bytes, or null when there is no such file.</returns>
     private static byte[]? Input(string name)
     {
         var path = Path.Combine(ParityFixture.Directory, "inputs", name + ".json");
         return File.Exists(path) ? File.ReadAllBytes(path) : null;
     }
 
+    /// <summary>Test: Engine matches swift.</summary>
+    /// <param name="c">The parity case.</param>
     [Theory, MemberData(nameof(Cases))]
     public void EngineMatchesSwift(ParityCase c)
     {
@@ -106,6 +124,9 @@ public class ParityTests
         Assert.True(mismatches.Count == 0, string.Join("\n", mismatches.Take(20)));
     }
 
+    /// <summary>A score kind as the Swift exporter writes it.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <returns>"planetary", "deepSky" or "either".</returns>
     private static string Camel(ScoreKind kind) => kind switch
     {
         ScoreKind.Planetary => "planetary",
@@ -113,6 +134,9 @@ public class ParityTests
         _ => "either",
     };
 
+    /// <summary>A seeing term as the Swift exporter writes it.</summary>
+    /// <param name="term">The term, or null.</param>
+    /// <returns>Its camel-case name, or null.</returns>
     private static string? Term(SeeingTerm? term) => term switch
     {
         null => null,
@@ -120,12 +144,21 @@ public class ParityTests
         _ => term.ToString()!.ToLowerInvariant(),
     };
 
+    /// <summary>A fixture's night score as text, for failure messages.</summary>
+    /// <param name="s">The score.</param>
+    /// <returns>"rating start-end factor".</returns>
     private static string Show(ParityNightScore s) =>
         $"{s.Rating} {(s.Window is null ? "-" : $"{s.Window[0]}-{s.Window[1]}")} {s.Factor}";
 
+    /// <summary>A C# night score as text, for failure messages.</summary>
+    /// <param name="s">The score.</param>
+    /// <returns>"rating start-end factor".</returns>
     private static string Show(NightScore s) =>
         $"{(int)s.Rating} {(s.Window is { } w ? $"{w.Start}-{w.End}" : "-")} {s.LimitingFactor.ParityString}";
 
+    /// <summary>A value as text, for failure messages; doubles round-trip.</summary>
+    /// <param name="value">The value, or null.</param>
+    /// <returns>The text.</returns>
     private static string Show(object? value) => value switch
     {
         null => "null",

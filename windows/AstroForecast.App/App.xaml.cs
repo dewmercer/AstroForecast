@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/App.xaml.cs
+//
+// Purpose:
+//   The WinUI application: the data folder, launch, the main window and notification clicks.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.App.Services;
 using AstroForecast.Core.OpenMeteo;
 using AstroForecast.ViewModels;
@@ -5,16 +13,23 @@ using Microsoft.UI.Xaml;
 
 namespace AstroForecast.App;
 
+/// <summary>The WinUI application: opens the main window.</summary>
 public partial class App : Application
 {
+    /// <summary>The main window, once launched.</summary>
     private MainWindow? _window;
 
+    /// <summary>Loads App.xaml's resources.</summary>
     public App() => InitializeComponent();
 
-    /// Everything lives in %LOCALAPPDATA%\AstroForecast: places.json, settings.json, observing-log.json and the forecast cache.
+    /// <summary>
+    /// Everything lives in %LOCALAPPDATA%\AstroForecast: places.json, settings.json, observing-log.json and the
+    /// forecast cache.
+    /// </summary>
     public static string DataDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstroForecast");
 
+    /// <inheritdoc/>
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var store = new AppStore(DataDirectory);

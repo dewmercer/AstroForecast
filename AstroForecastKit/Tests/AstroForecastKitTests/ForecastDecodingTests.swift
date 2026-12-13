@@ -1,13 +1,29 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/ForecastDecodingTests.swift
+//
+// Purpose:
+//   Tests for the forecast request and decoding, including a chosen weather model with best match
+//   filling gaps.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Forecast Decoding.
 struct ForecastDecodingTests {
+    /// Reads a JSON fixture bundled with the tests.
+    /// - Parameter name: The fixture's file name, without the extension.
+    /// - Returns: The file's contents.
+    /// - Throws: An error when the fixture file is missing or unreadable.
     private func fixture(_ name: String) throws -> Data {
         let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
         return try Data(contentsOf: url)
     }
 
+    /// Test: Url contains required parameters.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func urlContainsRequiredParameters() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 51.51, longitude: -0.13)!)
         let query = try #require(url.query)
@@ -19,12 +35,15 @@ struct ForecastDecodingTests {
     }
 
     /// To the 0.05° forecast grid (about 5 km).
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func coordinatesRoundedToTheForecastGrid() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 51.507412, longitude: -0.127758)!)
         let query = try #require(url.query)
         #expect(query.contains("latitude=51.50&longitude=-0.15"))
     }
 
+    /// Test: Tiny coordinates avoid scientific notation.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func tinyCoordinatesAvoidScientificNotation() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 0.00001, longitude: -0.00001)!)
         let query = try #require(url.query)
@@ -32,6 +51,8 @@ struct ForecastDecodingTests {
         #expect(!query.lowercased().contains("e-"))
     }
 
+    /// Test: Decodes london fixture.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func decodesLondonFixture() throws {
         let forecast = try OpenMeteoDecoder.forecast(from: fixture("forecast-london"))
         #expect(forecast.timeZone.identifier == "Europe/London")
@@ -42,12 +63,15 @@ struct ForecastDecodingTests {
         }
     }
 
+    /// Test: Best match asks for no model.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bestMatchAsksForNoModel() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 51.51, longitude: -0.13)!, model: .bestMatch)
         #expect(!(try #require(url.query)).contains("models="))
     }
 
     /// Another model is asked for alongside best match, which fills its gaps.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func otherModelAlsoAsksForBestMatch() throws {
         let url = ForecastRequest.url(for: Coordinate(latitude: 51.51, longitude: -0.13)!, model: .gfs)
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
@@ -56,6 +80,7 @@ struct ForecastDecodingTests {
 
     /// Two hours from a two-model response: the chosen model's values win, its nulls come from best match,
     /// and an hour the chosen model lacks entirely is still built from best match.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func chosenModelValuesWinAndBestMatchFillsGaps() throws {
         func column(_ name: String, _ gfs: [Double?], _ best: [Double?]) -> String {
             func list(_ values: [Double?]) -> String { values.map { $0.map { "\($0)" } ?? "null" }.joined(separator: ",") }
@@ -85,17 +110,22 @@ struct ForecastDecodingTests {
         #expect(forecast.hours[1].cloudCover == 80)
     }
 
+    /// Test: Every model has an open meteo identifier.
     @Test func everyModelHasAnOpenMeteoIdentifier() {
         #expect(WeatherModel.bestMatch.rawValue == "best_match")
         #expect(Set(WeatherModel.allCases.map(\.rawValue)).count == WeatherModel.allCases.count)
         #expect(WeatherModel(rawValue: "ecmwf_ifs025") == .ecmwf)
     }
 
+    /// Test: Drops hours with null core values.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func dropsHoursWithNullCoreValues() throws {
         let forecast = try OpenMeteoDecoder.forecast(from: fixture("forecast-nulls"))
         #expect(forecast.hours.count == 2)
     }
 
+    /// Test: Omits level with nulls.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func omitsLevelWithNulls() throws {
         let forecast = try OpenMeteoDecoder.forecast(from: fixture("forecast-nulls"))
         let last = try #require(forecast.hours.last)
@@ -103,6 +133,8 @@ struct ForecastDecodingTests {
         #expect(last.levels[.hPa200] != nil)
     }
 
+    /// Test: Forecast round trips through codable.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forecastRoundTripsThroughCodable() throws {
         let forecast = try OpenMeteoDecoder.forecast(from: fixture("forecast-nulls"))
         let data = try JSONEncoder().encode(forecast)

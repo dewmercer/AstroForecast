@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/alert/AlertNotifications.kt
+//
+// Purpose:
+//   Posts the evening alert as a notification on its own channel; tapping it opens the night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.alert
 
 import android.Manifest
@@ -19,18 +27,38 @@ import org.davemercer.astroforecast.viewmodels.EveningAlert
 
 /** Posts the evening alert on its own channel; tapping it opens the night. */
 object AlertNotifications {
+    /** The notification channel's id. */
     private const val CHANNEL = "evening"
 
+    /**
+     * Whether the app may post notifications: always before Android 13, else when allowed.
+     *
+     * @param context Any context.
+     * @return True when it may.
+     */
     fun canPost(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * Creates (or updates) the evening alert's channel.
+     *
+     * @param context Any context.
+     * @param graph The app graph, for the channel's name.
+     */
     fun createChannel(context: Context, graph: AppGraph) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val text = graph.text()
         manager.createNotificationChannel(NotificationChannel(CHANNEL, text["Evening alert"], NotificationManager.IMPORTANCE_DEFAULT))
     }
 
+    /**
+     * Posts an alert, when notifications are allowed; tapping it opens the night.
+     *
+     * @param context Any context.
+     * @param graph The app graph.
+     * @param alert The alert.
+     */
     fun post(context: Context, graph: AppGraph, alert: EveningAlert) {
         if (!canPost(context)) return
         createChannel(context, graph)

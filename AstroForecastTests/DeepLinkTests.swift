@@ -1,3 +1,12 @@
+// AstroForecastTests/DeepLinkTests.swift
+//
+// Purpose:
+//   Tests for the astroforecast://night deep links: parsing, choosing the place and night, and opening
+//   it.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import CoreLocation
 import Foundation
@@ -6,8 +15,12 @@ import Testing
 
 /// Serves the London fixtures relabelled to another time zone, as a place there would get.
 private struct ZoneFetcher: HTTPFetching {
+    /// The time-zone id to report.
     let zone: String
 
+    /// - Parameter url: The request.
+    /// - Returns: The relabelled fixture.
+    /// - Throws: An error when the fixture is missing.
     func data(from url: URL) async throws -> Data {
         let name = url.host == "api.open-meteo.com" ? "forecast-london" : "air-quality-london"
         let text = try #require(String(data: fixture(name), encoding: .utf8))
@@ -16,17 +29,29 @@ private struct ZoneFetcher: HTTPFetching {
 }
 
 @MainActor
+/// A location source with access denied.
 private final class StubLocation: LocationProviding {
+    /// Location access: denied.
     var authorization: CLAuthorizationStatus = .denied
+    /// Never authorized.
     var isAuthorized: Bool { false }
+    /// Does nothing.
     func requestWhenInUse() {}
+    /// - Returns: Never a fix.
     func currentCoordinate() async -> Coordinate? { nil }
+    /// - Parameter coordinate: Ignored.
+    /// - Returns: Never a name.
     func placeName(for coordinate: Coordinate) async -> String? { nil }
 }
 
 /// Opening a night from a widget link: `AppModel.open`.
 @MainActor
 struct DeepLinkTests {
+    /// An app model on the harness.
+    /// - Parameters:
+    ///   - h: The harness.
+    ///   - fetcher: A fetcher to use instead of the harness's; nil by default.
+    /// - Returns: The model.
     private func makeModel(_ h: Harness, fetcher: (any HTTPFetching)? = nil) -> AppModel {
         var client = h.client
         var forecast = h.viewModel
@@ -41,6 +66,10 @@ struct DeepLinkTests {
         )
     }
 
+    /// The model's loaded nights.
+    /// - Parameter model: The model.
+    /// - Returns: The nights.
+    /// - Throws: An error when no forecast is loaded.
     private func loadedNights(_ model: AppModel) throws -> [NightForecast] {
         guard case let .loaded(nights, _, _) = model.forecast.state else {
             Issue.record("Expected loaded, got \(model.forecast.state)")
@@ -49,6 +78,8 @@ struct DeepLinkTests {
         return nights
     }
 
+    /// Test: Open selects place and night.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openSelectsPlaceAndNight() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -71,6 +102,8 @@ struct DeepLinkTests {
         #expect(model.forecast.pushedNightID == target.id)
     }
 
+    /// Test: Open unknown place does nothing.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openUnknownPlaceDoesNothing() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -87,6 +120,7 @@ struct DeepLinkTests {
     }
 
     /// A night that has passed is no longer listed, so the place shows its default night.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openPastNightFallsBackToDefault() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -104,6 +138,7 @@ struct DeepLinkTests {
 
     /// Auckland's evening noon (UTC+13 in December) falls on the previous UTC day, so matching in UTC
     /// would pick the wrong night.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openUsesPlaceZone() async throws {
         let h = try Harness()
         let auckland = Place(name: "Auckland", coordinate: Coordinate(latitude: -36.85, longitude: 174.76)!)
@@ -126,6 +161,7 @@ struct DeepLinkTests {
     }
 
     /// On a cold launch the refresh cancels the load `open` started; the link must still be applied.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openSurvivesTheLaunchRefresh() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -148,6 +184,7 @@ struct DeepLinkTests {
     }
 
     /// A pushed night that is no longer listed after a reload is cleared, so no empty screen is shown.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func stalePushedNightIsCleared() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -171,6 +208,7 @@ struct DeepLinkTests {
     }
 
     /// In the sidebar layout the night is selected, never pushed.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func openDoesNotPushWhenNotCompact() async throws {
         let h = try Harness()
         h.places.add(h.london)

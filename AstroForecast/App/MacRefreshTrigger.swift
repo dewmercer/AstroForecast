@@ -1,3 +1,12 @@
+// AstroForecast/App/MacRefreshTrigger.swift
+//
+// Purpose:
+//   Mac only: refreshes the forecast while the app stays open, when it becomes active again, on a new
+//   day and every hour.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 #if os(macOS)
 import AppKit
 
@@ -9,16 +18,31 @@ import AppKit
 final class MacRefreshTrigger {
     /// The app's notifications: coming back to the app, and a new calendar day.
     static let appNotifications: [Notification.Name] = [NSApplication.didBecomeActiveNotification, .NSCalendarDayChanged]
+    /// The timer's interval: an hour.
     static let hourly: TimeInterval = 3600
     /// Notifications ignored within `quickReturn` of the last refresh: switching back to the app.
     static let throttledNotifications: [Notification.Name] = [NSApplication.didBecomeActiveNotification]
+    /// The shortest gap between refreshes from a throttled notification: 15 minutes.
     static let quickReturn: TimeInterval = 15 * 60
 
+    /// The notification center observed.
     private let center: NotificationCenter
+    /// The notification observers, removed on stop.
     private var observers: [any NSObjectProtocol] = []
+    /// The hourly timer.
     private var timer: Timer?
+    /// When the action last ran.
     private var lastFired: Date?
 
+    /// Starts watching.
+    /// - Parameters:
+    ///   - center: The notification center; the default one by default.
+    ///   - names: The notifications that trigger a refresh.
+    ///   - throttled: Those ignored within `minimumInterval` of the last refresh.
+    ///   - interval: The timer's interval.
+    ///   - minimumInterval: The throttle interval.
+    ///   - now: The current time (replaceable in tests).
+    ///   - action: The refresh.
     init(
         center: NotificationCenter = .default, names: [Notification.Name] = appNotifications,
         throttled: [Notification.Name] = throttledNotifications, interval: TimeInterval = hourly,
@@ -48,6 +72,7 @@ final class MacRefreshTrigger {
         self.timer = timer
     }
 
+    /// Stops watching when released.
     isolated deinit {
         stop()
     }

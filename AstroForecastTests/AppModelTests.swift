@@ -1,3 +1,12 @@
+// AstroForecastTests/AppModelTests.swift
+//
+// Purpose:
+//   Tests for the app model: the current location's fix and name, place selection, widget reloads and
+//   overlapping refreshes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import CoreLocation
 import Foundation
@@ -8,42 +17,60 @@ import Testing
 @MainActor
 private final class FakeLocation: LocationProviding {
     // Always, as When-In-Use doesn't exist on macOS.
+    /// Location access: authorized.
     var authorization: CLAuthorizationStatus = .authorizedAlways
+    /// Authorized once access is granted.
     var isAuthorized: Bool { authorization == .authorizedAlways }
+    /// The fix returned: London.
     var coordinate = Coordinate(latitude: 51.5074, longitude: -0.1278)!
     /// nil simulates a failed reverse geocode.
     var resolvedName: String? = "London"
 
+    /// Whether fixes wait until `releaseFixes()`.
     var holdsFixes = false
+    /// Whether names wait until `releaseNames()`.
     var holdsNames = false
+    /// Fixes asked for so far.
     private(set) var fixCount = 0
     /// Every coordinate passed to `placeName(for:)`.
     private(set) var geocodedCoordinates: [Coordinate] = []
+    /// Fixes waiting.
     private var heldFixes: [CheckedContinuation<Void, Never>] = []
+    /// Names waiting.
     private var heldNames: [CheckedContinuation<Void, Never>] = []
+    /// How many fixes are waiting.
     var heldFixCount: Int { heldFixes.count }
+    /// How many names are waiting.
     var heldNameCount: Int { heldNames.count }
 
+    /// Does nothing.
     func requestWhenInUse() {}
 
+    /// Counts the fix and, while holding, waits for release.
+    /// - Returns: `coordinate`.
     func currentCoordinate() async -> Coordinate? {
         fixCount += 1
         if holdsFixes { await withCheckedContinuation { heldFixes.append($0) } }
         return coordinate
     }
 
+    /// Records the coordinate and, while holding, waits for release.
+    /// - Parameter coordinate: The coordinate.
+    /// - Returns: `resolvedName`.
     func placeName(for coordinate: Coordinate) async -> String? {
         geocodedCoordinates.append(coordinate)
         if holdsNames { await withCheckedContinuation { heldNames.append($0) } }
         return resolvedName
     }
 
+    /// Stops holding fixes and lets the waiting ones go on.
     func releaseFixes() {
         holdsFixes = false
         heldFixes.forEach { $0.resume() }
         heldFixes.removeAll()
     }
 
+    /// Stops holding names and lets the waiting ones go on.
     func releaseNames() {
         holdsNames = false
         heldNames.forEach { $0.resume() }
@@ -51,8 +78,13 @@ private final class FakeLocation: LocationProviding {
     }
 }
 
+/// Tests for App Model.
 @MainActor
 struct AppModelTests {
+    /// An app model on a harness with the fake location.
+    /// - Parameter reloader: The widget reloader; a new fake by default.
+    /// - Returns: The model, its location source and the harness.
+    /// - Throws: An error from building the harness.
     private func makeModel(reloader: FakeWidgetReloader = FakeWidgetReloader()) throws -> (AppModel, FakeLocation, Harness) {
         let h = try Harness()
         let location = FakeLocation()
@@ -67,6 +99,7 @@ struct AppModelTests {
     }
 
     /// The widgets reload after each refresh and whenever a place or a setting they show changes.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func widgetsReloadAfterRefreshAndPlaceAndSettingsChanges() async throws {
         let reloader = FakeWidgetReloader()
         let (model, location, h) = try makeModel(reloader: reloader)
@@ -93,6 +126,7 @@ struct AppModelTests {
     }
 
     /// Choosing a model fetches the place on screen from that model (a new cache), and reloads the widgets.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func weatherModelChangeRefetchesFromThatModel() async throws {
         let reloader = FakeWidgetReloader()
         let (model, location, h) = try makeModel(reloader: reloader)
@@ -111,6 +145,7 @@ struct AppModelTests {
     }
 
     /// The app's times follow the clock setting: the model hands it to the display clock now and on every change.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func publishesTheClockSetting() async throws {
         let h = try Harness()
         h.settings.clock = .twentyFourHour
@@ -124,6 +159,8 @@ struct AppModelTests {
         try await waitUntil { clock.format == .twelveHour }
     }
 
+    /// Test: Refresh stores location and geocoded name.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func refreshStoresLocationAndGeocodedName() async throws {
         let (model, _, h) = try makeModel()
         await model.refresh()
@@ -136,12 +173,15 @@ struct AppModelTests {
     }
 
     /// Only the ~1 km rounded coordinate goes to Apple's reverse geocoder.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func reverseGeocodingGetsTheRoundedCoordinate() async throws {
         let (model, location, _) = try makeModel()
         await model.refresh()
         #expect(location.geocodedCoordinates == [Coordinate(latitude: 51.51, longitude: -0.13)!])
     }
 
+    /// Test: Failed geocode keeps existing name.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func failedGeocodeKeepsExistingName() async throws {
         let (model, location, h) = try makeModel()
         h.places.updateCurrentLocation(location.coordinate, name: "Home")
@@ -150,6 +190,8 @@ struct AppModelTests {
         #expect(h.places.current?.name == "Home")
     }
 
+    /// Test: Forecast loads without waiting for geocoding.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forecastLoadsWithoutWaitingForGeocoding() async throws {
         let (model, location, h) = try makeModel()
         location.holdsNames = true
@@ -166,6 +208,8 @@ struct AppModelTests {
         #expect(h.places.current?.name == "London")
     }
 
+    /// Test: Overlapping refreshes coalesce into one follow up.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func overlappingRefreshesCoalesceIntoOneFollowUp() async throws {
         let (model, location, _) = try makeModel()
         location.holdsFixes = true
@@ -182,6 +226,8 @@ struct AppModelTests {
         #expect(location.fixCount == 2)
     }
 
+    /// Test: Deleting the alert place falls back to current location.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func deletingTheAlertPlaceFallsBackToCurrentLocation() throws {
         let (model, _, h) = try makeModel()
         h.places.add(h.london)
@@ -193,6 +239,8 @@ struct AppModelTests {
         #expect(model.settings.notificationRule.placeID == nil)
     }
 
+    /// Test: Missing alert place is forgotten on load.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func missingAlertPlaceIsForgottenOnLoad() throws {
         let h = try Harness()
         let settings = AppSettings(
@@ -206,6 +254,8 @@ struct AppModelTests {
         #expect(model.settings.notificationRule.placeID == nil)
     }
 
+    /// Test: Forecast starts with the saved scoring options.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forecastStartsWithTheSavedScoringOptions() throws {
         let h = try Harness()
         let settings = AppSettings(

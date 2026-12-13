@@ -1,8 +1,20 @@
+// AstroForecastKit/Sources/AstroForecastKit/Input/CoordinateParser.swift
+//
+// Purpose:
+//   Parses coordinates typed by the user in decimal, degrees-minutes or degrees-minutes-seconds form,
+//   with signs or hemisphere letters and either decimal mark.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// Parses user-typed coordinates: decimal pairs (with `.` or `,` as decimal mark),
 /// hemisphere letters, DMS (`51°30'26"N`) and DM (`40° 26.767' N`).
 public enum CoordinateParser {
+    /// Parses a typed coordinate pair.
+    /// - Parameter text: The text typed.
+    /// - Returns: The coordinate, or nil when the text isn't a valid pair or is out of range.
     public static func parse(_ text: String) -> Coordinate? {
         guard let tokens = tokenize(resolveCommas(in: text)),
               let components = split(tokens), components.count == 2,
@@ -25,6 +37,8 @@ public enum CoordinateParser {
 
     /// Turns the text into a form where `.` is the only decimal mark and
     /// whitespace the only separator.
+    /// - Parameter text: The text typed.
+    /// - Returns: The normalized text.
     private static func resolveCommas(in text: String) -> String {
         var s = text
         for (from, to) in [("\u{2212}", "-"), ("\u{2032}", "'"), ("\u{2019}", "'"), ("\u{2033}", "\""),
@@ -53,15 +67,24 @@ public enum CoordinateParser {
 
     // MARK: - Tokens
 
+    /// A unit mark: °, ′ or ″.
     private enum Mark { case degree, minute, second }
+    /// Which coordinate a hemisphere letter names.
     private enum Axis { case latitude, longitude }
 
+    /// One lexical piece of the input.
     private enum Token {
+        /// A number and whether it had a minus sign.
         case number(Double, negative: Bool)
+        /// A unit mark.
         case mark(Mark)
+        /// A hemisphere letter (N, S, E, W): its axis and whether it is south or west.
         case hemisphere(Axis, negative: Bool)
     }
 
+    /// Splits normalized text into tokens.
+    /// - Parameter s: The normalized text.
+    /// - Returns: The tokens, or nil on an unexpected character.
     private static func tokenize(_ s: String) -> [Token]? {
         var tokens: [Token] = []
         let chars = Array(s)
@@ -101,13 +124,19 @@ public enum CoordinateParser {
 
     // MARK: - Components
 
+    /// One coordinate's tokens: an optional leading or trailing hemisphere letter and its numbers.
     private struct Component {
+        /// A hemisphere letter before the numbers, or nil.
         var prefix: (axis: Axis, negative: Bool)?
+        /// A hemisphere letter after the numbers, or nil.
         var suffix: (axis: Axis, negative: Bool)?
+        /// The numbers, each with its sign and unit mark.
         var parts: [(value: Double, negative: Bool, mark: Mark?)] = []
     }
 
     /// Splits the token stream into coordinate components (one per latitude/longitude).
+    /// - Parameter tokens: The tokens.
+    /// - Returns: The components, or nil when they can't be split.
     private static func split(_ tokens: [Token]) -> [Component]? {
         var components: [Component] = []
         var current = Component()
@@ -159,6 +188,9 @@ public enum CoordinateParser {
         return components
     }
 
+    /// A component's value in decimal degrees, and the axis its letter names.
+    /// - Parameter c: The component.
+    /// - Returns: The degrees and axis, or nil for a malformed component.
     private static func value(of c: Component) -> (degrees: Double, axis: Axis?)? {
         guard !c.parts.isEmpty else { return nil }
         if c.prefix != nil && c.suffix != nil { return nil }

@@ -1,3 +1,12 @@
+// windows/AstroForecast.ViewModels.Tests/NewFeatureTests.cs
+//
+// Purpose:
+//   Tests for the "What's up" wording, the best night alert, saving the observing log and its accuracy
+//   lines.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Forecast;
@@ -12,11 +21,19 @@ using Interval = AstroForecast.Core.Models.Interval;
 namespace AstroForecast.ViewModels.Tests;
 
 // What's up, sharing, the best-night alert, light pollution and the observing log on Windows.
+/// <summary>Tests for New feature.</summary>
 public class NewFeatureTests
 {
+    /// <summary>A UTC date and time as Unix seconds.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <param name="day">The day of the month.</param>
+    /// <param name="hour">The hour.</param>
+    /// <returns>Unix seconds.</returns>
     private static double Utc(int year, int month, int day, int hour = 0) =>
         new LocalDateTime(year, month, day, hour, 0).InUtc().ToInstant().ToUnixTimeSeconds();
 
+    /// <summary>Test: Detail lists whats up and shares the night.</summary>
     [Fact]
     public async Task Detail_ListsWhatsUpAndSharesTheNight()
     {
@@ -33,6 +50,7 @@ public class NewFeatureTests
         Assert.Equal("Astro Forecast · Weather data by Open-Meteo.com", lines[^1]);
     }
 
+    /// <summary>Test: Sky text matches the apple wording.</summary>
     [Fact]
     public void SkyText_MatchesTheAppleWording()
     {
@@ -47,6 +65,11 @@ public class NewFeatureTests
         Assert.Equal("M31 · galaxy · highest 80° at 19:00", sky.DeepSky(andromeda, DateTimeZone.Utc));
     }
 
+    /// <summary>A UTC night from noon on its evening, Bad for planets, with a 6 h deep-sky window.</summary>
+    /// <param name="evening">The evening date.</param>
+    /// <param name="deepSky">The deep-sky rating.</param>
+    /// <param name="windowStart">The window's start, Unix seconds.</param>
+    /// <returns>The night.</returns>
     private static NightForecast Night(LocalDate evening, Rating deepSky, double windowStart)
     {
         var start = evening.AtMidnight().InUtc().ToInstant().ToUnixTimeSeconds() + 12 * 3600;
@@ -56,6 +79,7 @@ public class NewFeatureTests
             Confidence.Normal, Confidence.Normal, 0, new MoonNight(false, [], null));
     }
 
+    /// <summary>Test: Evening check announces the best night of the week.</summary>
     [Fact]
     public void EveningCheck_AnnouncesTheBestNightOfTheWeek()
     {
@@ -76,6 +100,7 @@ public class NewFeatureTests
         Assert.Null(a.Check.DecideBest(nights, Harness.London, a.H.Store.Settings, Utc(2026, 12, 10, 16)));
     }
 
+    /// <summary>Test: Alert settings best night is saved.</summary>
     [Fact]
     public void AlertSettings_BestNightIsSaved()
     {
@@ -86,6 +111,7 @@ public class NewFeatureTests
         Assert.True(new AppStore(h.Directory).Settings.NotificationRule.BestNightOfWeek);
     }
 
+    /// <summary>Test: Places bortle caps the shown nights.</summary>
     [Fact]
     public async Task Places_BortleCapsTheShownNights()
     {
@@ -105,6 +131,7 @@ public class NewFeatureTests
         Assert.Equal(calls, h.Fetcher.Calls);  // rebuilt from the loaded forecast
     }
 
+    /// <summary>Test: Log saves edits and deletes on the pc.</summary>
     [Fact]
     public void Log_SavesEditsAndDeletesOnThePc()
     {
@@ -132,11 +159,19 @@ public class NewFeatureTests
     }
 }
 
+/// <summary>Tests for Log accuracy.</summary>
 public class LogAccuracyTests
 {
+    /// <summary>A log entry with these forecast and observed ratings.</summary>
+    /// <param name="planetary">The planetary score forecast, or null.</param>
+    /// <param name="seeing">The seeing observed, or null.</param>
+    /// <param name="deepSky">The deep-sky score forecast, or null.</param>
+    /// <param name="transparency">The transparency observed, or null.</param>
+    /// <returns>The entry.</returns>
     private static LogEntry E(Rating? planetary = null, Rating? seeing = null, Rating? deepSky = null, Rating? transparency = null) =>
         new(Guid.NewGuid(), 0, "Home", 0, null, planetary, deepSky, seeing, transparency);
 
+    /// <summary>Test: Compares each score with what was seen.</summary>
     [Fact]
     public void ComparesEachScoreWithWhatWasSeen()
     {
@@ -154,6 +189,7 @@ public class LogAccuracyTests
         Assert.Empty(LogAccuracy.Compute([E(Rating.Good), E(transparency: Rating.Bad)]));
     }
 
+    /// <summary>Test: Lines match the apple wording.</summary>
     [Fact]
     public void LinesMatchTheAppleWording()
     {

@@ -1,8 +1,19 @@
+// AstroForecastWatchComplications/AstroForecastWatchComplications.swift
+//
+// Purpose:
+//   The watch complications extension's entry point and the Tonight complication's configuration and
+//   families, with previews.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import SwiftUI
 import WidgetKit
 
+/// The complications extension.
 @main
 struct AstroForecastWatchComplications: WidgetBundle {
+    /// The content.
     var body: some Widget {
         TonightComplication()
     }
@@ -10,6 +21,7 @@ struct AstroForecastWatchComplications: WidgetBundle {
 
 /// Tonight's scores on a watch face, at the app's place or a saved one.
 struct TonightComplication: Widget {
+    /// The widget's configuration.
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "Tonight", intent: ComplicationIntent.self, provider: ComplicationProvider()) { entry in
             ComplicationView(entry: entry)

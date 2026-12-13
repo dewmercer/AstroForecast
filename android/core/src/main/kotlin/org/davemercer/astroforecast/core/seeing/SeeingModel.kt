@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/seeing/SeeingModel.kt
+//
+// Purpose:
+//   The seeing, transparency and dew models.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.seeing
 
 import org.davemercer.astroforecast.core.models.Rating
@@ -16,7 +24,17 @@ import kotlin.math.sqrt
 /** A term of the seeing penalty. */
 enum class SeeingTerm { JetStream, Shear, Gusts, Cooling }
 
-/** Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it. */
+/**
+ * Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it.
+ *
+ * @property rating The seeing rating.
+ * @property arcsecondsMin The expected star disc's lower bound, arcseconds.
+ * @property arcsecondsMax Its upper bound, arcseconds.
+ * @property jetStreamSpeed Strongest wind over 300/250/200 hPa, m/s.
+ * @property maxShear Largest lapse-weighted vector shear between adjacent levels, m/s per km.
+ * @property largestPenalty The term with the largest penalty; null when no term costs anything.
+ * @property windGusts 10 m wind gusts, m/s.
+ */
 data class SeeingEstimate(
     val rating: Rating,
     val arcsecondsMin: Double,
@@ -33,14 +51,25 @@ data class SeeingEstimate(
 
 /** Heuristic seeing model (v2 coefficients). */
 object SeeingModel {
+    /** The coefficient set's version (see docs/seeing-algorithm.md); bump it when the coefficients change. */
     const val VERSION = 2
 
+    /** The levels whose wind shear is weighed, from the ground up. */
     private val SHEAR_LEVELS = listOf(
         PressureLevel.HPa850, PressureLevel.HPa700, PressureLevel.HPa500,
         PressureLevel.HPa300, PressureLevel.HPa250, PressureLevel.HPa200,
     )
+    /** The levels where the jet stream is read. */
     private val JET_LEVELS = listOf(PressureLevel.HPa300, PressureLevel.HPa250, PressureLevel.HPa200)
 
+    /**
+     * Estimates an hour's seeing: 5 minus the jet, shear, gust and cooling penalties. Without upper-air data the
+     * rating is capped at Fair.
+     *
+     * @param hour The hour's weather.
+     * @param previous The hour before, for the cooling term; null for the first hour.
+     * @return The estimate.
+     */
     fun estimate(hour: WeatherHour, previous: WeatherHour?): SeeingEstimate {
         val hasUpperAir = hour.levels.keys.any { it.hPa < PressureLevel.HPa850.hPa }
         var jet: Double? = null
@@ -66,6 +95,12 @@ object SeeingModel {
         return SeeingEstimate(rating, low, high, jet, maxShear, largest?.first, hour.windGusts10m)
     }
 
+    /**
+     * The largest lapse-weighted vector wind shear between adjacent levels.
+     *
+     * @param hour The hour.
+     * @return The shear, m/s per km, or null with fewer than two levels.
+     */
     private fun maxShearOf(hour: WeatherHour): Double? {
         val present = SHEAR_LEVELS.mapNotNull { hour.levels[it] }
         var best: Double? = null
@@ -84,12 +119,23 @@ object SeeingModel {
         return best
     }
 
-    /** Meteorological convention: direction is where the wind blows from. */
+    /**
+     * Meteorological convention: direction is where the wind blows from.
+     *
+     * @param level The level's wind speed and direction.
+     * @return The eastward (u) and northward (v) wind components, m/s.
+     */
     private fun components(level: LevelData): Pair<Double, Double> {
         val rad = level.windDirection * PI / 180
         return -level.windSpeed * sin(rad) to -level.windSpeed * cos(rad)
     }
 
+    /**
+     * The typical seeing disc for a rating.
+     *
+     * @param rating The seeing rating.
+     * @return The arcsecond range shown for it.
+     */
     private fun arcseconds(rating: Rating): Pair<Double, Double> = when (rating) {
         Rating.Excellent -> 0.5 to 1.0
         Rating.Good -> 1.0 to 1.5
@@ -98,14 +144,29 @@ object SeeingModel {
         Rating.Bad -> 4.0 to 6.0
     }
 
-    /** Swift's `min(hi, max(lo, x))`, which passes NaN through like Swift does. */
+    /**
+     * Swift's `min(hi, max(lo, x))`, which passes NaN through like Swift does.
+     *
+     * @param x The value.
+     * @param lo The lowest result.
+     * @param hi The highest result.
+     * @return `x` clamped to `lo...hi`.
+     */
     internal fun clamp(x: Double, lo: Double, hi: Double): Double = min(hi, max(lo, x))
 }
 
 /** v1 heuristic sky-transparency model: humidity, high cloud, aerosols and visibility. */
 object TransparencyModel {
+    /** The levels whose relative humidity sets transparency. */
     private val HUMIDITY_LEVELS = listOf(PressureLevel.HPa850, PressureLevel.HPa700, PressureLevel.HPa500)
 
+    /**
+     * Rates the hour's transparency by starting at 5 and subtracting penalties.
+     *
+     * @param hour The hour's weather: humidity aloft, high cloud (%) and visibility (m).
+     * @param aerosolOpticalDepth Aerosol optical depth at 550 nm, or null when not available.
+     * @return The transparency rating.
+     */
     fun rating(hour: WeatherHour, aerosolOpticalDepth: Double?): Rating {
         var penalty = 0.0
         val humidities = HUMIDITY_LEVELS.mapNotNull { hour.levels[it]?.relativeHumidity }
@@ -120,7 +181,13 @@ object TransparencyModel {
     }
 }
 
+/** Decides whether dew is likely to form on optics in a given hour. */
 object DewModel {
-    /** Dew is likely when the air is near saturation and there is little wind. */
+    /**
+     * Dew is likely when the air is near saturation and there is little wind.
+     *
+     * @param hour The hour's weather (temperature and dew point in °C, wind at 10 m in m/s).
+     * @return True when the temperature is within 2.5 °C of the dew point and the wind is under 3 m/s.
+     */
     fun isRisk(hour: WeatherHour): Boolean = hour.temperature - hour.dewPoint <= 2.5 && hour.windSpeed10m < 3
 }

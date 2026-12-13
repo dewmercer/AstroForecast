@@ -1,3 +1,11 @@
+// AstroForecastTests/MacRefreshTriggerTests.swift
+//
+// Purpose:
+//   Tests for the Mac's refresh triggers (wake, network and timer), with throttling.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 #if os(macOS)
 import Foundation
 import Testing
@@ -11,6 +19,8 @@ struct MacRefreshTriggerTests {
         var count = 0
     }
 
+    /// Test: Fires on each watched notification.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func firesOnEachWatchedNotification() async throws {
         let center = NotificationCenter()
         let counter = Counter()
@@ -29,6 +39,7 @@ struct MacRefreshTriggerTests {
     }
 
     /// The timer covers a window left open overnight: tonight moves on at dawn, while the app stays active.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func firesOnTheInterval() async throws {
         let counter = Counter()
         let trigger = MacRefreshTrigger(center: NotificationCenter(), names: [], interval: 0.05) {
@@ -43,6 +54,7 @@ struct MacRefreshTriggerTests {
 
     /// Coming back to the app within `minimumInterval` of the last refresh does nothing (every Cmd-Tab used to
     /// refetch, geocode and reload the widgets); a new day always refreshes.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func throttlesQuickReturns() async throws {
         let center = NotificationCenter()
         let counter = Counter()

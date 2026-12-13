@@ -1,14 +1,25 @@
+// windows/AstroForecast.Core.Tests/AstronomyParityTests.cs
+//
+// Purpose:
+//   Checks the C# night windows and Sun and Moon positions against the Swift Kit's exported values.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Models;
 using static AstroForecast.Core.Tests.TestTime;
 
 namespace AstroForecast.Core.Tests;
 
-/// Sun and Moon positions and night windows against the Swift Kit's output for every parity case.
+/// <summary>Sun and Moon positions and night windows against the Swift Kit's output for every parity case.</summary>
 public class AstronomyParityTests
 {
+    /// <summary>How close the C# and Swift values must be.</summary>
     private const double Tolerance = 1e-6;
 
+    /// <summary>The parity cases (places and dates) exported from the Swift Kit.</summary>
+    /// <returns>The cases.</returns>
     public static TheoryData<ParityCase> Cases()
     {
         var data = new TheoryData<ParityCase>();
@@ -16,6 +27,8 @@ public class AstronomyParityTests
         return data;
     }
 
+    /// <summary>Test: Night windows and positions match swift.</summary>
+    /// <param name="c">The parity case.</param>
     [Theory, MemberData(nameof(Cases))]
     public void NightWindowsAndPositionsMatchSwift(ParityCase c)
     {
@@ -48,9 +61,17 @@ public class AstronomyParityTests
         }
     }
 
+    /// <summary>Whether two optional values agree within <c>Tolerance</c> (both null counts as agreeing).</summary>
+    /// <param name="a">The Swift value.</param>
+    /// <param name="b">The C# value.</param>
+    /// <returns>True when they agree.</returns>
     private static bool Close(double? a, double? b) =>
         a is null ? b is null : b is not null && Math.Abs(a.Value - b.Value) <= Tolerance;
 
+    /// <summary>Whether two optional intervals are identical (both null counts as identical).</summary>
+    /// <param name="swift">The Swift interval as [start, end].</param>
+    /// <param name="csharp">The C# interval.</param>
+    /// <returns>True when they are identical.</returns>
     private static bool SameInterval(double[]? swift, Interval? csharp) =>
         swift is null ? csharp is null : csharp is { } i && swift[0] == i.Start && swift[1] == i.End;
 }

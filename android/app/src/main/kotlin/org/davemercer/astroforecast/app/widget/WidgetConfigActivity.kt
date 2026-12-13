@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/widget/WidgetConfigActivity.kt
+//
+// Purpose:
+//   The widget configuration screen, where a widget's place is chosen.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.widget
 
 import android.appwidget.AppWidgetManager
@@ -30,6 +38,11 @@ import org.davemercer.astroforecast.viewmodels.Option
 
 /** Chooses a widget's place: the app's place (it follows the app), the current location, or a saved place. */
 class WidgetConfigActivity : ComponentActivity() {
+    /**
+     * Lists the place choices; backing out keeps "Same as app". An invalid widget id finishes at once.
+     *
+     * @param savedInstanceState The saved state, or null on a fresh launch.
+     */
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +83,12 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Saves the choice, redraws the widgets and finishes.
+     *
+     * @param appWidgetId The widget's id.
+     * @param choice The place chosen.
+     */
     private fun choose(appWidgetId: Int, choice: WidgetPlaceChoice) {
         WidgetData.setChoice(this, appWidgetId, choice)
         lifecycleScope.launch {

@@ -1,3 +1,11 @@
+// android/viewmodels/src/main/kotlin/org/davemercer/astroforecast/viewmodels/AppStore.kt
+//
+// Purpose:
+//   The user's settings and the app store, which keeps places, settings and sent alerts as JSON files.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,10 +35,21 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
 
+/**
+ * Wind and jet-stream speed units.
+ *
+ * @property key The Apple apps' unit key: "kmh", "mph", "ms" or "kn".
+ */
 enum class SpeedUnit(internal val key: String) { KilometersPerHour("kmh"), MilesPerHour("mph"), MetersPerSecond("ms"), Knots("kn") }
 
+/**
+ * Temperature units.
+ *
+ * @property key The Apple apps' unit key: "C" or "F".
+ */
 enum class TemperatureUnit(internal val key: String) { Celsius("C"), Fahrenheit("F") }
 
+/** How coordinates are shown: 51.51°, -0.13° or 51°30′27″N, 0°07′40″W. */
 @Serializable
 enum class CoordinateFormat { @SerialName("decimal") Decimal, @SerialName("degreesMinutesSeconds") DegreesMinutesSeconds }
 
@@ -42,7 +61,20 @@ enum class TimeDisplay { @SerialName("local") Local, @SerialName("utc") Utc }
 @Serializable
 enum class ClockFormat { @SerialName("twelveHour") TwelveHour, @SerialName("twentyFourHour") TwentyFourHour }
 
-/** The user's display and alert choices (the Mac `AppSettings`). Null units follow the region ("Automatic"). */
+/**
+ * The user's display and alert choices (the Mac `AppSettings`). Null units follow the region ("Automatic").
+ *
+ * @property temperatureUnit The temperature unit, or null to follow the region.
+ * @property speedUnit The wind-speed unit, or null to follow the region.
+ * @property coordinateFormat How coordinates are shown.
+ * @property timeDisplay Local or UTC times.
+ * @property clock The 12- or 24-hour clock, or null to follow the phone.
+ * @property weatherModel The Open-Meteo model forecasts come from.
+ * @property ignoreMoonForDeepSky Whether deep sky is rated by twilight alone.
+ * @property nightRating The observation windows, twilight and consecutive-hours options.
+ * @property notificationRule The evening alert's rule.
+ * @property selectedPlaceId The place last viewed, or null for the default.
+ */
 @Serializable
 data class AppSettings(
     @Serializable(with = TemperatureKeySerializer::class) val temperatureUnit: TemperatureUnit? = null,
@@ -66,10 +98,15 @@ data class AppSettings(
  * Places and settings as JSON files in one directory (the app's files directory), saved on every change, as
  * AppStore.cs. Coordinates are rounded to 2 places (about 1 km) before they are stored. A missing or unreadable
  * file starts empty. Thread-safe: the evening check records sent nights from a background worker.
+ *
+ * @property directory The folder holding places.json, settings.json and sent-nights.json.
  */
 class AppStore(private val directory: File) {
+    /** The saved places, in the user's order. */
     private var savedPlaces: MutableList<Place> = mutableListOf()
+    /** The settings, as a flow the screens collect. */
     private val settingsState: MutableStateFlow<AppSettings>
+    /** Counts changes to places or settings. */
     private val changeCount = MutableStateFlow(0L)
 
     init {
@@ -82,10 +119,13 @@ class AppStore(private val directory: File) {
 
     /** Counts changes to places or settings; collect it to refresh. */
     val changes: StateFlow<Long> = changeCount.asStateFlow()
+    /** The user's settings. */
     val settings: StateFlow<AppSettings> = settingsState.asStateFlow()
 
+    /** The saved places, in the user's order. */
     val saved: List<Place> @Synchronized get() = savedPlaces.toList()
 
+    /** The current-location place, or null. */
     var current: Place? = null
         @Synchronized get
         private set
@@ -93,6 +133,7 @@ class AppStore(private val directory: File) {
     /** The current location first, then the saved places. */
     val allPlaces: List<Place> @Synchronized get() = listOfNotNull(current) + savedPlaces
 
+    /** The place last viewed, so the app reopens on it. null means the default (see `ForecastViewModel`). */
     var selectedPlaceId: UUID?
         get() = settingsState.value.selectedPlaceId
         set(value) = updateSettings { it.copy(selectedPlaceId = value) }
@@ -104,19 +145,41 @@ class AppStore(private val directory: File) {
             return all.firstOrNull { it.id == selectedPlaceId } ?: all.firstOrNull()
         }
 
+    /**
+     * Adds a saved place.
+     *
+     * @param place The place; its coordinate is rounded to 2 places.
+     */
     @Synchronized
     fun addPlace(place: Place) {
         savedPlaces.add(place.copy(coordinate = place.coordinate.rounded(2)))
         savePlaces()
     }
 
+    /**
+     * Renames a saved place; an unknown id does nothing.
+     *
+     * @param id The place's id.
+     * @param name The new name.
+     */
     @Synchronized
     fun renamePlace(id: UUID, name: String) = updatePlace(id) { it.copy(name = name) }
 
-    /** Sets (or, with null, clears) a saved place's Bortle class, kept within 1–9. */
+    /**
+     * Sets (or, with null, clears) a saved place's Bortle class, kept within 1–9.
+     *
+     * @param id The place's id.
+     * @param bortle The class, clamped to 1–9, or null.
+     */
     @Synchronized
     fun setBortle(id: UUID, bortle: Int?) = updatePlace(id) { it.copy(bortle = bortle?.coerceIn(1, 9)) }
 
+    /**
+     * Moves a saved place; an index out of range does nothing.
+     *
+     * @param from The place's index now.
+     * @param to The index to move it to.
+     */
     @Synchronized
     fun movePlace(from: Int, to: Int) {
         if (from !in savedPlaces.indices) return
@@ -125,29 +188,50 @@ class AppStore(private val directory: File) {
         savePlaces()
     }
 
+    /**
+     * Deletes a saved place. An evening alert set for it falls back to the current location.
+     *
+     * @param id The place's id.
+     */
     @Synchronized
     fun deletePlace(id: UUID) {
         savedPlaces.removeAll { it.id == id }
         savePlaces()
     }
 
-    /** The saved place within about 1 km of [coordinate]. */
+    /**
+     * The saved place within about 1 km of [coordinate].
+     *
+     * @param coordinate The place.
+     * @return The place, or null.
+     */
     @Synchronized
     fun savedPlaceNear(coordinate: Coordinate): Place? = savedPlaces.firstOrNull { it.coordinate.rounded(2) == coordinate.rounded(2) }
 
-    /** Keeps the same id, so a selection survives a new fix. */
+    /**
+     * Keeps the same id, so a selection survives a new fix.
+     *
+     * @param coordinate The device's location.
+     * @param name Its name.
+     */
     @Synchronized
     fun updateCurrentLocation(coordinate: Coordinate, name: String) {
         current = Place(current?.id ?: UUID.randomUUID(), name, coordinate.rounded(2), isCurrentLocation = true)
         savePlaces()
     }
 
+    /** Forgets the current location. */
     @Synchronized
     fun clearCurrentLocation() {
         current = null
         savePlaces()
     }
 
+    /**
+     * Changes the settings and saves them; an edit that changes nothing does nothing.
+     *
+     * @param change The edit.
+     */
     @Synchronized
     fun updateSettings(change: (AppSettings) -> AppSettings) {
         val updated = change(settingsState.value)
@@ -163,6 +247,11 @@ class AppStore(private val directory: File) {
      */
     val sentNightKeys: List<String> @Synchronized get() = read("sent-nights.json", KEYS) ?: emptyList()
 
+    /**
+     * Remembers a sent alert, keeping the latest `SentKeyLimit`.
+     *
+     * @param nightKey The alert's key.
+     */
     @Synchronized
     fun recordSent(nightKey: String) {
         val keys = sentNightKeys
@@ -170,9 +259,19 @@ class AppStore(private val directory: File) {
         write("sent-nights.json", KEYS, (keys + nightKey).takeLast(SENT_KEY_LIMIT))
     }
 
+    /**
+     * Forgets every sent alert, so a changed rule can alert tonight.
+     *
+     */
     @Synchronized
     fun clearSentNightKeys() = write("sent-nights.json", KEYS, emptyList())
 
+    /**
+     * Applies an edit to a saved place and saves; an unknown id does nothing.
+     *
+     * @param id The place's id.
+     * @param change The edit.
+     */
     private fun updatePlace(id: UUID, change: (Place) -> Place) {
         val index = savedPlaces.indexOfFirst { it.id == id }
         if (index < 0) return
@@ -180,11 +279,19 @@ class AppStore(private val directory: File) {
         savePlaces()
     }
 
+    /** Saves the places and raises `Changed`. */
     private fun savePlaces() {
         write("places.json", PlacesFile.serializer(), PlacesFile(savedPlaces.toList(), current))
         changeCount.value++
     }
 
+    /**
+     * Reads a JSON file in the folder.
+     *
+     * @param name The file's name.
+     * @param serializer Reads the file's JSON.
+     * @return Its contents, or null when it is missing or can't be read.
+     */
     private fun <T> read(name: String, serializer: KSerializer<T>): T? = try {
         val file = File(directory, name)
         if (file.exists()) JSON.decodeFromString(serializer, file.readText()) else null
@@ -195,7 +302,13 @@ class AppStore(private val directory: File) {
         null
     }
 
-    /** Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file. */
+    /**
+     * Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file.
+     *
+     * @param name The file's name.
+     * @param serializer Writes the value as JSON.
+     * @param value What to write.
+     */
     private fun <T> write(name: String, serializer: KSerializer<T>, value: T) {
         try {
             directory.mkdirs()
@@ -208,12 +321,21 @@ class AppStore(private val directory: File) {
         }
     }
 
+    /**
+     * The places file: the saved places and the current location.
+     *
+     * @property saved The saved places.
+     * @property current The current-location place, or null.
+     */
     @Serializable
     private data class PlacesFile(val saved: List<Place>? = null, val current: Place? = null)
 
     companion object {
+        /** How many sent-alert keys are kept (two weeks of nights). */
         private const val SENT_KEY_LIMIT = 14
+        /** Reads and writes the sent-alert keys. */
         private val KEYS = ListSerializer(String.serializer())
+        /** How the files are written and read: camel case, the Apple apps' unit keys, enums as strings. */
         internal val JSON = Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
@@ -225,31 +347,65 @@ class AppStore(private val directory: File) {
 /** Units as the Apple apps' `UnitKeys` ("C", "F", "kmh", "ms", "mph", "kn"). An unknown key reads as Automatic. */
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 internal abstract class UnitKeySerializer<T : Any>(name: String, private val keys: Map<String, T>, private val keyOf: (T) -> String) : KSerializer<T?> {
+    /** A string. */
     override val descriptor = PrimitiveSerialDescriptor(name, PrimitiveKind.STRING)
 
+    /**
+     * Reads a unit key; anything else reads as null (Automatic).
+     *
+     * @param decoder The decoder (JSON only).
+     * @return The unit, or null.
+     */
     override fun deserialize(decoder: Decoder): T? {
         val element = (decoder as JsonDecoder).decodeJsonElement()
         return (element as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { keys[it] }
     }
 
+    /**
+     * Writes the unit's key, or null for Automatic.
+     *
+     * @param encoder The encoder.
+     * @param value The unit, or null.
+     */
     override fun serialize(encoder: Encoder, value: T?) {
         if (value == null) encoder.encodeNull() else encoder.encodeString(keyOf(value))
     }
 }
 
+/** Temperature units by their keys. */
 internal object TemperatureKeySerializer : UnitKeySerializer<TemperatureUnit>(
     "TemperatureUnit", TemperatureUnit.entries.associateBy { it.key }, { it.key },
 )
 
+/** Speed units by their keys. */
 internal object SpeedKeySerializer : UnitKeySerializer<SpeedUnit>("SpeedUnit", SpeedUnit.entries.associateBy { it.key }, { it.key })
 
 /** The model by its camel-case name, as the Windows settings file ("bestMatch", "gfs"); unknown reads as best match. */
 internal object WeatherModelSerializer : KSerializer<WeatherModel> {
+    /** A string. */
     override val descriptor = PrimitiveSerialDescriptor("WeatherModel", PrimitiveKind.STRING)
+    /**
+     * A model's camel-case name.
+     *
+     * @param model The weather model.
+     * @return The name, e.g. "bestMatch".
+     */
     private fun nameOf(model: WeatherModel) = model.name.replaceFirstChar { it.lowercase() }
+    /**
+     * Reads a model by its name; an unknown name reads as best match.
+     *
+     * @param decoder The decoder.
+     * @return The model.
+     */
     override fun deserialize(decoder: Decoder): WeatherModel {
         val name = decoder.decodeString()
         return WeatherModel.entries.firstOrNull { nameOf(it) == name } ?: WeatherModel.BestMatch
     }
+    /**
+     * Writes the model's name.
+     *
+     * @param encoder The encoder.
+     * @param value The model.
+     */
     override fun serialize(encoder: Encoder, value: WeatherModel) = encoder.encodeString(nameOf(value))
 }

@@ -1,3 +1,11 @@
+// android/viewmodels/src/test/kotlin/org/davemercer/astroforecast/viewmodels/AlertTest.kt
+//
+// Purpose:
+//   Tests for the evening check and the alert settings.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import kotlinx.coroutines.runBlocking
@@ -31,22 +39,44 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
 
+/** An alert scheduler that records what it is asked to do. */
 class FakeScheduler : AlertScheduler {
+    /** The last scheduled run, Unix seconds, or null. */
     var scheduledAt: Double? = null
+    /** How many times the check was cancelled. */
     var cancels = 0
+    /** The last schedule's policy, or null. */
     var policy: SchedulePolicy? = null
+    /**
+     * Records the run and its policy.
+     * one.
+     *
+     * @param atEpochSeconds When to run, Unix seconds.
+     * @param policy How a pending check is treated.
+     */
     override fun schedule(atEpochSeconds: Double, policy: SchedulePolicy) {
         scheduledAt = atEpochSeconds
         this.policy = policy
     }
+    /** Counts the cancel. */
     override fun cancel() {
         scheduledAt = null
         cancels++
     }
 }
 
+/**
+ * An evening check over the London fixture with an enabled alert, recording each alert shown.
+ *
+ * @param threshold The lowest rating worth an alert; Bad by default.
+ * @param kind Which score; either by default.
+ * @param hour The alert hour; 16 by default.
+ * @param deviceOffsetHours The phone's UTC offset, hours; 0 by default.
+ */
 class AlertHarness(threshold: Rating = Rating.Bad, kind: ScoreKind = ScoreKind.Either, hour: Int = 16, deviceOffsetHours: Int = 0) {
+    /** The view model test harness. */
     val h = Harness()
+    /** The check under test. */
     val check: EveningCheck
 
     init {
@@ -55,9 +85,18 @@ class AlertHarness(threshold: Rating = Rating.Bad, kind: ScoreKind = ScoreKind.E
         check = EveningCheck(h.client, h.store, SourceStrings, display) { h.now }
     }
 
+    /**
+     * Runs the check.
+     *
+     * @return The first alert shown, or null.
+     */
     fun run(): List<EveningAlert> = runBlocking { check.run() }
 
-    /** Tonight as the check sees it. */
+    /**
+     * Tonight as the check sees it.
+     *
+     * @return London's first night from the cache.
+     */
     fun tonight(): NightForecast {
         val bundle = ForecastCache(File(h.directory, "cache")).load(Harness.london.coordinate)!!
         return ForecastBuilder.build(bundle, Harness.london.coordinate, h.now)[0]
@@ -65,7 +104,9 @@ class AlertHarness(threshold: Rating = Rating.Bad, kind: ScoreKind = ScoreKind.E
 }
 
 // Ported from AlertTests.cs and NewFeatureTests.cs.
+/** Tests for the evening check and the alert settings. */
 class AlertTest {
+    /** Test: Notifies With The Mac Wording. */
     @Test
     fun notifiesWithTheMacWording() {
         val a = AlertHarness()
@@ -77,6 +118,7 @@ class AlertTest {
         assertFalse(alert.isBestNight)
     }
 
+    /** Test: Alerts Once Per Night. */
     @Test
     fun alertsOncePerNight() {
         val a = AlertHarness()
@@ -86,6 +128,7 @@ class AlertTest {
         assertTrue(first[0].nightKey in a.h.store.sentNightKeys)
     }
 
+    /** Test: Late Run Still Alerts While Window Open. */
     @Test
     fun lateRunStillAlertsWhileWindowOpen() {
         val a = AlertHarness()
@@ -98,6 +141,7 @@ class AlertTest {
         assertEquals(1, a.run().size)
     }
 
+    /** Test: Late Run After Window Ends Is Silent. */
     @Test
     fun lateRunAfterWindowEndsIsSilent() {
         val a = AlertHarness()
@@ -108,6 +152,12 @@ class AlertTest {
         assertTrue(a.run().none { it.nightKey == decision.nightKey })
     }
 
+    /**
+     * Test: Alerts At The Set Time Whatever The Phone Zone.
+     *
+     * @param offset The phone's UTC offset, hours.
+     * @param hour The alert hour.
+     */
     @ParameterizedTest
     @CsvSource("-10,23", "-8,21", "9,16")
     fun alertsAtTheSetTimeWhateverThePhoneZone(offset: Int, hour: Int) {
@@ -120,6 +170,7 @@ class AlertTest {
         assertEquals(1, a.run().size)
     }
 
+    /** Test: Labels Times In Another Zone By Offset. */
     @Test
     fun labelsTimesInAnotherZoneByOffset() {
         assertFalse("GMT" in AlertHarness().run().single().body)
@@ -128,6 +179,7 @@ class AlertTest {
         assertFalse("Europe/" in tokyo)
     }
 
+    /** Test: Below Threshold No Notification. */
     @Test
     fun belowThresholdNoNotification() {
         val probe = AlertHarness()
@@ -140,6 +192,7 @@ class AlertTest {
         assertTrue(a.h.store.sentNightKeys.isEmpty())
     }
 
+    /** Test: Skips When Offline Or Disabled. */
     @Test
     fun skipsWhenOfflineOrDisabled() {
         val a = AlertHarness()
@@ -163,6 +216,7 @@ class AlertTest {
         assertTrue(a.h.store.sentNightKeys.isEmpty())
     }
 
+    /** Test: Uses The Current Location When No Place Is Chosen. */
     @Test
     fun usesTheCurrentLocationWhenNoPlaceIsChosen() {
         val a = AlertHarness()
@@ -189,8 +243,25 @@ class AlertTest {
         assertTrue(a.run().isEmpty())
     }
 
+    /**
+     * A UTC date and time as Unix seconds.
+     *
+     * @param year The year.
+     * @param month The month.
+     * @param day The day of the month.
+     * @param hour The hour; 0 by default.
+     * @return Unix seconds.
+     */
     private fun utc(year: Int, month: Int, day: Int, hour: Int = 0) = LocalDateTime.of(year, month, day, hour, 0).toEpochSecond(ZoneOffset.UTC).toDouble()
 
+    /**
+     * A night with a deep-sky score and a 3-hour window.
+     *
+     * @param evening The night's evening date.
+     * @param deepSky The deep-sky rating.
+     * @param windowStart The window's start, Unix seconds.
+     * @return The night.
+     */
     private fun night(evening: LocalDate, deepSky: Rating, windowStart: Double): NightForecast {
         val start = evening.atStartOfDay().toEpochSecond(ZoneOffset.UTC) + 12 * 3600.0
         val window = NightWindow(evening, start, start + 86_400, ZoneId.of("UTC"), Darkness.Astronomical, null, emptyList())
@@ -201,6 +272,7 @@ class AlertTest {
         )
     }
 
+    /** Test: Announces The Best Night Of The Week. */
     @Test
     fun announcesTheBestNightOfTheWeek() {
         val a = AlertHarness(threshold = Rating.Good, kind = ScoreKind.DeepSky)
@@ -219,6 +291,7 @@ class AlertTest {
         assertNull(a.check.decideBest(nights, Harness.london, a.h.store.settings.value, utc(2026, 12, 10, 16)))
     }
 
+    /** Test: Next Run Is Today Or Tomorrow. */
     @Test
     fun nextRunIsTodayOrTomorrow() {
         val london = ZoneId.of("Europe/London")
@@ -227,6 +300,7 @@ class AlertTest {
         assertEquals(LocalDateTime.of(2026, 12, 10, 16, 30).atZone(london).toEpochSecond().toDouble(), AlertSchedule.nextRun(rule, morning, london))
     }
 
+    /** Test: Next Run Is Tomorrow When Time Passed. */
     @Test
     fun nextRunIsTomorrowWhenTimePassed() {
         val london = ZoneId.of("Europe/London")
@@ -238,6 +312,7 @@ class AlertTest {
         assertEquals(LocalDateTime.of(2026, 10, 25, 16, 0).atZone(london).toEpochSecond().toDouble(), AlertSchedule.nextRun(rule, beforeChange, london))
     }
 
+    /** Test: Alert Settings Schedule And Cancel. */
     @Test
     fun alertSettingsScheduleAndCancel() {
         val h = Harness()
@@ -287,6 +362,7 @@ class AlertTest {
         assertEquals(SchedulePolicy.Replace, scheduler.policy)
     }
 
+    /** Test: Alert Settings List Places Kinds And Ratings. */
     @Test
     fun alertSettingsListPlacesKindsAndRatings() {
         val h = Harness()
@@ -298,6 +374,7 @@ class AlertTest {
         assertFalse(alert.bestNightOfWeek)
     }
 
+    /** Test: Sent Night Keys Survive Another Store Writing Settings. */
     @Test
     fun sentNightKeysSurviveAnotherStoreWritingSettings() {
         val h = Harness()

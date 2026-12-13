@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/night/NightDetailScreen.kt
+//
+// Purpose:
+//   The night detail screen: header lines, both scores, the hourly grid and its legend, and What's up.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.night
 
 import androidx.compose.material.icons.filled.Share
@@ -48,6 +56,10 @@ import org.davemercer.astroforecast.viewmodels.SkyLineKind
 /**
  * One night in full: darkness and Moon, both scores with their reasons and best windows, the hourly grid with its
  * legend, and What's up. [onBack] is null in the two-pane layout, where the list stays beside it.
+ *
+ * @param detail The night detail's view model.
+ * @param onBack Goes back, or null in the two-pane layout.
+ * @param actions The top bar's actions; none by default.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,7 +139,12 @@ fun NightDetailScreen(
     }
 }
 
-/** "What's up": eclipses, planets, meteor showers and deep-sky objects for the night. */
+/**
+ * "What's up": eclipses, planets, meteor showers and deep-sky objects for the night.
+ *
+ * @param heading The section's heading.
+ * @param lines The lines, each with its symbol.
+ */
 @Composable
 fun WhatsUp(heading: String, lines: List<SkyLine>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

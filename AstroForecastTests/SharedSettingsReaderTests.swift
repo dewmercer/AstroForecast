@@ -1,8 +1,17 @@
+// AstroForecastTests/SharedSettingsReaderTests.swift
+//
+// Purpose:
+//   Tests for reading the shared settings from the App Group, as the widgets do.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Shared Settings Reader.
 @MainActor
 struct SharedSettingsReaderTests {
     /// What the app writes, the widget's read-only reader reads back, "Automatic" units included.

@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/forecast/ForecastBuilder.kt
+//
+// Purpose:
+//   Builds the forecast: scores each hour, groups the hours into nights and scores each night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.forecast
 
 import org.davemercer.astroforecast.core.astronomy.Darkness
@@ -24,6 +32,16 @@ import java.time.ZoneOffset
 
 /** Port of Forecast/ForecastBuilder.swift via ForecastBuilder.cs: scores each dark hour and each night. */
 object ForecastBuilder {
+    /**
+     * The coming nights, each with its scored dark hours and night scores.
+     *
+     * @param bundle The fetched forecast.
+     * @param coordinate The place.
+     * @param now The current time; hours that ended over an hour ago are dropped.
+     * @param nightCount How many nights to build; seven by default.
+     * @param options How hours and nights are scored.
+     * @return The nights, earliest first.
+     */
     fun build(
         bundle: ForecastBundle,
         coordinate: Coordinate,
@@ -50,6 +68,12 @@ object ForecastBuilder {
     /**
      * [count] nights starting with the one still to come or in progress. The block containing [now] is skipped once it
      * is past its midnight with no dark hour left (the midnight check keeps a night without dark hours in the afternoon).
+     *
+     * @param now The current time, Unix seconds.
+     * @param count How many nights.
+     * @param timeZone The place's time zone.
+     * @param coordinate The place.
+     * @return The night windows, earliest first.
      */
     private fun upcomingNights(now: Double, count: Int, timeZone: ZoneId, coordinate: Coordinate): List<NightWindow> {
         val windows = NightCalendar.nights(now, count + 1, timeZone, coordinate)
@@ -60,6 +84,16 @@ object ForecastBuilder {
         return windows.drop(if (isOver) 1 else 0).take(count)
     }
 
+    /**
+     * Scores one hour: seeing, transparency, dew, the Sun and Moon, and both scores.
+     *
+     * @param weather The hour's weather.
+     * @param previous The hour before, for the seeing model's cooling term.
+     * @param aerosol The hour's AOD, or null.
+     * @param coordinate The place.
+     * @param options How hours and nights are scored.
+     * @return The scored hour.
+     */
     private fun hourOf(weather: WeatherHour, previous: WeatherHour?, aerosol: Double?, coordinate: Coordinate, options: ScoringOptions): HourForecast {
         val time = weather.time
         val seeing = SeeingModel.estimate(weather, previous)
@@ -76,6 +110,17 @@ object ForecastBuilder {
         )
     }
 
+    /**
+     * Assembles a night: its dark hours, both scores, the Moon and its confidence.
+     *
+     * @param window The night.
+     * @param hours The night's scored hours.
+     * @param index The night's index from tonight (0), which decides its confidence.
+     * @param coordinate The place.
+     * @param cloudSpread The models' mean cloud spread over its hours, or null.
+     * @param rating The rating options (observation windows, twilight and run length).
+     * @return The night.
+     */
     private fun nightOf(
         window: NightWindow, hours: List<HourForecast>, index: Int, coordinate: Coordinate, cloudSpread: Double?,
         rating: NightRatingOptions,
@@ -105,6 +150,13 @@ object ForecastBuilder {
      * window ([BestWindow.find]); with more, its best average over that many consecutive hours
      * ([BestWindow.bestAverage]), so a shorter window has none. With no score in any window the night is Bad, limited
      * by twilight when a window had one before twilight was left out, else by having no observing window.
+     *
+     * @param hours The night's scored hours.
+     * @param options How hours and nights are rated; the defaults when null.
+     * @param twilightAltitude The Sun altitude from which an hour counts as twilight, degrees.
+     * @param zone The zone observation windows are read in; UTC when null.
+     * @param score Reads the score being rated from an hour.
+     * @return The night's rating, best window and what limits it.
      */
     fun nightScoreOf(
         hours: List<HourForecast>,
@@ -140,7 +192,13 @@ object ForecastBuilder {
         return NightScore(best.first, best.second, mostFrequent(factors))
     }
 
-    /** The most frequent kind of factor, with its most severe value among those hours; ties go to the kind seen first. */
+    /**
+     * The most frequent kind of factor, with its most severe value among those hours; ties go to the kind seen
+     * first.
+     *
+     * @param factors The limiting factors of the window's hours.
+     * @return The factor to show, or `.none` with no hours.
+     */
     private fun mostFrequent(factors: List<LimitingFactor>): LimitingFactor {
         val counts = mutableListOf<Pair<LimitingFactor, Int>>()
         for (factor in factors) {

@@ -1,3 +1,11 @@
+// AstroForecastTests/ObservingLogStoreTests.swift
+//
+// Purpose:
+//   Tests for the observing log store and its iCloud key-value sync and merge.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
@@ -5,25 +13,47 @@ import Testing
 
 /// iCloud's key-value store, in memory.
 final class FakeKeyValueStore: KeyValueSyncing {
+    /// The stored values.
     var values: [String: Data] = [:]
+    /// - Parameter key: The key.
+    /// - Returns: Its value, or nil.
     func data(forKey key: String) -> Data? { values[key] }
+    /// - Parameters:
+    ///   - data: The value.
+    ///   - key: The key.
     func set(_ data: Data, forKey key: String) { values[key] = data }
+    /// - Parameter key: The key.
     func removeObject(forKey key: String) { values[key] = nil }
+    /// Every key.
     var allKeys: [String] { Array(values.keys) }
+    /// - Returns: Always true.
     func synchronize() -> Bool { true }
 }
 
+/// Tests for Observing Log Store.
 @MainActor
 struct ObservingLogStoreTests {
+    /// - Parameters:
+    ///   - id: The entry's id; a new one by default.
+    ///   - day: The day after 1970; 1 by default.
+    ///   - modified: When it was last changed; 100 s after 1970 by default.
+    ///   - notes: Its notes; none by default.
+    /// - Returns: The entry.
     private func entry(_ id: UUID = UUID(), day: Int = 1, modified: TimeInterval = 100, notes: String = "") -> LogEntry {
         LogEntry(id: id, date: Date(timeIntervalSince1970: Double(day) * 86_400), placeName: "Home", notes: notes,
                  modified: Date(timeIntervalSince1970: modified))
     }
 
+    /// Stores an entry as another device would.
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - cloud: The store.
     private func put(_ entry: LogEntry, in cloud: FakeKeyValueStore) {
         cloud.values[ObservingLog.key(for: entry.id)] = ObservingLog.encode(entry)
     }
 
+    /// Test: Saved entries persist and sync.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func savedEntriesPersistAndSync() throws {
         let storage = TestStorage()
         let file = storage.root.appendingPathComponent("log.json")
@@ -50,6 +80,7 @@ struct ObservingLogStoreTests {
     }
 
     /// A device that was offline when an entry was deleted elsewhere drops it at launch instead of re-sending it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func deletionWhileOfflineSticks() throws {
         let storage = TestStorage()
         let file = storage.root.appendingPathComponent("log.json")
@@ -125,6 +156,7 @@ struct ObservingLogStoreTests {
     }
 
     /// A new entry starts from the night on screen: its date, place and forecast.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func draftTakesTheNightOnScreen() throws {
         let h = try CloudyThenClear.harness()
         let night = ForecastBuilder.build(

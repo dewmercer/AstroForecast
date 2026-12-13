@@ -1,14 +1,28 @@
+// AstroForecastWatchComplications/ComplicationProvider.swift
+//
+// Purpose:
+//   The complications' timeline entries and provider: fetches through the watch's shared forecast
+//   cache with the iPhone's last snapshot, and recommends a configuration per saved place.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import WidgetKit
 
 /// One moment of a complication: what to show, and the zone to show its times in.
 struct ComplicationEntry: TimelineEntry {
+    /// When the entry is shown.
     let date: Date
+    /// What it shows.
     let content: TonightEntryContent
+    /// The display settings.
     let display: WatchDisplay
 
     /// The zone the times are shown in, as in the app.
+    /// - Parameter summary: Tonight's summary.
+    /// - Returns: The zone to show times in.
     func displayTimeZone(for summary: TonightSummary) -> TimeZone {
         display.timeZone(for: summary.timeZone)
     }
@@ -24,10 +38,17 @@ struct ComplicationProvider: AppIntentTimelineProvider {
     /// Without a forecast, try again in an hour.
     private static let retryInterval: TimeInterval = 3600
 
+    /// - Parameter context: The complication's context.
+    /// - Returns: The sample entry.
     func placeholder(in context: Context) -> ComplicationEntry {
         .sample
     }
 
+    /// The gallery's and transient views' entry.
+    /// - Parameters:
+    ///   - configuration: The complication's settings.
+    ///   - context: The complication's context.
+    /// - Returns: The entry, or the sample in the gallery when there is no forecast yet.
     func snapshot(for configuration: ComplicationIntent, in context: Context) async -> ComplicationEntry {
         let entry = await entry(for: configuration, now: .now)
         // The face gallery shows the sample until the watch has a forecast to show.
@@ -37,6 +58,10 @@ struct ComplicationProvider: AppIntentTimelineProvider {
         }
     }
 
+    /// - Parameters:
+    ///   - configuration: The complication's settings.
+    ///   - context: The complication's context.
+    /// - Returns: The entries, reloaded at the next schedule point.
     func timeline(for configuration: ComplicationIntent, in context: Context) async -> Timeline<ComplicationEntry> {
         let now = Date.now
         let entry = await entry(for: configuration, now: now)
@@ -52,12 +77,18 @@ struct ComplicationProvider: AppIntentTimelineProvider {
     }
 
     /// The faces' choices: "Same as app", then each saved place.
+    /// - Returns: One configuration per choice.
     func recommendations() -> [AppIntentRecommendation<ComplicationIntent>] {
         ComplicationPlaceQuery.all().map { place in
             AppIntentRecommendation(intent: ComplicationIntent(place: place), description: place.displayRepresentation.title)
         }
     }
 
+    /// The entry now.
+    /// - Parameters:
+    ///   - configuration: The complication's settings.
+    ///   - now: The current time.
+    /// - Returns: The entry.
     private func entry(for configuration: ComplicationIntent, now: Date) async -> ComplicationEntry {
         let snapshot = WatchGroup.savedSnapshot()
         let display = WatchDisplay(snapshot: snapshot)

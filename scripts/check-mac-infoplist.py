@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# scripts/check-mac-infoplist.py
+#
+# Purpose:
+#   Checks that the hand-kept Mac Info.plist keeps the shared keys of the generated iOS one.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 """Check that the Mac Info.plist keeps in step with the iOS one.
 
 Usage:
@@ -18,7 +26,9 @@ import os
 import plistlib
 import sys
 
+# The generated iOS Info.plist, compared by default.
 DEFAULT_IOS = "AstroForecast/Info.plist"
+# The hand-kept Mac Info.plist, compared by default.
 DEFAULT_MAC = "AstroForecast/Info-macOS.plist"
 
 # Keys that mean nothing to a native Mac app (shell-style patterns).
@@ -47,7 +57,15 @@ MAC_ONLY_KEYS = [
 
 
 def without(plist, patterns):
-    """Return a copy of plist without the top-level keys matching any of patterns."""
+    """Return a copy of a plist without the top-level keys matching any of the patterns.
+
+    Args:
+        plist: The parsed plist.
+        patterns: fnmatch patterns for the keys to drop.
+
+    Returns:
+        The remaining keys and their values.
+    """
     return {
         key: value for key, value in plist.items()
         if not any(fnmatch.fnmatchcase(key, pattern) for pattern in patterns)
@@ -55,7 +73,15 @@ def without(plist, patterns):
 
 
 def compare(ios, mac):
-    """Return the differences between the shared keys of the two plists, as messages."""
+    """Return the differences between the keys the two plists share.
+
+    Args:
+        ios: The parsed iOS plist.
+        mac: The parsed Mac plist.
+
+    Returns:
+        Messages for keys missing from either plist or with different values; empty when they agree.
+    """
     shared_ios = without(ios, IOS_ONLY_KEYS)
     shared_mac = without(mac, MAC_ONLY_KEYS)
     problems = []
@@ -70,6 +96,11 @@ def compare(ios, mac):
 
 
 def self_test():
+    """Checks compare against plists with known differences.
+
+    Returns:
+        0 when every expected difference is found and no others, otherwise 1.
+    """
     ios = {
         "CFBundleDisplayName": "AstroForecast",
         "CFBundleLocalizations": ["en", "fr"],
@@ -116,6 +147,17 @@ def self_test():
 
 
 def main(argv):
+    """Compares the iOS and Mac plists, or runs the self-test.
+
+    Args:
+        argv: The command-line arguments: nothing, the two plist paths, or --self-test.
+
+    Returns:
+        The exit status: 0 when the plists agree, 1 on differences, 2 for usage or a missing file.
+
+    Raises:
+        plistlib.InvalidFileException: A plist can't be parsed.
+    """
     if argv == ["--self-test"]:
         return self_test()
     if argv and len(argv) != 2:

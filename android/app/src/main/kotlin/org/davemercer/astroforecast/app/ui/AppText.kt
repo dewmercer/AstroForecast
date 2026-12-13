@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/AppText.kt
+//
+// Purpose:
+//   Provides the catalog text lookup to the Compose screens.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf

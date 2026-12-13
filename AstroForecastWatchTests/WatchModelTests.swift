@@ -1,3 +1,12 @@
+// AstroForecastWatchTests/WatchModelTests.swift
+//
+// Purpose:
+//   Tests for the watch app: the snapshot store, the forecast model, complication reloads,
+//   complication content and the WatchConnectivity receiver.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
@@ -6,16 +15,25 @@ import WatchConnectivity
 
 /// Always fails, as when the watch is offline.
 private struct OfflineFetcher: HTTPFetching {
+    /// - Parameter url: The request.
+    /// - Returns: Never returns.
+    /// - Throws: `URLError(.notConnectedToInternet)`, always.
     func data(from url: URL) async throws -> Data { throw URLError(.notConnectedToInternet) }
 }
 
 /// Counts complication reloads and recommendation invalidations.
 private final class ReloadCounter: @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// The count.
     private var count = 0
+    /// Recommendation invalidations so far.
     private var invalidations = 0
+    /// The count so far.
     var value: Int { lock.withLock { count } }
+    /// Recommendation invalidations so far.
     var recommendations: Int { lock.withLock { invalidations } }
+    /// A reloader that counts into this counter.
     var reloader: ComplicationReloader {
         ComplicationReloader(
             reloadTimelines: { self.lock.withLock { self.count += 1 } },
@@ -24,28 +42,39 @@ private final class ReloadCounter: @unchecked Sendable {
     }
 }
 
+/// - Returns: A new, empty temp directory.
+/// - Throws: A file-system error.
 private func temporaryDirectory() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }
 
+/// Counts fetches.
 private final class FetchCounter: @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// The count.
     private var count = 0
+    /// The count so far.
     var value: Int { lock.withLock { count } }
+    /// Adds one.
     func increment() { lock.withLock { count += 1 } }
 }
 
 /// Serves the sample London forecast, fetched at `WatchSample.now`.
+/// - Returns: The fetch.
+/// - Throws: An error when the sample isn't bundled.
 private func sampleFetch() throws -> @Sendable (Coordinate) async throws -> ForecastResult {
     let bundle = try #require(WatchSample.bundle())
     return { _ in ForecastResult(bundle: bundle, servedFromCacheAfterError: false) }
 }
 
+/// Tests for Watch Model.
 @MainActor
 struct WatchModelTests {
     /// Tonight's sky comes with the forecast, for the place shown: the same as the phone's "What's up".
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forecastCarriesTonightsSky() async throws {
         let content = await WatchForecastModel.makeContent(snapshot: WatchSample.snapshot, fetch: try sampleFetch(),
                                                            now: WatchSample.now)
@@ -58,6 +87,8 @@ struct WatchModelTests {
         #expect(!forecast.sky.planets.isEmpty || !forecast.sky.showers.isEmpty)
     }
 
+    /// Test: No snapshot shows set up.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func noSnapshotShowsSetUp() async throws {
         let fetch = try sampleFetch()
         let none = await WatchForecastModel.makeContent(snapshot: nil, fetch: fetch, now: WatchSample.now)
@@ -71,6 +102,8 @@ struct WatchModelTests {
         #expect(model.content == .setUp)
     }
 
+    /// Test: Concurrent refreshes fetch once.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func concurrentRefreshesFetchOnce() async throws {
         let bundle = try #require(WatchSample.bundle())
         let count = FetchCounter()
@@ -96,6 +129,8 @@ struct WatchModelTests {
         #expect(count.value == 2)
     }
 
+    /// Test: Deleted selection falls back.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func deletedSelectionFallsBack() async throws {
         let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
         let london = WatchSample.london
@@ -116,6 +151,8 @@ struct WatchModelTests {
         #expect(forecast.summary.placeName == "Paris")
     }
 
+    /// Test: Stale after six hours when fetch fails.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func staleAfterSixHoursWhenFetchFails() async throws {
         let sample = try #require(WatchSample.bundle())
         let snapshot = WatchSample.snapshot
@@ -147,6 +184,8 @@ struct WatchModelTests {
         #expect(try await content(cachedHoursAgo: nil) == .unavailable)
     }
 
+    /// Test: Snapshot persists across launch.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func snapshotPersistsAcrossLaunch() async throws {
         let file = try temporaryDirectory().appendingPathComponent(WatchGroup.snapshotFileName)
         let store = WatchStore(fileURL: file)
@@ -162,6 +201,7 @@ struct WatchModelTests {
         #expect(WatchStore(fileURL: file).snapshot == snapshot)
     }
 
+    /// Test: Units follow snapshot.
     @Test func unitsFollowSnapshot() {
         let uk = Locale(identifier: "en_GB")
         let chosen = WatchDisplay(
@@ -193,6 +233,7 @@ struct WatchModelTests {
 
     /// The complications show what the app's Tonight shows for "Same as app", or the chosen saved place,
     /// scored with the snapshot's settings.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func complicationContentFromWatchSnapshot() async throws {
         let fetch = try sampleFetch()
         let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)
@@ -234,6 +275,8 @@ struct WatchModelTests {
         #expect(ignoring == .summary(appForecast.summary))
     }
 
+    /// Test: Snapshot arrival reloads complications.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func snapshotArrivalReloadsComplications() throws {
         let reloads = ReloadCounter()
         let store = WatchStore(fileURL: nil, complications: reloads.reloader)
@@ -252,6 +295,8 @@ struct WatchModelTests {
         #expect(reloads.recommendations == 2)
     }
 
+    /// Test: Forecast load reloads complications.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func forecastLoadReloadsComplications() async throws {
         let reloads = ReloadCounter()
         let model = WatchForecastModel(fetch: try sampleFetch(), now: { WatchSample.now }, complications: reloads.reloader)
@@ -269,28 +314,40 @@ struct WatchModelTests {
 
 /// A `WCSession` stand-in for the receiver: the test sets its state.
 private final class FakeReceivingSession: WatchReceivingSession, @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// The session's activation state.
     private var state: WCSessionActivationState = .notActivated
+    /// Whether content is pending.
     private var pending = true
+    /// The session's activation state.
     var activationState: WCSessionActivationState {
         get { lock.withLock { state } }
         set { lock.withLock { state = newValue } }
     }
+    /// Whether content is pending.
     var hasContentPending: Bool {
         get { lock.withLock { pending } }
         set { lock.withLock { pending = newValue } }
     }
 }
 
+/// A flag set when a wait finishes.
 private final class Finished: @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// Whether the flag is set.
     private var value = false
+    /// Whether the flag is set.
     var isSet: Bool { lock.withLock { value } }
+    /// Sets the flag.
     func set() { lock.withLock { value = true } }
 }
 
+/// Tests for Watch Session Receiver.
 @MainActor
 struct WatchSessionReceiverTests {
+    /// The sample snapshot with Paris saved.
     private let paris: WatchSnapshot = {
         var snapshot = WatchSample.snapshot
         snapshot.saved = [Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!)]
@@ -298,6 +355,7 @@ struct WatchSessionReceiverTests {
     }()
 
     /// Contexts delivered one after another on WCSession's queue are applied in that order.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func appliesSnapshotsInOrder() async throws {
         let store = WatchStore(fileURL: nil)
         let session = FakeReceivingSession()
@@ -318,6 +376,7 @@ struct WatchSessionReceiverTests {
 
     /// The WatchConnectivity background task: it waits for activation and for the pending content, and
     /// returns only once the snapshot is applied, saved and the complications reloaded.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func backgroundTaskWaitsUntilSnapshotApplied() async throws {
         let reloads = ReloadCounter()
         let file = try temporaryDirectory().appendingPathComponent("snapshot.json")

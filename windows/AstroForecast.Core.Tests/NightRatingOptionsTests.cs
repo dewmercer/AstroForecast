@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/NightRatingOptionsTests.cs
+//
+// Purpose:
+//   Tests for observation windows, ignoring twilight and scoring by consecutive hours.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
 using AstroForecast.Core.Seeing;
@@ -9,8 +17,10 @@ namespace AstroForecast.Core.Tests;
 
 // Ported from NightRatingOptionsTests.swift.
 
+/// <summary>Tests for Observation window.</summary>
 public class ObservationWindowTests
 {
+    /// <summary>Test: Covers hours from start to before end.</summary>
     [Fact]
     public void CoversHoursFromStartToBeforeEnd()
     {
@@ -19,6 +29,7 @@ public class ObservationWindowTests
         Assert.Equal([19, 20, 21, 22, 23], Enumerable.Range(0, 24).Where(evening.Contains));
     }
 
+    /// <summary>Test: Wraps past midnight.</summary>
     [Fact]
     public void WrapsPastMidnight()
     {
@@ -27,6 +38,7 @@ public class ObservationWindowTests
         Assert.Equal([0, 1, 22, 23], Enumerable.Range(0, 24).Where(late.Contains));
     }
 
+    /// <summary>Test: Equal ends cover the whole day.</summary>
     [Fact]
     public void EqualEndsCoverTheWholeDay()
     {
@@ -34,12 +46,15 @@ public class ObservationWindowTests
         Assert.Equal(24, new ObservationWindow(18, 18).Length);
     }
 
+    /// <summary>Test: Clamps hours.</summary>
     [Fact]
     public void ClampsHours() => Assert.Equal(new ObservationWindow(0, 24), new ObservationWindow(-3, 30));
 }
 
+/// <summary>Tests for Night rating options.</summary>
 public class NightRatingOptionsTests
 {
+    /// <summary>Test: Defaults.</summary>
     [Fact]
     public void Defaults()
     {
@@ -49,6 +64,7 @@ public class NightRatingOptionsTests
         Assert.Equal(1, options.ConsecutiveHours);
     }
 
+    /// <summary>Test: Keeps at most two windows and clamps hours.</summary>
     [Fact]
     public void KeepsAtMostTwoWindowsAndClampsHours()
     {
@@ -59,6 +75,7 @@ public class NightRatingOptionsTests
         Assert.Equal(1, new NightRatingOptions { ConsecutiveHours = 0 }.ConsecutiveHours);
     }
 
+    /// <summary>Test: Equality compares windows.</summary>
     [Fact]
     public void EqualityComparesWindows()
     {
@@ -66,6 +83,7 @@ public class NightRatingOptionsTests
         Assert.NotEqual(new NightRatingOptions { Windows = [new(19, 24)] }, new NightRatingOptions { Windows = [new(19, 23)] });
     }
 
+    /// <summary>Test: Windows use the places zone.</summary>
     [Fact]
     public void WindowsUseThePlacesZone()
     {
@@ -77,6 +95,7 @@ public class NightRatingOptionsTests
         Assert.True(new NightRatingOptions().IsInWindows(time, DateTimeZone.Utc));
     }
 
+    /// <summary>Test: Splits hours by window.</summary>
     [Fact]
     public void SplitsHoursByWindow()
     {
@@ -89,15 +108,25 @@ public class NightRatingOptionsTests
     }
 }
 
+/// <summary>Tests for Best average.</summary>
 public class BestAverageTests
 {
+    /// <summary>An arbitrary base instant, Unix seconds.</summary>
     private const double T0 = 1_800_000_000;
 
+    /// <summary>Hourly ratings from <c>T0</c>, optionally skipping an hour.</summary>
+    /// <param name="values">The ratings, 1–5.</param>
+    /// <param name="gap">The index before which an hour is skipped, or null for none.</param>
+    /// <returns>The hours.</returns>
     private static List<(double Time, Rating Rating)> Hours(int[] values, int? gap = null) =>
         values.Select((v, i) => (T0 + (gap is { } g && i >= g ? i + 1 : i) * 3600.0, (Rating)v)).ToList();
 
+    /// <summary>An interval as hour offsets from <c>T0</c>.</summary>
+    /// <param name="interval">The interval.</param>
+    /// <returns>[start, end] in hours.</returns>
     private static int[] Span(Interval interval) => [(int)((interval.Start - T0) / 3600), (int)((interval.End - T0) / 3600)];
 
+    /// <summary>Test: Picks the best average run.</summary>
     [Fact]
     public void PicksTheBestAverageRun()
     {
@@ -106,13 +135,16 @@ public class BestAverageTests
         Assert.Equal([2, 5], Span(result.Interval));
     }
 
+    /// <summary>Test: Average rounds half up.</summary>
     [Fact]
     public void AverageRoundsHalfUp() => Assert.Equal(Rating.Good, BestWindow.BestAverage(Hours([3, 4]), 2)!.Value.Rating);
 
+    /// <summary>Test: Earliest run wins atie.</summary>
     [Fact]
     public void EarliestRunWinsATie() =>
         Assert.Equal([0, 2], Span(BestWindow.BestAverage(Hours([4, 4, 1, 4, 4]), 2)!.Value.Interval));
 
+    /// <summary>Test: Runs do not cross agap.</summary>
     [Fact]
     public void RunsDoNotCrossAGap()
     {
@@ -120,6 +152,7 @@ public class BestAverageTests
         Assert.Equal([3, 5], Span(BestWindow.BestAverage(Hours([2, 2, 5, 5], gap: 2), 2)!.Value.Interval));
     }
 
+    /// <summary>Test: Too few hours is null.</summary>
     [Fact]
     public void TooFewHoursIsNull()
     {
@@ -128,12 +161,18 @@ public class BestAverageTests
     }
 }
 
+/// <summary>Tests for Night score options.</summary>
 public class NightScoreOptionsTests
 {
-    /// 18:00 UTC.
+    /// <summary>18:00 UTC.</summary>
     private const double Evening = 1_800_000_000 + 10 * 3600;
+    /// <summary>Good seeing, 1–2″.</summary>
     private static readonly SeeingEstimate Seeing = new(Rating.Good, 1, 2, null, null);
 
+    /// <summary>A night's hours from 10:00 UTC with these deep-sky ratings (Excellent unlimited, the others limited by cloud).</summary>
+    /// <param name="ratings">The ratings, 1–5.</param>
+    /// <param name="sun">The Sun's altitude for each hour index; −30° by default.</param>
+    /// <returns>The hours.</returns>
     private static List<HourForecast> Night(int[] ratings, Func<int, double>? sun = null) =>
         ratings.Select((value, i) =>
         {
@@ -143,11 +182,19 @@ public class NightScoreOptionsTests
             return new HourForecast(time, Hours.Plain(time), Seeing, Rating.Good, false, sun?.Invoke(i) ?? -30, -10, 0, score, score);
         }).ToList();
 
+    /// <summary>The deep-sky night score with these options, in UTC.</summary>
+    /// <param name="hours">The hours.</param>
+    /// <param name="options">The scoring options.</param>
+    /// <returns>The score.</returns>
     private static NightScore Score(List<HourForecast> hours, NightRatingOptions options) =>
         ForecastBuilder.NightScoreOf(hours, h => h.DeepSky, options, -18, DateTimeZone.Utc);
 
+    /// <summary>The UTC hour of the day of a moment.</summary>
+    /// <param name="time">The moment, Unix seconds, or null.</param>
+    /// <returns>The hour, or null.</returns>
     private static int? HourOf(double? time) => time is { } t ? (int)(t / 3600) % 24 : null;
 
+    /// <summary>Test: Defaults match the best window.</summary>
     [Fact]
     public void DefaultsMatchTheBestWindow()
     {
@@ -158,6 +205,7 @@ public class NightScoreOptionsTests
         Assert.Equal(best.Interval, result.Window);
     }
 
+    /// <summary>Test: Hours outside the windows are ignored.</summary>
     [Fact]
     public void HoursOutsideTheWindowsAreIgnored()
     {
@@ -167,6 +215,7 @@ public class NightScoreOptionsTests
         Assert.Equal(3, HourOf(result.Window?.End));
     }
 
+    /// <summary>Test: Consecutive hours score by the best average.</summary>
     [Fact]
     public void ConsecutiveHoursScoreByTheBestAverage()
     {
@@ -178,6 +227,7 @@ public class NightScoreOptionsTests
         Assert.Equal(3 * 3600, three.Window?.Duration);
     }
 
+    /// <summary>Test: Awindow shorter than the run is ignored.</summary>
     [Fact]
     public void AWindowShorterThanTheRunIsIgnored()
     {
@@ -187,11 +237,13 @@ public class NightScoreOptionsTests
         Assert.Equal(22, HourOf(result.Window?.Start));
     }
 
+    /// <summary>Test: No run long enough has no score.</summary>
     [Fact]
     public void NoRunLongEnoughHasNoScore() =>
         Assert.Equal(new NightScore(Rating.Bad, null, L.NoObservingWindow),
             Score(Night([5, 5, 5, 5]), new NightRatingOptions { Windows = [new(18, 20)], ConsecutiveHours = 3 }));
 
+    /// <summary>Test: The better window rates the night.</summary>
     [Fact]
     public void TheBetterWindowRatesTheNight()
     {
@@ -201,6 +253,7 @@ public class NightScoreOptionsTests
         Assert.Equal(2, HourOf(result.Window?.End));
     }
 
+    /// <summary>Test: Adjoining windows are rated apart.</summary>
     [Fact]
     public void AdjoiningWindowsAreRatedApart()
     {
@@ -213,6 +266,7 @@ public class NightScoreOptionsTests
         Assert.Equal(2 * 3600, one.Window?.Duration);
     }
 
+    /// <summary>Test: Atie goes to the longer window.</summary>
     [Fact]
     public void ATieGoesToTheLongerWindow()
     {
@@ -221,6 +275,7 @@ public class NightScoreOptionsTests
         Assert.Equal(3 * 3600, result.Window?.Duration);
     }
 
+    /// <summary>Test: Ignoring twilight leaves twilight hours out.</summary>
     [Fact]
     public void IgnoringTwilightLeavesTwilightHoursOut()
     {
@@ -231,11 +286,13 @@ public class NightScoreOptionsTests
         Assert.Equal(20, HourOf(ignored.Window?.Start));
     }
 
+    /// <summary>Test: Anight of twilight only is limited by twilight.</summary>
     [Fact]
     public void ANightOfTwilightOnlyIsLimitedByTwilight() =>
         Assert.Equal(new NightScore(Rating.Bad, null, L.Twilight),
             Score(Night([3, 3, 3], _ => -14), new NightRatingOptions { IgnoreTwilight = true }));
 
+    /// <summary>Test: Planets use civil twilight.</summary>
     [Fact]
     public void PlanetsUseCivilTwilight() =>
         Assert.Equal(Rating.Good, ForecastBuilder.NightScoreOf(Night([4, 4, 4], _ => -10), h => h.Planetary,

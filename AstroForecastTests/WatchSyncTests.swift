@@ -1,3 +1,12 @@
+// AstroForecastTests/WatchSyncTests.swift
+//
+// Purpose:
+//   Tests for sending the places and settings snapshot to the Apple Watch: what is sent, when, retries
+//   and the session gates.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 #if os(iOS)
 import AstroForecastKit
 import CoreLocation
@@ -6,22 +15,31 @@ import Testing
 import WatchConnectivity
 @testable import AstroForecast
 
+/// Records each context sent instead of sending it.
 private final class FakeWatchSender: WatchContextSending {
+    /// Every context sent, oldest first.
     private(set) var contexts: [[String: Any]] = []
+    /// - Parameter context: The context.
+    /// - Throws: Never.
     func send(_ context: [String: Any]) throws { contexts.append(context) }
+    /// The snapshots sent.
     var snapshots: [WatchSnapshot] { contexts.compactMap { WatchSnapshot(context: $0) } }
 }
 
+/// Tests for Watch Sync.
 @MainActor
 struct WatchSyncTests {
+    /// London.
     private let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
 
+    /// Test: Sends on first update.
     @Test func sendsOnFirstUpdate() {
         let sender = FakeWatchSender()
         WatchSync(sender: sender).update(WatchSnapshot(saved: [london]))
         #expect(sender.snapshots == [WatchSnapshot(saved: [london])])
     }
 
+    /// Test: Skips identical snapshot.
     @Test func skipsIdenticalSnapshot() {
         let sender = FakeWatchSender()
         let sync = WatchSync(sender: sender)
@@ -30,6 +48,7 @@ struct WatchSyncTests {
         #expect(sender.contexts.count == 1)
     }
 
+    /// Test: Sends when places change.
     @Test func sendsWhenPlacesChange() {
         let sender = FakeWatchSender()
         let sync = WatchSync(sender: sender)
@@ -38,6 +57,8 @@ struct WatchSyncTests {
         #expect(sender.contexts.count == 2)
     }
 
+    /// Test: App model sends on settings change.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func appModelSendsOnSettingsChange() async throws {
         let h = try Harness()
         let sender = FakeWatchSender()
@@ -70,36 +91,53 @@ struct WatchSyncTests {
 
 /// A `WCSession` stand-in: the gates are set by the test, and every context sent is recorded.
 private final class FakeWatchSession: WatchSession, @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// The session's activation state.
     private var state: WCSessionActivationState = .notActivated
+    /// Whether a watch is paired.
     private var paired = true
+    /// Whether the watch app is installed.
     private var installed = true
+    /// How many more sends throw.
     private var failures = 0
+    /// Sends now running.
     private var inFlight = 0
+    /// Whether two sends ever overlapped.
     private var overlapped = false
+    /// Every context sent.
     private var contexts: [[String: Any]] = []
     /// Called inside `updateApplicationContext`, outside the lock: lets a test widen the race window.
     var onUpdate: @Sendable () -> Void = {}
 
+    /// The session's activation state.
     var activationState: WCSessionActivationState {
         get { lock.withLock { state } }
         set { lock.withLock { state = newValue } }
     }
+    /// Whether a watch is paired.
     var isPaired: Bool {
         get { lock.withLock { paired } }
         set { lock.withLock { paired = newValue } }
     }
+    /// Whether the watch app is installed.
     var isWatchAppInstalled: Bool {
         get { lock.withLock { installed } }
         set { lock.withLock { installed = newValue } }
     }
     /// The next `count` sends throw.
+    /// - Parameter count: How many; one by default.
     func failNext(_ count: Int = 1) { lock.withLock { failures = count } }
+    /// Every context sent, oldest first.
     var sent: [[String: Any]] { lock.withLock { contexts } }
+    /// The test's sequence numbers ("n") of the contexts sent.
     var sentNumbers: [Int] { sent.compactMap { $0["n"] as? Int } }
     /// Whether two sends ever ran at the same time.
     var sendsOverlapped: Bool { lock.withLock { overlapped } }
 
+    /// Records a context, unless this send is set to fail.
+    /// - Parameter applicationContext: The context.
+    /// - Throws: `URLError(.cannotConnectToHost)` when set to fail.
     func updateApplicationContext(_ applicationContext: [String: Any]) throws {
         let fail: Bool = lock.withLock {
             inFlight += 1
@@ -114,7 +152,10 @@ private final class FakeWatchSession: WatchSession, @unchecked Sendable {
     }
 }
 
+/// Tests for WCSession Sender.
 struct WCSessionSenderTests {
+    /// Test: Holds until activated.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func holdsUntilActivated() throws {
         let session = FakeWatchSession()
         let sender = WCSessionSender(session: session)
@@ -125,6 +166,8 @@ struct WCSessionSenderTests {
         #expect(session.sentNumbers == [1])
     }
 
+    /// Test: Holds until paired with app installed.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func holdsUntilPairedWithAppInstalled() throws {
         let session = FakeWatchSession()
         session.activationState = .activated
@@ -143,6 +186,7 @@ struct WCSessionSenderTests {
     }
 
     /// A reinstalled watch app, or a newly paired watch, gets the context sent before.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func resendsLatestOnWatchStateChangeAndActivation() throws {
         let session = FakeWatchSession()
         session.activationState = .activated
@@ -155,6 +199,8 @@ struct WCSessionSenderTests {
         #expect(session.sentNumbers == [1, 1, 1])
     }
 
+    /// Test: Failed send is retried.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func failedSendIsRetried() throws {
         let session = FakeWatchSession()
         session.activationState = .activated
@@ -205,19 +251,31 @@ struct WCSessionSenderTests {
     }
 }
 
+/// A thread-safe flag.
 private final class Flag: @unchecked Sendable {
+    /// Guards the mutable state.
     private let lock = NSLock()
+    /// Whether the flag is set.
     private var value = false
+    /// Whether the flag is set.
     var isSet: Bool { lock.withLock { value } }
+    /// Sets the flag.
     func set() { lock.withLock { value = true } }
 }
 
 @MainActor
+/// A location source with access denied.
 private final class DeniedLocation: LocationProviding {
+    /// Location access: denied.
     var authorization: CLAuthorizationStatus { .denied }
+    /// Never authorized.
     var isAuthorized: Bool { false }
+    /// Does nothing.
     func requestWhenInUse() {}
+    /// - Returns: Never a fix.
     func currentCoordinate() async -> Coordinate? { nil }
+    /// - Parameter coordinate: Ignored.
+    /// - Returns: Never a name.
     func placeName(for coordinate: Coordinate) async -> String? { nil }
 }
 #endif

@@ -1,3 +1,11 @@
+// AstroForecastTests/MacCommandsTests.swift
+//
+// Purpose:
+//   Tests for the Mac menu commands: refresh and choosing places.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import CoreLocation
 import Foundation
@@ -7,16 +15,27 @@ import Testing
 /// A location source with access denied: the commands work with saved places only.
 @MainActor
 private final class DeniedLocation: LocationProviding {
+    /// Location access: denied.
     var authorization: CLAuthorizationStatus = .denied
+    /// Never authorized.
     var isAuthorized: Bool { false }
+    /// Does nothing.
     func requestWhenInUse() {}
+    /// - Returns: Never a fix.
     func currentCoordinate() async -> Coordinate? { nil }
+    /// - Parameter coordinate: Ignored.
+    /// - Returns: Never a name.
     func placeName(for coordinate: Coordinate) async -> String? { nil }
 }
 
 /// The entry points behind the Mac menu commands (File > New Place…, View > Refresh).
 @MainActor
 struct MacCommandsTests {
+    /// An app model on the harness.
+    /// - Parameters:
+    ///   - h: The harness.
+    ///   - reloader: The widget reloader; a new fake by default.
+    /// - Returns: The model.
     private func makeModel(_ h: Harness, reloader: FakeWidgetReloader = FakeWidgetReloader()) -> AppModel {
         AppModel(
             places: h.places, location: DeniedLocation(), forecast: h.viewModel, client: h.client,
@@ -26,6 +45,7 @@ struct MacCommandsTests {
 
     /// Refresh forces a fetch of a forecast that a plain load would still serve from the cache, but
     /// not within the manual-refresh throttle (10 minutes) of the last fetch.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func refreshNowForcesReloadRespectingThrottle() async throws {
         let h = try Harness()
         h.places.add(h.london)
@@ -54,6 +74,7 @@ struct MacCommandsTests {
     }
 
     /// File > New Place… shows the add-place sheet.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func requestNewPlaceShowsAddPlace() throws {
         let model = makeModel(try Harness())
         #expect(model.isAddingPlace == false)
@@ -63,6 +84,7 @@ struct MacCommandsTests {
 
     /// ⌘N while the Places sheet is up closes it, then shows add-place once it has gone, since one
     /// view can present only one sheet at a time.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func requestNewPlaceWhilePlacesOpen() throws {
         let model = makeModel(try Harness())
         model.isShowingPlaces = true

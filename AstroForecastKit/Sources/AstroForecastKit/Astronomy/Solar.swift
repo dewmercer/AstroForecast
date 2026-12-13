@@ -1,18 +1,36 @@
+// AstroForecastKit/Sources/AstroForecastKit/Astronomy/Solar.swift
+//
+// Purpose:
+//   The Sun's apparent position, distance and altitude (Meeus's low-precision method), used for
+//   twilight and night boundaries.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// Apparent position of the Sun, Meeus ch. 25 low-precision method (~0.01°).
 public enum Solar {
+    /// The Sun's apparent equatorial position.
+    /// - Parameter julianDay: The Julian Day.
+    /// - Returns: Right ascension and declination, degrees.
     public static func equatorial(julianDay: Double) -> Equatorial {
         position(julianDay: julianDay).equatorial
     }
 
     /// Geometric altitude of the Sun's centre in degrees, ignoring refraction and parallax.
+    /// - Parameters:
+    ///   - date: The instant.
+    ///   - coordinate: The observer.
+    /// - Returns: The altitude, degrees.
     public static func altitude(at date: Date, coordinate: Coordinate) -> Double {
         let position = equatorial(julianDay: AstroMath.julianDay(date))
         return AstroMath.horizontal(position, at: date, coordinate: coordinate)
     }
 
     /// Apparent equatorial position and Earth–Sun distance in astronomical units.
+    /// - Parameter julianDay: The Julian Day.
+    /// - Returns: The position and the distance in AU.
     static func position(julianDay: Double) -> (equatorial: Equatorial, distance: Double) {
         let t = AstroMath.centuries(julianDay: julianDay)
         let meanLongitude = 280.46646 + 36000.76983 * t + 0.0003032 * t * t

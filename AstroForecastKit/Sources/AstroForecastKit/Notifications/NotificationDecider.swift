@@ -1,20 +1,46 @@
+// AstroForecastKit/Sources/AstroForecastKit/Notifications/NotificationDecider.swift
+//
+// Purpose:
+//   The evening alert rule and the decision whether tonight (or the week's best night) is worth an
+//   alert, shared by every platform's notification code.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// Which score an alert watches.
 public enum ScoreKind: String, Codable, Sendable, CaseIterable {
+    /// The planetary score; the deep-sky score; whichever is better.
     case planetary, deepSky, either
 }
 
+/// The user's evening alert settings.
 public struct NotificationRule: Codable, Sendable, Equatable {
+    /// Whether the alert is on.
     public var enabled: Bool
     /// nil means the current location.
     public var placeID: UUID?
+    /// Which score to watch.
     public var scoreKind: ScoreKind
+    /// The lowest rating worth an alert.
     public var threshold: Rating
+    /// The hour of the evening check, 0–23.
     public var hour: Int
+    /// The minute of the evening check.
     public var minute: Int
     /// Also announce the coming week's best night, when it beats tonight.
     public var bestNightOfWeek: Bool
 
+    /// Creates a rule; the defaults are off, either score, Good or better, at 16:00.
+    /// - Parameters:
+    ///   - enabled: Whether the alert is on.
+    ///   - placeID: The place, or nil for the current location.
+    ///   - scoreKind: Which score.
+    ///   - threshold: The lowest rating worth an alert.
+    ///   - hour: The check's hour.
+    ///   - minute: The check's minute.
+    ///   - bestNightOfWeek: Also announce the week's best night.
     public init(enabled: Bool = false, placeID: UUID? = nil, scoreKind: ScoreKind = .either,
                 threshold: Rating = .good, hour: Int = 16, minute: Int = 0, bestNightOfWeek: Bool = false) {
         self.enabled = enabled
@@ -26,11 +52,14 @@ public struct NotificationRule: Codable, Sendable, Equatable {
         self.bestNightOfWeek = bestNightOfWeek
     }
 
+    /// The JSON keys.
     private enum CodingKeys: String, CodingKey {
         case enabled, placeID, scoreKind, threshold, hour, minute, bestNightOfWeek
     }
 
     /// Rules saved before `bestNightOfWeek` existed decode with it off.
+    /// - Parameter decoder: The decoder.
+    /// - Throws: `DecodingError` when a required key is missing or malformed.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
@@ -45,15 +74,26 @@ public struct NotificationRule: Codable, Sendable, Equatable {
     }
 }
 
+/// An alert to send: which score qualified, its rating and window, and the key that stops it repeating.
 public struct NotificationDecision: Sendable, Equatable {
     /// `.planetary` or `.deepSky`, never `.either`.
     public var kind: ScoreKind
+    /// The qualifying rating.
     public var rating: Rating
+    /// The best window.
     public var window: DateInterval
+    /// The key recorded once sent, so the night is announced only once.
     public var nightKey: String
     /// The night's evening date (year, month, day, in the place's zone).
     public var eveningDate: DateComponents
 
+    /// Creates a decision.
+    /// - Parameters:
+    ///   - kind: The qualifying score.
+    ///   - rating: Its rating.
+    ///   - window: Its window.
+    ///   - nightKey: The once-only key.
+    ///   - eveningDate: The night's evening date.
     public init(kind: ScoreKind, rating: Rating, window: DateInterval, nightKey: String,
                 eveningDate: DateComponents = DateComponents()) {
         self.kind = kind
@@ -64,9 +104,18 @@ public struct NotificationDecision: Sendable, Equatable {
     }
 }
 
+/// Decides whether to send the evening alert.
 public enum NotificationDecider {
+    /// A qualifying score needs a window at least this long: two hours.
     private static let minimumWindowDuration: TimeInterval = 7200
 
+    /// Tonight's alert, if the rule is on, tonight qualifies and it hasn't been announced.
+    /// - Parameters:
+    ///   - tonight: Tonight's forecast.
+    ///   - placeID: The place's id, for the once-only key.
+    ///   - rule: The alert rule.
+    ///   - alreadySent: The keys of alerts already sent.
+    /// - Returns: The alert, or nil.
     public static func decide(tonight: NightForecast, placeID: UUID, rule: NotificationRule,
                               alreadySent: Set<String>) -> NotificationDecision? {
         guard rule.enabled else { return nil }
@@ -78,6 +127,12 @@ public enum NotificationDecider {
     /// The coming week's best night for the rule, when the rule asks for it: the night after tonight with the
     /// highest qualifying rating (the earliest on a tie), if that beats tonight. Nights with low confidence are
     /// too uncertain to announce. Each best night is announced once (its key is "best-<place>-<date>").
+    /// - Parameters:
+    ///   - nights: The nights, tonight first.
+    ///   - placeID: The place's id.
+    ///   - rule: The alert rule.
+    ///   - alreadySent: The keys of alerts already sent.
+    /// - Returns: The best-night alert, or nil.
     public static func bestNight(nights: [NightForecast], placeID: UUID, rule: NotificationRule,
                                  alreadySent: Set<String>) -> NotificationDecision? {
         guard rule.enabled, rule.bestNightOfWeek, let tonight = nights.first else { return nil }
@@ -94,13 +149,22 @@ public enum NotificationDecider {
         return best
     }
 
+    /// - Parameter date: An evening date.
+    /// - Returns: It as "yyyy-MM-dd".
     private static func dateKey(_ date: DateComponents) -> String {
         String(format: "%04d-%02d-%02d", date.year ?? 0, date.month ?? 0, date.day ?? 0)
     }
 
     /// The night's better qualifying score for the rule: at or above the threshold with a window of two hours.
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - rule: The alert rule.
+    ///   - nightKey: The key to put on the decision.
+    ///   - confidentOnly: True to skip scores with low confidence.
+    /// - Returns: The better qualifying score as a decision, or nil.
     private static func candidate(_ night: NightForecast, rule: NotificationRule, nightKey: String,
                                   confidentOnly: Bool = false) -> NotificationDecision? {
+        /// One score as a decision, if it qualifies.
         func candidate(_ kind: ScoreKind, _ score: NightScore, _ confidence: Confidence) -> NotificationDecision? {
             guard score.rating >= rule.threshold, !(confidentOnly && confidence == .low),
                   let window = score.window, window.duration >= minimumWindowDuration else { return nil }

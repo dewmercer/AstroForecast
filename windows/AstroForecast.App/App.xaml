@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  windows/AstroForecast.App/App.xaml
+
+  Purpose:
+    The WinUI application's XAML: the theme resources the app loads at startup.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
+
 <Application
     x:Class="AstroForecast.App.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

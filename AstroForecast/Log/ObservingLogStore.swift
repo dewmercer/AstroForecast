@@ -1,3 +1,12 @@
+// AstroForecast/Log/ObservingLogStore.swift
+//
+// Purpose:
+//   The app's observing log store: keeps the log in a local file and syncs it with the user's other
+//   devices through iCloud's key-value store, with tombstones for deletions.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Observation
@@ -5,15 +14,32 @@ import OSLog
 
 /// What the log needs from iCloud's key-value store; a seam for tests.
 protocol KeyValueSyncing: AnyObject {
+    /// - Parameter key: A key.
+    /// - Returns: Its data, or nil.
     func data(forKey key: String) -> Data?
+    /// Stores data under a key.
+    /// - Parameters:
+    ///   - data: The data.
+    ///   - key: The key.
     func set(_ data: Data, forKey key: String)
+    /// Removes a key.
+    /// - Parameter key: The key.
     func removeObject(forKey key: String)
+    /// Every key in the store.
     var allKeys: [String] { get }
+    /// Pushes and pulls changes.
+    /// - Returns: True when the store could synchronize.
     @discardableResult func synchronize() -> Bool
 }
 
+/// The real iCloud store.
 extension NSUbiquitousKeyValueStore: KeyValueSyncing {
+    /// Stores data under a key.
+    /// - Parameters:
+    ///   - data: The data.
+    ///   - key: The key.
     func set(_ data: Data, forKey key: String) { set(data as Any, forKey: key) }
+    /// Every key in the store.
     var allKeys: [String] { Array(dictionaryRepresentation.keys) }
 }
 
@@ -27,12 +53,21 @@ final class ObservingLogStore {
     /// Deletions still remembered, kept beside the log file.
     @ObservationIgnored private var tombstones: [LogTombstone] = []
 
+    /// The log file, or nil to keep the log in memory.
     @ObservationIgnored private let fileURL: URL?
+    /// The iCloud store, or nil to keep the log on this device.
     @ObservationIgnored private let cloud: KeyValueSyncing?
+    /// The current time (replaceable in tests).
     @ObservationIgnored private let now: () -> Date
+    /// The iCloud change observer.
     @ObservationIgnored private var observer: NSObjectProtocol?
 
     /// `fileURL` nil keeps the log in memory; `cloud` nil keeps it on this device.
+    /// Loads the log and merges it with iCloud.
+    /// - Parameters:
+    ///   - fileURL: The log file, or nil.
+    ///   - cloud: The iCloud store, or nil.
+    ///   - now: The current time; the system clock by default.
     init(fileURL: URL?, cloud: KeyValueSyncing?, now: @escaping () -> Date = Date.init) {
         self.fileURL = fileURL
         self.cloud = cloud
@@ -48,6 +83,7 @@ final class ObservingLogStore {
     }
 
     /// Follows other devices' changes. Call once, for the store backed by the real iCloud store.
+    /// - Parameter store: The iCloud store.
     func observeCloud(_ store: NSUbiquitousKeyValueStore) {
         observer = NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store, queue: .main
@@ -62,6 +98,7 @@ final class ObservingLogStore {
     }
 
     /// Adds or replaces an entry, stamped with the time of the edit.
+    /// - Parameter entry: The entry.
     func save(_ entry: LogEntry) {
         var entry = entry
         entry.modified = now()
@@ -71,6 +108,8 @@ final class ObservingLogStore {
         if let data = ObservingLog.encode(entry) { cloud?.set(data, forKey: ObservingLog.key(for: entry.id)) }
     }
 
+    /// Deletes an entry, leaving a tombstone locally and in iCloud.
+    /// - Parameter id: The entry's id.
     func delete(id: UUID) {
         entries.removeAll { $0.id == id }
         let tombstone = LogTombstone(id: id, deleted: now())
@@ -81,6 +120,7 @@ final class ObservingLogStore {
 
     /// Applies other devices' changes to these keys: a newer copy or a later deletion replaces ours, and a removed
     /// key (an older version's delete, or an expired tombstone) deletes the entry.
+    /// - Parameter keys: The changed keys.
     func cloudChanged(keys: [String]) {
         guard let cloud else { return }
         var remoteEntries: [LogEntry] = []
@@ -126,6 +166,8 @@ final class ObservingLogStore {
         apply(resolved)
     }
 
+    /// Adopts a resolved log and saves it, if it changed.
+    /// - Parameter resolved: The entries and tombstones.
     private func apply(_ resolved: (entries: [LogEntry], tombstones: [LogTombstone])) {
         guard resolved.entries != entries || resolved.tombstones != tombstones else { return }
         entries = resolved.entries
@@ -141,6 +183,7 @@ final class ObservingLogStore {
         }
     }
 
+    /// Writes the log and tombstone files; a failure is logged.
     private func persist() {
         guard let fileURL else { return }
         do {
@@ -154,9 +197,15 @@ final class ObservingLogStore {
     }
 }
 
+/// Drafting entries.
 extension LogEntry {
     /// A new entry for the night on screen: at the start of its dark hours (else now), at its place, with its
     /// forecast. Without a night, a blank entry for now.
+    /// - Parameters:
+    ///   - night: The night on screen, or nil.
+    ///   - place: Its place, or nil.
+    ///   - now: The current time.
+    /// - Returns: The draft entry.
     static func draft(night: NightForecast?, place: Place?, now: Date) -> LogEntry {
         LogEntry(
             date: night?.window.darkInterval?.start ?? night?.window.darkHours.first ?? now,

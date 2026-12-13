@@ -1,3 +1,11 @@
+// AstroForecastTests/HourSummaryTests.swift
+//
+// Purpose:
+//   Tests for the VoiceOver one-sentence summary of an hour in the night grid.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
@@ -5,10 +13,15 @@ import Testing
 
 /// VoiceOver reads each hourly-grid column as one summary.
 struct HourSummaryTests {
+    /// British English, 24-hour.
     private let gb = Locale(identifier: "en_GB")
 
+    /// - Parameter resource: The localized resource.
+    /// - Returns: Its text.
     private func label(_ resource: LocalizedStringResource) -> String { String(localized: resource) }
 
+    /// Test: Summarises an hour.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func summarisesAnHour() throws {
         let night = ForecastBuilder.build(MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon),
                                           coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!,

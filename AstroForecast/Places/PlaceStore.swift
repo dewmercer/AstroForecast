@@ -1,3 +1,12 @@
+// AstroForecast/Places/PlaceStore.swift
+//
+// Purpose:
+//   The app's store of saved places and the current location, saved to the shared places file on every
+//   change.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Observation
@@ -7,11 +16,16 @@ import SwiftUI
 /// The user's saved places plus the device's current location, persisted as JSON on every change.
 @MainActor @Observable
 final class PlaceStore {
+    /// The saved places, in the user's order.
     private(set) var saved: [Place] = []
+    /// The current-location place, or nil.
     private(set) var current: Place?
 
+    /// The places file.
     @ObservationIgnored let fileURL: URL
 
+    /// Loads the places from a file.
+    /// - Parameter fileURL: The places file.
     init(fileURL: URL) {
         self.fileURL = fileURL
         // A missing or unreadable file (including out-of-range coordinates) starts empty.
@@ -21,17 +35,25 @@ final class PlaceStore {
         }
     }
 
+    /// Adds a saved place at the end.
+    /// - Parameter place: The place.
     func add(_ place: Place) {
         saved.append(place)
         persist()
     }
 
     /// The saved place whose coordinate matches `coordinate` when both are rounded to 2 places (about 1 km).
+    /// - Parameter coordinate: A coordinate.
+    /// - Returns: The matching saved place, or nil.
     func savedPlace(near coordinate: Coordinate) -> Place? {
         let key = coordinate.rounded(toPlaces: 2)
         return saved.first { $0.coordinate.rounded(toPlaces: 2) == key }
     }
 
+    /// Renames a saved place.
+    /// - Parameters:
+    ///   - id: The place's id.
+    ///   - name: The new name.
     func rename(id: UUID, to name: String) {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
         saved[index].name = name
@@ -39,23 +61,35 @@ final class PlaceStore {
     }
 
     /// Sets (or, with nil, clears) a saved place's Bortle class.
+    /// - Parameters:
+    ///   - id: The place's id.
+    ///   - bortle: The class, clamped to 1–9, or nil.
     func setBortle(id: UUID, to bortle: Int?) {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
         saved[index].bortle = bortle.map { min(max($0, Place.bortleClasses.lowerBound), Place.bortleClasses.upperBound) }
         persist()
     }
 
+    /// Reorders the saved places.
+    /// - Parameters:
+    ///   - source: The positions moved.
+    ///   - destination: Where they go.
     func move(from source: IndexSet, to destination: Int) {
         saved.move(fromOffsets: source, toOffset: destination)
         persist()
     }
 
+    /// Deletes a saved place.
+    /// - Parameter id: The place's id.
     func delete(id: UUID) {
         saved.removeAll { $0.id == id }
         persist()
     }
 
     /// Stores the location rounded to 2 places (about 1 km), keeping the same id so a selection survives.
+    /// - Parameters:
+    ///   - coordinate: The device's location.
+    ///   - name: Its name.
     func updateCurrentLocation(_ coordinate: Coordinate, name: String) {
         current = Place(
             id: current?.id ?? UUID(), name: name,
@@ -64,6 +98,7 @@ final class PlaceStore {
         persist()
     }
 
+    /// Writes the places file; a failure is logged.
     private func persist() {
         do {
             let data = try JSONEncoder().encode(PlacesSnapshot(saved: saved, current: current))

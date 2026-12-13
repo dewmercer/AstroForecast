@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/notifications/NotificationDecider.kt
+//
+// Purpose:
+//   Decides whether to send the evening alert and the best night of the week.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.notifications
 
 import kotlinx.serialization.EncodeDefault
@@ -16,16 +24,28 @@ import java.util.UUID
 
 // Port of Notifications/NotificationDecider.swift via NotificationDecider.cs.
 
+/** Which score an alert watches. */
 @Serializable
 enum class ScoreKind {
+    /** The planetary score. */
     @SerialName("planetary") Planetary,
+    /** The deep-sky score. */
     @SerialName("deepSky") DeepSky,
+    /** Whichever of the two is better. */
     @SerialName("either") Either,
 }
 
 /**
  * The evening alert's settings, in the Kit's JSON shape. A null [placeId] means the current location.
  * [bestNightOfWeek] also announces the coming week's best night when it beats tonight (off in rules saved before it existed).
+ *
+ * @property enabled Whether the alert is on.
+ * @property placeId null means the current location.
+ * @property scoreKind Which score to watch.
+ * @property threshold The lowest rating worth an alert.
+ * @property hour The hour of the evening check, 0–23.
+ * @property minute The minute of the evening check.
+ * @property bestNightOfWeek Also announce the coming week's best night, when it beats tonight.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -39,16 +59,42 @@ data class NotificationRule(
     @EncodeDefault val bestNightOfWeek: Boolean = false,
 )
 
-/** [kind] is Planetary or DeepSky, never Either. [eveningDate] is the night's, in the place's zone. */
+/**
+ * [kind] is Planetary or DeepSky, never Either. [eveningDate] is the night's, in the place's zone.
+ *
+ * @property kind `.planetary` or `.deepSky`, never `.either`.
+ * @property rating The qualifying rating.
+ * @property window The best window.
+ * @property nightKey The key recorded once sent, so the night is announced only once.
+ * @property eveningDate The night's evening date (year, month, day, in the place's zone).
+ */
 data class NotificationDecision(val kind: ScoreKind, val rating: Rating, val window: Interval, val nightKey: String, val eveningDate: LocalDate)
 
+/** Decides whether to send the evening alert. */
 object NotificationDecider {
+    /** The shortest window worth an alert, seconds (2 hours). */
     private const val MINIMUM_WINDOW_DURATION = 7200.0
 
-    /** The key that stops a second alert for the same place and night: "<UUID>-YYYY-MM-DD", the UUID upper case as Swift prints it. */
+    /**
+     * The key that stops a second alert for the same place and night: "<UUID>-YYYY-MM-DD", the UUID upper case
+     * as Swift prints it.
+     *
+     * @param placeId The place's id.
+     * @param night The night.
+     * @return A key unique to this place and night, recorded once its alert is sent.
+     */
     fun nightKey(placeId: UUID, night: NightForecast): String =
         placeId.toString().uppercase(Locale.ROOT) + "-" + night.window.eveningDate.toString()
 
+    /**
+     * Tonight's alert, if the rule is on, tonight qualifies and it hasn't been announced.
+     *
+     * @param tonight Tonight's forecast.
+     * @param placeId The place's id.
+     * @param rule The alert rule.
+     * @param alreadySent The keys of alerts already sent.
+     * @return The alert, or null.
+     */
     fun decide(tonight: NightForecast, placeId: UUID, rule: NotificationRule, alreadySent: Set<String>): NotificationDecision? {
         if (!rule.enabled) return null
         val key = nightKey(placeId, tonight)
@@ -60,6 +106,12 @@ object NotificationDecider {
      * The coming week's best night for the rule, when the rule asks for it: the night after tonight with the highest
      * qualifying rating (the earliest on a tie), if that beats tonight. Low-confidence nights are not announced. Each
      * is announced once: its key is "best-" + [nightKey].
+     *
+     * @param nights The nights, tonight first.
+     * @param placeId The place's id.
+     * @param rule The alert rule.
+     * @param alreadySent The keys of alerts already sent.
+     * @return The best-night alert, or null.
      */
     fun bestNight(nights: List<NightForecast>, placeId: UUID, rule: NotificationRule, alreadySent: Set<String>): NotificationDecision? {
         if (!rule.enabled || !rule.bestNightOfWeek || nights.isEmpty()) return null
@@ -74,7 +126,15 @@ object NotificationDecider {
         return found
     }
 
-    /** The night's better qualifying score for the rule: at or above the threshold with a window of two hours. */
+    /**
+     * The night's better qualifying score for the rule: at or above the threshold with a window of two hours.
+     *
+     * @param night The night.
+     * @param rule The alert rule.
+     * @param nightKey The key to put on the decision.
+     * @param confidentOnly True to skip scores with low confidence.
+     * @return The better qualifying score as a decision, or null.
+     */
     private fun candidate(night: NightForecast, rule: NotificationRule, nightKey: String, confidentOnly: Boolean = false): NotificationDecision? {
         fun candidate(kind: ScoreKind, score: NightScore, confidence: Confidence): NotificationDecision? {
             val window = score.window

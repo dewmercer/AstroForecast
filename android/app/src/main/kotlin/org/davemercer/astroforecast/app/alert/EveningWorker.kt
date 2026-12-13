@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/alert/EveningWorker.kt
+//
+// Purpose:
+//   The WorkManager worker that runs the evening check at the alert time, posts any alerts and
+//   schedules the next run.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.alert
 
 import android.content.Context
@@ -12,8 +21,17 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * The evening check, at the alert time: tonight's forecast for the alert's place, a notification when it's good
  * enough (and for the week's best night, when asked), then the next day's run.
+ *
+ * @param context The worker's context.
+ * @param params The work's parameters.
  */
 class EveningWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    /**
+     * Runs the check, posts any alerts, then schedules the next run; a failed check still schedules it.
+     *
+     * @return Success.
+     * @throws CancellationException The work was stopped or replaced.
+     */
     override suspend fun doWork(): Result {
         val graph = AppGraph.of(applicationContext)
         val display = graph.display()

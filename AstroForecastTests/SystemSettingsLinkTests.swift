@@ -1,3 +1,11 @@
+// AstroForecastTests/SystemSettingsLinkTests.swift
+//
+// Purpose:
+//   Tests for the links that open the system's location settings.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecast

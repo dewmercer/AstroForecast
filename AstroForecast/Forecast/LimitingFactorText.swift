@@ -1,10 +1,20 @@
+// AstroForecast/Forecast/LimitingFactorText.swift
+//
+// Purpose:
+//   The short user-facing text for what limited a score, and the names of the two night scores.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 
 /// Which of a night's two scores is shown. (The Kit's `ScoreKind` also has `.either`, for notifications.)
 enum NightScoreKind {
+    /// The planetary score; the deep-sky score.
     case planetary, deepSky
 
+    /// The score's name.
     var name: LocalizedStringResource {
         switch self {
         case .planetary: LocalizedStringResource("Planetary", comment: "Score for planets, Moon and double stars")
@@ -15,6 +25,12 @@ enum NightScoreKind {
 
 /// The short, user-facing reason behind a score.
 enum LimitingFactorText {
+    /// - Parameters:
+    ///   - factor: The limiting factor.
+    ///   - kind: Which score it limited (for the text when nothing did).
+    ///   - speedUnit: The unit wind speeds are shown in.
+    ///   - locale: The display locale; the current one by default.
+    /// - Returns: The text, e.g. "Cloud 60%".
     static func text(
         _ factor: LimitingFactor,
         for kind: NightScoreKind,

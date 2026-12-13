@@ -1,13 +1,29 @@
+// AstroForecastKit/Sources/AstroForecastKit/Astronomy/Lunar.swift
+//
+// Purpose:
+//   The Moon's apparent position, distance, altitude and illuminated fraction (Meeus ch. 47 and 48),
+//   with the periodic-term tables they need.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// Apparent position (Meeus ch. 47) and illuminated fraction (Meeus ch. 48) of the Moon.
 public enum Lunar {
+    /// The Moon's apparent geocentric equatorial position.
+    /// - Parameter julianDay: The Julian Day.
+    /// - Returns: Right ascension and declination, degrees.
     public static func equatorial(julianDay: Double) -> Equatorial {
         position(julianDay: julianDay).equatorial
     }
 
     /// Altitude of the Moon's centre in degrees, with an approximate topocentric parallax
     /// correction and no refraction.
+    /// - Parameters:
+    ///   - date: The instant.
+    ///   - coordinate: The observer.
+    /// - Returns: The altitude, degrees.
     public static func altitude(at date: Date, coordinate: Coordinate) -> Double {
         let position = equatorial(julianDay: AstroMath.julianDay(date))
         let geocentric = AstroMath.horizontal(position, at: date, coordinate: coordinate)
@@ -18,6 +34,8 @@ public enum Lunar {
     static let parallax = 0.95
 
     /// Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1).
+    /// - Parameter date: The instant.
+    /// - Returns: The illuminated fraction, 0...1.
     public static func illumination(at date: Date) -> Double {
         let julianDay = AstroMath.julianDay(date)
         let moon = position(julianDay: julianDay)
@@ -39,9 +57,12 @@ public enum Lunar {
         return (1 + cos(phaseAngle)) / 2
     }
 
+    /// Kilometres in one astronomical unit.
     private static let kilometresPerAU = 149_597_870.7
 
     /// Apparent equatorial position and Earth–Moon distance in kilometres (Meeus ch. 47).
+    /// - Parameter julianDay: The Julian Day.
+    /// - Returns: The position and the distance in kilometres.
     static func position(julianDay: Double) -> (equatorial: Equatorial, distance: Double) {
         let t = AstroMath.centuries(julianDay: julianDay)
         let t2 = t * t, t3 = t2 * t, t4 = t3 * t
@@ -60,12 +81,14 @@ public enum Lunar {
         let a3 = 313.45 + 481266.484 * t
         let e = 1 - 0.002516 * t - 0.0000074 * t2
 
+        /// A term's angle: its multiples of D, M, M′ and F, summed, in degrees.
         func argument(_ term: PeriodicTerm) -> Double {
             AstroMath.radians(
                 term.d * elongation + term.m * sunAnomaly
                     + term.mp * moonAnomaly + term.f * latitudeArgument
             )
         }
+        /// The Earth-orbit eccentricity factor E (or E²) for terms with M (or 2M).
         func eccentricityFactor(_ term: PeriodicTerm) -> Double {
             switch abs(term.m) {
             case 1: e
@@ -105,10 +128,21 @@ public enum Lunar {
 
 /// One row of Meeus Table 47.A or 47.B: multiples of D, M, M′, F and the coefficients.
 private struct PeriodicTerm: Sendable {
+    /// The multiples of D (elongation), M (Sun's anomaly), M′ (Moon's anomaly) and F (latitude argument).
     let d: Double, m: Double, mp: Double, f: Double
+    /// The longitude (or latitude) coefficient, 1e-6 degree.
     let coefficient: Double
+    /// The distance coefficient, 1e-3 km (0 in table 47.B).
     let distanceCoefficient: Double
 
+    /// Creates a row.
+    /// - Parameters:
+    ///   - d: The multiple of D.
+    ///   - m: The multiple of M.
+    ///   - mp: The multiple of M′.
+    ///   - f: The multiple of F.
+    ///   - coefficient: The longitude or latitude coefficient.
+    ///   - distance: The distance coefficient; 0 by default.
     init(_ d: Double, _ m: Double, _ mp: Double, _ f: Double, _ coefficient: Double, _ distance: Double = 0) {
         self.d = d
         self.m = m

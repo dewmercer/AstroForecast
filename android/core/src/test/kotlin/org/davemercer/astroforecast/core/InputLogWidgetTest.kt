@@ -1,3 +1,11 @@
+// android/core/src/test/kotlin/org/davemercer/astroforecast/core/InputLogWidgetTest.kt
+//
+// Purpose:
+//   Tests for the coordinate parser, the observing log and the widget logic.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core
 
 import org.davemercer.astroforecast.core.astronomy.Darkness
@@ -36,8 +44,14 @@ import java.util.UUID
 import kotlin.math.abs
 
 // Ported from CoordinateParserTests.swift (via ModelsTests.cs).
+/** Tests for the coordinate parser. */
 class CoordinateParserTest {
     companion object {
+        /**
+         * Coordinate text the parser accepts, with the latitude and longitude it reads.
+         *
+         * @return The cases, as (text, latitude, longitude).
+         */
         @JvmStatic
         fun accepted() = listOf(
             Arguments.of("51.5074, -0.1278", 51.5074, -0.1278),
@@ -55,6 +69,13 @@ class CoordinateParserTest {
         )
     }
 
+    /**
+     * Test: Parses Accepted Forms.
+     *
+     * @param input The text typed.
+     * @param lat The latitude expected.
+     * @param lon The longitude expected.
+     */
     @ParameterizedTest
     @MethodSource("accepted")
     fun parsesAcceptedForms(input: String, lat: Double, lon: Double) {
@@ -64,6 +85,11 @@ class CoordinateParserTest {
         assertTrue(abs(result.longitude - lon) < 1e-4)
     }
 
+    /**
+     * Test: Rejects Invalid Input.
+     *
+     * @param text Text that isn't a valid coordinate.
+     */
     @ParameterizedTest
     @ValueSource(strings = ["91, 0", "0, 181", "Paris", "", "51.5", "51°70'N 0°W", "-33 S, 151 E", "151 E, 33 S, 5 N", "51.5.3, 2", "40 N, 50 N"])
     fun rejectsInvalidInput(text: String) = assertNull(CoordinateParser.parse(text))
@@ -81,10 +107,21 @@ class CoordinateParserTest {
 }
 
 // Ported from ObservingLogTests.cs and LogAccuracyTests.swift.
+/** Tests for the observing log: its JSON form, merging and the forecast accuracy summary. */
 class ObservingLogTest {
+    /**
+     * An entry.
+     *
+     * @param id The entry's id; a new one by default.
+     * @param day The day of December 2026; 1 by default.
+     * @param modified The last edit, Unix seconds; 100 by default.
+     * @param notes Free-form notes; empty by default.
+     * @return The entry.
+     */
     private fun entry(id: UUID = UUID.randomUUID(), day: Int = 1, modified: Double = 100.0, notes: String = "") =
         LogEntry(id, day * 86_400.0, "Home", modified, notes = notes)
 
+    /** Test: Merge Keeps The Later Edit Of Each Entry. */
     @Test
     fun mergeKeepsTheLaterEditOfEachEntry() {
         val shared = UUID.randomUUID()
@@ -112,6 +149,15 @@ class ObservingLogTest {
         assertNull(ObservingLog.decode("not json"))
     }
 
+    /**
+     * An entry with these forecast scores and observed ratings.
+     *
+     * @param planetary The planetary score forecast, or null.
+     * @param seeing The seeing observed, or null.
+     * @param deepSky The deep-sky score forecast, or null.
+     * @param transparency The transparency observed, or null.
+     * @return The entry.
+     */
     private fun rated(planetary: Rating? = null, seeing: Rating? = null, deepSky: Rating? = null, transparency: Rating? = null) =
         LogEntry(UUID.randomUUID(), 0.0, "Home", 0.0, forecastPlanetary = planetary, forecastDeepSky = deepSky, seeing = seeing, transparency = transparency)
 
@@ -137,17 +183,23 @@ class ObservingLogTest {
         assertTrue(deepSky.runsHigh && !deepSky.runsLow && !planetary.runsHigh && !planetary.runsLow)
     }
 
+    /** Test: Nothing To Compare Is Empty. */
     @Test
     fun nothingToCompareIsEmpty() =
         assertTrue(LogAccuracy.compute(listOf(rated(Rating.Good), rated(transparency = Rating.Bad))).isEmpty())
 }
 
 // Ported from WidgetLogicTests.swift.
+/** Tests for the widgets' logic: which place a widget shows, night links and reload times. */
 class WidgetLogicTest {
+    /** A saved place. */
     private val a = Place(UUID.randomUUID(), "A", Coordinate.create(51.0, 0.0)!!)
+    /** Another saved place. */
     private val b = Place(UUID.randomUUID(), "B", Coordinate.create(40.0, 3.0)!!)
+    /** The current location. */
     private val here = Place(UUID.randomUUID(), "Here", Coordinate.create(10.0, 10.0)!!, isCurrentLocation = true)
 
+    /** Test: Resolve Same As App. */
     @Test
     fun resolveSameAsApp() {
         assertEquals(b, WidgetPlace.resolve(WidgetPlaceChoice.SameAsApp, here, listOf(a, b), b.id))
@@ -164,12 +216,14 @@ class WidgetLogicTest {
         assertEquals(a, WidgetPlace.resolve(WidgetPlaceChoice.Saved(UUID.randomUUID()), null, listOf(a, b), null))
     }
 
+    /** Test: Resolve Current Without Fix Uses First Saved. */
     @Test
     fun resolveCurrentWithoutFixUsesFirstSaved() {
         assertEquals(here, WidgetPlace.resolve(WidgetPlaceChoice.CurrentLocation, here, listOf(a), a.id))
         assertEquals(a, WidgetPlace.resolve(WidgetPlaceChoice.CurrentLocation, null, listOf(a, b), b.id))
     }
 
+    /** Test: Resolve No Places Is Null. */
     @Test
     fun resolveNoPlacesIsNull() {
         for (choice in listOf(WidgetPlaceChoice.SameAsApp, WidgetPlaceChoice.CurrentLocation, WidgetPlaceChoice.Saved(UUID.randomUUID()))) {
@@ -177,10 +231,31 @@ class WidgetLogicTest {
         }
     }
 
+    /**
+     * A local date and time in a zone as Unix seconds.
+     *
+     * @param zone The zone.
+     * @param y The year.
+     * @param m The month.
+     * @param d The day of the month.
+     * @param h The hour.
+     * @param min The minute; 0 by default.
+     * @return Unix seconds.
+     */
     private fun local(zone: ZoneId, y: Int, m: Int, d: Int, h: Int, min: Int = 0) =
         LocalDateTime.of(y, m, d, h, min).atZone(zone).toEpochSecond().toDouble()
 
-    /** A night from local noon, with dark hours at these offsets (hours after noon, inclusive). */
+    /**
+     * A night from local noon, with dark hours at these offsets (hours after noon, inclusive).
+     *
+     * @param zone The zone.
+     * @param y The year.
+     * @param m The month.
+     * @param d The day of the month.
+     * @param darkFrom The first dark hour's offset, or null for a night without dark hours.
+     * @param darkTo The last dark hour's offset; 0 by default.
+     * @return The night.
+     */
     private fun night(zone: ZoneId, y: Int, m: Int, d: Int, darkFrom: Int?, darkTo: Int = 0): NightForecast {
         val start = local(zone, y, m, d, 12)
         val end = LocalDateTime.of(y, m, d, 12, 0).plusDays(1).atZone(zone).toEpochSecond().toDouble()
@@ -190,9 +265,12 @@ class WidgetLogicTest {
         return NightForecast(window, hours, score, score, Confidence.Normal, Confidence.Normal, 0.0, MoonNight(false, emptyList(), null))
     }
 
+    /** London's time zone. */
     private val london = ZoneId.of("Europe/London")
+    /** Sydney's time zone. */
     private val sydney = ZoneId.of("Australia/Sydney")
 
+    /** Test: Schedule Hourly Through The Night. */
     @Test
     fun scheduleHourlyThroughTheNight() {
         val n = night(london, 2026, 12, 10, 6, 17)
@@ -202,12 +280,14 @@ class WidgetLogicTest {
         assertEquals(expected, dates)
     }
 
+    /** Test: Schedule Three Hourly By Day. */
     @Test
     fun scheduleThreeHourlyByDay() {
         val n = night(london, 2026, 12, 10, 6, 17)
         assertEquals(listOf(local(london, 2026, 12, 10, 9), local(london, 2026, 12, 10, 12)), WidgetSchedule.reloadDates(local(london, 2026, 12, 10, 8), n, london))
     }
 
+    /** Test: Schedule Uses Place Zone. */
     @Test
     fun scheduleUsesPlaceZone() {
         val n = night(sydney, 2026, 12, 10, 9, 16)
@@ -217,6 +297,7 @@ class WidgetLogicTest {
         assertTrue(local(sydney, 2026, 12, 10, 20) in dates)
     }
 
+    /** Test: Schedule Midnight Sun Has No Night Hourly. */
     @Test
     fun scheduleMidnightSunHasNoNightHourly() {
         val oslo = ZoneId.of("Europe/Oslo")
@@ -225,6 +306,7 @@ class WidgetLogicTest {
         assertEquals(expected, WidgetSchedule.reloadDates(local(oslo, 2026, 6, 20, 15), n, oslo))
     }
 
+    /** Test: Schedule During The Night Runs To Dawn Then Three Hourly. */
     @Test
     fun scheduleDuringTheNightRunsToDawnThenThreeHourly() {
         val n = night(london, 2026, 12, 10, 6, 17)
@@ -245,6 +327,7 @@ class WidgetLogicTest {
         assertEquals(2, ones.size)
     }
 
+    /** Test: Link Round Trips. */
     @Test
     fun linkRoundTrips() {
         val link = NightLink.of(UUID.randomUUID(), local(sydney, 2026, 12, 11, 12), sydney)
@@ -263,6 +346,7 @@ class WidgetLogicTest {
         assertTrue(link.matches(n, london))
     }
 
+    /** Test: Link Date In Place Zone. */
     @Test
     fun linkDateInPlaceZone() {
         val link = NightLink.of(UUID.randomUUID(), local(sydney, 2026, 12, 11, 12), sydney)
@@ -273,6 +357,7 @@ class WidgetLogicTest {
         assertFalse(NightLink.of(link.placeId, local(sydney, 2026, 12, 12, 12), sydney).matches(n, sydney))
     }
 
+    /** Test: Link Rejects Junk. */
     @Test
     fun linkRejectsJunk() {
         val id = UUID.randomUUID().toString().uppercase()

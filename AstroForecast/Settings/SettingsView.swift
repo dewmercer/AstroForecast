@@ -1,19 +1,35 @@
+// AstroForecast/Settings/SettingsView.swift
+//
+// Purpose:
+//   The Settings screen (a sheet on iOS, the Settings window on the Mac): units, time display, clock,
+//   weather model, the Moon, observing, the evening alert, reset and About.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// Units, time display, the evening notification and About. On iOS a sheet with its own navigation;
 /// on the Mac the content of the Settings window (⌘,), where About is in the app menu instead.
 struct SettingsView: View {
+    /// The app's model.
     let model: AppModel
     /// True while the permission prompt is up, so the toggle stays on until the answer arrives.
     @State private var requestingPermission = false
+    /// True when notification permission was refused.
     @State private var permissionDenied = false
+    /// True while the reset confirmation is up.
     @State private var confirmingReset = false
+    /// Closes the sheet.
     @Environment(\.dismiss) private var dismiss
+    /// Opens a URL.
     @Environment(\.openURL) private var openURL
 
+    /// The settings.
     private var settings: AppSettings { model.settings }
 
+    /// The view's content.
     var body: some View {
         #if os(iOS)
         NavigationStack {
@@ -35,6 +51,7 @@ struct SettingsView: View {
         #endif
     }
 
+    /// The settings form, shared by both platforms.
     private var form: some View {
         @Bindable var settings = settings
         return Form {
@@ -151,6 +168,7 @@ struct SettingsView: View {
 
     // MARK: Reset
 
+    /// The Reset Settings button and its confirmation.
     private var resetSection: some View {
         Section {
             Button(role: .destructive) {
@@ -177,6 +195,7 @@ struct SettingsView: View {
     // MARK: Notifications
 
     #if os(iOS)
+    /// The evening alert's settings (iOS only).
     @ViewBuilder private var notificationsSection: some View {
         @Bindable var settings = settings
         Section {
@@ -242,6 +261,7 @@ struct SettingsView: View {
         }
     }
 
+    /// The alert toggle: turning it on asks for permission first, and stays on only if granted.
     private var notificationsEnabled: Binding<Bool> {
         Binding(
             get: { settings.notificationRule.enabled || requestingPermission },

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# scripts/xcstrings-to-resw.py
+#
+# Purpose:
+#   Generates the Windows app's .resw string resources from the String Catalogs.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 """Generate the Windows app's .resw string resources from String Catalogs.
 
 Usage:
@@ -24,12 +32,17 @@ import re
 import sys
 from xml.sax.saxutils import escape
 
+# The scripts folder.
 _here = os.path.dirname(os.path.abspath(__file__))
+# Loads check-localizations.py as a module (its name has hyphens, so it can't be imported).
 _spec = importlib.util.spec_from_file_location("check_localizations", os.path.join(_here, "check-localizations.py"))
+# The localization checker, whose languages, specifier pattern and catalog check are reused here.
 check_localizations = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_localizations)
 
+# The translated languages, besides English.
 LANGUAGES = check_localizations.REQUIRED_LANGUAGES
+# Matches an Apple format specifier.
 SPECIFIER = check_localizations.SPECIFIER
 # Folder names the Windows resource system matches against the display language.
 FOLDERS = {"en": "en-US", "fr": "fr", "de": "de", "nl": "nl", "pt-BR": "pt-BR", "es": "es"}
@@ -38,14 +51,39 @@ SOURCE_KEY = re.compile(r'(?:\b(?:_?strings|_?s|text|Text|p\.Text)\s*\[|\.T\()\s
 
 
 def resource_name(key):
+    """The resource name for a catalog key: "S_" and the first 16 hex digits of its SHA-256.
+
+    Args:
+        key: The catalog key.
+
+    Returns:
+        The resource name.
+    """
     return "S_" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 
 def to_dotnet(text):
-    """Apple format specifiers to .NET placeholders."""
+    """Converts Apple format specifiers to .NET placeholders.
+
+    %@, %lld, %d... become {0}, {1}... in order; positional %2$@ becomes {1}; %% becomes %.
+
+    Args:
+        text: The text, with Apple specifiers.
+
+    Returns:
+        The text with .NET placeholders.
+    """
     position = [0]
 
     def replace(match):
+        """Converts one specifier.
+
+        Args:
+            match: The specifier's match.
+
+        Returns:
+            The placeholder, or % for %%.
+        """
         explicit, _, conversion = match.groups()
         if conversion == "%":
             return "%"
@@ -59,7 +97,17 @@ def to_dotnet(text):
 
 
 def value_for(key, entry, language, source_language):
-    """The string for one language: its stringUnit value, or for the source language the key itself."""
+    """The string for one language: its stringUnit value, or for the source language the key itself.
+
+    Args:
+        key: The catalog key.
+        entry: The key's catalog entry.
+        language: The language.
+        source_language: The catalog's source language.
+
+    Returns:
+        The string, or None when the language has none.
+    """
     localization = entry.get("localizations", {}).get(language)
     if localization and "stringUnit" in localization:
         return localization["stringUnit"].get("value", "")
@@ -69,7 +117,14 @@ def value_for(key, entry, language, source_language):
 
 
 def build(catalogs):
-    """Return ({language: {name: value}}, problems) for parsed catalogs."""
+    """Builds the resource tables for parsed catalogs, and lists their problems.
+
+    Args:
+        catalogs: The parsed catalogs.
+
+    Returns:
+        ({language: {resource name: value}}, problems); the values use .NET placeholders.
+    """
     problems = []
     tables = {language: {} for language in ["en"] + LANGUAGES}
     for catalog in catalogs:
@@ -89,6 +144,17 @@ def build(catalogs):
 
 
 def source_keys(directory):
+    """The catalog keys the C# sources look up, skipping obj and bin folders.
+
+    Args:
+        directory: The folder to search.
+
+    Returns:
+        The set of keys, unescaped.
+
+    Raises:
+        OSError: A source file can't be read.
+    """
     keys = set()
     for path in glob.glob(os.path.join(directory, "**", "*.cs"), recursive=True):
         if f"{os.sep}obj{os.sep}" in path or f"{os.sep}bin{os.sep}" in path:
@@ -100,6 +166,14 @@ def source_keys(directory):
 
 
 def resw(table):
+    """A Resources.resw file for one language.
+
+    Args:
+        table: The language's values by resource name.
+
+    Returns:
+        The file's text.
+    """
     rows = "".join(
         f'  <data name="{name}" xml:space="preserve">\n    <value>{escape(value)}</value>\n  </data>\n'
         for name, value in sorted(table.items())
@@ -119,6 +193,19 @@ def resw(table):
 
 
 def main(argv):
+    """Generates the .resw files, or fails listing every problem.
+
+    Args:
+        argv: The command-line arguments: --out, an optional --check-sources folder, and the catalogs.
+
+    Returns:
+        The exit status: 0 when the files were written, 1 on problems.
+
+    Raises:
+        OSError: A catalog can't be read or a file can't be written.
+        json.JSONDecodeError: A catalog isn't valid JSON.
+        SystemExit: The arguments are invalid (from argparse).
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
     parser.add_argument("--check-sources")

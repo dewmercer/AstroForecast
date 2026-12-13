@@ -1,7 +1,17 @@
+// AstroForecast/Places/BortleText.swift
+//
+// Purpose:
+//   The light-pollution menu's labels for the Bortle classes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// The Bortle scale's classes, as the light pollution menu names them.
 enum BortleText {
+    /// - Parameter bortle: The Bortle class, 1–9 (anything above 9 reads as 9).
+    /// - Returns: The class's label, e.g. "3 · Rural sky".
     static func label(_ bortle: Int) -> LocalizedStringResource {
         switch bortle {
         case 1: LocalizedStringResource("1 · Excellent dark site", comment: "Bortle class 1")

@@ -1,3 +1,12 @@
+// android/core/src/test/kotlin/org/davemercer/astroforecast/core/OpenMeteoClientTest.kt
+//
+// Purpose:
+//   Tests for the Open-Meteo client: caching, fallback after a failure, optional parts and
+//   prefetching.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core
 
 import kotlinx.coroutines.runBlocking
@@ -26,6 +35,7 @@ import java.util.Collections
 import java.util.Locale
 
 // Ported from OpenMeteoTests.cs (OpenMeteoClientTests.swift, ForecastCacheTests).
+/** Tests for the Open-Meteo client: caching, fallback after a failure, optional parts and prefetching. */
 class OpenMeteoClientTest {
     /** Three models' cloud cover for two hours: 10/30/70 (spread 60), then 50/50/null (0). */
     private val spread = """
@@ -33,12 +43,23 @@ class OpenMeteoClientTest {
          "cloud_cover_ecmwf_ifs025":[10,50],"cloud_cover_gfs_seamless":[30,50],"cloud_cover_icon_seamless":[70,null]}}
     """.trimIndent()
 
+    /** Answers requests from the fixtures, recording each URL. */
     private inner class StubFetcher : HttpFetcher {
+        /** The URLs requested so far. */
         val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
+        /** An exception every request throws, or null. */
         var failAll: Exception? = null
+        /** Whether air-quality requests fail with HTTP 500. */
         var failAirQuality = false
+        /** Whether forecast requests answer with garbage. */
         var garbageForecast = false
 
+        /**
+         * Answers from the fixtures; a request for several places gets an array with one copy per place.
+         *
+         * @param url The URL.
+         * @return The body.
+         */
         override suspend fun get(url: String): ByteArray {
             calls.add(url)
             failAll?.let { throw it }
@@ -50,6 +71,14 @@ class OpenMeteoClientTest {
             return ("[" + List(places) { element }.joinToString(",") + "]").toByteArray()
         }
 
+        /**
+         * The fixture for a URL's host (the cloud spread for a spread request).
+         *
+         * @param url The URL.
+         * @return The fixture body.
+         * @throws OpenMeteoException An HTTP 500 when the air-quality request is set to fail.
+         * @throws IOException An unknown host.
+         */
         private fun answer(url: String): ByteArray {
             if ("hourly=cloud_cover&" in url) return spread.toByteArray()
             return when (URI(url).host) {
@@ -61,16 +90,37 @@ class OpenMeteoClientTest {
         }
     }
 
+    /**
+     * A client over the fixture fetcher and a fresh cache, with a settable clock.
+     * clock.
+     */
     private inner class Harness {
+        /** The fixture fetcher. */
         val fetcher = StubFetcher()
+        /** The current time, Unix seconds. */
         var now = 1_800_000_000.0
+        /** A fresh cache in the temporary folder. */
         val cache = ForecastCache(Files.createTempDirectory("AFCache").toFile())
+        /** The client under test. */
         val client = OpenMeteoClient(fetcher, cache) { now }
+        /** London, with a fixed id. */
         val london = Coordinate.create(51.5074, -0.1278)!!
+        /**
+         * Moves the clock on.
+         *
+         * @param minutes The minutes to advance.
+         */
         fun advance(minutes: Double) { now += minutes * 60 }
+        /**
+         * Fetches London's forecast.
+         *
+         * @param force Whether to force a refresh.
+         * @return The result.
+         */
         fun forecast(force: Boolean = false): ForecastResult = runBlocking { client.forecast(london, WeatherModel.BestMatch, force) }
     }
 
+    /** Test: Cloud Spread Is Fetched And Cached. */
     @Test
     fun cloudSpreadIsFetchedAndCached() {
         val h = Harness()
@@ -81,6 +131,7 @@ class OpenMeteoClientTest {
         assertEquals(result.bundle.cloudSpread, h.cache.load(h.london)!!.cloudSpread)
     }
 
+    /** Test: Prefetch Fetches Several Places In One Request. */
     @Test
     fun prefetchFetchesSeveralPlacesInOneRequest() = runBlocking {
         val h = Harness()
@@ -97,6 +148,7 @@ class OpenMeteoClientTest {
         assertEquals(6, h.fetcher.calls.size)
     }
 
+    /** Test: Prefetch Of One Place And Failures. */
     @Test
     fun prefetchOfOnePlaceAndFailures() = runBlocking {
         val h = Harness()
@@ -109,6 +161,7 @@ class OpenMeteoClientTest {
         assertNull(h.cache.load(paris))
     }
 
+    /** Test: Models Are Fetched And Cached Separately. */
     @Test
     fun modelsAreFetchedAndCachedSeparately() = runBlocking {
         val h = Harness()
@@ -123,6 +176,7 @@ class OpenMeteoClientTest {
         assertNotNull(h.cache.load(h.london))
     }
 
+    /** Test: First Fetch Populates Cache. */
     @Test
     fun firstFetchPopulatesCache() {
         val h = Harness()
@@ -133,6 +187,7 @@ class OpenMeteoClientTest {
         assertEquals(result.bundle, h.cache.load(h.london))
     }
 
+    /** Test: Fresh Cache Skips Network. */
     @Test
     fun freshCacheSkipsNetwork() {
         val h = Harness()
@@ -143,6 +198,7 @@ class OpenMeteoClientTest {
         assertFalse(result.servedFromCacheAfterError)
     }
 
+    /** Test: Stale Cache Refetches. */
     @Test
     fun staleCacheRefetches() {
         val h = Harness()
@@ -153,6 +209,7 @@ class OpenMeteoClientTest {
         assertTrue(second.bundle.fetchedAt > first.bundle.fetchedAt)
     }
 
+    /** Test: Force Refresh Throttled. */
     @Test
     fun forceRefreshThrottled() {
         val h = Harness()
@@ -165,6 +222,7 @@ class OpenMeteoClientTest {
         assertEquals(6, h.fetcher.calls.size)
     }
 
+    /** Test: Air Quality Failure Is Non Fatal. */
     @Test
     fun airQualityFailureIsNonFatal() {
         val h = Harness()
@@ -186,6 +244,7 @@ class OpenMeteoClientTest {
         assertEquals(first.bundle, result.bundle)
     }
 
+    /** Test: Offline Without Cache Throws. */
     @Test
     fun offlineWithoutCacheThrows() {
         val h = Harness()
@@ -193,6 +252,7 @@ class OpenMeteoClientTest {
         assertEquals(OpenMeteoException.Failure.OfflineNoCache, assertThrows<OpenMeteoException> { h.forecast() }.failure)
     }
 
+    /** Test: Http Error Without Cache Throws Http. */
     @Test
     fun httpErrorWithoutCacheThrowsHttp() {
         val h = Harness()
@@ -202,6 +262,7 @@ class OpenMeteoClientTest {
         assertEquals(503, error.statusCode)
     }
 
+    /** Test: Decoding Failure Without Cache Throws Decoding. */
     @Test
     fun decodingFailureWithoutCacheThrowsDecoding() {
         val h = Harness()
@@ -209,6 +270,7 @@ class OpenMeteoClientTest {
         assertEquals(OpenMeteoException.Failure.Decoding, assertThrows<OpenMeteoException> { h.forecast() }.failure)
     }
 
+    /** Test: Decoding Failure With Cache Serves Cache. */
     @Test
     fun decodingFailureWithCacheServesCache() {
         val h = Harness()
@@ -218,6 +280,7 @@ class OpenMeteoClientTest {
         assertTrue(h.forecast().servedFromCacheAfterError)
     }
 
+    /** Test: Cache Keyed On Two Place Rounding. */
     @Test
     fun cacheKeyedOnTwoPlaceRounding() {
         val h = Harness()
@@ -226,6 +289,7 @@ class OpenMeteoClientTest {
         assertNull(h.cache.load(Coordinate.create(48.85, 2.35)!!))
     }
 
+    /** Test: Search Returns Results And Hits Geocoding Host. */
     @Test
     fun searchReturnsResultsAndHitsGeocodingHost() = runBlocking {
         val h = Harness()
@@ -233,6 +297,7 @@ class OpenMeteoClientTest {
         assertEquals("geocoding-api.open-meteo.com", URI(h.fetcher.calls[0]).host)
     }
 
+    /** Test: Search Propagates Errors. */
     @Test
     fun searchPropagatesErrors() {
         val h = Harness()
@@ -273,6 +338,7 @@ class OpenMeteoClientTest {
         }
     }
 
+    /** Test: Corrupt Cache Reads As Missing. */
     @Test
     fun corruptCacheReadsAsMissing() {
         val dir = Files.createTempDirectory("AFCache").toFile()

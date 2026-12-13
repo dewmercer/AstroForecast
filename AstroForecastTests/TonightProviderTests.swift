@@ -1,3 +1,11 @@
+// AstroForecastTests/TonightProviderTests.swift
+//
+// Purpose:
+//   Tests for the Tonight widget's content and timeline entries.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
@@ -5,14 +13,28 @@ import Testing
 
 /// The widget's entry builder: which content a widget shows for a place choice, settings and fetch.
 struct TonightProviderTests {
+    /// London.
     private let london = Place(name: "London", coordinate: Coordinate(latitude: 51.51, longitude: -0.13)!)
 
+    /// Settings already migrated into the group.
+    /// - Parameters:
+    ///   - storage: The test's storage.
+    ///   - ignoreMoon: Whether deep sky ignores the Moon; false by default.
+    /// - Returns: The settings reader.
     private func migratedSettings(_ storage: TestStorage, ignoreMoon: Bool = false) -> SharedSettingsReader {
         storage.defaults.set(true, forKey: SharedStorageMigration.flagKey)
         storage.defaults.set(ignoreMoon, forKey: SettingsKey.ignoreMoonForDeepSky)
         return SharedSettingsReader(defaults: storage.defaults)
     }
 
+    /// Builds widget content for "Same as app".
+    /// - Parameters:
+    ///   - places: The current location and saved places.
+    ///   - settings: The settings.
+    ///   - bundle: The forecast served, or nil for a failed fetch.
+    ///   - servedFromCacheAfterError: Whether it is a cached fallback; false by default.
+    ///   - now: The current time; the moonlit sample's afternoon by default.
+    /// - Returns: The content.
     private func content(
         places: (current: Place?, saved: [Place]), settings: SharedSettingsReader,
         bundle: ForecastBundle? = nil, servedFromCacheAfterError: Bool = false, now: Date = MoonlitLondon.afternoon
@@ -27,18 +49,22 @@ struct TonightProviderTests {
         )
     }
 
+    /// Test: Content set up when not migrated.
     @Test func contentSetUpWhenNotMigrated() async {
         let storage = TestStorage()
         let result = await content(places: (nil, []), settings: SharedSettingsReader(defaults: storage.defaults))
         #expect(result == .setUp)
     }
 
+    /// Test: Content choose aplace when no places.
     @Test func contentChooseAPlaceWhenNoPlaces() async {
         let storage = TestStorage()
         let result = await content(places: (nil, []), settings: migratedSettings(storage))
         #expect(result == .chooseAPlace)
     }
 
+    /// Test: Content uses ignore moon.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func contentUsesIgnoreMoon() async throws {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
         let moonlit = await content(places: (nil, [london]), settings: migratedSettings(TestStorage()), bundle: bundle)
@@ -54,6 +80,7 @@ struct TonightProviderTests {
     }
 
     /// The widgets (and the watch, which shares this step) score with the place's Bortle class.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func contentUsesThePlacesBortleClass() async throws {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
         var city = london
@@ -69,6 +96,7 @@ struct TonightProviderTests {
         #expect(summary.night.deepSky.limitingFactor == .lightPollution(bortle: 8))
     }
 
+    /// Test: Content stale after failed fetch.
     @Test func contentStaleAfterFailedFetch() async {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon.addingTimeInterval(-7 * 3600))
         let result = await content(
@@ -106,11 +134,13 @@ struct TonightProviderTests {
         #expect(summary.placeID == paris.id)
     }
 
+    /// Test: Content unavailable when fetch fails without cache.
     @Test func contentUnavailableWhenFetchFailsWithoutCache() async {
         let result = await content(places: (nil, [london]), settings: migratedSettings(TestStorage()))
         #expect(result == .unavailable)
     }
 
+    /// Test: Content not stale when failed fetch served recent cache.
     @Test func contentNotStaleWhenFailedFetchServedRecentCache() async {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon.addingTimeInterval(-5 * 3600))
         let result = await content(
@@ -126,6 +156,11 @@ struct TonightProviderTests {
 
     // MARK: Timeline entries
 
+    /// - Parameters:
+    ///   - fetchedAt: When the forecast was fetched.
+    ///   - now: The current time.
+    /// - Returns: Tonight's summary.
+    /// - Throws: `TimelineTestError.noSummary` when the content isn't a summary.
     private func summary(fetchedAt: Date, now: Date) async throws -> TonightSummary {
         let result = await content(
             places: (nil, [london]), settings: migratedSettings(TestStorage()),
@@ -135,9 +170,11 @@ struct TonightProviderTests {
         return summary
     }
 
+    /// The content wasn't a summary.
     private enum TimelineTestError: Error { case noSummary }
 
     /// A fresh forecast turns stale 6 hours after it was fetched, even if WidgetKit defers the reload.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func timelineTurnsStaleSixHoursAfterTheFetch() async throws {
         let now = MoonlitLondon.afternoon
         let fresh = try await summary(fetchedAt: now, now: now)
@@ -148,6 +185,7 @@ struct TonightProviderTests {
 
     /// When the night ends before the forecast would turn stale, the next night becomes tonight at dawn,
     /// then turns stale once the forecast is six hours old.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func timelineMovesToTheNextNightAtDawn() async throws {
         let afternoon = MoonlitLondon.afternoon
         let first = try await summary(fetchedAt: afternoon, now: afternoon)
@@ -162,6 +200,7 @@ struct TonightProviderTests {
     }
 
     /// With no later night to move on to, the ended night stays, shown as stale, rather than "no forecast".
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func timelineKeepsTheLastNightStaleAtDawn() async throws {
         let afternoon = MoonlitLondon.afternoon
         let first = try await summary(fetchedAt: afternoon, now: afternoon)
@@ -187,6 +226,8 @@ struct TonightProviderTests {
         #expect(result == .noDarkHours)
     }
 
+    /// Test: Timeline has one entry without afresh summary.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func timelineHasOneEntryWithoutAFreshSummary() async throws {
         let now = MoonlitLondon.afternoon
         let stale = try await summary(fetchedAt: now.addingTimeInterval(-7 * 3600), now: now).markedStale()
@@ -195,6 +236,7 @@ struct TonightProviderTests {
     }
 
     /// The app carries the widget extension on every platform: iPhone, iPad and the Mac.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func appEmbedsTheWidgetExtension() throws {
         let plugIns = try #require(Bundle.main.builtInPlugInsURL)
         let widgets = plugIns.appendingPathComponent("AstroForecastWidgets.appex")

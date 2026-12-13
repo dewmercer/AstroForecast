@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/MainActivity.kt
+//
+// Purpose:
+//   The app's single activity: sets up the theme and the Compose screens, and opens nights linked from
+//   widgets and notifications.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app
 
 import android.content.Intent
@@ -16,9 +25,16 @@ import org.davemercer.astroforecast.app.ui.theme.AstroForecastTheme
 import org.davemercer.astroforecast.core.widget.NightLink
 import org.davemercer.astroforecast.viewmodels.Text
 
+/** The app's single activity: the Compose screens, opened from the launcher, a widget or a notification. */
 class MainActivity : ComponentActivity() {
+    /** The app's view model, kept across configuration changes. */
     private lateinit var model: AppViewModel
 
+    /**
+     * Sets up the view model and the Compose content, and opens a linked night on first launch.
+     *
+     * @param savedInstanceState The saved state, or null on a fresh launch.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -37,12 +53,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Opens the night a new intent links to, when the activity is already running.
+     *
+     * @param intent The new intent.
+     */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
     }
 
-    /** Opens the night a widget or notification links to. */
+    /**
+     * Opens the night a widget or notification links to.
+     *
+     * @param intent The intent, or null.
+     */
     private fun handle(intent: Intent?) {
         val uri = intent?.data?.toString() ?: return
         NightLink.parse(uri)?.let(model::open)

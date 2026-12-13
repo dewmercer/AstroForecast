@@ -1,13 +1,25 @@
+// AstroForecastTests/ForecastShareTests.swift
+//
+// Purpose:
+//   Tests for sharing a night: the shared text and image content.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Forecast Share.
 @MainActor
 struct ForecastShareTests {
+    /// British English, 24-hour.
     private let gb = Locale(identifier: "en_GB")
+    /// London.
     private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
 
+    /// - Returns: The first night of the moonlit London sample.
     private func tonight() -> NightForecast {
         ForecastBuilder.build(
             MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon), coordinate: london, now: MoonlitLondon.afternoon
@@ -15,6 +27,7 @@ struct ForecastShareTests {
     }
 
     /// The text that travels with the image: the night and place, each score with its best window, and the source.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func textNamesTheNightScoresAndSource() throws {
         let night = tonight()
         let zone = night.window.timeZone
@@ -32,6 +45,7 @@ struct ForecastShareTests {
         #expect(lines.last == "Astro Forecast · Weather data by Open-Meteo.com")
     }
 
+    /// Test: Later nights are named by date.
     @Test func laterNightsAreNamedByDate() {
         let night = ForecastBuilder.build(
             MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon), coordinate: london, now: MoonlitLondon.afternoon
@@ -44,6 +58,7 @@ struct ForecastShareTests {
     }
 
     /// The card renders to an image of a fixed width (in points), whatever the screen.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func cardRendersToAnImage() throws {
         let storage = TestStorage()
         let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())

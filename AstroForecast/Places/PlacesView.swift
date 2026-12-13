@@ -1,3 +1,12 @@
+// AstroForecast/Places/PlacesView.swift
+//
+// Purpose:
+//   The places list: rename, reorder, delete and set the light pollution of saved places, with the
+//   current location shown read-only; Mac-style list editing on the Mac.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
@@ -5,6 +14,7 @@ import SwiftUI
 /// On the Mac, a sheet with Mac list editing: select and press Delete, drag to reorder, double-click
 /// (or the context menu) to rename.
 struct PlacesView: View {
+    /// The app's model.
     let model: AppModel
     #if os(macOS)
     /// The selected saved places, for the Delete key and the context menu.
@@ -12,11 +22,15 @@ struct PlacesView: View {
     #endif
     /// The place being renamed. Only the alert's buttons clear it, so the confirm action never races the binding.
     @State private var renameTarget: Place?
+    /// The name typed in the rename alert.
     @State private var newName = ""
+    /// Closes the list.
     @Environment(\.dismiss) private var dismiss
 
+    /// The places.
     private var places: PlaceStore { model.places }
 
+    /// The view's content.
     var body: some View {
         NavigationStack {
             list
@@ -61,6 +75,7 @@ struct PlacesView: View {
         .preferredColorScheme(.dark)
     }
 
+    /// The list, with the platform's editing gestures.
     @ViewBuilder private var list: some View {
         #if os(iOS)
         List {
@@ -117,6 +132,7 @@ struct PlacesView: View {
         #endif
     }
 
+    /// The current location's section, when there is one.
     @ViewBuilder private var currentSection: some View {
         if let current = places.current {
             Section {
@@ -127,6 +143,9 @@ struct PlacesView: View {
         }
     }
 
+    /// A place's row: its name, coordinate and Bortle class.
+    /// - Parameter place: The place.
+    /// - Returns: The row.
     private func row(_ place: Place) -> some View {
         VStack(alignment: .leading) {
             Text(verbatim: place.name).foregroundStyle(.primary)
@@ -144,6 +163,8 @@ struct PlacesView: View {
     }
 
     /// Chooses a saved place's Bortle class, or none.
+    /// - Parameter place: The saved place.
+    /// - Returns: The menu.
     private func bortleMenu(_ place: Place) -> some View {
         Picker(selection: Binding(get: { place.bortle }, set: { places.setBortle(id: place.id, to: $0) })) {
             Text("Not set", comment: "Light pollution: no Bortle class chosen").tag(Int?.none)
@@ -160,19 +181,25 @@ struct PlacesView: View {
         .pickerStyle(.menu)
     }
 
+    /// The Rename button's label.
     private var renameLabel: some View {
         Label { Text("Rename", comment: "Button: rename a place") } icon: { Image(systemName: "pencil") }
     }
 
+    /// The Delete button's label.
     private var deleteLabel: some View {
         Label { Text("Delete", comment: "Button: delete a place") } icon: { Image(systemName: "trash") }
     }
 
+    /// Opens the rename alert for a place.
+    /// - Parameter place: The place.
     private func beginRename(_ place: Place) {
         newName = place.name
         renameTarget = place
     }
 
+    /// Deletes a place, reloading the forecast if it was the one shown.
+    /// - Parameter place: The place.
     private func delete(_ place: Place) {
         let wasSelected = model.forecast.selectedPlace?.id == place.id
         model.deletePlace(id: place.id)
@@ -181,11 +208,14 @@ struct PlacesView: View {
     }
 
     #if os(macOS)
+    /// - Parameter id: An id, or nil.
+    /// - Returns: The saved place with that id, or nil.
     private func savedPlace(_ id: UUID?) -> Place? {
         places.saved.first { $0.id == id }
     }
 
     /// Deletes the saved places among `ids`; the current location's id is ignored.
+    /// - Parameter ids: The ids.
     private func deleteSaved(_ ids: Set<UUID>) {
         places.saved.filter { ids.contains($0.id) }.forEach(delete)
         selection.subtract(ids)

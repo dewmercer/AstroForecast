@@ -1,5 +1,14 @@
+# .github/workflows/claude.yml
+#
+# Purpose:
+#   GitHub Actions: runs Claude Code when it is mentioned in an issue, pull request or review comment.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 name: Claude Code
 
+# When the workflow runs.
 on:
   issue_comment:
     types: [created]
@@ -10,6 +19,7 @@ on:
   pull_request_review:
     types: [submitted]
 
+# The jobs.
 jobs:
   claude:
     if: |

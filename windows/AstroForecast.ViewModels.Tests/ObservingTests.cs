@@ -1,3 +1,11 @@
+// windows/AstroForecast.ViewModels.Tests/ObservingTests.cs
+//
+// Purpose:
+//   Tests for the observing settings, their hour choices and resetting the settings.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Notifications;
 using AstroForecast.Core.Models;
@@ -8,10 +16,13 @@ using NodaTime;
 namespace AstroForecast.ViewModels.Tests;
 
 // Observation windows, ignoring twilight, consecutive hours and resetting the settings on Windows.
+/// <summary>Tests for Observing.</summary>
 public class ObservingTests
 {
+    /// <summary>British English, with the PC on UTC.</summary>
     private static readonly DisplayContext EnGb = new(CultureInfo.GetCultureInfo("en-GB"), _ => Offset.Zero);
 
+    /// <summary>Test: Observing defaults and round trips.</summary>
     [Fact]
     public void Observing_DefaultsAndRoundTrips()
     {
@@ -35,6 +46,7 @@ public class ObservingTests
         Assert.Equal("Window 2", settings.WindowLabel(1));
     }
 
+    /// <summary>Test: Observing hour options follow the clock.</summary>
     [Fact]
     public void Observing_HourOptionsFollowTheClock()
     {
@@ -45,6 +57,7 @@ public class ObservingTests
         Assert.Equal(24, settings.StartHourOptions.Count);
     }
 
+    /// <summary>Test: Reset restores defaults and keeps the place.</summary>
     [Fact]
     public void Reset_RestoresDefaultsAndKeepsThePlace()
     {
@@ -65,6 +78,7 @@ public class ObservingTests
         Assert.False(reloaded.NotificationRule.Enabled);
     }
 
+    /// <summary>Test: Detail marks windows and frames the scored hours.</summary>
     [Fact]
     public async Task Detail_MarksWindowsAndFramesTheScoredHours()
     {

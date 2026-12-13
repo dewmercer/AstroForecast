@@ -1,3 +1,12 @@
+// android/viewmodels/src/test/kotlin/org/davemercer/astroforecast/viewmodels/ObservingTest.kt
+//
+// Purpose:
+//   Tests for the Observing settings: windows, twilight, consecutive hours, reset, and the grid's
+//   window marks.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import org.davemercer.astroforecast.core.forecast.NightRatingOptions
@@ -13,9 +22,12 @@ import java.time.Instant
 import java.util.Locale
 
 // Ported from ObservingTests.cs: observation windows, ignoring twilight, consecutive hours and resetting the settings.
+/** Tests for the Observing settings: windows, twilight, consecutive hours, reset, and the grid's window marks. */
 class ObservingTest {
+    /** British English, 24-hour. */
     private val display = DisplayContext(Locale.UK, true)
 
+    /** Test: Observing Defaults And Round Trips. */
     @Test
     fun observingDefaultsAndRoundTrips() {
         val h = Harness()
@@ -40,6 +52,7 @@ class ObservingTest {
         assertEquals(NightRatingOptions.MAXIMUM_CONSECUTIVE_HOURS, settings.consecutiveHours)
     }
 
+    /** Test: Hour Options Follow The Clock. */
     @Test
     fun hourOptionsFollowTheClock() {
         val h = Harness()
@@ -49,6 +62,7 @@ class ObservingTest {
         assertEquals(24, settings.startHourOptions.size)
     }
 
+    /** Test: Reset Restores Defaults And Keeps The Place. */
     @Test
     fun resetRestoresDefaultsAndKeepsThePlace() {
         val h = Harness()
@@ -66,6 +80,7 @@ class ObservingTest {
         assertEquals(AppSettings(selectedPlaceId = Harness.london.id), AppStore(h.directory).settings.value)
     }
 
+    /** Test: Detail Marks Windows And Frames The Scored Hours. */
     @Test
     fun detailMarksWindowsAndFramesTheScoredHours() {
         val h = Harness()

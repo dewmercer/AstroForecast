@@ -1,8 +1,19 @@
+// AstroForecastWidgets/AstroForecastWidgets.swift
+//
+// Purpose:
+//   The widget extension's entry point and the Tonight widget's configuration and supported families,
+//   with previews.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import SwiftUI
 import WidgetKit
 
+/// The widget extension.
 @main
 struct AstroForecastWidgets: WidgetBundle {
+    /// The content.
     var body: some Widget {
         TonightWidget()
     }
@@ -11,6 +22,7 @@ struct AstroForecastWidgets: WidgetBundle {
 /// Tonight's two scores at a chosen place: on the Home Screen and the Lock Screen, and on the Mac
 /// desktop and in Notification Center (small and medium only).
 struct TonightWidget: Widget {
+    /// The widget's configuration.
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "Tonight", intent: TonightIntent.self, provider: TonightProvider()) { entry in
             TonightWidgetView(entry: entry)
@@ -24,10 +36,12 @@ struct TonightWidget: Widget {
     }
 
     #if os(iOS)
+    /// The families on iOS: Home Screen and Lock Screen.
     static let families: [WidgetFamily] = [
         .systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline,
     ]
     #else
+    /// The families on the Mac: desktop and Notification Center.
     static let families: [WidgetFamily] = [.systemSmall, .systemMedium]
     #endif
 }

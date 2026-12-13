@@ -1,15 +1,29 @@
+// AstroForecastTests/LimitingFactorTextTests.swift
+//
+// Purpose:
+//   Tests for the text that says what limits a night's score.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Limiting Factor Text.
 struct LimitingFactorTextTests {
+    /// - Parameters:
+    ///   - factor: The limiting factor.
+    ///   - kind: Which score.
+    /// - Returns: The reason in English (km/h).
     private func english(_ factor: LimitingFactor, _ kind: NightScoreKind) -> String {
         var resource = LimitingFactorText.text(factor, for: kind, speedUnit: .kilometersPerHour)
         resource.locale = Locale(identifier: "en")
         return String(localized: resource)
     }
 
+    /// Test: Limiting factor moon.
     @Test func limitingFactorMoon() {
         #expect(english(.moon(illuminationPercent: 78), .deepSky) == "Moon 78%")
     }
@@ -32,6 +46,7 @@ struct LimitingFactorTextTests {
         #expect(String(localized: resource) == "Gusts 23 kn")
     }
 
+    /// Test: Cooling and shear read as seeing causes.
     @Test func coolingAndShearReadAsSeeingCauses() {
         #expect(english(.cooling, .planetary) == "Rapid cooling")
         #expect(english(.seeing, .planetary) == "Turbulent air")
@@ -42,6 +57,7 @@ struct LimitingFactorTextTests {
         #expect(english(.transparency, .deepSky) == "Poor transparency")
     }
 
+    /// Test: Smoke shows the aod.
     @Test func smokeShowsTheAOD() {
         #expect(english(.haze(opticalDepth: 1.2), .deepSky) == "Smoke/haze (AOD 1.2)")
         #expect(english(.haze(opticalDepth: 2), .planetary) == "Smoke/haze (AOD 2.0)")
@@ -52,6 +68,7 @@ struct LimitingFactorTextTests {
         #expect(String(localized: resource) == "Smoke/haze (AOD 0,6)")
     }
 
+    /// Test: No limiting factor depends on score.
     @Test func noLimitingFactorDependsOnScore() {
         #expect(english(.none, .planetary) == "Clear and steady")
         #expect(english(.none, .deepSky) == "Clear and dark")

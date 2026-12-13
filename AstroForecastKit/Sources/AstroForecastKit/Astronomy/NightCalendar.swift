@@ -1,3 +1,12 @@
+// AstroForecastKit/Sources/AstroForecastKit/Astronomy/NightCalendar.swift
+//
+// Purpose:
+//   Splits time into noon-to-noon night windows in the place's time zone and works out how dark each
+//   night gets, when it is dark, and which hours the Sun is below the horizon.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
 /// How dark a night gets.
@@ -18,13 +27,24 @@ public struct NightWindow: Sendable, Equatable {
     public var start: Date
     /// Local noon on the following day.
     public var end: Date
+    /// The place's time zone.
     public var timeZone: TimeZone
+    /// How dark the night gets.
     public var darkness: Darkness
     /// When the Sun is below −18° (`.astronomical`) or −12° (`.nautical`); nil for `.none`.
     public var darkInterval: DateInterval?
     /// Top-of-hour instants in [start, end) when the Sun is below the horizon.
     public var darkHours: [Date]
 
+    /// Creates a night window.
+    /// - Parameters:
+    ///   - eveningDate: The evening's year, month and day.
+    ///   - start: Local noon on the evening.
+    ///   - end: Local noon the next day.
+    ///   - timeZone: The place's time zone.
+    ///   - darkness: How dark it gets.
+    ///   - darkInterval: When it is dark, or nil.
+    ///   - darkHours: The top-of-hour instants with the Sun below the horizon.
     public init(eveningDate: DateComponents, start: Date, end: Date, timeZone: TimeZone,
                 darkness: Darkness, darkInterval: DateInterval?, darkHours: [Date]) {
         self.eveningDate = eveningDate
@@ -37,13 +57,24 @@ public struct NightWindow: Sendable, Equatable {
     }
 }
 
+/// Builds night windows for a place.
 public enum NightCalendar {
+    /// The Sun altitude below which a night is astronomically dark, degrees.
     private static let astronomicalThreshold = -18.0
+    /// The Sun altitude below which a night is nautically dark, degrees.
     private static let nauticalThreshold = -12.0
+    /// How often the Sun's altitude is sampled: every 10 minutes.
     private static let sampleStep: TimeInterval = 600
+    /// How closely a threshold crossing is found: within a minute.
     private static let crossingPrecision: TimeInterval = 60
 
     /// `count` consecutive nights, the first being the noon-to-noon block containing `now`.
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - count: How many nights (a negative count gives none).
+    ///   - timeZone: The place's time zone.
+    ///   - coordinate: The place.
+    /// - Returns: The windows, earliest first.
     public static func nights(
         containing now: Date, count: Int, timeZone: TimeZone, coordinate: Coordinate
     ) -> [NightWindow] {
@@ -59,6 +90,10 @@ public enum NightCalendar {
     }
 
     /// Local noon of the day `now` falls in, or of the previous day if `now` is before noon.
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - calendar: A Gregorian calendar in the place's time zone.
+    /// - Returns: The block's start.
     private static func noonStartingBlock(containing now: Date, calendar: Calendar) -> Date {
         let day = calendar.dateComponents([.year, .month, .day], from: now)
         let noon = calendar.date(
@@ -67,6 +102,13 @@ public enum NightCalendar {
         return now < noon ? calendar.date(byAdding: .day, value: -1, to: noon)! : noon
     }
 
+    /// Builds one night window: samples the Sun, classifies the darkness and finds the dark span and hours.
+    /// - Parameters:
+    ///   - start: The window's start (local noon).
+    ///   - end: Its end (the next local noon).
+    ///   - calendar: A Gregorian calendar in the place's time zone.
+    ///   - coordinate: The place.
+    /// - Returns: The window.
     private static func night(
         from start: Date, to end: Date, calendar: Calendar, coordinate: Coordinate
     ) -> NightWindow {
@@ -101,6 +143,12 @@ public enum NightCalendar {
     /// The span from the first to the last sample below `threshold`, with each edge refined
     /// by bisection against its neighbouring sample. An edge stays at the window boundary
     /// when the Sun is already below the threshold there.
+    /// - Parameters:
+    ///   - threshold: The Sun altitude that counts as dark, degrees.
+    ///   - samples: The sampled instants and Sun altitudes, in order.
+    ///   - end: The window's end.
+    ///   - altitude: Computes the Sun's altitude at an instant.
+    /// - Returns: The dark span, or nil when no sample is below the threshold.
     private static func darkInterval(
         below threshold: Double,
         samples: [(Date, Double)],
@@ -123,6 +171,11 @@ public enum NightCalendar {
 
     /// Bisects between a light and a dark instant until they are within
     /// `crossingPrecision`, returning the dark side so the interval stays dark.
+    /// - Parameters:
+    ///   - light: An instant before the crossing (not dark).
+    ///   - dark: An instant after it (dark).
+    ///   - isDark: Tests whether an instant is dark.
+    /// - Returns: The crossing, on the dark side.
     private static func crossing(light: Date, dark: Date, isDark: (Date) -> Bool) -> Date {
         var light = light, dark = dark
         while abs(dark.timeIntervalSince(light)) > crossingPrecision {

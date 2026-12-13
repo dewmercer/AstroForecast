@@ -1,3 +1,11 @@
+// windows/AstroForecast.ViewModels.Tests/ViewModelTests.cs
+//
+// Purpose:
+//   Tests for the nights view model, with a fixture fetcher and a test harness.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
@@ -8,15 +16,25 @@ using NodaTime;
 
 namespace AstroForecast.ViewModels.Tests;
 
+/// <summary>Answers forecast and air-quality requests from the London fixtures, or fails when offline.</summary>
 internal sealed class FixtureFetcher : IHttpFetcher
 {
+    /// <summary>Whether requests fail as if offline.</summary>
     public bool Offline;
+    /// <summary>How many requests were made.</summary>
     public int Calls;
-    /// Every weather forecast request, oldest first.
+    /// <summary>Every weather forecast request, oldest first.</summary>
     public readonly List<string> ForecastUrls = [];
 
+    /// <summary>Reads a fixture.</summary>
+    /// <param name="name">The file's name without .json.</param>
+    /// <returns>Its bytes.</returns>
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
 
+    /// <summary>Answers from the fixtures, recording forecast URLs.</summary>
+    /// <param name="url">The URL.</param>
+    /// <param name="cancellationToken">Ignored.</param>
+    /// <returns>The body, or a failed task when offline.</returns>
     public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
     {
         Calls++;
@@ -26,19 +44,28 @@ internal sealed class FixtureFetcher : IHttpFetcher
         return Task.FromResult(new Uri(url).Host == "air-quality-api.open-meteo.com" ? Read("air-quality-london") : Read("forecast-london"));
     }
 
-    /// The first hour of the London fixture.
+    /// <summary>The first hour of the London fixture.</summary>
     public static double FirstHour => OpenMeteoDecoder.Forecast(Read("forecast-london")).Hours[0].Time;
 }
 
+/// <summary>A store in a fresh folder, a client over the fixture fetcher, and a nights view model with a settable clock.</summary>
 internal sealed class Harness
 {
+    /// <summary>A fresh folder in the temporary folder.</summary>
     public readonly string Directory = Path.Combine(Path.GetTempPath(), "AFTest-" + Guid.NewGuid());
+    /// <summary>The fixture fetcher.</summary>
     public readonly FixtureFetcher Fetcher = new();
+    /// <summary>The current time, Unix seconds.</summary>
     public double Now = FixtureFetcher.FirstHour + 15 * 3600;  // 15:00 London on the fixture's first day
+    /// <summary>The app's saved state.</summary>
     public readonly AppStore Store;
+    /// <summary>The nights view model under test.</summary>
     public readonly NightsViewModel Nights;
+    /// <summary>London, with a fixed id.</summary>
     public static readonly Place London = new(Guid.Parse("00000000-0000-0000-0000-000000000001"), "London", Coordinate.Create(51.51, -0.13)!.Value);
 
+    /// <summary>Creates the store, client and view model.</summary>
+    /// <param name="withPlace">Whether to save London first; true by default.</param>
     public Harness(bool withPlace = true)
     {
         Store = new AppStore(Directory);
@@ -49,8 +76,10 @@ internal sealed class Harness
     }
 }
 
+/// <summary>Tests for Nights view model.</summary>
 public class NightsViewModelTests
 {
+    /// <summary>Test: Nights view model shows unavailable without cache.</summary>
     [Fact]
     public async Task NightsViewModel_ShowsUnavailableWithoutCache()
     {
@@ -62,7 +91,9 @@ public class NightsViewModelTests
         Assert.Empty(h.Nights.Nights);
     }
 
+    /// <summary>
     /// After a place loads, the other places' caches are warmed in one combined request; off unless asked for.
+    /// </summary>
     [Fact]
     public async Task NightsViewModel_PrefetchesTheOtherPlaces()
     {
@@ -79,6 +110,7 @@ public class NightsViewModelTests
         Assert.Contains(h.Fetcher.ForecastUrls, u => u.Contains("latitude=48.85,41.90&longitude=2.35,12.50"));
     }
 
+    /// <summary>Test: Nights view model shows no place without places.</summary>
     [Fact]
     public async Task NightsViewModel_ShowsNoPlaceWithoutPlaces()
     {
@@ -88,6 +120,7 @@ public class NightsViewModelTests
         Assert.Equal(0, h.Fetcher.Calls);
     }
 
+    /// <summary>Test: Nights view model marks stale after six hours.</summary>
     [Fact]
     public async Task NightsViewModel_MarksStaleAfterSixHours()
     {
@@ -115,6 +148,7 @@ public class NightsViewModelTests
         Assert.Null(h.Nights.StaleBanner);
     }
 
+    /// <summary>Test: Nights view model defaults to tonight first night with dark hours.</summary>
     [Fact]
     public async Task NightsViewModel_DefaultsToTonightFirstNightWithDarkHours()
     {
@@ -137,6 +171,7 @@ public class NightsViewModelTests
         Assert.Equal(later.Id, h.Nights.SelectedNight!.Id);
     }
 
+    /// <summary>Test: Night cards show scores reasons and windows.</summary>
     [Fact]
     public async Task NightCards_ShowScoresReasonsAndWindows()
     {
@@ -155,8 +190,10 @@ public class NightsViewModelTests
     }
 }
 
+/// <summary>Tests for App store.</summary>
 public class AppStoreTests
 {
+    /// <summary>Test: App store round trips places and selection.</summary>
     [Fact]
     public void AppStore_RoundTripsPlacesAndSelection()
     {
@@ -194,6 +231,7 @@ public class AppStoreTests
         Assert.Equal(["London"], new AppStore(directory).Saved.Select(p => p.Name));
     }
 
+    /// <summary>Test: App store starts empty on amissing or corrupt file.</summary>
     [Fact]
     public void AppStore_StartsEmptyOnAMissingOrCorruptFile()
     {
@@ -207,6 +245,7 @@ public class AppStoreTests
         Assert.Equal(new AppSettings(), store.Settings);
     }
 
+    /// <summary>Test: App store writes invariant numbers under fr fr.</summary>
     [Fact]
     public void AppStore_WritesInvariantNumbersUnderFrFR()
     {
@@ -226,9 +265,10 @@ public class AppStoreTests
     }
 }
 
+/// <summary>Tests for Night detail.</summary>
 public class NightDetailTests
 {
-    /// The Mac grid's rows, in order (NightDetailView.rows).
+    /// <summary>The Mac grid's rows, in order (NightDetailView.rows).</summary>
     private static readonly GridRowKind[] MacRows =
     [
         GridRowKind.Hour, GridRowKind.Planetary, GridRowKind.DeepSky, GridRowKind.Cloud, GridRowKind.CloudLow,
@@ -237,6 +277,7 @@ public class NightDetailTests
         GridRowKind.MoonAltitude, GridRowKind.MoonIllumination, GridRowKind.Dew,
     ];
 
+    /// <summary>Test: Night detail rows match mac grid.</summary>
     [Fact]
     public async Task NightDetail_RowsMatchMacGrid()
     {
@@ -271,6 +312,7 @@ public class NightDetailTests
         }
     }
 
+    /// <summary>Test: Night detail uses miles per hour and fahrenheit when chosen.</summary>
     [Fact]
     public async Task NightDetail_UsesMilesPerHourAndFahrenheitWhenChosen()
     {
@@ -282,6 +324,7 @@ public class NightDetailTests
         Assert.Contains("Temp (°F)", rows);
     }
 
+    /// <summary>Test: Apple format fills specifiers.</summary>
     [Fact]
     public void AppleFormat_FillsSpecifiers()
     {

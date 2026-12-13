@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core/Sky/Planets.cs
+//
+// Purpose:
+//   Planet positions and when each planet is up during a night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Models;
 
@@ -5,18 +13,36 @@ namespace AstroForecast.Core.Sky;
 
 // Port of Sky/Planets.swift.
 
+/// <summary>The planets the app looks for (the naked-eye ones and the two ice giants).</summary>
 public enum Planet { Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune }
 
-/// Planet positions from JPL's Keplerian elements and their rates (Standish, table 1, 1800–2050).
+/// <summary>Planet positions from JPL's Keplerian elements and their rates (Standish, table 1, 1800–2050).</summary>
 public static class Planets
 {
     // a, e, I, L, ϖ, Ω and each one's rate per Julian century.
+    /// <summary>One planet's orbital elements at J2000 and their rates per Julian century.</summary>
+    /// <param name="A">Semi-major axis (AU) and its rate.</param>
+    /// <param name="ARate">The semi-major axis's rate, AU per century.</param>
+    /// <param name="E">Eccentricity and its rate.</param>
+    /// <param name="ERate">The eccentricity's rate per century.</param>
+    /// <param name="I">Inclination (degrees) and its rate.</param>
+    /// <param name="IRate">The inclination's rate, degrees per century.</param>
+    /// <param name="L">Mean longitude (degrees) and its rate.</param>
+    /// <param name="LRate">The mean longitude's rate, degrees per century.</param>
+    /// <param name="Perihelion">Longitude of perihelion (degrees) and its rate.</param>
+    /// <param name="PerihelionRate">The perihelion's rate, degrees per century.</param>
+    /// <param name="Node">Longitude of the ascending node (degrees) and its rate.</param>
+    /// <param name="NodeRate">The node's rate, degrees per century.</param>
     private readonly record struct Elements(double A, double ARate, double E, double ERate, double I, double IRate,
         double L, double LRate, double Perihelion, double PerihelionRate, double Node, double NodeRate);
 
+    /// <summary>The Earth–Moon barycentre's elements, for the geocentric view.</summary>
     private static readonly Elements Earth = new(1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668,
         100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0);
 
+    /// <summary>A planet's orbital elements.</summary>
+    /// <param name="planet">The planet.</param>
+    /// <returns>Its elements and rates.</returns>
     private static Elements Of(Planet planet) => planet switch
     {
         Planet.Mercury => new(0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749,
@@ -35,6 +61,10 @@ public static class Planets
             -55.12002969, 218.45945325, 44.96476227, -0.32241464, 131.78422574, -0.00508664),
     };
 
+    /// <summary>Heliocentric ecliptic position (J2000 ecliptic and equinox), in AU.</summary>
+    /// <param name="el">The orbital elements.</param>
+    /// <param name="t">Julian centuries since J2000.0.</param>
+    /// <returns>The x, y and z coordinates, AU.</returns>
     private static (double X, double Y, double Z) Heliocentric(Elements el, double t)
     {
         var a = el.A + el.ARate * t;
@@ -61,7 +91,10 @@ public static class Planets
             sw * si * xOrbit + cw * si * yOrbit);
     }
 
-    /// Geocentric RA and Dec, referred to the equinox of date (precession in longitude applied).
+    /// <summary>Geocentric RA and Dec, referred to the equinox of date (precession in longitude applied).</summary>
+    /// <param name="planet">The planet.</param>
+    /// <param name="julianDay">The Julian Day.</param>
+    /// <returns>Its geocentric right ascension and declination, degrees.</returns>
     public static Equatorial Equatorial(Planet planet, double julianDay)
     {
         var t = AstroMath.Centuries(julianDay);
@@ -73,7 +106,11 @@ public static class Planets
         return AstroMath.ToEquatorial(longitude, latitude, AstroMath.MeanObliquity(t));
     }
 
-    /// Altitude in degrees, without refraction. `time` is Unix seconds.
+    /// <summary>Altitude in degrees, without refraction. <c>time</c> is Unix seconds.</summary>
+    /// <param name="planet">The planet.</param>
+    /// <param name="time">The moment, Unix seconds.</param>
+    /// <param name="coordinate">The observer.</param>
+    /// <returns>The altitude, degrees.</returns>
     public static double Altitude(Planet planet, double time, Coordinate coordinate) =>
         AstroMath.Horizontal(Equatorial(planet, AstroMath.JulianDay(time)), time, coordinate);
 }

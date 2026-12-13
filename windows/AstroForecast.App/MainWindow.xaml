@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  windows/AstroForecast.App/MainWindow.xaml
+
+  Purpose:
+    The main window's layout: the custom title bar, the nights list, the night detail, messages and
+    the page host.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
+
 <Window
     x:Class="AstroForecast.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

@@ -1,15 +1,29 @@
+// AstroForecastTests/AddPlaceViewModelTests.swift
+//
+// Purpose:
+//   Tests for the Add Place view model: debounced search, results, errors and adding a place.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Add Place View Model.
 @MainActor
 struct AddPlaceViewModelTests {
+    /// A view model on a harness's client, without debounce.
+    /// - Returns: The model and the stub fetcher.
+    /// - Throws: An error from building the harness.
     private func makeModel() throws -> (AddPlaceViewModel, StubFetcher) {
         let h = try Harness()
         return (AddPlaceViewModel(client: h.client, debounce: .zero), h.fetcher)
     }
 
+    /// Test: Coordinate query skips search.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func coordinateQuerySkipsSearch() async throws {
         let (model, fetcher) = try makeModel()
         model.query = "48,8566; 2,3522"
@@ -21,6 +35,8 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 0)
     }
 
+    /// Test: Short query no search.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func shortQueryNoSearch() async throws {
         let (model, fetcher) = try makeModel()
         model.query = "P"
@@ -30,6 +46,8 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 0)
     }
 
+    /// Test: Name query searches.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func nameQuerySearches() async throws {
         let (model, fetcher) = try makeModel()
         model.query = "Paris"
@@ -40,6 +58,8 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 1)
     }
 
+    /// Test: Offline search sets failure without results.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineSearchSetsFailureWithoutResults() async throws {
         let (model, fetcher) = try makeModel()
         fetcher.setOffline(true)
@@ -49,6 +69,8 @@ struct AddPlaceViewModelTests {
         #expect(model.results.isEmpty)
     }
 
+    /// Test: Changing query to coordinate clears results.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func changingQueryToCoordinateClearsResults() async throws {
         let (model, _) = try makeModel()
         model.query = "Paris"
@@ -59,6 +81,8 @@ struct AddPlaceViewModelTests {
         #expect(model.parsedCoordinate != nil)
     }
 
+    /// Test: Stale search is dropped.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func staleSearchIsDropped() async throws {
         let (model, fetcher) = try makeModel()
         fetcher.setGating(true)
@@ -72,6 +96,8 @@ struct AddPlaceViewModelTests {
         #expect(model.results.isEmpty)
     }
 
+    /// Test: Places from result and coordinate.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func placesFromResultAndCoordinate() throws {
         let (model, _) = try makeModel()
         let result = GeocodingResult(
@@ -89,6 +115,7 @@ struct AddPlaceViewModelTests {
     }
 
     /// Out-of-range numbers are still searched by name; with nothing found, the error shows.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func outOfRangeNumbersShowErrorWhenSearchFindsNothing() async throws {
         let (model, fetcher) = try makeModel()
         fetcher.setEmptySearch(true)
@@ -102,6 +129,7 @@ struct AddPlaceViewModelTests {
 
     /// Offline, coordinate-like text is reported as a failed search, not as out of range: the search
     /// never ran, so it may be a postcode.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func offlineCoordinateLikeTextIsAFailedSearch() async throws {
         let (model, fetcher) = try makeModel()
         fetcher.setOffline(true)
@@ -117,6 +145,7 @@ struct AddPlaceViewModelTests {
 
     /// Coordinate-like text that is really a name or code (a UK postcode, a Swedish postal code)
     /// gets its search results and no error.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func coordinateLikeNamesStillSearch() async throws {
         let (model, fetcher) = try makeModel()
         for query in ["SE1 4EE", "123 45"] {
@@ -129,6 +158,8 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 2)
     }
 
+    /// Test: Postal code searches.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func postalCodeSearches() async throws {
         let (model, fetcher) = try makeModel()
         for code in ["75001", "10115"] {
@@ -139,6 +170,8 @@ struct AddPlaceViewModelTests {
         #expect(fetcher.callCount == 2)
     }
 
+    /// Test: Names are not out of range.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func namesAreNotOutOfRange() async throws {
         let (model, _) = try makeModel()
         model.query = "Paris"
@@ -146,6 +179,8 @@ struct AddPlaceViewModelTests {
         #expect(!model.coordinatesOutOfRange)
     }
 
+    /// Test: Previous results stay until new ones arrive.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func previousResultsStayUntilNewOnesArrive() async throws {
         let (model, fetcher) = try makeModel()
         model.query = "Paris"

@@ -1,28 +1,48 @@
+// AstroForecast/Forecast/NightDetailView.swift
+//
+// Purpose:
+//   A night's detail screen: the score header, the hour-by-hour grid from dusk to dawn (with
+//   observation windows and scored hours marked), its legend, the VoiceOver hour summary and "What's
+//   up".
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// Hour-by-hour conditions from dusk to dawn. The hour columns stretch (up to 64 pt) across a wide view (such as the
 /// iPad detail column) and scroll horizontally when the night doesn't fit.
 struct NightDetailView: View {
+    /// The night shown.
     let night: NightForecast
+    /// Whether it is tonight.
     let isTonight: Bool
     /// The place, for what's up in its sky; nil leaves that section out.
     var coordinate: Coordinate?
 
+    /// The display settings.
     @Environment(AppSettings.self) private var settings
+    /// The hour whose seeing popover is open, or nil.
     @State private var seeingPopoverHour: Date?
 
+    /// The row labels' width.
     private static let labelWidth: CGFloat = 96
+    /// The standard hour column width.
     private static let columnWidth: CGFloat = 44
     /// The widest a stretched column gets, so a short night doesn't spread a few columns across the view.
     private static let maxStretchedColumnWidth: CGFloat = 64
+    /// Each row's height.
     private static let rowHeight: CGFloat = 30
 
     /// The zone times are shown in; the night itself is the place's.
     private var timeZone: TimeZone { settings.displayTimeZone(for: night.window.timeZone) }
+    /// The wind-speed unit.
     private var speedUnit: UnitSpeed { settings.resolvedSpeedUnit }
+    /// The temperature unit.
     private var temperatureUnit: UnitTemperature { settings.resolvedTemperatureUnit }
 
+    /// The view's content.
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 16) {
@@ -45,6 +65,7 @@ struct NightDetailView: View {
 
     // MARK: Header
 
+    /// Both scores in full, the Moon line and the time-zone note.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
@@ -73,6 +94,10 @@ struct NightDetailView: View {
 
     /// The column width that fits `hourCount` columns into `available` points, up to 64, or `nil` when
     /// they'd be narrower than the standard width, in which case the grid scrolls.
+    /// - Parameters:
+    ///   - available: The width available for the hour columns.
+    ///   - hourCount: The number of hours.
+    /// - Returns: The stretched width, or nil to use the standard width.
     static func stretchedColumnWidth(available: CGFloat, hourCount: Int) -> CGFloat? {
         guard hourCount > 0 else { return nil }
         let width = available / CGFloat(hourCount)
@@ -108,6 +133,9 @@ struct NightDetailView: View {
         .frame(height: CGFloat(rows.count) * Self.rowHeight)
     }
 
+    /// The hour columns side by side, each told whether its neighbours are framed.
+    /// - Parameter width: Each column's width.
+    /// - Returns: The columns.
     private func columns(width: CGFloat) -> some View {
         let hours = night.hours
         return HStack(alignment: .top, spacing: 0) {
@@ -124,16 +152,25 @@ struct NightDetailView: View {
 
     /// Whether the hour is in one of the observation windows (always, with none), in the place's own time
     /// as the scores are.
+    /// - Parameter hour: The hour.
+    /// - Returns: True when it is in a window.
     private func isInWindows(_ hour: HourForecast) -> Bool {
         settings.nightRating.isInWindows(hour.time, timeZone: night.window.timeZone)
     }
 
     /// Whether the hour is one a night score was computed from: in the planetary or deep-sky score's window
     /// (the same hours whose rating cells are highlighted).
+    /// - Parameter hour: The hour.
+    /// - Returns: True when it was scored.
     private func isScored(_ hour: HourForecast) -> Bool {
         isInScoreWindow(hour, night.planetary) || isInScoreWindow(hour, night.deepSky)
     }
 
+    /// Whether an hour is in a score's best window (an all-Bad score has none worth showing).
+    /// - Parameters:
+    ///   - hour: The hour.
+    ///   - score: The night score.
+    /// - Returns: True when it is.
     private func isInScoreWindow(_ hour: HourForecast, _ score: NightScore) -> Bool {
         score.rating > .bad && score.window?.containsHour(hour.time) == true
     }
@@ -141,6 +178,12 @@ struct NightDetailView: View {
     /// One VoiceOver element per hour, read as a summary (which includes the seeing popover's arcseconds).
     /// The hours the scores were computed from are framed, one frame around each run of them. With observation
     /// windows, a bar runs along the top of the hours in them and the other hours are dimmed.
+    /// - Parameters:
+    ///   - hour: The hour.
+    ///   - width: The column's width.
+    ///   - framedBefore: Whether the hour before is framed (so this one has no leading edge).
+    ///   - framedAfter: Whether the hour after is framed (so this one has no trailing edge).
+    /// - Returns: The column.
     private func column(_ hour: HourForecast, width: CGFloat, framedBefore: Bool, framedAfter: Bool) -> some View {
         let inWindows = isInWindows(hour)
         let scored = isScored(hour)
@@ -176,6 +219,11 @@ struct NightDetailView: View {
         )
     }
 
+    /// One cell of the grid.
+    /// - Parameters:
+    ///   - kind: The row.
+    ///   - hour: The hour.
+    /// - Returns: The cell.
     @ViewBuilder private func cell(_ kind: RowKind, _ hour: HourForecast) -> some View {
         switch kind {
         case .hour:
@@ -216,6 +264,11 @@ struct NightDetailView: View {
         }
     }
 
+    /// A rating cell: its colour, filled when the hour is in the score's best window.
+    /// - Parameters:
+    ///   - rating: The rating.
+    ///   - highlighted: Whether the hour is in the best window.
+    /// - Returns: The cell.
     private func ratingCell(_ rating: Rating, highlighted: Bool) -> some View {
         Text(rating.rawValue, format: .number)
             .font(.callout.weight(.semibold).monospacedDigit())
@@ -230,6 +283,9 @@ struct NightDetailView: View {
             .accessibilityLabel(Text(rating.label))
     }
 
+    /// A cloud cell: the percentage, shaded by how much cloud there is.
+    /// - Parameter percent: The cloud cover, %.
+    /// - Returns: The cell.
     private func cloudCell(_ percent: Double) -> some View {
         Text(percent / 100, format: .percent.precision(.fractionLength(0)))
             .font(.caption2.monospacedDigit())
@@ -237,6 +293,9 @@ struct NightDetailView: View {
             .background(Color.white.opacity(0.32 * min(max(percent, 0), 100) / 100).padding(1))
     }
 
+    /// The seeing cell: its rating, opening a popover with the arcsecond range.
+    /// - Parameter hour: The hour.
+    /// - Returns: The cell.
     private func seeingCell(_ hour: HourForecast) -> some View {
         let isPresented = Binding(
             get: { seeingPopoverHour == hour.time },
@@ -256,6 +315,9 @@ struct NightDetailView: View {
         }
     }
 
+    /// A number cell, or "–" without data.
+    /// - Parameter text: The number, or nil.
+    /// - Returns: The cell.
     private func numberCell(_ text: String?) -> some View {
         Text(verbatim: text ?? "–")
             .font(.caption.monospacedDigit())
@@ -263,6 +325,8 @@ struct NightDetailView: View {
     }
 
     /// Lighter columns while the Sun is above −18°, so twilight stands out from full dark.
+    /// - Parameter sunAltitude: The Sun's altitude, degrees.
+    /// - Returns: The column's background.
     private func twilightShade(_ sunAltitude: Double) -> Color {
         if sunAltitude >= -12 { return Color.blue.opacity(0.22) }
         if sunAltitude >= -18 { return Color.blue.opacity(0.11) }
@@ -270,6 +334,8 @@ struct NightDetailView: View {
     }
 
     /// Seeing-driven rows fade with seeing confidence; everything else with the night's confidence.
+    /// - Parameter kind: The row.
+    /// - Returns: True when the row's confidence is low.
     private func fades(_ kind: RowKind) -> Bool {
         switch kind {
         case .hour: false
@@ -280,6 +346,7 @@ struct NightDetailView: View {
 
     // MARK: Legend
 
+    /// What the grid's colours, frames, bars and symbols mean.
     private var legend: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label {
@@ -321,19 +388,32 @@ struct NightDetailView: View {
 
     // MARK: Rows
 
+    /// The grid's rows.
     enum RowKind {
+        /// The hour, both scores, the cloud layers, seeing, transparency and haze.
         case hour, planetary, deepSky, cloud, cloudLow, cloudMid, cloudHigh, seeing, transparency, haze
+        /// The jet stream, wind, temperature, dew point, the Moon and dew on optics.
         case jetStream, wind, temperature, dewPoint, moonAltitude, moonIllumination, dew
     }
 
+    /// A row of the grid and its label.
     struct Row: Identifiable {
+        /// Which row.
         let kind: RowKind
+        /// Its label.
         let title: String
+        /// Rows are identified by their label.
         var id: String { title }
     }
 
+    /// The rows, labelled in the chosen units.
     private var rows: [Row] { Self.rows(speedUnit: speedUnit, temperatureUnit: temperatureUnit) }
 
+    /// The grid's rows in order.
+    /// - Parameters:
+    ///   - speedUnit: The wind-speed unit named in the labels.
+    ///   - temperatureUnit: The temperature unit named in the labels.
+    /// - Returns: The rows.
     static func rows(speedUnit: UnitSpeed, temperatureUnit: UnitTemperature) -> [Row] {
         let speed = Formatters.unitName(speedUnit)
         let temperature = Formatters.unitName(temperatureUnit)
@@ -362,6 +442,11 @@ struct NightDetailView: View {
 /// An hour of the grid as one sentence for VoiceOver: "21:00: Planetary Good, Deep sky Fair, Cloud 20%, Seeing Good
 /// ≈1.0–1.5″, Transparency Fair, Moon up, 45% lit, Dew on optics".
 enum HourSummary {
+    /// - Parameters:
+    ///   - hour: The hour.
+    ///   - timeZone: The zone its time is read in.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The sentence.
     static func text(_ hour: HourForecast, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
         func word(_ resource: LocalizedStringResource) -> String {
             var resource = resource
@@ -395,19 +480,25 @@ enum HourSummary {
     }
 }
 
+/// Hour membership.
 private extension DateInterval {
     /// Whether the hour starting at `time` lies inside the interval.
+    /// - Parameter time: The hour's start.
+    /// - Returns: True when it is inside.
     func containsHour(_ time: Date) -> Bool { time >= start && time < end }
 }
 
-/// The dew row's cell: the dew symbol in hours when dew may form on optics. It is a view either way,
-/// so the row keeps its height in every column.
 /// One column's part of the frame around a run of scored hours: its top and bottom edges, and its leading or
 /// trailing edge where the run starts or ends.
 struct ScoredFrame: Shape {
+    /// Whether to draw the leading edge.
     var leading: Bool
+    /// Whether to draw the trailing edge.
     var trailing: Bool
 
+    /// The frame's edges in a column's rect.
+    /// - Parameter rect: The column's rect.
+    /// - Returns: The path.
     func path(in rect: CGRect) -> Path {
         let r = rect.insetBy(dx: 0, dy: 0.75)
         let minX = leading ? r.minX + 0.75 : r.minX
@@ -429,9 +520,13 @@ struct ScoredFrame: Shape {
     }
 }
 
+/// The dew row's cell: the dew symbol in hours when dew may form on optics. It is a view either way,
+/// so the row keeps its height in every column.
 struct DewCell: View {
+    /// Whether dew may form this hour.
     let dewRisk: Bool
 
+    /// The view's content.
     var body: some View {
         if dewRisk {
             DewSymbol()
@@ -445,19 +540,27 @@ struct DewCell: View {
 /// The haze row's cell: the hour's aerosol optical depth to one decimal place, or "–" without data,
 /// shaded like the cloud rows once smoke or haze caps the deep-sky score. It always fills its row.
 struct HazeCell: View {
+    /// The hour's AOD, or nil.
     let aerosolOpticalDepth: Double?
 
+    /// - Parameters:
+    ///   - aod: The AOD, or nil.
+    ///   - locale: The display locale; the current one by default.
+    /// - Returns: The AOD to one decimal place, or nil.
     static func text(_ aod: Double?, locale: Locale = .current) -> String? {
         aod.map { Formatters.aerosolOpticalDepth($0, locale: locale) }
     }
 
     /// The white background's opacity, judged on the displayed (rounded) AOD as the caps are: none below the deep-sky Poor cap, the cloud rows' half-shade at
     /// it and their full shade from the Bad cap.
+    /// - Parameter aod: The AOD, or nil.
+    /// - Returns: The opacity.
     static func shade(_ aod: Double?) -> Double {
         guard let aod = aod.map(AerosolThresholds.displayed), aod >= AerosolThresholds.deepSkyPoor else { return 0 }
         return aod >= AerosolThresholds.deepSkyBad ? 0.32 : 0.16
     }
 
+    /// The view's content.
     var body: some View {
         let text = Self.text(aerosolOpticalDepth)
         Text(verbatim: text ?? "–")
@@ -470,6 +573,7 @@ struct HazeCell: View {
 
 /// A muted blue drop, marking dew on optics in the grid and its legend.
 struct DewSymbol: View {
+    /// The view's content.
     var body: some View {
         Image(systemName: "drop.fill")
             .foregroundStyle(Color(red: 0.45, green: 0.62, blue: 0.85))

@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/astronomy/Lunar.kt
+//
+// Purpose:
+//   The Moon's apparent position (Meeus ch. 47) and illuminated fraction (ch. 48).
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.astronomy
 
 import org.davemercer.astroforecast.core.models.Coordinate
@@ -10,20 +18,40 @@ import kotlin.math.min
 import kotlin.math.sin
 
 // Port of Astronomy/Lunar.swift via Lunar.cs: apparent position (Meeus ch. 47) and illuminated fraction (ch. 48).
+/** Apparent position (Meeus ch. 47) and illuminated fraction (Meeus ch. 48) of the Moon. */
 object Lunar {
     /** The Moon's mean horizontal parallax in degrees. */
     internal const val PARALLAX = 0.95
+    /** Kilometres in an astronomical unit. */
     private const val KILOMETRES_PER_AU = 149_597_870.7
 
+    /**
+     * The Moon's apparent geocentric equatorial position.
+     *
+     * @param julianDay The Julian Day.
+     * @return Right ascension and declination, degrees.
+     */
     fun equatorial(julianDay: Double): Equatorial = position(julianDay).first
 
-    /** Altitude of the Moon's centre in degrees, with an approximate topocentric parallax correction and no refraction. */
+    /**
+     * Altitude of the Moon's centre in degrees, with an approximate topocentric parallax correction and no
+     * refraction.
+     *
+     * @param time The moment, Unix seconds.
+     * @param coordinate The observer.
+     * @return The altitude, degrees.
+     */
     fun altitude(time: Double, coordinate: Coordinate): Double {
         val geocentric = AstroMath.horizontal(equatorial(AstroMath.julianDay(time)), time, coordinate)
         return geocentric - PARALLAX * cos(AstroMath.radians(geocentric))
     }
 
-    /** Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1). */
+    /**
+     * Illuminated fraction of the Moon's disk, 0...1 (Meeus 48.2, 48.3 and 48.1).
+     *
+     * @param time The moment, Unix seconds.
+     * @return The illuminated fraction, 0...1.
+     */
     fun illumination(time: Double): Double {
         val julianDay = AstroMath.julianDay(time)
         val moon = position(julianDay)
@@ -39,7 +67,12 @@ object Lunar {
         return (1 + cos(phaseAngle)) / 2
     }
 
-    /** Apparent equatorial position and Earth–Moon distance in km (Meeus ch. 47). */
+    /**
+     * Apparent equatorial position and Earth–Moon distance in km (Meeus ch. 47).
+     *
+     * @param julianDay The Julian Day.
+     * @return The position and the distance in kilometres.
+     */
     internal fun position(julianDay: Double): Pair<Equatorial, Double> {
         val t = AstroMath.centuries(julianDay)
         val t2 = t * t
@@ -90,11 +123,30 @@ object Lunar {
         return Pair(AstroMath.toEquatorial(longitude, latitude, obliquity), distance)
     }
 
-    /** One row of Meeus Table 47.A or 47.B: multiples of D, M, M′, F and the coefficients. */
+    /**
+     * One row of Meeus Table 47.A or 47.B: multiples of D, M, M′, F and the coefficients.
+     *
+     * @property d The multiple of D (the Moon's mean elongation).
+     * @property m The multiple of M (the Sun's mean anomaly).
+     * @property mp The multiple of M′ (the Moon's mean anomaly).
+     * @property f The multiple of F (the Moon's argument of latitude).
+     * @property coefficient The longitude (or latitude) coefficient, 1e-6 degree.
+     * @property distanceCoefficient The distance coefficient, 1e-3 km (0 in table 47.B).
+     */
     private class PeriodicTerm(
         val d: Double, val m: Double, val mp: Double, val f: Double,
         val coefficient: Double, val distanceCoefficient: Double = 0.0,
     ) {
+        /**
+         * A term from Meeus's integer tables.
+         *
+         * @param d The multiple of D (the Moon's mean elongation).
+         * @param m The multiple of M (the Sun's mean anomaly).
+         * @param mp The multiple of M′ (the Moon's mean anomaly).
+         * @param f The multiple of F (the Moon's argument of latitude).
+         * @param coefficient The longitude (or latitude) coefficient, 1e-6 degree.
+         * @param distanceCoefficient The distance coefficient, 1e-3 km (0 in table 47.B).
+         */
         constructor(d: Int, m: Int, mp: Int, f: Int, coefficient: Int, distanceCoefficient: Int = 0) :
             this(d.toDouble(), m.toDouble(), mp.toDouble(), f.toDouble(), coefficient.toDouble(), distanceCoefficient.toDouble())
     }

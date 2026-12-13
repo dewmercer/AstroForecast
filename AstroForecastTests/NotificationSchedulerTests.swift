@@ -1,3 +1,11 @@
+// AstroForecastTests/NotificationSchedulerTests.swift
+//
+// Purpose:
+//   Tests for scheduling the evening alert: delivery time, content, time zones and skipped nights.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 #if os(iOS)
 import AstroForecastKit
 import Foundation
@@ -5,22 +13,32 @@ import Testing
 import UserNotifications
 @testable import AstroForecast
 
+/// Tests for Notification Scheduler.
 struct NotificationSchedulerTests {
+    /// London's time zone.
     private let london = TimeZone(identifier: "Europe/London")!
+    /// British English, 24-hour.
     private let gb = Locale(identifier: "en_GB")
 
+    /// A Gregorian calendar in London time.
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = london
         return calendar
     }
 
+    /// - Parameters:
+    ///   - hour: The hour.
+    ///   - timeZone: The zone; London by default.
+    ///   - day: The day of December 2026; the 9th by default.
+    /// - Returns: The date.
     private func date(_ hour: Int, in timeZone: TimeZone? = nil, day: Int = 9) -> Date {
         var calendar = calendar
         if let timeZone { calendar.timeZone = timeZone }
         return calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
     }
 
+    /// A Good planetary night, best 01:00–04:00.
     private var decision: NotificationDecision {
         NotificationDecision(
             kind: .planetary, rating: .good,
@@ -28,6 +46,14 @@ struct NotificationSchedulerTests {
         )
     }
 
+    /// Schedules `decision` for "Home" with a 16:00 rule.
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - timeZone: The place's zone; London by default.
+    ///   - device: The device's zone; London by default.
+    ///   - center: The notification center.
+    /// - Returns: The request added.
+    /// - Throws: An error from scheduling, or when no request was added.
     private func schedule(
         now: Date, timeZone: TimeZone? = nil, device: TimeZone? = nil, center: FakeNotificationCenter
     ) async throws -> UNNotificationRequest {
@@ -41,6 +67,8 @@ struct NotificationSchedulerTests {
         return try #require(center.requests.first)
     }
 
+    /// Test: Schedules at target time when ahead.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func schedulesAtTargetTimeWhenAhead() async throws {
         let request = try await schedule(now: date(10), center: FakeNotificationCenter())
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
@@ -51,17 +79,22 @@ struct NotificationSchedulerTests {
         #expect(request.identifier == "night-key")
     }
 
+    /// Test: Delivers immediately when past.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func deliversImmediatelyWhenPast() async throws {
         let request = try await schedule(now: date(17), center: FakeNotificationCenter())
         #expect(request.trigger == nil)
     }
 
+    /// Test: Body states score window and place.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bodyStatesScoreWindowAndPlace() async throws {
         let request = try await schedule(now: date(10), center: FakeNotificationCenter())
         #expect(request.content.body == "Planetary: Good 01:00–04:00 · Home")
     }
 
     /// The week's best night names its date.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bestNightNamesTheNight() async throws {
         let center = FakeNotificationCenter()
         let best = NotificationDecision(
@@ -83,6 +116,7 @@ struct NotificationSchedulerTests {
 
     /// The window 01:00–04:00 London is 10:00–13:00 in Tokyo. Seen from a device in London, the
     /// times carry Tokyo's abbreviation, as the app labels a place's zone.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bodyUsesPlaceZoneAndLabelsIt() async throws {
         let tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let request = try await schedule(now: date(10), timeZone: tokyo, center: FakeNotificationCenter())
@@ -91,6 +125,7 @@ struct NotificationSchedulerTests {
     }
 
     /// A device in Tokyo showing a Tokyo place's times needs no label.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bodyOmitsLabelWhenZoneMatchesDevice() async throws {
         let tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let request = try await schedule(now: date(10), timeZone: tokyo, device: tokyo, center: FakeNotificationCenter())
@@ -98,6 +133,7 @@ struct NotificationSchedulerTests {
     }
 
     /// In UTC mode on a device in New York, the times are labelled UTC.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bodyLabelsUTC() async throws {
         let newYork = TimeZone(identifier: "America/New_York")!
         let request = try await schedule(now: date(10), timeZone: .gmt, device: newYork, center: FakeNotificationCenter())
@@ -105,8 +141,10 @@ struct NotificationSchedulerTests {
     }
 }
 
+/// Tests for nights whose window ends before delivery.
 extension NotificationSchedulerTests {
     /// A run at 00:30 about the night whose window (21:00–23:30) has ended would alert at 16:00: skip it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func skipsWindowOverBeforeDelivery() async throws {
         let ended = NotificationDecision(
             kind: .deepSky, rating: .good,
@@ -124,6 +162,7 @@ extension NotificationSchedulerTests {
     }
 
     /// At 02:00 the 01:00–04:00 window is still running, but the alert would wait for 16:00: skip it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func skipsWindowOverBeforeTargetTime() async throws {
         let center = FakeNotificationCenter()
         let scheduled = try await NotificationScheduler(calendar: calendar, locale: gb).scheduleIfNeeded(

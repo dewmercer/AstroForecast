@@ -1,14 +1,27 @@
+// AstroForecastWatch/AstroForecastWatchApp.swift
+//
+// Purpose:
+//   The Apple Watch app's entry point and root view: wires the snapshot store, the forecast model and
+//   the iPhone receiver, and shows tonight, the next nights and what's up, or a message.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 import WidgetKit
 
+/// The watch app.
 @main
 struct AstroForecastWatchApp: App {
+    /// The snapshot from the iPhone.
     @State private var store: WatchStore
+    /// The forecast model.
     @State private var model: WatchForecastModel
     /// Kept for the app's lifetime: `WCSession` holds its delegate weakly.
     private let receiver: WatchSessionReceiver?
 
+    /// Builds the store, model and receiver (or, in debug with the sample flag, the bundled sample).
     init() {
         #if DEBUG
         if WatchSample.isRequested {
@@ -26,6 +39,7 @@ struct AstroForecastWatchApp: App {
         receiver = WatchSessionReceiver(store: store)
     }
 
+    /// The app's scenes.
     var body: some Scene {
         let receiver = receiver
         WindowGroup {
@@ -46,6 +60,7 @@ struct AstroForecastWatchApp: App {
     )
 
     /// In the App Group, so the complications can read it; without the group (an unsigned build), the app's own.
+    /// - Returns: The snapshot file's URL, or nil when no folder is available.
     private static func snapshotURL() -> URL? {
         if let container = WatchGroup.containerURL() { return WatchGroup.snapshotURL(in: container) }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
@@ -56,10 +71,14 @@ struct AstroForecastWatchApp: App {
 /// Tonight, then (scrolling down) the next nights; tapping a night shows its hours. Refreshes on launch,
 /// when the iPhone sends new places or settings, and whenever the app becomes active.
 struct WatchRootView: View {
+    /// The snapshot store.
     let store: WatchStore
+    /// The forecast model.
     let model: WatchForecastModel
+    /// Whether the app is active.
     @Environment(\.scenePhase) private var scenePhase
 
+    /// The view's content.
     var body: some View {
         let display = WatchDisplay(snapshot: store.snapshot)
         NavigationStack {
@@ -108,8 +127,10 @@ struct WatchRootView: View {
 
 /// A message in place of the forecast.
 private struct WatchMessageView: View {
+    /// The message.
     let text: Text
 
+    /// The view's content.
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "moon.stars")
@@ -126,10 +147,12 @@ private struct WatchMessageView: View {
 
 /// Text shared by the watch's screens. The keys and comments are the widget's.
 enum WatchText {
+    /// "Tonight".
     static var tonight: Text {
         Text("Tonight", comment: "Widget title: tonight's observing conditions")
     }
 
+    /// "Can't update".
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
     }

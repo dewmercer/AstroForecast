@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/widget/WidgetRefreshWorker.kt
+//
+// Purpose:
+//   The WorkManager worker that redraws the widgets periodically and after the app's data changes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.widget
 
 import android.content.Context
@@ -15,18 +23,32 @@ import java.util.concurrent.TimeUnit
 /**
  * Redraws both widgets: every 2 hours while there's a widget, and soon after the app changes places, settings or
  * its forecast.
+ *
+ * @param context The worker's context.
+ * @param params The work's parameters.
  */
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    /**
+     * Redraws every widget.
+     *
+     * @return Success.
+     */
     override suspend fun doWork(): Result {
         WidgetUpdates.refreshAll(applicationContext)
         return Result.success()
     }
 
     companion object {
+        /** The periodic work's unique name. */
         private const val PERIODIC = "widget-periodic"
+        /** The one-off refresh's unique name. */
         private const val NOW = "widget-refresh"
 
-        /** Redraws the widgets now (after the app's places, settings or forecast change). */
+        /**
+         * Redraws the widgets now (after the app's places, settings or forecast change).
+         *
+         * @param context Any context.
+         */
         fun refreshNow(context: Context) {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 NOW, ExistingWorkPolicy.REPLACE,
@@ -34,7 +56,11 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             )
         }
 
-        /** Every 2 hours while any widget is on the Home Screen (the forecast cache refreshes hourly). */
+        /**
+         * Every 2 hours while any widget is on the Home Screen (the forecast cache refreshes hourly).
+         *
+         * @param context Any context.
+         */
         fun schedulePeriodic(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC, ExistingPeriodicWorkPolicy.KEEP,

@@ -1,28 +1,50 @@
+// AstroForecastKit/Sources/AstroForecastKit/Sky/Planets.swift
+//
+// Purpose:
+//   Planet positions and altitudes from JPL's approximate Keplerian elements, for the planets shown in
+//   "What's up".
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// The planets the app looks for (the naked-eye ones and the two ice giants).
 public enum Planet: String, CaseIterable, Sendable {
+    /// The planets, from the Sun outwards.
     case mercury, venus, mars, jupiter, saturn, uranus, neptune
 }
 
 /// Planet positions from JPL's Keplerian elements and their rates (Standish, "Approximate Positions of the
 /// Planets", table 1, valid 1800–2050): a few arcminutes, plenty for rise times and altitudes to the degree.
 public enum Planets {
+    /// One planet's orbital elements at J2000 and their rates per Julian century.
     private struct Elements {
         // a (AU), e, I, L, ϖ (longitude of perihelion), Ω (node), in degrees; each with its rate per Julian century.
+        /// Semi-major axis (AU) and its rate.
         let a: Double, aRate: Double
+        /// Eccentricity and its rate.
         let e: Double, eRate: Double
+        /// Inclination (degrees) and its rate.
         let i: Double, iRate: Double
+        /// Mean longitude (degrees) and its rate.
         let l: Double, lRate: Double
+        /// Longitude of perihelion (degrees) and its rate.
         let perihelion: Double, perihelionRate: Double
+        /// Longitude of the ascending node (degrees) and its rate.
         let node: Double, nodeRate: Double
     }
 
+    /// The Earth–Moon barycentre's elements, for the geocentric view.
     private static let earth = Elements(
         a: 1.00000261, aRate: 0.00000562, e: 0.01671123, eRate: -0.00004392, i: -0.00001531, iRate: -0.01294668,
         l: 100.46457166, lRate: 35999.37244981, perihelion: 102.93768193, perihelionRate: 0.32327364,
         node: 0, nodeRate: 0
     )
 
+    /// A planet's elements.
+    /// - Parameter planet: The planet.
+    /// - Returns: Its elements.
     private static func elements(_ planet: Planet) -> Elements {
         switch planet {
         case .mercury: Elements(
@@ -57,6 +79,10 @@ public enum Planets {
     }
 
     /// Heliocentric ecliptic position (J2000 ecliptic and equinox), in AU.
+    /// - Parameters:
+    ///   - el: The orbital elements.
+    ///   - t: Julian centuries since J2000.0.
+    /// - Returns: The x, y and z coordinates, AU.
     private static func heliocentric(_ el: Elements, t: Double) -> (x: Double, y: Double, z: Double) {
         let a = el.a + el.aRate * t
         let e = el.e + el.eRate * t
@@ -86,6 +112,10 @@ public enum Planets {
 
     /// Geocentric right ascension and declination, referred to the equinox of date (precession in longitude
     /// applied; light time, aberration and nutation left out: well under the elements' own error).
+    /// - Parameters:
+    ///   - planet: The planet.
+    ///   - julianDay: The Julian Day.
+    /// - Returns: Its geocentric right ascension and declination, degrees.
     public static func equatorial(_ planet: Planet, julianDay: Double) -> Equatorial {
         let t = AstroMath.centuries(julianDay: julianDay)
         let p = heliocentric(elements(planet), t: t)
@@ -97,6 +127,11 @@ public enum Planets {
     }
 
     /// Altitude in degrees, without refraction.
+    /// - Parameters:
+    ///   - planet: The planet.
+    ///   - date: The instant.
+    ///   - coordinate: The observer.
+    /// - Returns: The altitude, degrees.
     public static func altitude(_ planet: Planet, at date: Date, coordinate: Coordinate) -> Double {
         AstroMath.horizontal(equatorial(planet, julianDay: AstroMath.julianDay(date)), at: date, coordinate: coordinate)
     }

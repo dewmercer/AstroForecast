@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/sky/LunarEclipses.kt
+//
+// Purpose:
+//   Finds umbral lunar eclipses visible during a night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.sky
 
 import org.davemercer.astroforecast.core.astronomy.AstroMath
@@ -14,17 +22,41 @@ import kotlin.math.sqrt
 
 // Port of Sky/LunarEclipses.swift via LunarEclipses.cs. Times are Unix seconds.
 
+/** Whether the Moon passes partly or wholly into Earth's umbra. */
 enum class EclipseKind { Partial, Total }
 
+/**
+ * One umbral lunar eclipse and its contact times.
+ *
+ * @property kind Partial (the Moon partly in the umbra) or total (wholly in it).
+ * @property partialStart When the Moon first and last touches the umbra.
+ * @property greatest The moment of greatest eclipse.
+ * @property partialEnd When the Moon last touches the umbra.
+ * @property totality When the Moon is wholly inside the umbra; null for a partial eclipse.
+ */
 data class LunarEclipse(val kind: EclipseKind, val partialStart: Double, val greatest: Double, val partialEnd: Double, val totality: Interval?) {
+    /** From first to last contact with the umbra. */
     val partialPhase: Interval get() = Interval(partialStart, partialEnd)
 }
 
 /** Umbral (partial and total) lunar eclipses, from the Moon's distance to the centre of Earth's shadow. */
 object LunarEclipses {
+    /**
+     * The Moon's distance from the shadow's centre, and the umbra's and the Moon's radii, in degrees.
+     *
+     * @property distance The Moon's distance from the shadow's centre, degrees.
+     * @property umbra The umbra's radius, degrees.
+     * @property moon The Moon's radius, degrees.
+     */
     private class Separation(val distance: Double, val umbra: Double, val moon: Double)
 
-    /** Eclipses whose greatest moment falls in [start, end], in time order. */
+    /**
+     * Eclipses whose greatest moment falls in [start, end], in time order.
+     *
+     * @param start The start of the span searched, Unix seconds.
+     * @param end Its end, Unix seconds.
+     * @return The eclipses found; empty when there are none.
+     */
     fun inRange(start: Double, end: Double): List<LunarEclipse> {
         val step = 3600.0
         val found = mutableListOf<LunarEclipse>()
@@ -43,6 +75,12 @@ object LunarEclipses {
         return found
     }
 
+    /**
+     * The Moon's distance from the shadow's centre, and the umbra's and the Moon's radii, in degrees.
+     *
+     * @param time The moment, Unix seconds.
+     * @return The distance and the two radii, in degrees.
+     */
     private fun separation(time: Double): Separation {
         val jd = AstroMath.julianDay(time)
         val moon = Lunar.position(jd)
@@ -59,6 +97,13 @@ object LunarEclipses {
         return Separation(distance, umbra, 0.272481 * moonParallax)
     }
 
+    /**
+     * Finds the eclipse (if any) around a minimum of the Moon's distance from the shadow's centre.
+     *
+     * @param start Before the minimum, Unix seconds.
+     * @param end After the minimum, Unix seconds.
+     * @return The eclipse with its contact times, or null when the Moon misses the umbra.
+     */
     private fun find(start: Double, end: Double): LunarEclipse? {
         var a = start
         var b = end
@@ -84,6 +129,14 @@ object LunarEclipses {
         )
     }
 
+    /**
+     * The last moment, stepping from `time` in `direction`, at which `condition` still holds (to a few seconds).
+     *
+     * @param time The moment to step from, Unix seconds.
+     * @param direction −1 to step back in time, +1 forward.
+     * @param condition The test that must hold.
+     * @return The last instant at which it holds.
+     */
     private fun boundary(time: Double, direction: Double, condition: (Double) -> Boolean): Double {
         var inner: Double
         var outer = time

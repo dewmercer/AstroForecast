@@ -1,9 +1,18 @@
+// AstroForecast/Settings/ObservingSection.swift
+//
+// Purpose:
+//   The Observing section of Settings: observation windows, ignore twilight and consecutive hours.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// The Settings section for how the user observes: up to two observation windows, whether twilight
 /// counts, and how many hours in a row a night is scored by. Each edit writes `AppSettings.nightRating` once.
 struct ObservingSection: View {
+    /// The settings edited.
     let settings: AppSettings
 
     /// New windows: the evening, then the hours before dawn.
@@ -12,8 +21,10 @@ struct ObservingSection: View {
         ObservationWindow(startHour: 4, endHour: 6),
     ]
 
+    /// The current observing options.
     private var options: NightRatingOptions { settings.nightRating }
 
+    /// The view's content.
     var body: some View {
         Section {
             if options.windows.isEmpty {
@@ -58,6 +69,9 @@ struct ObservingSection: View {
         }
     }
 
+    /// One window's row: its start and end pickers and a remove button.
+    /// - Parameter index: The window's index.
+    /// - Returns: The row.
     private func windowRow(_ index: Int) -> some View {
         HStack {
             Text("Window \(index + 1)", comment: "Label of an observation window row, e.g. 'Window 1'")
@@ -78,6 +92,13 @@ struct ObservingSection: View {
         }
     }
 
+    /// A menu picker for one of a window's hours.
+    /// - Parameters:
+    ///   - index: The window's index.
+    ///   - keyPath: The hour edited (start or end).
+    ///   - hours: The hours offered.
+    ///   - label: The accessibility label.
+    /// - Returns: The picker.
     private func hourPicker(
         _ index: Int, _ keyPath: WritableKeyPath<ObservationWindow, Int>, hours: ClosedRange<Int>, label: Text
     ) -> some View {
@@ -97,16 +118,22 @@ struct ObservingSection: View {
     }
 
     /// The hour on the app's clock, e.g. "19:00" or "07:00 PM"; 24 reads as midnight.
+    /// - Parameter hour: The hour, 0–24.
+    /// - Returns: Its label.
     private static func hourLabel(_ hour: Int) -> String {
         let utc = TimeZone(identifier: "UTC")!
         return Formatters.time(Date(timeIntervalSince1970: TimeInterval(hour % 24) * 3600), in: utc)
     }
 
+    /// A binding to one of the options, written with `update`.
+    /// - Parameter keyPath: The option.
+    /// - Returns: The binding.
     private func binding<Value>(_ keyPath: WritableKeyPath<NightRatingOptions, Value>) -> Binding<Value> {
         Binding(get: { options[keyPath: keyPath] }, set: { value in update { $0[keyPath: keyPath] = value } })
     }
 
     /// One write, so the options change (and alerts are withdrawn) once per edit.
+    /// - Parameter change: The edit.
     private func update(_ change: (inout NightRatingOptions) -> Void) {
         var options = settings.nightRating
         change(&options)

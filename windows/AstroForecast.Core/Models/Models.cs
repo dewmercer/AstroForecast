@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core/Models/Models.cs
+//
+// Purpose:
+//   The shared models: coordinates, places, Bortle classes, ratings and intervals.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -6,30 +14,45 @@ namespace AstroForecast.Core.Models;
 // Ports of Models/{Coordinate,Place,Rating}.swift. Instants are Unix seconds (double), mirroring Swift's
 // `Date` arithmetic exactly so bisection and stepping give the same values as the Kit.
 
-/// A latitude/longitude in degrees, validated like Swift's failable initializer.
+/// <summary>A latitude/longitude in degrees, validated like Swift's failable initializer.</summary>
 [JsonConverter(typeof(CoordinateJsonConverter))]
 public readonly record struct Coordinate
 {
+    /// <summary>Degrees north of the equator (negative south), -90...90.</summary>
     public double Latitude { get; }
+    /// <summary>Degrees east of Greenwich (negative west), -180...180.</summary>
     public double Longitude { get; }
 
+    /// <summary>Creates a coordinate when both components are in range.</summary>
+    /// <param name="latitude">Degrees north, -90...90.</param>
+    /// <param name="longitude">Degrees east, -180...180.</param>
     private Coordinate(double latitude, double longitude)
     {
         Latitude = latitude;
         Longitude = longitude;
     }
 
-    /// Null when out of range (latitude -90...90, longitude -180...180), as `Coordinate(latitude:longitude:)`.
+    /// <summary>
+    /// Null when out of range (latitude -90...90, longitude -180...180), as <c>Coordinate(latitude:longitude:)</c>.
+    /// </summary>
+    /// <param name="latitude">Latitude, degrees (−90 to 90).</param>
+    /// <param name="longitude">Longitude, degrees (−180 to 180).</param>
+    /// <returns>The coordinate, or null when either value is out of range or not finite.</returns>
     public static Coordinate? Create(double latitude, double longitude) =>
         latitude is >= -90 and <= 90 && longitude is >= -180 and <= 180 ? new Coordinate(latitude, longitude) : null;
 
-    /// Rounds both components to `places` decimals, half away from zero like Swift's `rounded()`.
-    /// The forecast's grid: to the nearest 0.05° (about 5 km), the request and cache key for the weather.
-    /// `+ 0.0` turns -0.0 into 0.0, so both sides of 0° share a key.
+    /// <summary>
+    /// Rounds both components to <c>places</c> decimals, half away from zero like Swift's <c>rounded()</c>. The
+    /// forecast's grid: to the nearest 0.05° (about 5 km), the request and cache key for the weather. <c>+ 0.0</c>
+    /// turns -0.0 into 0.0, so both sides of 0° share a key.
+    /// </summary>
     public Coordinate ForecastGrid => new(
         Math.Round(Latitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0,
         Math.Round(Longitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0);
 
+    /// <summary>Rounds both components to the given number of decimal places.</summary>
+    /// <param name="places">The number of decimal places to keep (0 or more).</param>
+    /// <returns>The rounded coordinate (rounding never takes a valid coordinate out of range).</returns>
     public Coordinate Rounded(int places)
     {
         var scale = Math.Pow(10, places);
@@ -39,8 +62,11 @@ public readonly record struct Coordinate
     }
 }
 
+/// <summary>Reads and writes a coordinate as <c>{"latitude": …, "longitude": …}</c>, as the Kit's JSON does.</summary>
 public sealed class CoordinateJsonConverter : JsonConverter<Coordinate>
 {
+    /// <inheritdoc/>
+    /// <exception cref="JsonException">The JSON isn't an object with a valid latitude and longitude.</exception>
     public override Coordinate Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         double? latitude = null, longitude = null;
@@ -61,6 +87,7 @@ public sealed class CoordinateJsonConverter : JsonConverter<Coordinate>
             ?? throw new JsonException($"Coordinate out of range: {latitude}, {longitude}");
     }
 
+    /// <inheritdoc/>
     public override void Write(Utf8JsonWriter writer, Coordinate value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
@@ -70,6 +97,14 @@ public sealed class CoordinateJsonConverter : JsonConverter<Coordinate>
     }
 }
 
+/// <summary>A named place to forecast for. Saved places and the current location share this type.</summary>
+/// <param name="Id">The place's stable identity, kept across renames and syncs.</param>
+/// <param name="Name">The name shown in the place list, e.g. "London".</param>
+/// <param name="Coordinate">Where the place is.</param>
+/// <param name="IsCurrentLocation">True for the device's current location rather than a saved place.</param>
+/// <param name="Bortle">
+/// The sky's Bortle class, 1 (darkest) to 9 (inner city), when the user has set it. It caps deep sky.
+/// </param>
 public sealed record Place(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Name,
@@ -78,18 +113,27 @@ public sealed record Place(
     /// The sky's Bortle class, 1 (darkest) to 9 (inner city), when set. It caps deep sky.
     [property: JsonPropertyName("bortle")] int? Bortle = null);
 
+/// <summary>A rating from 1 (bad) to 5 (excellent), ordered so that better ratings compare greater.</summary>
 public enum Rating
 {
+    /// <summary>1: not worth setting up.</summary>
     Bad = 1,
+    /// <summary>2.</summary>
     Poor = 2,
+    /// <summary>3.</summary>
     Fair = 3,
+    /// <summary>4.</summary>
     Good = 4,
+    /// <summary>5: the best conditions.</summary>
     Excellent = 5,
 }
 
+/// <summary>Arithmetic on ratings.</summary>
 public static class RatingMath
 {
-    /// Rounds half up and clamps to 1...5; non-finite input gives Bad (`Rating(clamping:)`).
+    /// <summary>Rounds half up and clamps to 1...5; non-finite input gives Bad (<c>Rating(clamping:)</c>).</summary>
+    /// <param name="value">A continuous score, nominally 1...5.</param>
+    /// <returns>The nearest rating, clamped to 1–5.</returns>
     public static Rating Clamping(double value)
     {
         if (!double.IsFinite(value)) return Rating.Bad;
@@ -97,12 +141,18 @@ public static class RatingMath
         return (Rating)(int)Math.Min(5, Math.Max(1, rounded));
     }
 
-    /// `rating + n` / `rating - n`, clamped to 1...5.
+    /// <summary><c>rating + n</c> / <c>rating - n</c>, clamped to 1...5.</summary>
+    /// <param name="rating">The rating.</param>
+    /// <param name="by">Steps to move; negative to move down.</param>
+    /// <returns>The moved rating.</returns>
     public static Rating Shifted(this Rating rating, int by) => (Rating)Math.Min(5, Math.Max(1, (int)rating + by));
 }
 
-/// Swift's `DateInterval`, in Unix seconds.
+/// <summary>Swift's <c>DateInterval</c>, in Unix seconds.</summary>
+/// <param name="Start">The span's start, Unix seconds.</param>
+/// <param name="End">Its end, Unix seconds.</param>
 public readonly record struct Interval(double Start, double End)
 {
+    /// <summary>The span's length, seconds.</summary>
     public double Duration => End - Start;
 }

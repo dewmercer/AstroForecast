@@ -1,18 +1,34 @@
+// windows/AstroForecast.Core/OpenMeteo/OpenMeteoClient.cs
+//
+// Purpose:
+//   Fetches forecasts through the cache, with fallbacks when offline, and searches for places.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Net.Http.Headers;
 using AstroForecast.Core.Models;
 
 namespace AstroForecast.Core.OpenMeteo;
 
-/// Fetches a URL's body; throws `OpenMeteoException.Http` on a non-2xx status.
+/// <summary>Fetches a URL's body; throws <c>OpenMeteoException.Http</c> on a non-2xx status.</summary>
 public interface IHttpFetcher
 {
+    /// <summary>Fetches a URL's body.</summary>
+    /// <param name="url">The URL.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The response body.</returns>
     Task<byte[]> GetAsync(string url, CancellationToken cancellationToken);
 }
 
+/// <summary>Fetches with an HttpClient (30-second timeout) and the app's user agent.</summary>
 public sealed class HttpClientFetcher : IHttpFetcher
 {
+    /// <summary>The client used for every request.</summary>
     private readonly HttpClient _client;
 
+    /// <summary>Creates a fetcher.</summary>
+    /// <param name="client">A client to use; a new one by default.</param>
     public HttpClientFetcher(HttpClient? client = null)
     {
         _client = client ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
@@ -20,6 +36,13 @@ public sealed class HttpClientFetcher : IHttpFetcher
             _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("AstroForecast-Windows", "1.0"));
     }
 
+    /// <summary>Fetches a URL's body.</summary>
+    /// <param name="url">The URL.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The response body.</returns>
+    /// <exception cref="OpenMeteoException">The server answered with a non-2xx status.</exception>
+    /// <exception cref="HttpRequestException">The network request failed.</exception>
+    /// <exception cref="TaskCanceledException">The request timed out or was cancelled.</exception>
     public async Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
     {
         using var response = await _client.GetAsync(url, cancellationToken).ConfigureAwait(false);
@@ -28,21 +51,45 @@ public sealed class HttpClientFetcher : IHttpFetcher
     }
 }
 
-/// Port of OpenMeteo/OpenMeteoClient.swift: a fresh cache is served without fetching; on failure a cached bundle
-/// is served flagged `ServedFromCacheAfterError`; air quality failing is never fatal.
+/// <summary>
+/// Port of OpenMeteo/OpenMeteoClient.swift: a fresh cache is served without fetching; on failure a cached bundle is
+/// served flagged <c>ServedFromCacheAfterError</c>; air quality failing is never fatal.
+/// </summary>
+/// <param name="fetcher">How URLs are fetched.</param>
+/// <param name="cache">Where bundles are cached.</param>
+/// <param name="now">The current time (replaceable in tests).</param>
 public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, Func<double>? now = null)
 {
-    /// Cache younger than this is served without fetching.
+    /// <summary>Cache younger than this is served without fetching.</summary>
     public const double FreshnessInterval = 3600;
-    /// Cache younger than this is served even when a manual refresh is requested.
+    /// <summary>Cache younger than this is served even when a manual refresh is requested.</summary>
     public const double ManualRefreshInterval = 600;
 
+    /// <summary>The current time (replaceable in tests).</summary>
     private readonly Func<double> _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
 
+    /// <summary>The best-match forecast; see the overload with a model.</summary>
+    /// <param name="coordinate">The place.</param>
+    /// <param name="forceRefresh">True for a manual refresh.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The forecast, and whether it is a cached fallback after a failed fetch.</returns>
+    /// <exception cref="OpenMeteoException">
+    /// The fetch failed with nothing cached: an HTTP or decoding failure, or <c>OfflineNoCache</c> for any other error.
+    /// </exception>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
     public Task<ForecastResult> ForecastAsync(Coordinate coordinate, bool forceRefresh, CancellationToken cancellationToken) =>
         ForecastAsync(coordinate, WeatherModel.BestMatch, forceRefresh, cancellationToken);
 
-    /// The forecast from `model` (best match filling its gaps), cached per model.
+    /// <summary>The forecast from <c>model</c> (best match filling its gaps), cached per model.</summary>
+    /// <param name="coordinate">The place.</param>
+    /// <param name="model">The weather model.</param>
+    /// <param name="forceRefresh">True for a manual refresh.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The forecast, and whether it is a cached fallback after a failed fetch.</returns>
+    /// <exception cref="OpenMeteoException">
+    /// The fetch failed with nothing cached: an HTTP or decoding failure, or <c>OfflineNoCache</c> for any other error.
+    /// </exception>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
     public async Task<ForecastResult> ForecastAsync(
         Coordinate coordinate, WeatherModel model, bool forceRefresh, CancellationToken cancellationToken)
     {
@@ -105,11 +152,16 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
         return new ForecastResult(bundle, false);
     }
 
-    /// How many places one combined request asks for at most.
+    /// <summary>How many places one combined request asks for at most.</summary>
     public const int PrefetchBatch = 10;
 
-    /// Port of OpenMeteoClient.prefetch: warms the cache for these places, skipping fresh ones and fetching the
-    /// rest in one request per endpoint. Best effort: a failure leaves the caches as they were.
+    /// <summary>
+    /// Port of OpenMeteoClient.prefetch: warms the cache for these places, skipping fresh ones and fetching the rest in
+    /// one request per endpoint. Best effort: a failure leaves the caches as they were.
+    /// </summary>
+    /// <param name="coordinates">The places (sent on the 0.05° forecast grid).</param>
+    /// <param name="model">The weather model.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     public async Task PrefetchAsync(IReadOnlyList<Coordinate> coordinates, WeatherModel model, CancellationToken cancellationToken)
     {
         var seen = new HashSet<Coordinate>();
@@ -130,6 +182,13 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
             await FetchTogether(batch, model, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Fetches several places in one request per endpoint and caches each place's bundle. Best effort: a place whose
+    /// weather fails to decode is skipped, and missing aerosols or spread leave those parts empty.
+    /// </summary>
+    /// <param name="coordinates">The places (at most <c>prefetchBatch</c>).</param>
+    /// <param name="model">The weather model.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     private async Task FetchTogether(IReadOnlyList<Coordinate> coordinates, WeatherModel model, CancellationToken cancellationToken)
     {
         var weatherTask = Parts(ForecastRequest.Url(coordinates, model), coordinates.Count, cancellationToken);
@@ -156,7 +215,13 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
         }
     }
 
+    /// <summary>
     /// A combined response's places, each as the bytes of a single-place response; null on any failure.
+    /// </summary>
+    /// <param name="url">The combined request's URL.</param>
+    /// <param name="count">The number of places requested.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>One single-place response body per place, or null on any failure.</returns>
     private async Task<byte[][]?> Parts(string url, int count, CancellationToken cancellationToken)
     {
         try
@@ -174,13 +239,21 @@ public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, F
         }
     }
 
+    /// <summary>Searches places by name.</summary>
+    /// <param name="query">The name typed by the user.</param>
+    /// <param name="languageCode">The language for result names, e.g. "en".</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The places found, in Open-Meteo's order.</returns>
+    /// <exception cref="OpenMeteoException">The server returned an error, or the response could not be decoded.</exception>
+    /// <exception cref="HttpRequestException">The network request failed.</exception>
     public async Task<IReadOnlyList<GeocodingResult>> SearchAsync(string query, string languageCode, CancellationToken cancellationToken)
     {
         var data = await fetcher.GetAsync(GeocodingRequest.Url(query, languageCode), cancellationToken).ConfigureAwait(false);
         return GeocodingDecoder.Results(data);
     }
 
-    /// Awaits a task only so its failure is observed, never rethrown.
+    /// <summary>Awaits a task only so its failure is observed, never rethrown.</summary>
+    /// <param name="task">The background task.</param>
     private static async Task Observe(Task task)
     {
         try { await task.ConfigureAwait(false); }

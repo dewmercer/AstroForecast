@@ -1,14 +1,28 @@
+// AstroForecastWatch/NightHoursView.swift
+//
+// Purpose:
+//   The watch's hour list for a night: each dark hour's time, cloud cover and both scores' dots.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// A night's dark hours: each hour's time and cloud cover, beside its planetary and deep-sky dots.
 struct NightHoursView: View {
+    /// The night shown.
+    /// The night shown.
     let night: NightForecast
+    /// The display settings.
     let display: WatchDisplay
+    /// Whether the forecast is stale.
+    /// Whether the forecast is stale (dims the dots).
     let isStale: Bool
     /// Tonight's hours are titled "Tonight"; another night's by its date (the title has no room for both).
     let isTonight: Bool
 
+    /// The view's content.
     var body: some View {
         let timeZone = display.timeZone(for: night.window.timeZone)
         List(night.hours) { hour in
@@ -41,6 +55,11 @@ struct NightHoursView: View {
         .navigationTitle(isTonight ? WatchText.tonight : Text(verbatim: Formatters.nightTitle(night.window, isTonight: false)))
     }
 
+    /// A score's glyph and dots for an hour.
+    /// - Parameters:
+    ///   - kind: Which score.
+    ///   - rating: The hour's rating.
+    /// - Returns: The dots.
     private func dots(_ kind: NightScoreKind, _ rating: Rating) -> some View {
         KindDots(kind: kind, rating: rating)
             .accessibilityElement(children: .combine)

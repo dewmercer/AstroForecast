@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/theme/Theme.kt
+//
+// Purpose:
+//   The app's Material 3 theme: dynamic colours on Android 12 and up, the icon's navy before that.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.theme
 
 import android.os.Build
@@ -11,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+/** The dark scheme in the icon's navy, before Android 12. */
 private val Dark = darkColorScheme(
     primary = StarBlue,
     onPrimary = NavyDeep,
@@ -23,13 +32,19 @@ private val Dark = darkColorScheme(
     surfaceContainerHigh = NavyLight,
 )
 
+/** The light scheme in the icon's navy, before Android 12. */
 private val Light = lightColorScheme(
     primary = NavyLight,
     primaryContainer = Color(0xFFDDE1FF),
     onPrimaryContainer = NavyDeep,
 )
 
-/** Material 3 with the phone's wallpaper colours on Android 12 and up, the icon's navy before that. */
+/**
+ * Material 3 with the phone's wallpaper colours on Android 12 and up, the icon's navy before that.
+ *
+ * @param dark True for the dark theme; the system's setting by default.
+ * @param content The themed content.
+ */
 @Composable
 fun AstroForecastTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val context = LocalContext.current

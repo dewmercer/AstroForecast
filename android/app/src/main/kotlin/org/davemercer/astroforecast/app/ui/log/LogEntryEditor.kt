@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/log/LogEntryEditor.kt
+//
+// Purpose:
+//   The observing-log editor: the night's date, place, what was seen and notes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.log
 
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +50,10 @@ import java.time.ZoneOffset
 /**
  * A log entry: when and where, how the seeing and transparency were, targets and notes. A new entry starts from the
  * night on screen with its forecast scores, so the log can compare them.
+ *
+ * @param model The app's view model.
+ * @param entry The entry being edited (a draft for a new one).
+ * @param onDone Called when the editor closes, saved or not.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

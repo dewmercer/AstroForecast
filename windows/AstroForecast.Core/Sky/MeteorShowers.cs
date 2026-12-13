@@ -1,20 +1,44 @@
+// windows/AstroForecast.Core/Sky/MeteorShowers.cs
+//
+// Purpose:
+//   The annual meteor showers and which are active on a night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using NodaTime;
 
 namespace AstroForecast.Core.Sky;
 
 // Port of Sky/MeteorShowers.swift.
 
+/// <summary>
+/// The major annual meteor showers (International Meteor Organization calendar). Dates move by a day or so from year to
+/// year; the table's are typical.
+/// </summary>
 public enum MeteorShower
 {
+    /// <summary>The showers, in calendar order of their peaks.</summary>
     Quadrantids, Lyrids, EtaAquariids, SouthernDeltaAquariids, Perseids, Draconids, Orionids, Leonids, Geminids, Ursids,
 }
 
+/// <summary>A shower active on a night, with the date of its peak.</summary>
+/// <param name="Shower">The shower.</param>
+/// <param name="Peak">The peak's year, month and day.</param>
 public sealed record ActiveShower(MeteorShower Shower, LocalDate Peak);
 
+/// <summary>Looks up the showers active on a night.</summary>
 public static class MeteorShowers
 {
+    /// <summary>(month, day) of the first and last active days and of the peak.</summary>
+    /// <param name="Start">The first active day.</param>
+    /// <param name="Peak">The peak day.</param>
+    /// <param name="End">The last active day.</param>
     private readonly record struct Activity((int Month, int Day) Start, (int Month, int Day) Peak, (int Month, int Day) End);
 
+    /// <summary>The shower's activity dates.</summary>
+    /// <param name="shower">The shower.</param>
+    /// <returns>The first, peak and last days of activity.</returns>
     private static Activity ActivityOf(MeteorShower shower) => shower switch
     {
         MeteorShower.Quadrantids => new((12, 28), (1, 3), (1, 12)),
@@ -29,7 +53,9 @@ public static class MeteorShowers
         _ => new((12, 17), (12, 22), (12, 26)),
     };
 
-    /// Meteors an hour at the peak under a perfect sky with the radiant overhead.
+    /// <summary>Meteors an hour at the peak under a perfect sky with the radiant overhead.</summary>
+    /// <param name="shower">The shower.</param>
+    /// <returns>The typical peak rate, meteors per hour.</returns>
     public static int ZenithalHourlyRate(this MeteorShower shower) => shower switch
     {
         MeteorShower.Quadrantids => 110,
@@ -44,7 +70,9 @@ public static class MeteorShowers
         _ => 10,
     };
 
-    /// The radiant's declination in degrees, at the peak.
+    /// <summary>The radiant's declination in degrees, at the peak.</summary>
+    /// <param name="shower">The shower.</param>
+    /// <returns>The radiant's declination, degrees.</returns>
     public static double RadiantDeclination(this MeteorShower shower) => shower switch
     {
         MeteorShower.Quadrantids => 49,
@@ -59,7 +87,11 @@ public static class MeteorShowers
         _ => 75,
     };
 
-    /// The showers active on the night that starts on `evening`, with the date of each one's peak.
+    /// <summary>
+    /// The showers active on the night that starts on <c>evening</c>, with the date of each one's peak.
+    /// </summary>
+    /// <param name="evening">The night's evening date.</param>
+    /// <returns>The active showers, or none when the date is incomplete.</returns>
     public static IReadOnlyList<ActiveShower> Active(LocalDate evening)
     {
         var today = evening.Month * 100 + evening.Day;

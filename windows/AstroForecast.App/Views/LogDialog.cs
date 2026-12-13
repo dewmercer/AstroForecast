@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/Views/LogDialog.cs
+//
+// Purpose:
+//   The observing log dialog and the log entry editor.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Log;
 using AstroForecast.Core.Models;
 using AstroForecast.ViewModels;
@@ -7,18 +15,28 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AstroForecast.App.Views;
 
-/// The observing log, newest first. "New entry" and a row's edit button close this dialog and ask the window to
-/// open the editor (WinUI shows one dialog at a time).
+/// <summary>
+/// The observing log, newest first. "New entry" and a row's edit button close this dialog and ask the window to open
+/// the editor (WinUI shows one dialog at a time).
+/// </summary>
 internal sealed class LogDialog : ContentDialog
 {
+    /// <summary>The log's rows and accuracy.</summary>
     private readonly LogViewModel _log;
+    /// <summary>The text lookup.</summary>
     private readonly IStrings _s;
+    /// <summary>The accuracy cards and entry rows.</summary>
     private readonly StackPanel _list = new();
 
-    /// The entry to edit, or a new draft when `NewRequested`.
+    /// <summary>The entry to edit, or a new draft when <c>NewRequested</c>.</summary>
     public Guid? EditRequested { get; private set; }
+    /// <summary>Whether "New entry" was chosen.</summary>
     public bool NewRequested { get; private set; }
 
+    /// <summary>Builds the dialog; it follows the log's changes.</summary>
+    /// <param name="log">The observing log's view model.</param>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="root">The window's XAML root the dialog opens over.</param>
     public LogDialog(LogViewModel log, IStrings strings, XamlRoot root)
     {
         _log = log;
@@ -36,6 +54,7 @@ internal sealed class LogDialog : ContentDialog
         Build();
     }
 
+    /// <summary>Rebuilds the list: an empty message, or the accuracy cards and then the entries.</summary>
     private void Build()
     {
         _list.Children.Clear();
@@ -62,6 +81,9 @@ internal sealed class LogDialog : ContentDialog
         foreach (var row in rows) _list.Children.Add(Row(row));
     }
 
+    /// <summary>An entry's card, with edit and delete buttons.</summary>
+    /// <param name="row">The entry's row.</param>
+    /// <returns>The card.</returns>
     private FrameworkElement Row(LogRowViewModel row)
     {
         var grid = new Grid { ColumnSpacing = 8, Padding = new Thickness(12, 8, 8, 8) };
@@ -86,9 +108,17 @@ internal sealed class LogDialog : ContentDialog
     }
 }
 
+/// <summary>
 /// Add or edit a log entry: when, where, the sky as seen, targets and notes. The forecast it was made with is kept.
+/// </summary>
 internal sealed class LogEntryDialog : ContentDialog
 {
+    /// <summary>Builds the editor; Save writes the entry to the log.</summary>
+    /// <param name="log">The observing log's view model.</param>
+    /// <param name="entry">The entry to edit, or a draft.</param>
+    /// <param name="isNew">Whether it is a new entry (titles the dialog).</param>
+    /// <param name="s">The text lookup.</param>
+    /// <param name="root">The window's XAML root the dialog opens over.</param>
     public LogEntryDialog(LogViewModel log, LogEntry entry, bool isNew, IStrings s, XamlRoot root)
     {
         XamlRoot = root;

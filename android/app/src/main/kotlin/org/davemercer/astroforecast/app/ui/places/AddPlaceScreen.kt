@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/places/AddPlaceScreen.kt
+//
+// Purpose:
+//   The add-place screen: search by name or type coordinates.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.places
 
 import androidx.compose.foundation.clickable
@@ -38,7 +46,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.ui.LocalText
 
-/** Search for a place by name (Open-Meteo geocoding) or type coordinates; adding one shows its forecast. */
+/**
+ * Search for a place by name (Open-Meteo geocoding) or type coordinates; adding one shows its forecast.
+ *
+ * @param model The app's view model.
+ * @param onBack Goes back.
+ * @param onAdded Called once a place is added.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddPlaceScreen(model: AppViewModel, onBack: () -> Unit, onAdded: () -> Unit) {

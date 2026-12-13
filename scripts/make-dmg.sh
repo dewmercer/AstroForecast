@@ -1,4 +1,12 @@
 #!/bin/bash
+# scripts/make-dmg.sh
+#
+# Purpose:
+#   Builds the Mac app for direct distribution as a signed, notarized and stapled DMG.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 # Builds the Mac app for direct distribution and packages it as a signed, notarized and stapled DMG:
 #   build/dmg/AstroForecast-<version>.dmg
 #
@@ -16,11 +24,16 @@
 # the keychain, and XcodeGen. Upload the result with: gh release upload <tag> build/dmg/AstroForecast-<version>.dmg
 set -euo pipefail
 
+# The Apple developer team that signs the app.
 TEAM_ID=439DFSB44F
+# The certificate the DMG is signed with.
 SIGN_IDENTITY="Developer ID Application"
+# The repository root.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# Where the archive, export and DMG go.
 OUT="$ROOT/build/dmg"
 
+# The options, with their defaults: the version (from project.yml), the Apple ID and whether to notarize.
 version=""
 apple_id="${APPLE_ID:-}"
 notarize=1
@@ -29,7 +42,7 @@ while [ $# -gt 0 ]; do
         --version) version="$2"; shift 2 ;;
         --apple-id) apple_id="$2"; shift 2 ;;
         --skip-notarize) notarize=0; shift ;;
-        -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+        -h|--help) sed -n '10,26p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -49,6 +62,7 @@ if [ "$notarize" = 1 ]; then
     [ -n "$apple_id" ] || { echo "No Apple ID given" >&2; exit 1; }
 fi
 
+# Prints a step heading.
 step() { printf '\n==> %s\n' "$*"; }
 
 cd "$ROOT"
@@ -82,18 +96,21 @@ xcodebuild -exportArchive -quiet \
     -exportOptionsPlist "$OUT/ExportOptions.plist" \
     -exportPath "$OUT/export" \
     -allowProvisioningUpdates
+# The exported app.
 app=$(find "$OUT/export" -maxdepth 1 -name '*.app' | head -1)
 [ -n "$app" ] || { echo "The export has no .app" >&2; exit 1; }
 codesign --verify --deep --strict "$app"
 echo "Signed: $(codesign -dvv "$app" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
 
 step "Building the DMG"
+# The DMG, and the folder its contents are staged in.
 dmg="$OUT/AstroForecast-$version.dmg"
 stage="$OUT/stage"
 mkdir -p "$stage"
 cp -R "$app" "$stage/"
 ln -s /Applications "$stage/Applications"
 hdiutil create -quiet -volname "Astro Forecast $version" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg"
+# The full name of the Developer ID certificate in the keychain.
 identity=$(security find-identity -v -p codesigning | sed -n "s/.*\"\($SIGN_IDENTITY: .*($TEAM_ID)\)\".*/\1/p" | head -1)
 [ -n "$identity" ] || { echo "No \"$SIGN_IDENTITY\" certificate for team $TEAM_ID in the keychain" >&2; exit 1; }
 codesign --force --timestamp --sign "$identity" "$dmg"

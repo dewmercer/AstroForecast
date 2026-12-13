@@ -1,14 +1,37 @@
+// windows/AstroForecast.Core/Sky/DeepSkyCatalog.cs
+//
+// Purpose:
+//   The deep-sky catalogue and which of its objects are well placed on a night.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 
 namespace AstroForecast.Core.Sky;
 
 // Port of Sky/DeepSkyCatalog.swift (generated from it: keep the two lists the same).
 
+/// <summary>The kinds of deep-sky object in the catalogue.</summary>
 public enum DeepSkyType { Galaxy, GlobularCluster, OpenCluster, Nebula, PlanetaryNebula, SupernovaRemnant }
 
+/// <summary>
 /// A deep-sky object at its J2000 position (precession since 2000 doesn't matter for "is it well up tonight").
+/// </summary>
+/// <param name="Id">The catalogue designation, e.g. "M31".</param>
+/// <param name="Type">What kind of object it is.</param>
+/// <param name="Position">Its J2000 right ascension and declination.</param>
+/// <param name="Magnitude">Visual magnitude: lower is brighter.</param>
 public sealed record DeepSkyObject(string Id, DeepSkyType Type, Equatorial Position, double Magnitude)
 {
+    /// <summary>Creates an object from catalogue notation.</summary>
+    /// <param name="id">The designation, e.g. "M31".</param>
+    /// <param name="type">The kind of object.</param>
+    /// <param name="raHours">Right ascension, hours.</param>
+    /// <param name="raMinutes">Right ascension, minutes.</param>
+    /// <param name="decDegrees">Declination, whole degrees (negative in the south).</param>
+    /// <param name="decArcminutes">Declination, arcminutes (negative when the degrees are zero in the south).</param>
+    /// <param name="magnitude">Visual magnitude.</param>
     public DeepSkyObject(string id, DeepSkyType type, double raHours, double raMinutes, double decDegrees, double decArcminutes,
         double magnitude)
         : this(id, type, new Equatorial((raHours + raMinutes / 60) * 15,
@@ -16,9 +39,10 @@ public sealed record DeepSkyObject(string Id, DeepSkyType Type, Equatorial Posit
                 ? decDegrees - Math.Abs(decArcminutes) / 60 : decDegrees + decArcminutes / 60), magnitude) { }
 }
 
-/// A curated set of the brighter Messier objects.
+/// <summary>A curated set of the brighter Messier objects.</summary>
 public static class DeepSkyCatalog
 {
+    /// <summary>The catalogue, in Messier order.</summary>
     public static readonly IReadOnlyList<DeepSkyObject> Objects =
     [
         new("M1", DeepSkyType.SupernovaRemnant, 5, 34.5, 22, 1, 8.4),

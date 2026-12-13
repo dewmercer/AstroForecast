@@ -1,15 +1,33 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/ForecastBuilderTests.swift
+//
+// Purpose:
+//   Tests for building scored nights from a forecast: dark hours, windows, confidence, limiting
+//   factors and caps.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Forecast Builder.
 struct ForecastBuilderTests {
+    /// London.
     private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
 
+    /// Reads a JSON fixture bundled with the tests.
+    /// - Parameter name: The fixture's file name, without the extension.
+    /// - Returns: The file's contents.
+    /// - Throws: An error when the fixture file is missing or unreadable.
     private func fixture(_ name: String) throws -> Data {
         let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
         return try Data(contentsOf: url)
     }
 
+    /// The recorded London forecast and the time it was fetched.
+    /// - Returns: The bundle and a "now" during its first afternoon.
+    /// - Throws: An error when the fixture can't be read or decoded.
     private func londonBundle() throws -> (ForecastBundle, Date) {
         let weather = try OpenMeteoDecoder.forecast(from: fixture("forecast-london"))
         let aerosol = try AirQualityDecoder.aerosolOpticalDepth(from: fixture("air-quality-london"))
@@ -17,6 +35,8 @@ struct ForecastBuilderTests {
         return (ForecastBundle(weather: weather, aerosol: aerosol, fetchedAt: first), first.addingTimeInterval(15 * 3600))
     }
 
+    /// Test: Builds seven nights.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func buildsSevenNights() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -24,6 +44,8 @@ struct ForecastBuilderTests {
         #expect(nights.contains { !$0.hours.isEmpty })
     }
 
+    /// Test: Hours are dark hours only.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func hoursAreDarkHoursOnly() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -37,6 +59,7 @@ struct ForecastBuilderTests {
 
     /// A planetary window better than Bad never includes an hour with the Sun at or above −3°,
     /// so it cannot run on past the hour in which the Sun climbs above −3° at dawn.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func planetaryWindowStopsBeforeBrightTwilight() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -51,6 +74,8 @@ struct ForecastBuilderTests {
         #expect(checked > 0)
     }
 
+    /// Test: Each night has its moon rise and set.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func eachNightHasItsMoonRiseAndSet() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -61,6 +86,8 @@ struct ForecastBuilderTests {
         #expect(nights.contains { !$0.moon.events.isEmpty })
     }
 
+    /// Test: Confidence bands.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func confidenceBands() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -68,6 +95,8 @@ struct ForecastBuilderTests {
         #expect(nights.map(\.seeingConfidence) == [.normal, .normal, .low, .low, .low, .low, .low])
     }
 
+    /// Test: Limiting factor ignores hour at window end.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func limitingFactorIgnoresHourAtWindowEnd() throws {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let weather = WeatherHour(time: t0, temperature: 5, dewPoint: 0, relativeHumidity: 50,
@@ -88,6 +117,7 @@ struct ForecastBuilderTests {
     }
 
     /// Two cloudless, calm London days with no AOD, from noon on 23 December 2026.
+    /// - Returns: The bundle and "now".
     private func clearBundle() -> (ForecastBundle, Date) {
         let zone = TimeZone(identifier: "Europe/London")!
         var calendar = Calendar(identifier: .gregorian)
@@ -103,6 +133,7 @@ struct ForecastBuilderTests {
     }
 
     /// The place's Bortle class caps every hour's deep-sky score, and names the night's limit; planetary is untouched.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func bortleCapsTheNight() throws {
         // Full Moon that night: ignore it, so only the sky glow can limit deep sky.
         let (clear, now) = clearBundle()
@@ -121,6 +152,7 @@ struct ForecastBuilderTests {
 
     /// A smoky, cloudless night: the hour's AOD is kept for the grid, every hour is capped at Bad,
     /// and the night names smoke at its thickest, though each hour's AOD differs a little.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func smokeLimitsTheNight() throws {
         let (clear, now) = clearBundle()
         var aerosol: [Date: Double] = [:]
@@ -142,6 +174,7 @@ struct ForecastBuilderTests {
     }
 
     /// Without AOD data the scores are what they were before the smoke caps.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func missingAODLeavesScoresUnchanged() throws {
         let (clear, now) = clearBundle()
         let night = try #require(ForecastBuilder.build(clear, coordinate: london, now: now).first)
@@ -159,6 +192,12 @@ struct ForecastBuilderTests {
         }
     }
 
+    /// An hour with a given deep-sky rating and limiting factor.
+    /// - Parameters:
+    ///   - offset: Hours after the base time.
+    ///   - factor: The limiting factor.
+    ///   - rating: The rating; Poor by default.
+    /// - Returns: The hour.
     private func reasonHour(_ offset: Double, _ factor: LimitingFactor, rating: Rating = .poor) -> HourForecast {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let weather = WeatherHour(time: t0, temperature: 5, dewPoint: 0, relativeHumidity: 50,
@@ -203,6 +242,8 @@ struct ForecastBuilderTests {
         #expect(ForecastBuilder.nightScore(hours, \.deepSky).limitingFactor == .cloud(percent: 55))
     }
 
+    /// Test: Night rating equals best window rating.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func nightRatingEqualsBestWindowRating() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -215,6 +256,8 @@ struct ForecastBuilderTests {
         }
     }
 
+    /// Test: Past hours are dropped.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func pastHoursAreDropped() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -223,6 +266,10 @@ struct ForecastBuilderTests {
         }
     }
 
+    /// - Parameters:
+    ///   - date: An instant.
+    ///   - zone: A time zone.
+    /// - Returns: Its local year, month and day.
     private func localDay(_ date: Date, _ zone: TimeZone) -> DateComponents {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -230,6 +277,7 @@ struct ForecastBuilderTests {
     }
 
     /// Between sunrise and noon, last night is over: the first night is this evening's.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func morningFirstNightIsThisEvening() throws {
         let (bundle, afternoon) = try londonBundle()
         let now = afternoon.addingTimeInterval(-6 * 3600)  // 09:00 local
@@ -240,6 +288,7 @@ struct ForecastBuilderTests {
     }
 
     /// Before dawn, the night in progress is still the first.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func beforeDawnFirstNightIsTheCurrentOne() throws {
         let (bundle, afternoon) = try londonBundle()
         let now = afternoon.addingTimeInterval(-13 * 3600)  // 02:00 local
@@ -251,6 +300,7 @@ struct ForecastBuilderTests {
     }
 
     /// In the afternoon, the first night is tonight.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func afternoonFirstNightIsTonight() throws {
         let (bundle, now) = try londonBundle()
         let nights = ForecastBuilder.build(bundle, coordinate: london, now: now)
@@ -258,6 +308,7 @@ struct ForecastBuilderTests {
     }
 
     /// Under the midnight sun no hour is dark, but in the afternoon the first night is still tonight.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func midnightSunAfternoonKeepsTonight() throws {
         let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
         let zone = TimeZone(identifier: "Europe/Oslo")!
@@ -271,6 +322,8 @@ struct ForecastBuilderTests {
         #expect(nights.first?.window.eveningDate == localDay(now, zone))
     }
 
+    /// Test: Midnight sun night is bad for deep sky.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func midnightSunNightIsBadForDeepSky() throws {
         let tromso = Coordinate(latitude: 69.65, longitude: 18.96)!
         let zone = TimeZone(identifier: "Europe/Oslo")!
@@ -293,6 +346,7 @@ struct ForecastBuilderTests {
 
     /// Nights the weather models disagree on (a mean cloud spread of 40 points or more over the dark hours)
     /// are low confidence, for both scores; a close agreement leaves the confidence as it was.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func modelDisagreementLowersConfidence() throws {
         let (plain, now) = clearBundle()
         let first = try #require(ForecastBuilder.build(plain, coordinate: london, now: now).first)
@@ -312,10 +366,13 @@ struct ForecastBuilderTests {
 
 /// Ignoring the Moon for deep sky, around the full Moon of 24 December 2026 in London.
 struct IgnoreMoonTests {
+    /// London.
     private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
+    /// London's time zone.
     private let zone = TimeZone(identifier: "Europe/London")!
 
     /// Clear, dry, calm hours from noon on 23 December, with the afternoon as `now`.
+    /// - Returns: The bundle and "now".
     private func moonlitBundle() -> (ForecastBundle, Date) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -329,6 +386,8 @@ struct IgnoreMoonTests {
         return (bundle, start.addingTimeInterval(3 * 3600))
     }
 
+    /// Test: Moon limits deep sky unless ignored.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func moonLimitsDeepSkyUnlessIgnored() throws {
         let (bundle, now) = moonlitBundle()
         let withMoon = try #require(ForecastBuilder.build(bundle, coordinate: london, now: now).first)
@@ -367,6 +426,7 @@ struct IgnoreMoonTests {
         #expect(ignoring.planetary == withMoon.planetary)
     }
 
+    /// Test: Default options keep the moon.
     @Test func defaultOptionsKeepTheMoon() {
         #expect(ScoringOptions().ignoreMoon == false)
     }

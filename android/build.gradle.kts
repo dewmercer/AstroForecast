@@ -1,3 +1,12 @@
+// android/build.gradle.kts
+//
+// Purpose:
+//   The root Gradle build: the plugins the modules use and the task that generates the string
+//   resources from the String Catalogs.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false

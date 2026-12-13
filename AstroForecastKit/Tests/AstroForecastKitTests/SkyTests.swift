@@ -1,8 +1,21 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/SkyTests.swift
+//
+// Purpose:
+//   Tests for "What's up": planets, deep-sky objects, meteor showers, lunar eclipses and the sky
+//   cache.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
 /// Angular distance between two equatorial positions, in degrees.
+/// - Parameters:
+///   - a: One position.
+///   - b: The other.
+/// - Returns: The distance, degrees.
 private func separation(_ a: Equatorial, _ b: Equatorial) -> Double {
     let r = { (d: Double) in d * .pi / 180 }
     let cosine = sin(r(a.declination)) * sin(r(b.declination))
@@ -10,12 +23,21 @@ private func separation(_ a: Equatorial, _ b: Equatorial) -> Double {
     return acos(min(1, max(-1, cosine))) * 180 / .pi
 }
 
+/// An instant in UTC.
+/// - Parameters:
+///   - year: The year.
+///   - month: The month.
+///   - day: The day.
+///   - hour: The hour; 0 by default.
+///   - minute: The minute; 0 by default.
+/// - Returns: The instant.
 private func utc(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
     return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
 }
 
+/// Tests for Planet.
 struct PlanetTests {
     /// Apparent geocentric RA and Dec of date from JPL Horizons, 2026-12-10 00:00 and 2031-06-15 12:00 UT.
     private static let horizons: [(Planet, Date, Double, Double)] = [
@@ -30,6 +52,7 @@ struct PlanetTests {
 
     /// Within a tenth of a degree of JPL: finer than rise times and altitudes to the degree need.
     @Test(arguments: horizons.indices)
+    /// - Parameter index: The index of the JPL reference position.
     func positionsMatchJPL(_ index: Int) {
         let (planet, date, ra, dec) = Self.horizons[index]
         let position = Planets.equatorial(planet, julianDay: AstroMath.julianDay(date))
@@ -37,8 +60,10 @@ struct PlanetTests {
     }
 }
 
+/// Tests for Lunar Eclipse.
 struct LunarEclipseTests {
     /// Partial and total lunar eclipses from NASA's catalogue (greatest eclipse, UT); penumbral ones are left out.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func findsKnownEclipses() throws {
         let eclipses = LunarEclipses.eclipses(in: DateInterval(start: utc(2025, 1, 1), end: utc(2029, 1, 1)))
         let expected: [(LunarEclipse.Kind, Date)] = [
@@ -57,7 +82,9 @@ struct LunarEclipseTests {
     }
 }
 
+/// Tests for Meteor Shower.
 struct MeteorShowerTests {
+    /// Test: Geminids are active in mid december.
     @Test func geminidsAreActiveInMidDecember() {
         let active = MeteorShowers.active(onEvening: DateComponents(year: 2026, month: 12, day: 10))
         #expect(active.map(\.shower) == [.geminids])
@@ -73,14 +100,23 @@ struct MeteorShowerTests {
         #expect(january.contains { $0.shower == .quadrantids && $0.peak == DateComponents(year: 2027, month: 1, day: 3) })
     }
 
+    /// Test: Nothing in early march.
     @Test func nothingInEarlyMarch() {
         #expect(MeteorShowers.active(onEvening: DateComponents(year: 2027, month: 3, day: 5)).isEmpty)
     }
 }
 
+/// Tests for Sky Tonight.
 struct SkyTonightTests {
+    /// London.
     private let london = Coordinate(latitude: 51.51, longitude: -0.13)!
 
+    /// London's night window starting on an evening.
+    /// - Parameters:
+    ///   - year: The year.
+    ///   - month: The month.
+    ///   - day: The day.
+    /// - Returns: The window.
     private func night(_ year: Int, _ month: Int, _ day: Int) -> NightWindow {
         let zone = TimeZone(identifier: "Europe/London")!
         var calendar = Calendar(identifier: .gregorian)
@@ -104,6 +140,7 @@ struct SkyTonightTests {
     }
 
     /// The total lunar eclipse of 7 September 2025 was seen from London as the Moon rose.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func lunarEclipseSeenFromThePlace() throws {
         let sky = SkyTonight.compute(window: night(2025, 9, 7), coordinate: london)
         let eclipse = try #require(sky.lunarEclipse)
@@ -118,6 +155,7 @@ struct SkyTonightTests {
 
     /// A December night in London: the Andromeda Galaxy and the Orion Nebula are up; a far-southern cluster isn't.
     /// At most ten objects, the brightest, in the order they are highest.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func deepSkyObjectsWellUpTonight() throws {
         let london = Coordinate(latitude: 51.5072, longitude: -0.1276)!
         let zone = TimeZone(identifier: "Europe/London")!
@@ -138,6 +176,7 @@ struct SkyTonightTests {
     }
 
     /// A night's sky is computed once per night and place; the cache keeps the most recent nights only.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func skyCacheComputesEachNightOnce() throws {
         let london = Coordinate(latitude: 51.5072, longitude: -0.1276)!
         let paris = Coordinate(latitude: 48.8566, longitude: 2.3522)!
@@ -161,9 +200,14 @@ struct SkyTonightTests {
     }
 }
 
+/// Counts calls from any thread.
 private final class Counter: @unchecked Sendable {
+    /// Guards `count`.
     private let lock = NSLock()
+    /// The count.
     private var count = 0
+    /// The count.
     var value: Int { lock.withLock { count } }
+    /// Adds one.
     func increment() { lock.withLock { count += 1 } }
 }

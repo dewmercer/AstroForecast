@@ -1,3 +1,11 @@
+// android/core/src/main/kotlin/org/davemercer/astroforecast/core/openmeteo/Decoders.kt
+//
+// Purpose:
+//   Decodes the Open-Meteo forecast, air-quality, model-spread and geocoding responses.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core.openmeteo
 
 import kotlinx.serialization.json.Json
@@ -15,26 +23,64 @@ import java.time.ZoneId
 
 // Ports of OpenMeteoDecoder.swift, AirQualityDecoder, ModelSpread and GeocodingDecoder via Decoders.cs.
 
+/**
+ * An Open-Meteo failure: an HTTP error, a response that couldn't be decoded, or offline with nothing cached.
+ *
+ * @param message A message; by default the failure and status.
+ * @param cause The underlying exception, or null.
+ * @property failure What kind of failure it is.
+ * @property statusCode The HTTP status, for an HTTP failure; null otherwise.
+ */
 class OpenMeteoException(val failure: Failure, val statusCode: Int? = null, message: String? = null, cause: Throwable? = null) :
     Exception(message ?: (statusCode?.let { "$failure $it" } ?: failure.name), cause) {
     enum class Failure { Http, Decoding, OfflineNoCache }
 
     companion object {
+        /**
+         * An HTTP failure.
+         *
+         * @param status The HTTP status code.
+         * @return The exception.
+         */
         fun http(status: Int) = OpenMeteoException(Failure.Http, status)
+        /**
+         * A response that wasn't the expected JSON.
+         *
+         * @param message What was wrong.
+         * @param cause The underlying exception, or null.
+         * @return The exception.
+         */
         fun decoding(message: String, cause: Throwable? = null) = OpenMeteoException(Failure.Decoding, message = message, cause = cause)
     }
 }
 
+/** Decodes Open-Meteo forecast responses. */
 object OpenMeteoDecoder {
     /**
      * Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level
      * needs all five of its values; the other surface values default to 0 (visibility stays null).
      * With a model other than best match each variable comes twice, suffixed with the model: the model's value is
      * used and best match fills its nulls. Unsuffixed names are read too.
+     *
+     * @param data The JSON body of one place's forecast response.
+     * @param model The model requested; best match by default.
+     * @return The forecast. Hours missing a time, temperature, dew point or cloud cover are left out, and a
+     *     pressure level is kept only when all of its variables are present.
      */
     fun forecast(data: ByteArray, model: WeatherModel = WeatherModel.BestMatch): WeatherForecast =
         JsonRead.parse(data) { root -> forecast(root.jsonObject, model) }
 
+    /**
+     * Decodes the column-based hourly block. An hour needs time, temperature, dew point and cloud cover; a level
+     * needs all five of its values; the other surface values default to 0 (visibility stays null). With a model
+     * other than best match each variable comes twice, suffixed with the model: the model's value is used and
+     * best match fills its nulls. Unsuffixed names are read too.
+     *
+     * @param root The parsed response.
+     * @param model The model requested; best match by default.
+     * @return The forecast. Hours missing a time, temperature, dew point or cloud cover are left out, and a
+     *     pressure level is kept only when all of its variables are present.
+     */
     internal fun forecast(root: JsonObject, model: WeatherModel): WeatherForecast {
         val zoneId = root.getValue("timezone").jsonPrimitive.content
         val zone = try {
@@ -94,11 +140,23 @@ object OpenMeteoDecoder {
     }
 }
 
+/** Decodes Open-Meteo air-quality responses. */
 object AirQualityDecoder {
-    /** Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted. */
+    /**
+     * Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted.
+     *
+     * @param data The JSON body of one place's air-quality response.
+     * @return Aerosol optical depth by the start of each hour.
+     */
     fun aerosolOpticalDepth(data: ByteArray): Map<Double, Double> =
         JsonRead.parse(data) { root -> aerosolOpticalDepth(root.jsonObject) }
 
+    /**
+     * Aerosol optical depth keyed by hour (Unix seconds). Hours with a null value are omitted.
+     *
+     * @param root The parsed response.
+     * @return Aerosol optical depth by the start of each hour.
+     */
     internal fun aerosolOpticalDepth(root: JsonObject): Map<Double, Double> {
         val hourly = root.getValue("hourly").jsonObject
         val times = hourly.getValue("time").jsonArray.map { it.jsonPrimitive.double }
@@ -111,21 +169,46 @@ object AirQualityDecoder {
 
 /** Port of OpenMeteo/ModelSpread.swift: how far ECMWF, GFS and ICON disagree on cloud, by hour. */
 object ModelSpread {
+    /** The models compared: three independent global models, available everywhere. */
     val MODELS = listOf(WeatherModel.Ecmwf, WeatherModel.Gfs, WeatherModel.Icon)
 
     /** A night whose dark hours average at least this many points of spread is low confidence. */
     const val DISAGREEMENT = 40.0
 
+    /**
+     * The spread request for one place.
+     *
+     * @param coordinate The place (sent on the 0.05° forecast grid).
+     * @return The forecast URL asking for each compared model's hourly cloud cover for eight days.
+     */
     fun url(coordinate: Coordinate): String = url(listOf(coordinate))
 
+    /**
+     * The spread request for one place.
+     *
+     * @param coordinates The places.
+     * @return The forecast URL asking for each compared model's hourly cloud cover for eight days.
+     */
     fun url(coordinates: List<Coordinate>): String =
         "https://api.open-meteo.com/v1/forecast?" + CoordinateQuery.items(coordinates) +
             "&hourly=cloud_cover&models=" + MODELS.joinToString(",") { it.id } +
             "&forecast_days=8&timeformat=unixtime&timezone=auto"
 
-    /** Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models cover. */
+    /**
+     * Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models cover.
+     *
+     * @param data The JSON body of one place's spread response.
+     * @return The spread in percentage points by the start of each hour (Unix seconds).
+     */
     fun cloudSpread(data: ByteArray): Map<Double, Double> = JsonRead.parse(data) { root -> cloudSpread(root.jsonObject) }
 
+    /**
+     * Each hour's spread (highest model's cloud cover minus the lowest's), for hours at least two models
+     * cover.
+     *
+     * @param root The parsed response.
+     * @return The spread in percentage points by the start of each hour (Unix seconds).
+     */
     internal fun cloudSpread(root: JsonObject): Map<Double, Double> {
         val hourly = root.getValue("hourly").jsonObject
         val times = hourly.getValue("time").jsonArray.map(JsonRead::nullableDouble)
@@ -140,13 +223,28 @@ object ModelSpread {
     }
 }
 
+/**
+ * One place found by a name search.
+ *
+ * @property id Open-Meteo's (GeoNames) id for the place.
+ * @property name The place's name, e.g. "London".
+ * @property admin1 Its first-level administrative area (state, county), when known.
+ * @property country Its country, when known.
+ * @property coordinate Where it is.
+ */
 data class GeocodingResult(val id: Int, val name: String, val admin1: String?, val country: String?, val coordinate: Coordinate) {
     /** "name, admin1, country", skipping missing parts. */
     val displayName: String get() = listOfNotNull(name, admin1, country).joinToString(", ")
 }
 
+/** Decodes Open-Meteo geocoding responses. */
 object GeocodingDecoder {
-    /** A missing `results` key yields an empty list; entries lacking a valid coordinate are skipped. */
+    /**
+     * A missing `results` key yields an empty list; entries lacking a valid coordinate are skipped.
+     *
+     * @param data The JSON body of the search response.
+     * @return The results in Open-Meteo's order.
+     */
     fun results(data: ByteArray): List<GeocodingResult> = JsonRead.parse(data) { root ->
         val results = root.jsonObject["results"]
         if (results == null || results is JsonNull) return@parse emptyList()
@@ -168,10 +266,18 @@ object GeocodingDecoder {
     }
 }
 
+/** JSON helpers for the decoders. */
 internal object JsonRead {
+    /** The JSON parser, with default settings. */
     private val json = Json
 
-    /** Parses [data] and runs [read], turning any malformed or missing content into a decoding failure. */
+    /**
+     * Parses [data] and runs [read], turning any malformed or missing content into a decoding failure.
+     *
+     * @param data The response body.
+     * @param read Reads the parsed document's root.
+     * @return What [read] returns.
+     */
     fun <T> parse(data: ByteArray, read: (JsonElement) -> T): T {
         try {
             return read(json.parseToJsonElement(data.toString(Charsets.UTF_8)))
@@ -183,5 +289,11 @@ internal object JsonRead {
         }
     }
 
+    /**
+     * A number, or null when the element is null.
+     *
+     * @param element The element.
+     * @return Its value, or null.
+     */
     fun nullableDouble(element: JsonElement): Double? = if (element is JsonNull) null else element.jsonPrimitive.double
 }

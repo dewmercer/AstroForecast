@@ -1,3 +1,11 @@
+// windows/AstroForecast.ViewModels.Tests/AlertTests.cs
+//
+// Purpose:
+//   Tests for the evening check, its notification text and the alert's scheduled task.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
@@ -8,17 +16,26 @@ using NodaTime;
 
 namespace AstroForecast.ViewModels.Tests;
 
+/// <summary>Records what was scheduled and removed instead of using Task Scheduler.</summary>
 internal sealed class FakeTaskService : IScheduledTaskService
 {
+    /// <summary>The time last scheduled, or null.</summary>
     public (int Hour, int Minute)? Scheduled;
+    /// <summary>How many times the task was removed.</summary>
     public int Removals;
 
+    /// <summary>Records the time.</summary>
+    /// <param name="hour">The alert's hour, 0–23.</param>
+    /// <param name="minute">The minute; 0 by default.</param>
+    /// <returns>Always true.</returns>
     public bool Schedule(int hour, int minute)
     {
         Scheduled = (hour, minute);
         return true;
     }
 
+    /// <summary>Records a removal.</summary>
+    /// <returns>Always true.</returns>
     public bool Remove()
     {
         Scheduled = null;
@@ -27,13 +44,20 @@ internal sealed class FakeTaskService : IScheduledTaskService
     }
 }
 
-/// Takes a moment per call, records the calling thread, and can fail.
+/// <summary>Takes a moment per call, records the calling thread, and can fail.</summary>
 internal sealed class SlowTaskService : IScheduledTaskService
 {
+    /// <summary>The time last scheduled, or null.</summary>
     public (int Hour, int Minute)? Scheduled;
+    /// <summary>The managed thread id of the last call.</summary>
     public int LastThread;
+    /// <summary>Whether calls fail.</summary>
     public bool Fails;
 
+    /// <summary>Waits a moment, then records the time unless failing.</summary>
+    /// <param name="hour">The alert's hour, 0–23.</param>
+    /// <param name="minute">The minute; 0 by default.</param>
+    /// <returns>False when failing.</returns>
     public bool Schedule(int hour, int minute)
     {
         Thread.Sleep(20);
@@ -43,6 +67,8 @@ internal sealed class SlowTaskService : IScheduledTaskService
         return true;
     }
 
+    /// <summary>Waits a moment, then records a removal unless failing.</summary>
+    /// <returns>False when failing.</returns>
     public bool Remove()
     {
         Thread.Sleep(20);
@@ -53,12 +79,21 @@ internal sealed class SlowTaskService : IScheduledTaskService
     }
 }
 
+/// <summary>An evening check over the London fixture with an enabled alert, recording each alert shown.</summary>
 internal sealed class AlertHarness
 {
+    /// <summary>The view model test harness.</summary>
     public readonly Harness H = new();
+    /// <summary>The alerts shown.</summary>
     public readonly List<EveningAlert> Shown = [];
+    /// <summary>The check under test.</summary>
     public readonly EveningCheck Check;
 
+    /// <summary>Sets up the alert rule, the client and the PC's clock.</summary>
+    /// <param name="threshold">The lowest rating worth an alert; Bad (any night) by default.</param>
+    /// <param name="kind">Which score the alert watches; either by default.</param>
+    /// <param name="hour">The alert's hour, 0–23.</param>
+    /// <param name="pcOffsetHours">The PC clock's UTC offset, hours.</param>
     public AlertHarness(Rating threshold = Rating.Bad, ScoreKind kind = ScoreKind.Either, int hour = 16, int pcOffsetHours = 0)
     {
         H.Store.UpdateSettings(s => s with
@@ -70,13 +105,16 @@ internal sealed class AlertHarness
         Check = new EveningCheck(client, H.Store, new SourceStrings(), display, () => H.Now);
     }
 
+    /// <summary>Runs the check.</summary>
+    /// <returns>The first alert shown, or null.</returns>
     public Task<EveningAlert?> RunAsync() => Check.RunAsync(alert =>
     {
         Shown.Add(alert);
         return Task.CompletedTask;
     });
 
-    /// Tonight as the check sees it.
+    /// <summary>Tonight as the check sees it.</summary>
+    /// <returns>London's first night from the cache.</returns>
     public NightForecast Tonight()
     {
         var bundle = new ForecastCache(Path.Combine(H.Directory, "cache")).Load(Harness.London.Coordinate)!;
@@ -84,8 +122,10 @@ internal sealed class AlertHarness
     }
 }
 
+/// <summary>Tests for Alert.</summary>
 public class AlertTests
 {
+    /// <summary>Test: Evening check notifies with the mac wording.</summary>
     [Fact]
     public async Task EveningCheck_NotifiesWithTheMacWording()
     {
@@ -101,6 +141,7 @@ public class AlertTests
         Assert.Equal(a.Tonight().Window.EveningDate, link?.Date);
     }
 
+    /// <summary>Test: Evening check once per night.</summary>
     [Fact]
     public async Task EveningCheck_OncePerNight()
     {
@@ -114,6 +155,7 @@ public class AlertTests
         Assert.Contains(first.NightKey, a.H.Store.SentNightKeys);
     }
 
+    /// <summary>Test: Evening check late run notifies only before window ends.</summary>
     [Fact]
     public async Task EveningCheck_LateRun_NotifiesOnlyBeforeWindowEnds()
     {
@@ -138,6 +180,9 @@ public class AlertTests
         Assert.True(late is null || late.NightKey != decision.NightKey);
     }
 
+    /// <summary>Test: Evening check alerts at the set time whatever the pc zone.</summary>
+    /// <param name="pcOffsetHours">The PC clock's UTC offset, hours.</param>
+    /// <param name="hour">The alert's hour, 0–23.</param>
     [Theory]
     [InlineData(-10, 23)]  // a PC in Hawaii, 10 h behind London, alerting at 23:00: London's night has moved on
     [InlineData(-8, 21)]
@@ -156,6 +201,9 @@ public class AlertTests
         Assert.NotNull(await a.RunAsync());
     }
 
+    /// <summary>Test: Evening check labels times in another zone by offset.</summary>
+    /// <param name="pcOffsetHours">The PC clock's UTC offset, hours.</param>
+    /// <param name="suffix">What the body ends with after the window, or null for nothing.</param>
     [Theory]
     [InlineData(0, null)]
     [InlineData(9, " GMT · London")]   // a PC in Tokyo: London's times are labelled, as on the iPhone
@@ -169,6 +217,9 @@ public class AlertTests
         else Assert.EndsWith(suffix, alert.Body);
     }
 
+    /// <summary>Test: Zone label is the gmt offset.</summary>
+    /// <param name="zone">The IANA time zone id.</param>
+    /// <param name="label">The label expected.</param>
     [Theory]
     [InlineData("Asia/Tokyo", "GMT+9")]
     [InlineData("Asia/Kolkata", "GMT+5:30")]
@@ -180,6 +231,7 @@ public class AlertTests
         Assert.Equal(label, Formats.ZoneLabel(NodaTime.DateTimeZoneProviders.Tzdb[zone], winter));
     }
 
+    /// <summary>Test: Alert settings schedules off the caller in order and reports failures.</summary>
     [Fact]
     public async Task AlertSettings_SchedulesOffTheCallerInOrderAndReportsFailures()
     {
@@ -205,6 +257,7 @@ public class AlertTests
         Assert.Null(alert.SchedulingError);
     }
 
+    /// <summary>Test: Sent night keys survive another process writing settings.</summary>
     [Fact]
     public void SentNightKeys_SurviveAnotherProcessWritingSettings()
     {
@@ -219,6 +272,7 @@ public class AlertTests
         Assert.Equal(TimeDisplay.Utc, new AppStore(h.Directory).Settings.TimeDisplay);
     }
 
+    /// <summary>Test: Evening check below threshold no notification.</summary>
     [Fact]
     public async Task EveningCheck_BelowThreshold_NoNotification()
     {
@@ -234,6 +288,7 @@ public class AlertTests
         Assert.Empty(a.H.Store.SentNightKeys);
     }
 
+    /// <summary>Test: Evening check skips when offline or disabled.</summary>
     [Fact]
     public async Task EveningCheck_SkipsWhenOfflineOrDisabled()
     {
@@ -247,6 +302,7 @@ public class AlertTests
         Assert.Equal(0, b.H.Fetcher.Calls);
     }
 
+    /// <summary>Test: Evening check uses the current location when no place is chosen.</summary>
     [Fact]
     public async Task EveningCheck_UsesTheCurrentLocationWhenNoPlaceIsChosen()
     {
@@ -260,6 +316,7 @@ public class AlertTests
         Assert.Equal(a.H.Store.Current!.Id, NightLink.Parse(alert!.Argument)?.PlaceId);
     }
 
+    /// <summary>Test: Alert settings toggles scheduled task.</summary>
     [Fact]
     public async Task AlertSettings_TogglesScheduledTask()
     {
@@ -300,6 +357,7 @@ public class AlertTests
         Assert.Equal((21, 30), fresh.Scheduled);
     }
 
+    /// <summary>Test: Alert settings lists places kinds and ratings.</summary>
     [Fact]
     public void AlertSettings_ListsPlacesKindsAndRatings()
     {
@@ -311,6 +369,7 @@ public class AlertTests
         Assert.Equal(["Excellent", "Good", "Fair", "Poor", "Bad"], alert.ThresholdOptions.Select(o => o.Label));
     }
 
+    /// <summary>Test: Notification activation opens place and night.</summary>
     [Fact]
     public async Task NotificationActivation_OpensPlaceAndNight()
     {
@@ -337,8 +396,10 @@ public class AlertTests
     }
 }
 
+/// <summary>Tests for Evening task xml.</summary>
 public class EveningTaskXmlTests
 {
+    /// <summary>Test: Evening task runs daily at the set time and catches up.</summary>
     [Fact]
     public void EveningTask_RunsDailyAtTheSetTimeAndCatchesUp()
     {

@@ -1,15 +1,36 @@
+// AstroForecastKit/Sources/AstroForecastKit/Sky/LunarEclipses.swift
+//
+// Purpose:
+//   Finds umbral lunar eclipses (partial and total) in a span of time from the Moon's distance to the
+//   centre of Earth's shadow, with their contact times.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// One umbral lunar eclipse and its contact times.
 public struct LunarEclipse: Sendable, Equatable {
+    /// Partial (the Moon partly in the umbra) or total (wholly in it).
     public enum Kind: Sendable, Equatable { case partial, total }
+    /// Partial or total.
     public var kind: Kind
     /// When the Moon first and last touches the umbra.
     public var partialStart: Date
+    /// The moment of greatest eclipse.
     public var greatest: Date
+    /// When the Moon last touches the umbra.
     public var partialEnd: Date
     /// When the Moon is wholly inside the umbra; nil for a partial eclipse.
     public var totality: DateInterval?
 
+    /// Creates an eclipse.
+    /// - Parameters:
+    ///   - kind: Partial or total.
+    ///   - partialStart: When the Moon first touches the umbra.
+    ///   - greatest: The moment of greatest eclipse.
+    ///   - partialEnd: When it last touches the umbra.
+    ///   - totality: The total phase, or nil for a partial eclipse.
     public init(kind: Kind, partialStart: Date, greatest: Date, partialEnd: Date, totality: DateInterval?) {
         self.kind = kind
         self.partialStart = partialStart
@@ -18,6 +39,7 @@ public struct LunarEclipse: Sendable, Equatable {
         self.totality = totality
     }
 
+    /// From first to last contact with the umbra.
     public var partialPhase: DateInterval { DateInterval(start: partialStart, end: partialEnd) }
 }
 
@@ -25,6 +47,8 @@ public struct LunarEclipse: Sendable, Equatable {
 /// Penumbral eclipses are too faint to be worth listing.
 public enum LunarEclipses {
     /// Eclipses whose greatest moment falls in `interval`, in time order.
+    /// - Parameter interval: The span to search.
+    /// - Returns: The eclipses, earliest first.
     public static func eclipses(in interval: DateInterval) -> [LunarEclipse] {
         let step: TimeInterval = 3600
         var found: [LunarEclipse] = []
@@ -46,6 +70,8 @@ public enum LunarEclipses {
     }
 
     /// The Moon's distance from the shadow's centre, and the umbra's and the Moon's radii, in degrees.
+    /// - Parameter date: The instant.
+    /// - Returns: The distance and the two radii, in degrees.
     private static func separation(at date: Date) -> (distance: Double, umbra: Double, moon: Double) {
         let jd = AstroMath.julianDay(date)
         let moon = Lunar.position(julianDay: jd)
@@ -68,6 +94,11 @@ public enum LunarEclipses {
         return (distance, umbra, moonRadius)
     }
 
+    /// The eclipse, if any, around the closest approach of the Moon to the shadow's centre between two instants.
+    /// - Parameters:
+    ///   - start: The start of the span searched.
+    ///   - end: Its end.
+    /// - Returns: The eclipse, or nil when the Moon misses the umbra.
     private static func eclipse(near start: Date, _ end: Date) -> LunarEclipse? {
         // Golden-section search for the closest approach.
         var (a, b) = (start.timeIntervalSince1970, end.timeIntervalSince1970)
@@ -98,6 +129,11 @@ public enum LunarEclipses {
     }
 
     /// The last moment, stepping from `date` in `direction`, at which `condition` still holds (to a few seconds).
+    /// - Parameters:
+    ///   - date: Where to start (where `condition` holds).
+    ///   - direction: −1 to step back in time, +1 forward.
+    ///   - condition: The test that must hold.
+    /// - Returns: The last instant at which it holds.
     private static func boundary(from date: Date, by direction: Double, while condition: (Date) -> Bool) -> Date {
         var inner = date, outer = date
         repeat {

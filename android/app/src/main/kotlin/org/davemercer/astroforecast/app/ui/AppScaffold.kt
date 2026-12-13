@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/AppScaffold.kt
+//
+// Purpose:
+//   The app's layout and navigation: one screen at a time on a phone, the nights list and the selected
+//   night side by side at 840 dp and wider.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui
 
 import android.Manifest
@@ -44,6 +53,9 @@ import org.davemercer.astroforecast.app.ui.settings.SettingsScreen
 /**
  * The app's layout. On a phone, one screen at a time with system back. At 840 dp and wider (tablets, unfolded
  * foldables, landscape on large phones) the nights list and the selected night sit side by side.
+ *
+ * @param model The app's view model.
+ * @param onFinish Leaves the app (back on the main list).
  */
 @Composable
 fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
@@ -116,12 +128,21 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
     }
 }
 
+/**
+ * A screen's name, centred, for a screen not yet built.
+ *
+ * @param name The text shown.
+ */
 @Composable
 private fun Placeholder(name: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(name) }
 }
 
-/** The system's page for this app, where location (and later notifications) can be allowed. */
+/**
+ * The system's page for this app, where location (and later notifications) can be allowed.
+ *
+ * @param context Any context.
+ */
 fun openAppSettings(context: Context) {
     context.startActivity(
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))

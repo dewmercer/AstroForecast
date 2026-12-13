@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/OpenMeteoTests.cs
+//
+// Purpose:
+//   Tests for the Open-Meteo requests, decoders, cache and client.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Text;
 using AstroForecast.Core.Models;
@@ -5,22 +13,31 @@ using AstroForecast.Core.OpenMeteo;
 
 namespace AstroForecast.Core.Tests;
 
+/// <summary>The JSON fixtures copied beside the tests.</summary>
 internal static class Fixtures
 {
+    /// <summary>Reads a fixture.</summary>
+    /// <param name="name">The file's name without .json.</param>
+    /// <returns>Its bytes.</returns>
     public static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
 }
 
 // Ported from ForecastDecodingTests.swift and AirQualityTests.swift, plus exact-URL checks against the Kit.
+/// <summary>Tests for Request.</summary>
 public class RequestTests
 {
+    /// <summary>The forecast URL expected for Tromsø.</summary>
     private const string TromsoForecastUrl =
         "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.95&timezone=auto&forecast_days=8&timeformat=unixtime&wind_speed_unit=ms&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,visibility,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_1000hPa,wind_direction_1000hPa,temperature_1000hPa,relative_humidity_1000hPa,geopotential_height_1000hPa,wind_speed_925hPa,wind_direction_925hPa,temperature_925hPa,relative_humidity_925hPa,geopotential_height_925hPa,wind_speed_850hPa,wind_direction_850hPa,temperature_850hPa,relative_humidity_850hPa,geopotential_height_850hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_700hPa,relative_humidity_700hPa,geopotential_height_700hPa,wind_speed_500hPa,wind_direction_500hPa,temperature_500hPa,relative_humidity_500hPa,geopotential_height_500hPa,wind_speed_300hPa,wind_direction_300hPa,temperature_300hPa,relative_humidity_300hPa,geopotential_height_300hPa,wind_speed_250hPa,wind_direction_250hPa,temperature_250hPa,relative_humidity_250hPa,geopotential_height_250hPa,wind_speed_200hPa,wind_direction_200hPa,temperature_200hPa,relative_humidity_200hPa,geopotential_height_200hPa";
 
+    /// <summary>The air-quality URL expected for Tromsø.</summary>
     private const string TromsoAirUrl =
         "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=69.65&longitude=18.95&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime&timezone=auto";
 
+    /// <summary>Tromsø.</summary>
     private static readonly Coordinate Tromso = Coordinate.Create(69.65, 18.96)!.Value;
 
+    /// <summary>Test: Urls match the kit byte for byte.</summary>
     [Fact]
     public void UrlsMatchTheKitByteForByte()
     {
@@ -28,6 +45,7 @@ public class RequestTests
         Assert.Equal(TromsoAirUrl, AirQualityRequest.Url(Tromso));
     }
 
+    /// <summary>Test: Other model also asks for best match.</summary>
     [Fact]
     public void OtherModelAlsoAsksForBestMatch()
     {
@@ -35,6 +53,7 @@ public class RequestTests
         Assert.Equal(TromsoForecastUrl + "&models=gfs_seamless,best_match", ForecastRequest.Url(Tromso, WeatherModel.Gfs));
     }
 
+    /// <summary>Test: Model ids match the kit.</summary>
     [Fact]
     public void ModelIdsMatchTheKit()
     {
@@ -46,7 +65,7 @@ public class RequestTests
         Assert.Equal(WeatherModel.BestMatch, WeatherModels.FromId("sundial"));
     }
 
-    /// The chosen model's values win, its nulls come from best match (as OpenMeteoDecoder.swift).
+    /// <summary>The chosen model's values win, its nulls come from best match (as OpenMeteoDecoder.swift).</summary>
     [Fact]
     public void ChosenModelValuesWinAndBestMatchFillsGaps()
     {
@@ -69,6 +88,7 @@ public class RequestTests
         Assert.Equal(3, forecast.Hours[1].Temperature);
     }
 
+    /// <summary>Test: Coordinates rounded to the forecast grid.</summary>
     [Fact]
     public void CoordinatesRoundedToTheForecastGrid()
     {
@@ -79,7 +99,9 @@ public class RequestTests
         Assert.False(double.IsNegative(Coordinate.Create(51.48, -0.001)!.Value.ForecastGrid.Longitude));
     }
 
+    /// <summary>
     /// The cache is keyed on the same grid: places a couple of km apart, and either side of 0°, share a file.
+    /// </summary>
     [Fact]
     public void CacheKeyedOnTheForecastGrid()
     {
@@ -93,6 +115,7 @@ public class RequestTests
         Assert.Equal(2, Directory.GetFiles(dir).Length);
     }
 
+    /// <summary>Test: Tiny coordinates avoid scientific notation and negative zero.</summary>
     [Fact]
     public void TinyCoordinatesAvoidScientificNotationAndNegativeZero()
     {
@@ -102,7 +125,7 @@ public class RequestTests
         Assert.DoesNotContain("e-", url.ToLowerInvariant());
     }
 
-    /// Review Focus 4: a comma-decimal culture never leaks into requests or the cache.
+    /// <summary>Review Focus 4: a comma-decimal culture never leaks into requests or the cache.</summary>
     [Fact]
     public void Requests_UseInvariantCulture_UnderFrFR()
     {
@@ -127,6 +150,7 @@ public class RequestTests
         }
     }
 
+    /// <summary>Test: Decodes london fixture.</summary>
     [Fact]
     public void DecodesLondonFixture()
     {
@@ -137,10 +161,12 @@ public class RequestTests
         for (var i = 1; i < forecast.Hours.Count; i++) Assert.True(forecast.Hours[i - 1].Time < forecast.Hours[i].Time);
     }
 
+    /// <summary>Test: Drops hours with null core values.</summary>
     [Fact]
     public void DropsHoursWithNullCoreValues() =>
         Assert.Equal(2, OpenMeteoDecoder.Forecast(Fixtures.Read("forecast-nulls")).Hours.Count);
 
+    /// <summary>Test: Omits level with nulls.</summary>
     [Fact]
     public void OmitsLevelWithNulls()
     {
@@ -149,11 +175,13 @@ public class RequestTests
         Assert.True(last.Levels.ContainsKey(PressureLevel.HPa200));
     }
 
+    /// <summary>Test: Unknown time zone fails.</summary>
     [Fact]
     public void UnknownTimeZoneFails() =>
         Assert.Throws<OpenMeteoException>(() => OpenMeteoDecoder.Forecast(
             Encoding.UTF8.GetBytes("""{"timezone":"Mars/Olympus","hourly":{"time":[]}}""")));
 
+    /// <summary>Test: Air quality url has required parameters.</summary>
     [Fact]
     public void AirQualityUrlHasRequiredParameters()
     {
@@ -162,6 +190,7 @@ public class RequestTests
         Assert.Contains("hourly=aerosol_optical_depth", url);
     }
 
+    /// <summary>Test: Decodes aod.</summary>
     [Fact]
     public void DecodesAod()
     {
@@ -170,6 +199,7 @@ public class RequestTests
         Assert.All(aod.Values, v => Assert.True(v >= 0));
     }
 
+    /// <summary>Test: Aod skips nulls.</summary>
     [Fact]
     public void AodSkipsNulls()
     {
@@ -181,8 +211,10 @@ public class RequestTests
 }
 
 // Ported from GeocodingTests.swift.
+/// <summary>Tests for Geocoding.</summary>
 public class GeocodingTests
 {
+    /// <summary>Test: Geocoding paris french.</summary>
     [Fact]
     public void GeocodingParisFrench()
     {
@@ -191,9 +223,11 @@ public class GeocodingTests
         Assert.Contains("Paris", first.DisplayName);
     }
 
+    /// <summary>Test: Geocoding empty is empty array.</summary>
     [Fact]
     public void GeocodingEmptyIsEmptyArray() => Assert.Empty(GeocodingDecoder.Results(Fixtures.Read("geocoding-empty")));
 
+    /// <summary>Test: Geocoding url encodes query.</summary>
     [Fact]
     public void GeocodingUrlEncodesQuery()
     {
@@ -201,14 +235,17 @@ public class GeocodingTests
         Assert.Equal("https://geocoding-api.open-meteo.com/v1/search?name=S%C3%A3o%20Paulo&count=10&language=pt&format=json", url);
     }
 
+    /// <summary>Test: Geocoding url escapes query separators.</summary>
     [Fact]
     public void GeocodingUrlEscapesQuerySeparators() =>
         Assert.Contains("name=A%26B%3DC", GeocodingRequest.Url("A&B=C", "en"));
 
+    /// <summary>Test: Display name skips nulls.</summary>
     [Fact]
     public void DisplayNameSkipsNulls() =>
         Assert.Equal("X, Y", new GeocodingResult(1, "X", null, "Y", Coordinate.Create(0, 0)!.Value).DisplayName);
 
+    /// <summary>Test: Skips results with bad coordinates.</summary>
     [Fact]
     public void SkipsResultsWithBadCoordinates()
     {
@@ -219,14 +256,16 @@ public class GeocodingTests
 }
 
 // Ported from OpenMeteoClientTests.swift.
+/// <summary>Tests for Open meteo client.</summary>
 public class OpenMeteoClientTests
 {
-    /// Three models' cloud cover for two hours: 10/30/70 (spread 60), then 50/50/null (0).
+    /// <summary>Three models' cloud cover for two hours: 10/30/70 (spread 60), then 50/50/null (0).</summary>
     private const string Spread = """
         {"timezone":"Europe/London","hourly":{"time":[1765497600,1765501200],
          "cloud_cover_ecmwf_ifs025":[10,50],"cloud_cover_gfs_seamless":[30,50],"cloud_cover_icon_seamless":[70,null]}}
         """;
 
+    /// <summary>Test: Cloud spread is fetched and cached.</summary>
     [Fact]
     public async Task CloudSpreadIsFetchedAndCached()
     {
@@ -238,16 +277,30 @@ public class OpenMeteoClientTests
         Assert.Equal(result.Bundle.Spread, h.Cache.Load(h.London)!.Spread);
     }
 
+    /// <summary>Answers requests from the fixtures, recording each URL.</summary>
     private sealed class StubFetcher : IHttpFetcher
     {
+        /// <summary>Guards <c>_calls</c>.</summary>
         private readonly object _lock = new();
+        /// <summary>The URLs requested.</summary>
         private readonly List<string> _calls = new();
+        /// <summary>An exception every request throws, or null.</summary>
         public Exception? FailAll;
+        /// <summary>Whether air-quality requests fail with HTTP 500.</summary>
         public bool FailAirQuality;
+        /// <summary>Whether forecast requests answer with garbage.</summary>
         public bool GarbageForecast;
 
+        /// <summary>The URLs requested so far.</summary>
         public IReadOnlyList<string> Calls { get { lock (_lock) return _calls.ToList(); } }
 
+        /// <summary>Answers from the fixtures; a request for several places gets an array with one copy per place.</summary>
+        /// <param name="url">The URL.</param>
+        /// <param name="cancellationToken">Ignored.</param>
+        /// <returns>The body.</returns>
+        /// <exception cref="Exception"><c>FailAll</c>, when set.</exception>
+        /// <exception cref="OpenMeteoException">HTTP 500 for air quality when <c>FailAirQuality</c> is set.</exception>
+        /// <exception cref="HttpRequestException">An unknown host.</exception>
         public async Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
         {
             lock (_lock) _calls.Add(url);
@@ -260,6 +313,9 @@ public class OpenMeteoClientTests
             return Encoding.UTF8.GetBytes("[" + string.Join(",", Enumerable.Repeat(element, places)) + "]");
         }
 
+        /// <summary>The fixture for a URL's host (the cloud spread for a spread request).</summary>
+        /// <param name="url">The URL.</param>
+        /// <returns>The body, or a failed task.</returns>
         private Task<byte[]> Answer(string url)
         {
             var host = new Uri(url).Host;
@@ -276,20 +332,34 @@ public class OpenMeteoClientTests
         }
     }
 
+    /// <summary>A client over the stub fetcher, a fresh cache and a settable clock.</summary>
     private sealed class Harness
     {
+        /// <summary>The stub fetcher.</summary>
         public readonly StubFetcher Fetcher = new();
+        /// <summary>The current time, Unix seconds.</summary>
         public double Now = 1_800_000_000;
+        /// <summary>A fresh cache in the temporary folder.</summary>
         public readonly ForecastCache Cache = new(Path.Combine(Path.GetTempPath(), "AFCache-" + Guid.NewGuid()));
+        /// <summary>The client under test.</summary>
         public readonly OpenMeteoClient Client;
+        /// <summary>London.</summary>
         public readonly Coordinate London = Coordinate.Create(51.5074, -0.1278)!.Value;
 
+        /// <summary>Creates the client.</summary>
         public Harness() => Client = new OpenMeteoClient(Fetcher, Cache, () => Now);
+        /// <summary>Moves the clock on.</summary>
+        /// <param name="minutes">The minutes to advance.</param>
         public void Advance(double minutes) => Now += minutes * 60;
+        /// <summary>Fetches London's forecast.</summary>
+        /// <param name="force">Whether to force a refresh.</param>
+        /// <returns>The result.</returns>
         public Task<ForecastResult> Forecast(bool force = false) => Client.ForecastAsync(London, force, CancellationToken.None);
     }
 
+    /// <summary>
     /// Port of prefetchFetchesSeveralPlacesInOneRequest: one request per endpoint for the places not fresh.
+    /// </summary>
     [Fact]
     public async Task PrefetchFetchesSeveralPlacesInOneRequest()
     {
@@ -308,6 +378,7 @@ public class OpenMeteoClientTests
         Assert.Equal(6, h.Fetcher.Calls.Count);
     }
 
+    /// <summary>Test: Prefetch of one place and failures.</summary>
     [Fact]
     public async Task PrefetchOfOnePlaceAndFailures()
     {
@@ -321,6 +392,7 @@ public class OpenMeteoClientTests
         Assert.Null(h.Cache.Load(paris));
     }
 
+    /// <summary>Test: Models are fetched and cached separately.</summary>
     [Fact]
     public async Task ModelsAreFetchedAndCachedSeparately()
     {
@@ -336,6 +408,7 @@ public class OpenMeteoClientTests
         Assert.NotNull(h.Cache.Load(h.London));
     }
 
+    /// <summary>Test: First fetch populates cache.</summary>
     [Fact]
     public async Task FirstFetchPopulatesCache()
     {
@@ -347,6 +420,7 @@ public class OpenMeteoClientTests
         Assert.Equal(result.Bundle, h.Cache.Load(h.London));
     }
 
+    /// <summary>Test: Fresh cache skips network.</summary>
     [Fact]
     public async Task FreshCacheSkipsNetwork()
     {
@@ -358,6 +432,7 @@ public class OpenMeteoClientTests
         Assert.False(result.ServedFromCacheAfterError);
     }
 
+    /// <summary>Test: Stale cache refetches.</summary>
     [Fact]
     public async Task StaleCacheRefetches()
     {
@@ -369,6 +444,7 @@ public class OpenMeteoClientTests
         Assert.True(second.Bundle.FetchedAt > first.Bundle.FetchedAt);
     }
 
+    /// <summary>Test: Force refresh throttled.</summary>
     [Fact]
     public async Task ForceRefreshThrottled()
     {
@@ -382,6 +458,7 @@ public class OpenMeteoClientTests
         Assert.Equal(6, h.Fetcher.Calls.Count);
     }
 
+    /// <summary>Test: Air quality failure is non fatal.</summary>
     [Fact]
     public async Task AirQualityFailureIsNonFatal()
     {
@@ -392,7 +469,7 @@ public class OpenMeteoClientTests
         Assert.False(result.ServedFromCacheAfterError);
     }
 
-    /// Review Focus 2: offline with a cache serves the cache, flagged.
+    /// <summary>Review Focus 2: offline with a cache serves the cache, flagged.</summary>
     [Fact]
     public async Task Client_ReturnsCacheWhenOffline()
     {
@@ -405,6 +482,7 @@ public class OpenMeteoClientTests
         Assert.Equal(first.Bundle, result.Bundle);
     }
 
+    /// <summary>Test: Offline without cache throws.</summary>
     [Fact]
     public async Task OfflineWithoutCacheThrows()
     {
@@ -414,6 +492,7 @@ public class OpenMeteoClientTests
         Assert.Equal(OpenMeteoFailure.OfflineNoCache, error.Failure);
     }
 
+    /// <summary>Test: Http error without cache throws http.</summary>
     [Fact]
     public async Task HttpErrorWithoutCacheThrowsHttp()
     {
@@ -424,6 +503,7 @@ public class OpenMeteoClientTests
         Assert.Equal(503, error.StatusCode);
     }
 
+    /// <summary>Test: Decoding failure without cache throws decoding.</summary>
     [Fact]
     public async Task DecodingFailureWithoutCacheThrowsDecoding()
     {
@@ -433,6 +513,7 @@ public class OpenMeteoClientTests
         Assert.Equal(OpenMeteoFailure.Decoding, error.Failure);
     }
 
+    /// <summary>Test: Decoding failure with cache serves cache.</summary>
     [Fact]
     public async Task DecodingFailureWithCacheServesCache()
     {
@@ -443,6 +524,7 @@ public class OpenMeteoClientTests
         Assert.True((await h.Forecast()).ServedFromCacheAfterError);
     }
 
+    /// <summary>Test: Cache keyed on two place rounding.</summary>
     [Fact]
     public async Task CacheKeyedOnTwoPlaceRounding()
     {
@@ -452,6 +534,7 @@ public class OpenMeteoClientTests
         Assert.Null(h.Cache.Load(Coordinate.Create(48.85, 2.35)!.Value));
     }
 
+    /// <summary>Test: Search returns results and hits geocoding host.</summary>
     [Fact]
     public async Task SearchReturnsResultsAndHitsGeocodingHost()
     {
@@ -461,6 +544,7 @@ public class OpenMeteoClientTests
         Assert.Equal("geocoding-api.open-meteo.com", new Uri(h.Fetcher.Calls[0]).Host);
     }
 
+    /// <summary>Test: Search propagates errors.</summary>
     [Fact]
     public async Task SearchPropagatesErrors()
     {

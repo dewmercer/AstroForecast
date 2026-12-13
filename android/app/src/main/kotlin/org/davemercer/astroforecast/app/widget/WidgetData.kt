@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/widget/WidgetData.kt
+//
+// Purpose:
+//   Each widget's place choice and the forecast content it shows.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.widget
 
 import android.content.Context
@@ -13,7 +21,16 @@ import org.davemercer.astroforecast.viewmodels.ScoreText
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-/** One night on a widget: its day, both ratings (1–5, or null without dark hours) and the link that opens it. */
+/**
+ * One night on a widget: its day, both ratings (1–5, or null without dark hours) and the link that opens it.
+ *
+ * @property day The night's day, e.g. "Tonight" or "Fri 11".
+ * @property planetary The planetary rating, 1–5, or null.
+ * @property planetaryLabel The planetary rating's label, e.g. "Good".
+ * @property deepSky The deep-sky rating, 1–5, or null.
+ * @property deepSkyLabel The deep-sky rating's label.
+ * @property link The link that opens the night.
+ */
 data class WidgetNight(
     val day: String,
     val planetary: Int?,
@@ -23,7 +40,15 @@ data class WidgetNight(
     val link: String,
 )
 
-/** What a widget shows: a place and its nights, or a message when there's nothing to show yet. */
+/**
+ * What a widget shows: a place and its nights, or a message when there's nothing to show yet.
+ *
+ * @property placeName The place's name, or null when there is none.
+ * @property planetaryName "Planetary", localized.
+ * @property deepSkyName "Deep sky", localized.
+ * @property nights The nights, tonight first.
+ * @property message The message shown instead of nights, or null.
+ */
 data class WidgetContent(
     val placeName: String?,
     val planetaryName: String,
@@ -34,10 +59,20 @@ data class WidgetContent(
 
 /** Each widget's place choice (kept per widget id) and the forecast it shows, cache first. */
 object WidgetData {
+    /** The shared preferences file holding the choices. */
     private const val PREFS = "widgets"
+    /** The stored value for "Same as app". */
     private const val SAME = "same"
+    /** The stored value for "Current location". */
     private const val CURRENT = "current"
 
+    /**
+     * A widget's place choice; "Same as app" when none is stored or it can't be read.
+     *
+     * @param context Any context.
+     * @param appWidgetId The widget's id.
+     * @return The choice.
+     */
     fun choice(context: Context, appWidgetId: Int): WidgetPlaceChoice =
         when (val value = prefs(context).getString(key(appWidgetId), SAME)) {
             SAME, null -> WidgetPlaceChoice.SameAsApp
@@ -45,6 +80,13 @@ object WidgetData {
             else -> runCatching { WidgetPlaceChoice.Saved(UUID.fromString(value)) }.getOrDefault(WidgetPlaceChoice.SameAsApp)
         }
 
+    /**
+     * Stores a widget's place choice.
+     *
+     * @param context Any context.
+     * @param appWidgetId The widget's id.
+     * @param choice The widget's choice.
+     */
     fun setChoice(context: Context, appWidgetId: Int, choice: WidgetPlaceChoice) {
         val value = when (choice) {
             WidgetPlaceChoice.SameAsApp -> SAME
@@ -54,9 +96,22 @@ object WidgetData {
         prefs(context).edit().putString(key(appWidgetId), value).apply()
     }
 
+    /**
+     * Forgets a removed widget's place choice.
+     *
+     * @param context Any context.
+     * @param appWidgetId The widget's id.
+     */
     fun forget(context: Context, appWidgetId: Int) = prefs(context).edit().remove(key(appWidgetId)).apply()
 
-    /** The widget's place and up to [count] nights from tonight. */
+    /**
+     * The widget's place and up to [count] nights from tonight.
+     *
+     * @param context The widget's context.
+     * @param appWidgetId The widget's id.
+     * @param count How many nights.
+     * @return What the widget shows.
+     */
     suspend fun load(context: Context, appWidgetId: Int, count: Int): WidgetContent {
         val graph = AppGraph.of(context)
         val display = graph.display()
@@ -92,6 +147,18 @@ object WidgetData {
         return WidgetContent(place.name, planetaryName, deepSkyName, shown, null)
     }
 
+    /**
+     * The preferences holding the choices.
+     *
+     * @param context Any context.
+     * @return The preferences.
+     */
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    /**
+     * A widget's preference key.
+     *
+     * @param appWidgetId The widget's id.
+     * @return "place-<id>".
+     */
     private fun key(appWidgetId: Int) = "place-$appWidgetId"
 }

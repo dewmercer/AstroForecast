@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/ObservingLogTests.cs
+//
+// Purpose:
+//   Tests for the observing log's encoding, merging and sorting.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Log;
 using AstroForecast.Core.Models;
 using Xunit;
@@ -6,11 +14,19 @@ namespace AstroForecast.Core.Tests;
 
 // Mirrors AstroForecastKitTests/ObservingLogTests.swift.
 
+/// <summary>Tests for Observing log.</summary>
 public class ObservingLogTests
 {
+    /// <summary>A log entry at Home.</summary>
+    /// <param name="id">Its id; a new one by default.</param>
+    /// <param name="day">Its date, in days since 1970.</param>
+    /// <param name="modified">When it was last edited, Unix seconds.</param>
+    /// <param name="notes">Its notes.</param>
+    /// <returns>The entry.</returns>
     private static LogEntry Entry(Guid? id = null, int day = 1, double modified = 100, string notes = "") =>
         new(id ?? Guid.NewGuid(), day * 86_400, "Home", modified, Notes: notes);
 
+    /// <summary>Test: Merge keeps the later edit of each entry.</summary>
     [Fact]
     public void MergeKeepsTheLaterEditOfEachEntry()
     {
@@ -24,7 +40,7 @@ public class ObservingLogTests
         Assert.Equal(merged, ObservingLog.Merged(remote, local));
     }
 
-    /// The Apple apps' JSON reads, sparse fields included, and round-trips.
+    /// <summary>The Apple apps' JSON reads, sparse fields included, and round-trips.</summary>
     [Fact]
     public void ReadsTheKitsJson()
     {

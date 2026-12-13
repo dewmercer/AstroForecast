@@ -1,3 +1,11 @@
+// AstroForecastTests/DewCellTests.swift
+//
+// Purpose:
+//   Tests that the night grid's dew cell fills its row in every hour.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import SwiftUI
 import Testing
 @testable import AstroForecast
@@ -6,6 +14,9 @@ import Testing
 /// sit half a row off from the columns beside it.
 @MainActor
 struct DewCellTests {
+    /// Test: Fills its row.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    /// - Parameter dewRisk: Whether the hour has dew risk.
     @Test(arguments: [false, true])
     func fillsItsRow(dewRisk: Bool) throws {
         // Stacked as in a grid column, above a cell that always has content.

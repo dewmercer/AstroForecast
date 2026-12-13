@@ -1,10 +1,21 @@
+// AstroForecast/Forecast/NightRow.swift
+//
+// Purpose:
+//   The pieces of a night in the list: the night row, score lines, the score-name column, and the
+//   confidence, time-zone and no-hours captions.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// One of the later nights in the main list: both scores with their reasons.
 struct NightRow: View {
+    /// The night shown.
     let night: NightForecast
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
@@ -29,19 +40,27 @@ struct NightRow: View {
 /// One score, faded when confidence is low.
 /// Compact: "Planetary ●●●●○ Turbulent air". Full adds the rating label and, below, the reason and best window.
 struct ScoreLine: View {
+    /// One line with a short reason, or the rating, reason and best window.
     enum Style { case compact, full }
 
+    /// Which score.
     let kind: NightScoreKind
+    /// The score.
     let score: NightScore
+    /// Its confidence; low fades the line.
     let confidence: Confidence
+    /// The line's style; compact by default.
     var style = Style.compact
     /// The zone the best window is shown in (from `AppSettings.displayTimeZone(for:)`). Unused when compact.
     var timeZone: TimeZone = .current
 
+    /// The display settings.
     @Environment(AppSettings.self) private var settings
 
+    /// The gap between the name, dots and text.
     private let spacing = 10.0
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: spacing) {
@@ -85,6 +104,7 @@ struct ScoreLine: View {
         .foregroundStyle(.secondary)
     }
 
+    /// The limiting factor's text.
     private var reason: Text {
         Text(LimitingFactorText.text(score.limitingFactor, for: kind, speedUnit: settings.resolvedSpeedUnit))
     }
@@ -94,11 +114,15 @@ struct ScoreLine: View {
 /// at the default text size), so no name is cut off ("Cielo profundo", "Céu profundo") and the dots and
 /// reasons line up between the two score lines. The other names are laid out hidden to size the column.
 struct ScoreNameColumn: View {
+    /// The score's name.
     let name: Text
+    /// Every score name, laid out hidden to size the column.
     var allNames: [Text] = [Text(NightScoreKind.planetary.name), Text(NightScoreKind.deepSky.name)]
 
+    /// The column's least width, scaled with the text size.
     @ScaledMetric(relativeTo: .body) private var minWidth = 84.0
 
+    /// The view's content.
     var body: some View {
         ZStack(alignment: .leading) {
             ForEach(allNames.indices, id: \.self) { index in
@@ -114,8 +138,10 @@ struct ScoreNameColumn: View {
 
 /// "Low confidence" on later nights, or "Models disagree" when the global models' cloud forecasts differ.
 struct LowConfidenceCaption: View {
+    /// True when the models disagree, rather than the night being far out.
     var modelsDisagree = false
 
+    /// The view's content.
     var body: some View {
         Group {
             if modelsDisagree {
@@ -132,9 +158,12 @@ struct LowConfidenceCaption: View {
 /// Which zone the times are in: "Times are UTC." in UTC mode, else the place's zone when it
 /// differs from the device's. Shows nothing when the times are simply the device's local time.
 struct TimeZoneNote: View {
+    /// The place's time zone.
     let placeTimeZone: TimeZone
+    /// The display settings.
     @Environment(AppSettings.self) private var settings
 
+    /// The view's content.
     var body: some View {
         switch settings.timeDisplay {
         case .utc:
@@ -147,7 +176,9 @@ struct TimeZoneNote: View {
     }
 }
 
+/// "No dark hours left to forecast".
 struct NoHoursCaption: View {
+    /// The view's content.
     var body: some View {
         Text("No dark hours left to forecast", comment: "A night with no forecast hours")
             .font(.subheadline)
@@ -155,6 +186,8 @@ struct NoHoursCaption: View {
     }
 }
 
+/// Confidence.
 extension NightForecast {
+    /// Whether either score has low confidence.
     var isLowConfidence: Bool { confidence == .low || seeingConfidence == .low }
 }

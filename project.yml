@@ -1,5 +1,16 @@
+# project.yml
+#
+# Purpose:
+#   The XcodeGen spec for AstroForecast.xcodeproj: the iPhone/iPad/Mac app, its widgets, the Apple
+#   Watch app and complications, their tests and the schemes.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+# The generated project's name.
 name: AstroForecast
 
+# Project-wide options: the bundle id prefix, development language and deployment targets.
 options:
   bundleIdPrefix: org.davemercer
   developmentLanguage: en
@@ -7,6 +18,7 @@ options:
     iOS: "17.0"
     watchOS: "10.0"
 
+# Build settings shared by every target.
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -15,11 +27,14 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_STRICT_CONCURRENCY: complete
 
+# The local Swift package the targets share.
 packages:
   AstroForecastKit:
     path: AstroForecastKit
 
+# The apps, extensions and test bundles.
 targets:
+  # The app for iPhone, iPad and Mac (native Apple silicon), with the Kit, the widgets and the watch app.
   AstroForecast:
     type: application
     platform: auto
@@ -249,6 +264,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
 
+  # Tests of the app, hosted in the app.
   AstroForecastTests:
     type: bundle.unit-test
     platform: auto
@@ -272,7 +288,9 @@ targets:
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         TARGETED_DEVICE_FAMILY[sdk=iphone*]: "1,2"
 
+# The schemes: build, test and run the app or the watch app.
 schemes:
+  # The app: builds the app and its extensions, runs its tests.
   AstroForecast:
     build:
       targets:
@@ -286,6 +304,7 @@ schemes:
     run:
       config: Debug
 
+  # The watch app: builds it, runs its tests on a watch simulator.
   AstroForecastWatch:
     build:
       targets:

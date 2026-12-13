@@ -1,3 +1,11 @@
+// android/viewmodels/src/test/kotlin/org/davemercer/astroforecast/viewmodels/NightsViewModelTest.kt
+//
+// Purpose:
+//   Tests for the nights view model and the night detail.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.viewmodels
 
 import kotlinx.coroutines.CoroutineScope
@@ -34,12 +42,22 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.floor
 
+/** Answers forecast and air-quality requests from the London fixtures, or fails when offline. */
 class FixtureFetcher : HttpFetcher {
+    /** Whether requests fail as if offline. */
     var offline = false
+    /** How many requests were made. */
     var calls = 0
     /** Every weather forecast request, oldest first. */
     val forecastUrls = mutableListOf<String>()
 
+    /**
+     * Answers from the fixtures, recording forecast URLs.
+     *
+     * @param url The URL.
+     * @return The fixture body.
+     * @throws IOException Offline is set.
+     */
     override suspend fun get(url: String): ByteArray {
         calls++
         val host = URI(url).host
@@ -53,6 +71,12 @@ class FixtureFetcher : HttpFetcher {
     }
 
     companion object {
+        /**
+         * Reads a fixture.
+         *
+         * @param name The file's name without .json.
+         * @return Its bytes.
+         */
         fun read(name: String): ByteArray = File(System.getProperty("fixtures.dir"), "$name.json").readBytes()
 
         /** The first hour of the London fixture. */
@@ -60,13 +84,25 @@ class FixtureFetcher : HttpFetcher {
     }
 }
 
+/**
+ * A store in a fresh folder, a client over the fixture fetcher, and a nights view model with a settable clock.
+ *
+ * @param withPlace Whether to save London first; true by default.
+ */
 class Harness(withPlace: Boolean = true) {
+    /** A fresh folder in the temporary folder. */
     val directory: File = java.nio.file.Files.createTempDirectory("AFTest").toFile()
+    /** The fixture fetcher. */
     val fetcher = FixtureFetcher()
+    /** The current time, Unix seconds. */
     var now = FixtureFetcher.firstHour + 15 * 3600 // 15:00 London on the fixture's first day
+    /** The app's saved state. */
     val store = AppStore(directory)
+    /** The client under test. */
     val client = OpenMeteoClient(fetcher, ForecastCache(File(directory, "cache"))) { now }
+    /** British English, 24-hour, on UTC. */
     val display = DisplayContext(Locale.UK, true, ZoneOffset.UTC)
+    /** The nights view model under test. */
     val nights: NightsViewModel
 
     init {
@@ -74,15 +110,23 @@ class Harness(withPlace: Boolean = true) {
         nights = NightsViewModel(client, store, SourceStrings, display, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined) { now }
     }
 
+    /**
+     * Loads the selected place and waits for it.
+     *
+     * @param force Whether to force a refresh; false by default.
+     */
     fun load(force: Boolean = false) = runBlocking { nights.load(force).join() }
 
     companion object {
+        /** London, with a fixed id. */
         val london = Place(UUID.fromString("00000000-0000-0000-0000-000000000001"), "London", Coordinate.create(51.51, -0.13)!!)
     }
 }
 
 // Ported from ViewModelTests.cs (NightsViewModelTests, NightDetailTests) and NewFeatureTests.cs.
+/** Tests for the nights view model: loading, refreshing, failures and selection. */
 class NightsViewModelTest {
+    /** Test: Shows Unavailable Without Cache. */
     @Test
     fun showsUnavailableWithoutCache() {
         val h = Harness()
@@ -93,6 +137,7 @@ class NightsViewModelTest {
         assertTrue(h.nights.nights.value.isEmpty())
     }
 
+    /** Test: Prefetches The Other Places. */
     @Test
     fun prefetchesTheOtherPlaces() {
         val h = Harness()
@@ -117,6 +162,7 @@ class NightsViewModelTest {
         assertEquals(0, h.fetcher.calls)
     }
 
+    /** Test: Marks Stale After Six Hours. */
     @Test
     fun marksStaleAfterSixHours() {
         val h = Harness()
@@ -159,6 +205,7 @@ class NightsViewModelTest {
         assertTrue(reopened.nights.value.isNotEmpty())
     }
 
+    /** Test: Defaults To Tonight First Night With Dark Hours. */
     @Test
     fun defaultsToTonightFirstNightWithDarkHours() {
         val h = Harness()
@@ -180,6 +227,7 @@ class NightsViewModelTest {
         assertEquals(later.id, h.nights.selectedNight.value!!.id)
     }
 
+    /** Test: Opens ANight From ALink. */
     @Test
     fun opensANightFromALink() {
         val h = Harness()
@@ -193,6 +241,7 @@ class NightsViewModelTest {
         assertEquals(NightsState.Forecast, other.nights.state.value)
     }
 
+    /** Test: Night Cards Show Scores Reasons And Windows. */
     @Test
     fun nightCardsShowScoresReasonsAndWindows() {
         val h = Harness()
@@ -208,6 +257,7 @@ class NightsViewModelTest {
         assertEquals("Low confidence", h.nights.nights.value[4].lowConfidenceText)
     }
 
+    /** Test: Bortle Caps The Shown Nights On Rebuild. */
     @Test
     fun bortleCapsTheShownNightsOnRebuild() {
         val h = Harness()
@@ -220,7 +270,9 @@ class NightsViewModelTest {
     }
 }
 
+/** Tests for the night detail: header lines, the hourly grid and What's up. */
 class NightDetailTest {
+    /** The Mac grid's rows, in order (NightDetailView.rows). */
     private val macRows = listOf(
         GridRowKind.Hour, GridRowKind.Planetary, GridRowKind.DeepSky, GridRowKind.Cloud, GridRowKind.CloudLow,
         GridRowKind.CloudMid, GridRowKind.CloudHigh, GridRowKind.Seeing, GridRowKind.Transparency, GridRowKind.Haze,
@@ -228,6 +280,7 @@ class NightDetailTest {
         GridRowKind.MoonAltitude, GridRowKind.MoonIllumination, GridRowKind.Dew,
     )
 
+    /** Test: Rows Match Mac Grid. */
     @Test
     fun rowsMatchMacGrid() {
         val h = Harness()
@@ -260,6 +313,7 @@ class NightDetailTest {
         }
     }
 
+    /** Test: Uses Miles Per Hour And Fahrenheit When Chosen. */
     @Test
     fun usesMilesPerHourAndFahrenheitWhenChosen() {
         val h = Harness()
@@ -286,8 +340,18 @@ class NightDetailTest {
         assertEquals("Astro Forecast · Weather data by Open-Meteo.com", lines.last())
     }
 
+    /**
+     * A UTC date and time as Unix seconds.
+     *
+     * @param year The year.
+     * @param month The month.
+     * @param day The day of the month.
+     * @param hour The hour; 0 by default.
+     * @return Unix seconds.
+     */
     private fun utc(year: Int, month: Int, day: Int, hour: Int = 0) = LocalDateTime.of(year, month, day, hour, 0).toEpochSecond(ZoneOffset.UTC).toDouble()
 
+    /** Test: Sky Text Matches The Apple Wording. */
     @Test
     fun skyTextMatchesTheAppleWording() {
         val text = Text(SourceStrings, Locale.UK)

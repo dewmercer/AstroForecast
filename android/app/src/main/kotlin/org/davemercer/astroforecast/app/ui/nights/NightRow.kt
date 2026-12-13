@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/nights/NightRow.kt
+//
+// Purpose:
+//   A night in the nights list, with its rating dots and score lines.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.nights
 
 import androidx.compose.foundation.background
@@ -31,7 +39,14 @@ import org.davemercer.astroforecast.app.ui.theme.RatingColors
 import org.davemercer.astroforecast.viewmodels.NightCardViewModel
 import org.davemercer.astroforecast.viewmodels.ScoreLineViewModel
 
-/** Five dots, filled up to the rating in its colour, read as "4 of 5". */
+/**
+ * Five dots, filled up to the rating in its colour, read as "4 of 5".
+ *
+ * @param rating The rating, 1–5.
+ * @param label The rating's label, read by accessibility.
+ * @param modifier The dots' modifier.
+ * @param dot Each dot's size, dp.
+ */
 @Composable
 fun RatingDots(rating: Int, label: String, modifier: Modifier = Modifier, dot: Int = 10) {
     val color = RatingColors.of(rating)
@@ -52,7 +67,12 @@ fun RatingDots(rating: Int, label: String, modifier: Modifier = Modifier, dot: I
     }
 }
 
-/** "Planetary ●●●●○ Good", the reason under it, and the best window. */
+/**
+ * "Planetary ●●●●○ Good", the reason under it, and the best window.
+ *
+ * @param line The score line.
+ * @param modifier Its modifier.
+ */
 @Composable
 fun ScoreLine(line: ScoreLineViewModel, modifier: Modifier = Modifier) {
     Column(modifier.alpha(if (line.isFaded) 0.5f else 1f)) {
@@ -67,7 +87,15 @@ fun ScoreLine(line: ScoreLineViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** One night in the list: its date, darkness, both scores and any caveats. Tapping opens it. */
+/**
+ * One night in the list: its date, darkness, both scores and any caveats. Tapping opens it.
+ *
+ * @param card The night.
+ * @param selected Whether it is the night shown in the two-pane layout.
+ * @param dimmed Whether it is dimmed while a refresh runs.
+ * @param onOpen Opens the night.
+ * @param modifier The row's modifier.
+ */
 @Composable
 fun NightRow(card: NightCardViewModel, selected: Boolean, dimmed: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = if (selected) {

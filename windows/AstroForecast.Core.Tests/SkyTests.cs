@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core.Tests/SkyTests.cs
+//
+// Purpose:
+//   Tests for planet positions, the deep-sky catalogue, meteor showers and lunar eclipses.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Models;
 using AstroForecast.Core.Sky;
@@ -8,14 +16,28 @@ namespace AstroForecast.Core.Tests;
 
 // Mirrors AstroForecastKitTests/SkyTests.swift.
 
+/// <summary>Tests for Sky.</summary>
 public class SkyTests
 {
+    /// <summary>London.</summary>
     private static readonly Coordinate London = Coordinate.Create(51.51, -0.13)!.Value;
+    /// <summary>London's time zone.</summary>
     private static readonly DateTimeZone LondonZone = DateTimeZoneProviders.Tzdb["Europe/London"];
 
+    /// <summary>A UTC date and time as Unix seconds.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <param name="day">The day of the month.</param>
+    /// <param name="hour">The hour.</param>
+    /// <param name="minute">The minute; 0 by default.</param>
+    /// <returns>Unix seconds.</returns>
     private static double Utc(int year, int month, int day, int hour = 0, int minute = 0) =>
         new LocalDateTime(year, month, day, hour, minute).InUtc().ToInstant().ToUnixTimeSeconds();
 
+    /// <summary>The angle between two sky positions.</summary>
+    /// <param name="a">One position.</param>
+    /// <param name="b">The other.</param>
+    /// <returns>The separation, degrees.</returns>
     private static double Separation(Equatorial a, Equatorial b)
     {
         static double R(double d) => d * Math.PI / 180;
@@ -24,6 +46,7 @@ public class SkyTests
         return Math.Acos(Math.Clamp(cosine, -1, 1)) * 180 / Math.PI;
     }
 
+    /// <summary>JPL Horizons positions: the planet, the case (0 or 1), right ascension (hours) and declination (degrees).</summary>
     public static TheoryData<Planet, int, double, double> Horizons => new()
     {
         { Planet.Mercury, 0, 243.71985, -20.76104 }, { Planet.Mercury, 1, 92.62034, 25.05328 },
@@ -35,7 +58,11 @@ public class SkyTests
         { Planet.Neptune, 0, 2.03587, -0.63538 }, { Planet.Neptune, 1, 14.70182, 4.61633 },
     };
 
-    /// JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree.
+    /// <summary>JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree.</summary>
+    /// <param name="planet">The planet.</param>
+    /// <param name="when">Which moment: 0 or 1.</param>
+    /// <param name="ra">The right ascension expected, hours.</param>
+    /// <param name="dec">The declination expected, degrees.</param>
     [Theory, MemberData(nameof(Horizons))]
     public void PlanetPositionsMatchJpl(Planet planet, int when, double ra, double dec)
     {
@@ -44,6 +71,7 @@ public class SkyTests
         Assert.True(Separation(position, new Equatorial(ra, dec)) < 0.1, $"{planet} {when}");
     }
 
+    /// <summary>Test: Finds known lunar eclipses.</summary>
     [Fact]
     public void FindsKnownLunarEclipses()
     {
@@ -65,6 +93,7 @@ public class SkyTests
         }
     }
 
+    /// <summary>Test: Meteor showers follow the calendar.</summary>
     [Fact]
     public void MeteorShowersFollowTheCalendar()
     {
@@ -79,13 +108,18 @@ public class SkyTests
         Assert.Empty(MeteorShowers.Active(new LocalDate(2027, 3, 5)));
     }
 
+    /// <summary>The London night starting on a day.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <param name="day">The day of the month.</param>
+    /// <returns>The night.</returns>
     private static NightWindow Night(int year, int month, int day)
     {
         var noon = new LocalDateTime(year, month, day, 12, 0).InZoneLeniently(LondonZone).ToInstant().ToUnixTimeSeconds();
         return NightCalendar.Nights(noon, 1, LondonZone, London)[0];
     }
 
-    /// The same objects, heights and times as the Kit for this night (see SkyTests.swift).
+    /// <summary>The same objects, heights and times as the Kit for this night (see SkyTests.swift).</summary>
     [Fact]
     public void DeepSkyObjectsMatchTheKit()
     {
@@ -98,7 +132,7 @@ public class SkyTests
         Assert.Equal(50, DeepSkyCatalog.Objects.Count);
     }
 
-    /// Port of skyCacheComputesEachNightOnce.
+    /// <summary>Port of skyCacheComputesEachNightOnce.</summary>
     [Fact]
     public void SkyCacheComputesEachNightOnce()
     {
@@ -115,6 +149,7 @@ public class SkyTests
         Assert.Equal(4, calls);
     }
 
+    /// <summary>Test: Planets up on adecember night.</summary>
     [Fact]
     public void PlanetsUpOnADecemberNight()
     {
@@ -131,6 +166,7 @@ public class SkyTests
         Assert.Equal(sky.Planets.Select(p => p.HighestAt).Order(), sky.Planets.Select(p => p.HighestAt));
     }
 
+    /// <summary>Test: Lunar eclipses seen from the place only.</summary>
     [Fact]
     public void LunarEclipsesSeenFromThePlaceOnly()
     {

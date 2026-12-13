@@ -1,14 +1,27 @@
+// AstroForecast/Log/LogView.swift
+//
+// Purpose:
+//   The observing log screen: the forecast's track record, the list of entries, and the text of their
+//   lines.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// The observing log: every session, newest first. A new entry starts from the night on screen.
 struct LogView: View {
+    /// The log.
     let log: ObservingLogStore
     /// A new entry for the night on screen.
     let draft: () -> LogEntry
+    /// The entry being edited, or nil.
     @State private var editing: LogEntry?
+    /// Closes the log.
     @Environment(\.dismiss) private var dismiss
 
+    /// The view's content.
     var body: some View {
         NavigationStack {
             Group {
@@ -55,6 +68,7 @@ struct LogView: View {
         .preferredColorScheme(.dark)
     }
 
+    /// The accuracy section and the entries.
     private var list: some View {
         List {
             let accuracy = LogAccuracy.compute(log.entries)
@@ -89,8 +103,10 @@ struct LogView: View {
 
 /// An entry in the list: when and where, then the sky as seen and as forecast, then the targets.
 private struct LogRow: View {
+    /// The entry shown.
     let entry: LogEntry
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: LogText.date(entry.date)).font(.headline)
@@ -115,11 +131,19 @@ private struct LogRow: View {
 /// The log's lines, in the app's language and clock.
 enum LogText {
     /// e.g. "Thu 10 Dec 2026, 18:05", on the device's zone.
+    /// - Parameters:
+    ///   - date: The session's time.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The text.
     static func date(_ date: Date, locale: Locale = DisplayClock.shared.locale) -> String {
         date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year().hour().minute().locale(locale))
     }
 
     /// "Seeing: Good · Transparency: Fair", or what was rated; nil when nothing was.
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line, or nil.
     static func seen(_ entry: LogEntry, locale: Locale = DisplayClock.shared.locale) -> String? {
         var parts: [String] = []
         if let seeing = entry.seeing {
@@ -135,6 +159,10 @@ enum LogText {
     }
 
     /// "Forecast: Planetary Good · Deep sky Fair"; nil without a forecast.
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The line, or nil.
     static func forecast(_ entry: LogEntry, locale: Locale = DisplayClock.shared.locale) -> String? {
         guard let planetary = entry.forecastPlanetary, let deepSky = entry.forecastDeepSky else { return nil }
         let p = localized(planetary.label, locale), d = localized(deepSky.label, locale)
@@ -144,6 +172,10 @@ enum LogText {
 
     /// "Planetary vs your seeing", "6 of 9 nights within one step", and, when the forecast leans one way, "The
     /// forecast ran high by 0.8 steps on average."
+    /// - Parameters:
+    ///   - accuracy: One score's accuracy.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The heading and lines.
     static func accuracy(_ accuracy: LogAccuracy, locale: Locale = DisplayClock.shared.locale) -> [String] {
         var lines = [accuracy.kind == .planetary
             ? String(localized: "Planetary vs your seeing", locale: locale,
@@ -164,6 +196,10 @@ enum LogText {
         return lines
     }
 
+    /// - Parameters:
+    ///   - resource: A localized string.
+    ///   - locale: The locale.
+    /// - Returns: The string in that locale.
     private static func localized(_ resource: LocalizedStringResource, _ locale: Locale) -> String {
         var resource = resource
         resource.locale = locale

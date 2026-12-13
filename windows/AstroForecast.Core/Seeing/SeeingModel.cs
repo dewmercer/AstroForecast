@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core/Seeing/SeeingModel.cs
+//
+// Purpose:
+//   Estimates seeing, transparency and dew risk from the forecast's hours.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Models;
 using AstroForecast.Core.OpenMeteo;
 
@@ -5,10 +13,17 @@ namespace AstroForecast.Core.Seeing;
 
 // Ports of Seeing/{SeeingModel,TransparencyModel,DewModel}.swift. See docs/seeing-algorithm.md.
 
-/// A term of the seeing penalty.
+/// <summary>A term of the seeing penalty.</summary>
 public enum SeeingTerm { JetStream, Shear, Gusts, Cooling }
 
-/// Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it.
+/// <summary>Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it.</summary>
+/// <param name="Rating">The seeing rating.</param>
+/// <param name="ArcsecondsMin">The expected star disc's lower bound, arcseconds.</param>
+/// <param name="ArcsecondsMax">Its upper bound, arcseconds.</param>
+/// <param name="JetStreamSpeed">Strongest wind over 300/250/200 hPa, m/s.</param>
+/// <param name="MaxShear">Largest lapse-weighted vector shear between adjacent levels, m/s per km.</param>
+/// <param name="LargestPenalty">The term with the largest penalty; null when no term costs anything.</param>
+/// <param name="WindGusts">10 m wind gusts, m/s.</param>
 public readonly record struct SeeingEstimate(
     Rating Rating,
     double ArcsecondsMin,
@@ -22,16 +37,28 @@ public readonly record struct SeeingEstimate(
     /// 10 m wind gusts, m/s.
     double? WindGusts = null);
 
-/// Heuristic seeing model (v2 coefficients).
+/// <summary>Heuristic seeing model (v2 coefficients).</summary>
 public static class SeeingModel
 {
+    /// <summary>
+    /// The coefficient set's version (see docs/seeing-algorithm.md); bump it when the coefficients change.
+    /// </summary>
     public const int Version = 2;
 
+    /// <summary>The levels, bottom to top, whose adjacent pairs are checked for shear.</summary>
     private static readonly PressureLevel[] ShearLevels =
         [PressureLevel.HPa850, PressureLevel.HPa700, PressureLevel.HPa500, PressureLevel.HPa300, PressureLevel.HPa250, PressureLevel.HPa200];
 
+    /// <summary>The jet-stream levels: the strongest wind among them is the jet speed.</summary>
     private static readonly PressureLevel[] JetLevels = [PressureLevel.HPa300, PressureLevel.HPa250, PressureLevel.HPa200];
 
+    /// <summary>
+    /// Estimates an hour's seeing: 5 minus the jet, shear, gust and cooling penalties. Without upper-air data the
+    /// rating is capped at Fair.
+    /// </summary>
+    /// <param name="hour">The hour's weather.</param>
+    /// <param name="previous">The hour before, for the cooling term; null for the first hour.</param>
+    /// <returns>The estimate.</returns>
     public static SeeingEstimate Estimate(WeatherHour hour, WeatherHour? previous)
     {
         var hasUpperAir = hour.Levels.Keys.Any(level => (int)level < (int)PressureLevel.HPa850);
@@ -60,6 +87,9 @@ public static class SeeingModel
         return new SeeingEstimate(rating, min, max, jet, maxShear, largest?.Term, hour.WindGusts10m);
     }
 
+    /// <summary>The largest lapse-weighted vector wind shear between adjacent levels.</summary>
+    /// <param name="hour">The hour.</param>
+    /// <returns>The shear, m/s per km, or null with fewer than two levels.</returns>
     private static double? MaxShearOf(WeatherHour hour)
     {
         var present = ShearLevels.Where(hour.Levels.ContainsKey).Select(level => hour.Levels[level]).ToList();
@@ -79,13 +109,18 @@ public static class SeeingModel
         return best;
     }
 
-    /// Meteorological convention: direction is where the wind blows from.
+    /// <summary>Meteorological convention: direction is where the wind blows from.</summary>
+    /// <param name="level">The level's wind speed and direction.</param>
+    /// <returns>The eastward (u) and northward (v) wind components, m/s.</returns>
     private static (double U, double V) Components(LevelData level)
     {
         var rad = level.WindDirection * Math.PI / 180;
         return (-level.WindSpeed * Math.Sin(rad), -level.WindSpeed * Math.Cos(rad));
     }
 
+    /// <summary>The typical seeing disc for a rating.</summary>
+    /// <param name="rating">The seeing rating.</param>
+    /// <returns>The arcsecond range shown for it.</returns>
     private static (double, double) Arcseconds(Rating rating) => rating switch
     {
         Rating.Excellent => (0.5, 1.0),
@@ -95,15 +130,24 @@ public static class SeeingModel
         _ => (4.0, 6.0),
     };
 
-    /// Swift's `min(hi, max(lo, x))`, which passes NaN through like Swift does.
+    /// <summary>Swift's <c>min(hi, max(lo, x))</c>, which passes NaN through like Swift does.</summary>
+    /// <param name="x">The value.</param>
+    /// <param name="lo">The lowest result.</param>
+    /// <param name="hi">The highest result.</param>
+    /// <returns><c>x</c> clamped to <c>lo...hi</c>.</returns>
     internal static double Clamp(double x, double lo, double hi) => Math.Min(hi, Math.Max(lo, x));
 }
 
-/// v1 heuristic sky-transparency model: humidity, high cloud, aerosols and visibility.
+/// <summary>v1 heuristic sky-transparency model: humidity, high cloud, aerosols and visibility.</summary>
 public static class TransparencyModel
 {
+    /// <summary>The pressure levels whose relative humidity is averaged (about 1.5, 3 and 5.5 km up).</summary>
     private static readonly PressureLevel[] HumidityLevels = [PressureLevel.HPa850, PressureLevel.HPa700, PressureLevel.HPa500];
 
+    /// <summary>Rates the hour's transparency by starting at 5 and subtracting penalties.</summary>
+    /// <param name="hour">The hour's weather: humidity aloft, high cloud (%) and visibility (m).</param>
+    /// <param name="aerosolOpticalDepth">Aerosol optical depth at 550 nm, or null when not available.</param>
+    /// <returns>The transparency rating.</returns>
     public static Rating Rating(WeatherHour hour, double? aerosolOpticalDepth)
     {
         var penalty = 0.0;
@@ -120,8 +164,11 @@ public static class TransparencyModel
     }
 }
 
+/// <summary>Decides whether dew is likely to form on optics in a given hour.</summary>
 public static class DewModel
 {
-    /// Dew is likely when the air is near saturation and there is little wind.
+    /// <summary>Dew is likely when the air is near saturation and there is little wind.</summary>
+    /// <param name="hour">The hour's weather (temperature and dew point in °C, wind at 10 m in m/s).</param>
+    /// <returns>True when the temperature is within 2.5 °C of the dew point and the wind is under 3 m/s.</returns>
     public static bool IsRisk(WeatherHour hour) => hour.Temperature - hour.DewPoint <= 2.5 && hour.WindSpeed10m < 3;
 }

@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/Views/NightDetailView.cs
+//
+// Purpose:
+//   The night detail: header lines, both scores, the hourly grid, its legend and "What's up".
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.ViewModels;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -9,29 +17,45 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace AstroForecast.App.Views;
 
-/// Hour-by-hour conditions from dusk to dawn, as the Mac's night detail: header lines, both scores in full, the
-/// hourly grid and its legend. Columns stretch (up to 64) across a wide pane and scroll horizontally when the night
-/// doesn't fit.
+/// <summary>
+/// Hour-by-hour conditions from dusk to dawn, as the Mac's night detail: header lines, both scores in full, the hourly
+/// grid and its legend. Columns stretch (up to 64) across a wide pane and scroll horizontally when the night doesn't
+/// fit.
+/// </summary>
 public sealed class NightDetailView : UserControl
 {
+    /// <summary>The row labels' width.</summary>
     private const double LabelWidth = 104;
+    /// <summary>The standard hour column width.</summary>
     private const double ColumnWidth = 44;
+    /// <summary>
+    /// The widest a stretched column gets, so a short night doesn't spread a few columns across the view.
+    /// </summary>
     private const double MaxStretchedColumnWidth = 64;
+    /// <summary>Each row's height.</summary>
     private const double RowHeight = 30;
 
+    /// <summary>Backs <c>Model</c>.</summary>
     private NightDetailViewModel? _model;
 
-    /// The label of the copy button ("Copy forecast"), set by the window from its strings.
+    /// <summary>The label of the copy button ("Copy forecast"), set by the window from its strings.</summary>
     public string CopyLabel { get; set; } = "Copy forecast";
+    /// <summary>The hour columns side by side, each told whether its neighbours are framed.</summary>
     private readonly List<FrameworkElement> _columns = [];
+    /// <summary>
+    /// The grid's height is fixed by its rows, so a GeometryReader can give it the available width on the first layout
+    /// pass, with no measure-then-relayout flicker between scrolling and stretched.
+    /// </summary>
     private Grid? _grid;
 
+    /// <summary>Creates the view; a theme change rebuilds it and a resize re-lays the columns.</summary>
     public NightDetailView()
     {
         ActualThemeChanged += (_, _) => Build();
         SizeChanged += (_, _) => LayoutColumns();
     }
 
+    /// <summary>The night shown; setting it rebuilds the view.</summary>
     public NightDetailViewModel? Model
     {
         get => _model;
@@ -42,6 +66,7 @@ public sealed class NightDetailView : UserControl
         }
     }
 
+    /// <summary>Builds the page: the title and copy button, the darkness and Moon lines, both scores, the grid, its legend and "What's up".</summary>
     private void Build()
     {
         _columns.Clear();
@@ -133,6 +158,10 @@ public sealed class NightDetailView : UserControl
         LayoutColumns();
     }
 
+    /// <summary>The hourly grid: fixed row labels, then the hour columns in a horizontal scroller.</summary>
+    /// <param name="m">The night's detail.</param>
+    /// <param name="dark">True for the dark theme.</param>
+    /// <returns>The grid.</returns>
     private FrameworkElement HourlyGrid(NightDetailViewModel m, bool dark)
     {
         var grid = new Grid();
@@ -199,7 +228,9 @@ public sealed class NightDetailView : UserControl
         return grid;
     }
 
+    /// <summary>
     /// Stretches the columns to fill the pane, up to 64 each, or keeps them at 44 and lets the grid scroll.
+    /// </summary>
     private void LayoutColumns()
     {
         if (_grid is null || _columns.Count == 0) return;
@@ -209,6 +240,11 @@ public sealed class NightDetailView : UserControl
         foreach (var column in _columns) column.Width = width;
     }
 
+    /// <summary>One grid cell: a rating colour, a shade, a placeholder or the dew symbol, with the seeing range as a tooltip.</summary>
+    /// <param name="kind">The row.</param>
+    /// <param name="cell">The cell.</param>
+    /// <param name="dark">True for the dark theme.</param>
+    /// <returns>The cell's element.</returns>
     private static FrameworkElement Cell(GridRowKind kind, GridCell cell, bool dark)
     {
         if (cell.IsDew)
@@ -243,7 +279,8 @@ public sealed class NightDetailView : UserControl
         return border;
     }
 
-    /// A muted blue drop, marking dew on optics in the grid and its legend.
+    /// <summary>A muted blue drop, marking dew on optics in the grid and its legend.</summary>
+    /// <returns>The drop.</returns>
     private static FrameworkElement DewSymbol()
     {
         // A point at the top, curving out to a round base: two Béziers and an arc.

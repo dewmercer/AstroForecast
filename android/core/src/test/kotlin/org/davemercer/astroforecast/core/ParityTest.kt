@@ -1,3 +1,12 @@
+// android/core/src/test/kotlin/org/davemercer/astroforecast/core/ParityTest.kt
+//
+// Purpose:
+//   Tests that the engine's nights, scores and alert decisions match the Swift Kit for every parity
+//   case.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core
 
 import org.davemercer.astroforecast.core.forecast.ForecastBuilder
@@ -26,12 +35,23 @@ import kotlin.math.abs
  */
 class ParityTest {
     companion object {
+        /** How close the Kotlin and Swift numbers must be. */
         private const val TOLERANCE = 1e-6
 
+        /**
+         * The parity cases exported from the Swift Kit.
+         *
+         * @return The cases.
+         */
         @JvmStatic
         fun cases() = ParityFixture.cases()
     }
 
+    /**
+     * Test: Engine Matches Swift.
+     *
+     * @param c The parity case.
+     */
     @ParameterizedTest
     @MethodSource("cases")
     fun engineMatchesSwift(c: ParityCase) {
@@ -111,11 +131,35 @@ class ParityTest {
         assertTrue(mismatches.isEmpty(), mismatches.take(20).joinToString("\n"))
     }
 
+    /**
+     * A score kind as the Swift exporter writes it.
+     *
+     * @param kind The kind.
+     * @return Its camel-case name.
+     */
     private fun camel(kind: ScoreKind) = kind.name.replaceFirstChar { it.lowercaseChar() }
 
+    /**
+     * A seeing term as the Swift exporter writes it.
+     *
+     * @param term The term, or null.
+     * @return Its camel-case name, or null.
+     */
     private fun term(term: SeeingTerm?): String? = term?.name?.replaceFirstChar { it.lowercaseChar() }
 
+    /**
+     * A score from the fixture as text, for comparison messages.
+     *
+     * @param s The expected score.
+     * @return "rating start-end factor".
+     */
     private fun show(s: ParityNightScore) = "${s.rating} ${s.window?.let { "${it[0]}-${it[1]}" } ?: "-"} ${s.factor}"
 
+    /**
+     * A score from the engine as text, for comparison messages.
+     *
+     * @param s The computed score.
+     * @return "rating start-end factor".
+     */
     private fun show(s: NightScore) = "${s.rating.value} ${s.window?.let { "${it.start}-${it.end}" } ?: "-"} ${s.limitingFactor.parityString}"
 }

@@ -1,3 +1,11 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/settings/AboutScreen.kt
+//
+// Purpose:
+//   The About screen: the version, how the scores work, the source link and credits.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.settings
 
 import android.content.Intent
@@ -26,9 +34,14 @@ import org.davemercer.astroforecast.app.BuildConfig
 import org.davemercer.astroforecast.app.Credits
 import org.davemercer.astroforecast.app.ui.LocalText
 
+/** The source code's web page. */
 private const val SOURCE = "https://github.com/dewmercer/AstroForecast"
 
-/** Version, how the scores work, data sources, the open-source libraries the app ships, privacy and source. */
+/**
+ * Version, how the scores work, data sources, the open-source libraries the app ships, privacy and source.
+ *
+ * @param onBack Goes back.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(onBack: () -> Unit) {

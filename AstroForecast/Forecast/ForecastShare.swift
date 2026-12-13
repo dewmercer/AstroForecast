@@ -1,3 +1,12 @@
+// AstroForecast/Forecast/ForecastShare.swift
+//
+// Purpose:
+//   Sharing a night: renders its card as a PNG with the place and data credit, writes a text summary,
+//   and provides the share button and transferable item.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import ImageIO
 import SwiftUI
@@ -8,10 +17,19 @@ import UniformTypeIdentifiers
 enum ForecastShare {
     /// The card's width in points, and the scale it is rendered at: a crisp image for any screen it lands on.
     static let cardWidth: CGFloat = 360
+    /// The render scale.
     static let scale: CGFloat = 3
 
     /// "Tonight · Thu 10 Dec · London", a line per score ("Planetary: Fair · Best window 07:00–08:00", or the
     /// reason when there is no window worth suggesting), then "Astro Forecast · Weather data by Open-Meteo.com".
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - isTonight: Whether it is tonight.
+    ///   - placeName: The place's name.
+    ///   - timeZone: The zone times are shown in.
+    ///   - speedUnit: The wind-speed unit.
+    ///   - locale: The display locale; the app's by default.
+    /// - Returns: The summary.
     static func text(
         night: NightForecast, isTonight: Bool, placeName: String, timeZone: TimeZone, speedUnit: UnitSpeed,
         locale: Locale = DisplayClock.shared.locale
@@ -36,6 +54,10 @@ enum ForecastShare {
         return lines.joined(separator: "\n")
     }
 
+    /// - Parameters:
+    ///   - resource: A localized string.
+    ///   - locale: The locale.
+    /// - Returns: The string in that locale.
     private static func localized(_ resource: LocalizedStringResource, _ locale: Locale) -> String {
         var resource = resource
         resource.locale = locale
@@ -43,6 +65,12 @@ enum ForecastShare {
     }
 
     /// The night's card as a PNG, `cardWidth` points wide at `scale`. Nil if rendering fails.
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - isTonight: Whether it is tonight.
+    ///   - placeName: The place's name.
+    ///   - settings: The display settings.
+    /// - Returns: The PNG data, or nil.
     @MainActor static func png(night: NightForecast, isTonight: Bool, placeName: String, settings: AppSettings) -> Data? {
         let renderer = ImageRenderer(
             content: ShareCard(night: night, isTonight: isTonight, placeName: placeName)
@@ -62,6 +90,8 @@ enum ForecastShare {
     }
 
     /// A PNG's size in pixels.
+    /// - Parameter data: The PNG.
+    /// - Returns: Its width and height, or nil when it can't be read.
     static func pixelSize(ofPNG data: Data) -> CGSize? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -73,12 +103,22 @@ enum ForecastShare {
 
 /// What the share sheet receives: the card as a PNG (rendered when shared), or its text summary.
 struct SharedNight: Transferable {
+    /// The night shared.
     let night: NightForecast
+    /// Whether it is tonight.
     let isTonight: Bool
+    /// The place's name.
     let placeName: String
+    /// The display settings.
     let settings: AppSettings
+    /// The text summary, for apps that take only text.
     let summary: String
 
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - isTonight: Whether it is tonight.
+    ///   - placeName: The place's name.
+    ///   - settings: The display settings.
     @MainActor init(night: NightForecast, isTonight: Bool, placeName: String, settings: AppSettings) {
         self.night = night
         self.isTonight = isTonight
@@ -90,6 +130,7 @@ struct SharedNight: Transferable {
         )
     }
 
+    /// The PNG, rendered when shared, else the text summary.
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { item in
             guard let data = await item.png() else { throw CocoaError(.fileWriteUnknown) }
@@ -98,6 +139,7 @@ struct SharedNight: Transferable {
         ProxyRepresentation(exporting: \.summary)
     }
 
+    /// - Returns: The card as a PNG, or nil.
     @MainActor private func png() -> Data? {
         ForecastShare.png(night: night, isTonight: isTonight, placeName: placeName, settings: settings)
     }
@@ -105,11 +147,16 @@ struct SharedNight: Transferable {
 
 /// The share button for a night.
 struct ShareNightButton: View {
+    /// The night shared.
     let night: NightForecast
+    /// Whether it is tonight.
     let isTonight: Bool
+    /// The place's name.
     let placeName: String
+    /// The display settings.
     @Environment(AppSettings.self) private var settings
 
+    /// The view's content.
     var body: some View {
         let item = SharedNight(night: night, isTonight: isTonight, placeName: placeName, settings: settings)
         ShareLink(
@@ -125,10 +172,14 @@ struct ShareNightButton: View {
 
 /// The shared image: the place, the night's card, then the app's name and the data credit, on a night-sky background.
 private struct ShareCard: View {
+    /// The night shown.
     let night: NightForecast
+    /// Whether it is tonight.
     let isTonight: Bool
+    /// The place's name.
     let placeName: String
 
+    /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label {

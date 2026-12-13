@@ -1,10 +1,20 @@
+// AstroForecastWatch/NightsListView.swift
+//
+// Purpose:
+//   The watch's list of the nights after tonight, with both scores' dots.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
 /// The nights after tonight: each one's date and both scores' dots. Tapping one shows its hours.
 struct NightsListView: View {
+    /// The watch's forecast.
     let forecast: WatchForecast
 
+    /// The view's content.
     var body: some View {
         List {
             Section {

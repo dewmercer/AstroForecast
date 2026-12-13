@@ -1,3 +1,12 @@
+// windows/AstroForecast.ViewModels/Alert.cs
+//
+// Purpose:
+//   The evening alert: the headless check, night links, the alert settings and the scheduled task
+//   definition.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Forecast;
 using AstroForecast.Core.Models;
@@ -10,26 +19,43 @@ using NodaTime.Text;
 
 namespace AstroForecast.ViewModels;
 
-/// The per-user Task Scheduler task that runs `AstroForecast.exe --evening-check` daily.
+/// <summary>The per-user Task Scheduler task that runs <c>AstroForecast.exe --evening-check</c> daily.</summary>
 public interface IScheduledTaskService
 {
-    /// Creates or replaces the daily task at this local time; false when it failed.
+    /// <summary>Creates or replaces the daily task at this local time; false when it failed.</summary>
+    /// <param name="hour">The alert's hour, 0–23.</param>
+    /// <param name="minute">The alert's minute, 0–59.</param>
+    /// <returns>True when the task was set up.</returns>
     bool Schedule(int hour, int minute);
 
-    /// Deletes the task (nothing happens when there is none); false when it failed.
+    /// <summary>Deletes the task (nothing happens when there is none); false when it failed.</summary>
+    /// <returns>True when there is no task left.</returns>
     bool Remove();
 }
 
-/// A notification to show: its text, and the night link it opens.
+/// <summary>A notification to show: its text, and the night link it opens.</summary>
+/// <param name="Title">The notification's title.</param>
+/// <param name="Body">The notification's text.</param>
+/// <param name="Argument">The night link it opens (see <c>NightLink</c>).</param>
+/// <param name="NightKey">The once-only key recorded when it is shown.</param>
 public sealed record EveningAlert(string Title, string Body, string Argument, string NightKey);
 
-/// `astroforecast://night?place=<id>&date=<yyyy-MM-dd>`: the Apple widgets' deep link, used as the notification's
-/// activation argument.
+/// <summary>
+/// <c>astroforecast://night?place=&lt;id&gt;&amp;date=&lt;yyyy-MM-dd&gt;</c>: the Apple widgets' deep link, used as the
+/// notification's activation argument.
+/// </summary>
 public static class NightLink
 {
+    /// <summary>The link to a place's night.</summary>
+    /// <param name="placeId">The place's id.</param>
+    /// <param name="date">The night's evening date.</param>
+    /// <returns>The link.</returns>
     public static string Format(Guid placeId, LocalDate date) =>
         $"astroforecast://night?place={placeId:D}&date={LocalDatePattern.Iso.Format(date)}";
 
+    /// <summary>Parses a link, rejecting another scheme or host, a missing or malformed place or date, and impossible dates.</summary>
+    /// <param name="argument">The link, or null.</param>
+    /// <returns>The place and date, or null when the link isn't a valid night link.</returns>
     public static (Guid PlaceId, LocalDate Date)? Parse(string? argument)
     {
         if (!Uri.TryCreate(argument, UriKind.Absolute, out var uri) || uri.Scheme != "astroforecast" || uri.Host != "night")
@@ -48,15 +74,30 @@ public static class NightLink
     }
 }
 
-/// The headless evening check (`--evening-check`), as the iPhone's `BackgroundRefresh.check`: the alert's place
-/// (none chosen = the current location), tonight, `NotificationDecider`, then one notification per night.
+/// <summary>
+/// The headless evening check (<c>--evening-check</c>), as the iPhone's <c>BackgroundRefresh.check</c>: the alert's
+/// place (none chosen = the current location), tonight, <c>NotificationDecider</c>, then one notification per night.
+/// </summary>
+/// <param name="client">The forecast client.</param>
+/// <param name="store">The app's saved state.</param>
+/// <param name="strings">The text lookup.</param>
+/// <param name="display">The PC's culture and clock; the current one by default.</param>
+/// <param name="now">The current time, Unix seconds.</param>
 public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IStrings strings, DisplayContext? display = null, Func<double>? now = null)
 {
+    /// <summary>The PC's culture and clock.</summary>
     private readonly DisplayContext _display = display ?? DisplayContext.Current;
+    /// <summary>The current time, Unix seconds (replaceable in tests).</summary>
     private readonly Func<double> _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
 
+    /// <summary>
     /// Fetches (through the cache), decides, shows and records tonight's alert and, when the rule asks, the week's best
     /// night. Returns the first alert shown, or null.
+    /// </summary>
+    /// <param name="show">Shows a notification.</param>
+    /// <param name="cancellationToken">Cancels the fetch.</param>
+    /// <returns>The first alert shown, or null when none was due or the forecast couldn't be fetched.</returns>
+    /// <exception cref="OperationCanceledException">The check was cancelled.</exception>
     public async Task<EveningAlert?> RunAsync(Func<EveningAlert, Task> show, CancellationToken cancellationToken = default)
     {
         var settings = store.Settings;
@@ -95,8 +136,16 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         return first;
     }
 
-    /// The week's best night, when the rule asks for it and it beats tonight (see `NotificationDecider.BestNight`):
-    /// "Best night this week", "Sat 12 Dec · Deep sky: Excellent 22:00–04:00 · Home".
+    /// <summary>
+    /// The week's best night, when the rule asks for it and it beats tonight (see
+    /// <c>NotificationDecider.BestNight</c>): "Best night this week", "Sat 12 Dec · Deep sky: Excellent 22:00–04:00 ·
+    /// Home".
+    /// </summary>
+    /// <param name="nights">The coming nights, tonight first.</param>
+    /// <param name="place">The alert's place.</param>
+    /// <param name="settings">The settings the alert follows.</param>
+    /// <param name="now">The current time, Unix seconds.</param>
+    /// <returns>The alert, or null when none is due.</returns>
     public EveningAlert? DecideBest(IReadOnlyList<NightForecast> nights, Place place, AppSettings settings, double now)
     {
         if (NotificationDecider.BestNight(nights, place.Id, settings.NotificationRule, store.SentNightKeys.ToHashSet())
@@ -109,8 +158,15 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
         return new EveningAlert(text["Best night this week"], body, NightLink.Format(place.Id, decision.EveningDate), decision.NightKey);
     }
 
+    /// <summary>
     /// The alert for tonight, or null: below the threshold, already sent, too short a window, or a window that has
     /// already ended.
+    /// </summary>
+    /// <param name="tonight">Tonight's forecast.</param>
+    /// <param name="place">The alert's place.</param>
+    /// <param name="settings">The settings the alert follows.</param>
+    /// <param name="now">The current time, Unix seconds.</param>
+    /// <returns>The alert, or null.</returns>
     public EveningAlert? Decide(NightForecast tonight, Place place, AppSettings settings, double now)
     {
         var rule = settings.NotificationRule;
@@ -125,7 +181,14 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
             NightLink.Format(place.Id, tonight.Window.EveningDate), decision.NightKey);
     }
 
-    /// "Planetary: Good 01:00–04:00 · Home", the times labelled when not in the PC's zone.
+    /// <summary>"Planetary: Good 01:00–04:00 · Home", the times labelled when not in the PC's zone.</summary>
+    /// <param name="decision">The alert decided on.</param>
+    /// <param name="tonight">Tonight's forecast.</param>
+    /// <param name="place">The alert's place.</param>
+    /// <param name="settings">The settings the alert follows.</param>
+    /// <param name="text">The text lookup.</param>
+    /// <param name="formats">The number and time formatters.</param>
+    /// <returns>The body.</returns>
     private string Body(NotificationDecision decision, NightForecast tonight, Place place, AppSettings settings, Text text, Formats formats)
     {
         var scores = new ScoreText(text, formats);
@@ -139,21 +202,35 @@ public sealed class EveningCheck(OpenMeteoClient client, AppStore store, IString
     }
 }
 
+/// <summary>
 /// The evening alert's settings: on/off, place, score, threshold and time. Turning it on, or changing the time,
 /// (re)creates the scheduled task; turning it off deletes it. schtasks.exe is slow, so the task is updated on a
 /// background thread, one change at a time, each making the task match the settings as they are by then.
+/// </summary>
 public sealed class AlertSettingsViewModel : ObservableObject
 {
+    /// <summary>The app's saved state.</summary>
     private readonly AppStore _store;
+    /// <summary>The Task Scheduler task.</summary>
     private readonly IScheduledTaskService _tasks;
+    /// <summary>The text lookup.</summary>
     private readonly IStrings _strings;
+    /// <summary>The PC's culture and clock.</summary>
     private readonly DisplayContext _display;
-    /// Where `SchedulingError` changes are raised: the UI thread that created the view model.
+    /// <summary>Where <c>SchedulingError</c> changes are raised: the UI thread that created the view model.</summary>
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
+    /// <summary>Guards <c>_queue</c>.</summary>
     private readonly object _gate = new();
+    /// <summary>The queued changes to the scheduled task, run one at a time.</summary>
     private Task _queue = Task.CompletedTask;
+    /// <summary>Backs <c>SchedulingError</c>.</summary>
     private string? _schedulingError;
 
+    /// <summary>Creates the view model and offers its choices in the user's language.</summary>
+    /// <param name="store">The app's saved state.</param>
+    /// <param name="tasks">The Task Scheduler task.</param>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="display">The PC's culture and clock; the current one by default.</param>
     public AlertSettingsViewModel(AppStore store, IScheduledTaskService tasks, IStrings strings, DisplayContext? display = null)
     {
         _store = store;
@@ -172,67 +249,78 @@ public sealed class AlertSettingsViewModel : ObservableObject
         _store.Changed += (_, _) => OnPropertyChanged(string.Empty);
     }
 
+    /// <summary>Score choices: Planetary, Deep sky or Either.</summary>
     public IReadOnlyList<Option<ScoreKind>> KindOptions { get; }
+    /// <summary>Threshold choices: Excellent to Bad.</summary>
     public IReadOnlyList<Option<Rating>> ThresholdOptions { get; }
 
-    /// "Current location" (null), then the saved places.
+    /// <summary>"Current location" (null), then the saved places.</summary>
     public IReadOnlyList<Option<Guid>> PlaceOptions =>
         [new(_strings["Current location"], null), .. _store.Saved.Select(p => new Option<Guid>(p.Name, p.Id))];
 
+    /// <summary>The alert's rule.</summary>
     private NotificationRule Rule => _store.Settings.NotificationRule;
 
+    /// <summary>Whether the alert is on.</summary>
     public bool Enabled
     {
         get => Rule.Enabled;
         set => Change(r => r with { Enabled = value }, reschedule: true);
     }
 
+    /// <summary>The alert's place, or null for the current location.</summary>
     public Guid? PlaceId
     {
         get => Rule.PlaceId;
         set => Change(r => r with { PlaceId = value }, reschedule: false);
     }
 
+    /// <summary>Which score the alert watches.</summary>
     public ScoreKind ScoreKind
     {
         get => Rule.ScoreKind;
         set => Change(r => r with { ScoreKind = value }, reschedule: false);
     }
 
+    /// <summary>The lowest rating worth an alert.</summary>
     public Rating Threshold
     {
         get => Rule.Threshold;
         set => Change(r => r with { Threshold = value }, reschedule: false);
     }
 
-    /// Also announce the coming week's best night.
+    /// <summary>Also announce the coming week's best night.</summary>
     public bool BestNightOfWeek
     {
         get => Rule.BestNightOfWeek;
         set => Change(r => r with { BestNightOfWeek = value }, reschedule: false);
     }
 
+    /// <summary>The alert's local time on the PC's clock.</summary>
     public TimeSpan Time
     {
         get => new(Rule.Hour, Rule.Minute, 0);
         set => Change(r => r with { Hour = Math.Clamp(value.Hours, 0, 23), Minute = Math.Clamp(value.Minutes, 0, 59) }, reschedule: true);
     }
 
-    /// Why the last change to the scheduled task failed, or null.
+    /// <summary>Why the last change to the scheduled task failed, or null.</summary>
     public string? SchedulingError { get => _schedulingError; private set => SetProperty(ref _schedulingError, value); }
 
-    /// Makes the scheduled task match the settings, e.g. at startup, in the background (see `WhenScheduled`).
+    /// <summary>
+    /// Makes the scheduled task match the settings, e.g. at startup, in the background (see <c>WhenScheduled</c>).
+    /// </summary>
     public void Sync()
     {
         lock (_gate) _queue = _queue.ContinueWith(_ => Apply(), TaskScheduler.Default).Unwrap();
     }
 
-    /// Completes when every queued change to the task has been made.
+    /// <summary>Completes when every queued change to the task has been made.</summary>
     public Task WhenScheduled()
     {
         lock (_gate) return _queue;
     }
 
+    /// <summary>Makes the task match the settings now, on a background thread, and reports failures on the UI thread.</summary>
     private Task Apply()
     {
         var rule = Rule;
@@ -261,6 +349,9 @@ public sealed class AlertSettingsViewModel : ObservableObject
         return done.Task;
     }
 
+    /// <summary>Changes the rule and saves it, then syncs the scheduled task when needed.</summary>
+    /// <param name="change">The edit.</param>
+    /// <param name="reschedule">Whether the scheduled task must follow the change (on/off or time).</param>
     private void Change(Func<NotificationRule, NotificationRule> change, bool reschedule)
     {
         var before = Rule;
@@ -269,14 +360,26 @@ public sealed class AlertSettingsViewModel : ObservableObject
     }
 }
 
+/// <summary>
 /// The Task Scheduler definition for the evening check: daily at the alert time on the PC's clock, run as soon as
 /// possible after a missed start, as the signed-in user, on battery too, for at most 10 minutes.
+/// </summary>
 public static class EveningTaskXml
 {
+    /// <summary>The scheduled task's name.</summary>
     public const string TaskName = "Astro Forecast Evening Check";
+    /// <summary>
     /// The task's name before the app was renamed "Astro Forecast"; deleted whenever the task is set up or removed.
+    /// </summary>
     public const string LegacyTaskName = "AstroForecast Evening Check";
 
+    /// <summary>The scheduled task's XML definition.</summary>
+    /// <param name="hour">The alert's hour, 0–23.</param>
+    /// <param name="minute">The alert's minute, 0–59.</param>
+    /// <param name="executable">The full path of AstroForecast.exe.</param>
+    /// <param name="user">The signed-in user, e.g. DOMAIN\name.</param>
+    /// <param name="today">Today's date on the PC's clock; the trigger starts on it.</param>
+    /// <returns>The task XML.</returns>
     public static string Build(int hour, int minute, string executable, string user, LocalDate today)
     {
         System.Xml.Linq.XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";

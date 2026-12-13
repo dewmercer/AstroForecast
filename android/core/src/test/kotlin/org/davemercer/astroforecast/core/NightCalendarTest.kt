@@ -1,3 +1,11 @@
+// android/core/src/test/kotlin/org/davemercer/astroforecast/core/NightCalendarTest.kt
+//
+// Purpose:
+//   Tests for night windows: twilight, polar night and day, and time zone changes.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.core
 
 import org.davemercer.astroforecast.core.TestTime.local
@@ -16,15 +24,30 @@ import java.time.ZoneId
 import java.util.TimeZone
 
 // Ported from NightCalendarTests.cs (NightCalendarTests.swift).
+/** Tests for night windows: twilight, polar night and day, and time zone changes. */
 class NightCalendarTest {
+    /** London. */
     private val london = Coordinate.create(51.51, -0.13)!!
+    /** Tromsø, above the Arctic Circle. */
     private val tromso = Coordinate.create(69.65, 18.96)!!
+    /** New York. */
     private val newYork = Coordinate.create(40.71, -74.01)!!
+    /** Paris. */
     private val paris = Coordinate.create(48.86, 2.35)!!
 
+    /**
+     * The night windows from a time.
+     *
+     * @param now The current time, Unix seconds.
+     * @param count How many nights.
+     * @param zone The zone's id, e.g. "Europe/London".
+     * @param c The place.
+     * @return The windows.
+     */
     private fun nights(now: Double, count: Int, zone: String, c: Coordinate): List<NightWindow> =
         NightCalendar.nights(now, count, ZoneId.of(zone), c)
 
+    /** Test: London Midsummer Has No Astronomical Night. */
     @Test
     fun londonMidsummerHasNoAstronomicalNight() {
         val n = nights(local(2026, 6, 21, 15, zone = "Europe/London"), 1, "Europe/London", london)
@@ -33,6 +56,7 @@ class NightCalendarTest {
         assertNotNull(n[0].darkInterval)
     }
 
+    /** Test: Tromso Midnight Sun. */
     @Test
     fun tromsoMidnightSun() {
         val night = nights(local(2026, 6, 21, 15, zone = "Europe/Oslo"), 1, "Europe/Oslo", tromso)[0]
@@ -41,6 +65,7 @@ class NightCalendarTest {
         assertNull(night.darkInterval)
     }
 
+    /** Test: Tromso Polar Night. */
     @Test
     fun tromsoPolarNight() {
         val night = nights(local(2026, 12, 21, 15, zone = "Europe/Oslo"), 1, "Europe/Oslo", tromso)[0]
@@ -48,6 +73,7 @@ class NightCalendarTest {
         assertEquals(24, night.darkHours.size)
     }
 
+    /** Test: Dst Fall Back New York. */
     @Test
     fun dstFallBackNewYork() {
         val n = nights(local(2026, 10, 31, 15, zone = "America/New_York"), 2, "America/New_York", newYork)
@@ -72,6 +98,7 @@ class NightCalendarTest {
         assertEquals(local(2026, 10, 25, 12, zone = "Europe/London"), n[1].start)
     }
 
+    /** Test: Dst Spring Paris. */
     @Test
     fun dstSpringParis() {
         val night = nights(local(2026, 3, 28, 15, zone = "Europe/Paris"), 1, "Europe/Paris", paris)[0]
@@ -79,6 +106,7 @@ class NightCalendarTest {
         assertEquals(28, night.eveningDate.dayOfMonth)
     }
 
+    /** Test: After Midnight Belongs To Previous Evening. */
     @Test
     fun afterMidnightBelongsToPreviousEvening() {
         val night = nights(local(2026, 12, 10, 2, zone = "Europe/London"), 1, "Europe/London", london)[0]
@@ -86,6 +114,7 @@ class NightCalendarTest {
         assertEquals(local(2026, 12, 9, 12, zone = "Europe/London"), night.start)
     }
 
+    /** Test: Seven Nights. */
     @Test
     fun sevenNights() {
         val n = nights(local(2026, 12, 10, 15, zone = "Europe/London"), 7, "Europe/London", london)
@@ -93,6 +122,7 @@ class NightCalendarTest {
         for (i in 1 until n.size) assertEquals(n[i - 1].end, n[i].start)
     }
 
+    /** Test: Dark Interval Brackets The Astronomical Threshold. */
     @Test
     fun darkIntervalBracketsTheAstronomicalThreshold() {
         val night = nights(local(2026, 12, 10, 15, zone = "Europe/London"), 1, "Europe/London", london)[0]

@@ -1,7 +1,17 @@
+// AstroForecast/Settings/AboutView.swift
+//
+// Purpose:
+//   The About screen: version, how the scores work, data sources and attribution, privacy and source
+//   code links.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import SwiftUI
 
 /// Version, how the forecast works, data sources, privacy and source code.
 struct AboutView: View {
+    /// The view's content.
     var body: some View {
         List {
             Section {
@@ -94,6 +104,7 @@ struct AboutView: View {
         #endif
     }
 
+    /// The CC BY 4.0 licence page.
     private static let ccBy = URL(string: "https://creativecommons.org/licenses/by/4.0/")!
 
     /// e.g. "1.0 (build 3)".

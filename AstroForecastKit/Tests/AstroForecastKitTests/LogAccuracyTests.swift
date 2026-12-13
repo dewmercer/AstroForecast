@@ -1,8 +1,24 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/LogAccuracyTests.swift
+//
+// Purpose:
+//   Tests for comparing the forecast with logged observations.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Log Accuracy.
 struct LogAccuracyTests {
+    /// A log entry with these forecast and observed ratings.
+    /// - Parameters:
+    ///   - planetary: The planetary forecast.
+    ///   - seeing: The observed seeing.
+    ///   - deepSky: The deep-sky forecast.
+    ///   - transparency: The observed transparency.
+    /// - Returns: The entry.
     private func entry(planetary: Rating? = nil, seeing: Rating? = nil, deepSky: Rating? = nil,
                        transparency: Rating? = nil) -> LogEntry {
         LogEntry(date: Date(timeIntervalSince1970: 0), placeName: "Home", forecastPlanetary: planetary,
@@ -29,6 +45,7 @@ struct LogAccuracyTests {
         #expect(deepSky.runsHigh && !deepSky.runsLow && !planetary.runsHigh && !planetary.runsLow)
     }
 
+    /// Test: Nothing to compare is empty.
     @Test func nothingToCompareIsEmpty() {
         #expect(LogAccuracy.compute([entry(planetary: .good), entry(transparency: .bad)]).isEmpty)
     }

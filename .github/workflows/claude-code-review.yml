@@ -1,5 +1,14 @@
+# .github/workflows/claude-code-review.yml
+#
+# Purpose:
+#   GitHub Actions: has Claude Code review each pull request.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
 name: Claude Code Review
 
+# When the workflow runs.
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
@@ -10,6 +19,7 @@ on:
     #   - "src/**/*.js"
     #   - "src/**/*.jsx"
 
+# The jobs.
 jobs:
   claude-review:
     # Optional: Filter by PR author

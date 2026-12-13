@@ -1,11 +1,22 @@
+// AstroForecastTests/LogTextTests.swift
+//
+// Purpose:
+//   Tests for the observing log's text formatting.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import Foundation
 import Testing
 @testable import AstroForecast
 
+/// Tests for Log Text.
 struct LogTextTests {
+    /// British English, 24-hour.
     private let gb = Locale(identifier: "en_GB")
 
+    /// Test: Accuracy lines.
     @Test func accuracyLines() {
         let high = LogAccuracy(kind: .deepSky, count: 9, exact: 3, withinOne: 6, bias: 0.84)
         #expect(LogText.accuracy(high, locale: gb) == [

@@ -1,3 +1,11 @@
+// windows/AstroForecast.Core/Forecast/ForecastBuilder.cs
+//
+// Purpose:
+//   Builds the scored nights from a forecast: hour scores, night scores, best windows and confidence.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.Astronomy;
 using AstroForecast.Core.Models;
 using AstroForecast.Core.OpenMeteo;
@@ -7,9 +15,16 @@ using Interval = AstroForecast.Core.Models.Interval;
 
 namespace AstroForecast.Core.Forecast;
 
-/// Port of Forecast/ForecastBuilder.swift: scores each dark hour and each night.
+/// <summary>Port of Forecast/ForecastBuilder.swift: scores each dark hour and each night.</summary>
 public static class ForecastBuilder
 {
+    /// <summary>The coming nights, each with its scored dark hours and night scores.</summary>
+    /// <param name="bundle">The fetched forecast.</param>
+    /// <param name="coordinate">The place.</param>
+    /// <param name="now">The current time; hours that ended over an hour ago are dropped.</param>
+    /// <param name="nightCount">How many nights to build; seven by default.</param>
+    /// <param name="options">How hours and nights are scored.</param>
+    /// <returns>The nights, earliest first.</returns>
     public static IReadOnlyList<NightForecast> Build(ForecastBundle bundle, Coordinate coordinate, double now,
         int nightCount = 7, ScoringOptions? options = null)
     {
@@ -33,8 +48,16 @@ public static class ForecastBuilder
         }).ToList();
     }
 
-    /// `count` nights starting with the one still to come or in progress. The block containing `now` is skipped once it
-    /// is past its midnight with no dark hour left (the midnight check keeps a night without dark hours in the afternoon).
+    /// <summary>
+    /// <c>count</c> nights starting with the one still to come or in progress. The block containing <c>now</c> is
+    /// skipped once it is past its midnight with no dark hour left (the midnight check keeps a night without dark hours
+    /// in the afternoon).
+    /// </summary>
+    /// <param name="now">The current time, Unix seconds.</param>
+    /// <param name="count">How many nights.</param>
+    /// <param name="timeZone">The place's time zone.</param>
+    /// <param name="coordinate">The place.</param>
+    /// <returns>The night windows, earliest first.</returns>
     private static IReadOnlyList<NightWindow> UpcomingNights(double now, int count, DateTimeZone timeZone, Coordinate coordinate)
     {
         var windows = NightCalendar.Nights(now, count + 1, timeZone, coordinate);
@@ -45,6 +68,13 @@ public static class ForecastBuilder
         return windows.Skip(isOver ? 1 : 0).Take(count).ToList();
     }
 
+    /// <summary>Scores one hour: seeing, transparency, dew, the Sun and Moon, and both scores.</summary>
+    /// <param name="weather">The hour's weather.</param>
+    /// <param name="previous">The hour before, for the seeing model's cooling term.</param>
+    /// <param name="aerosol">The hour's AOD, or null.</param>
+    /// <param name="coordinate">The place.</param>
+    /// <param name="options">How hours and nights are scored.</param>
+    /// <returns>The scored hour.</returns>
     private static HourForecast HourOf(WeatherHour weather, WeatherHour? previous, double? aerosol, Coordinate coordinate,
         ScoringOptions options)
     {
@@ -61,6 +91,14 @@ public static class ForecastBuilder
             aerosol);
     }
 
+    /// <summary>Assembles a night: its dark hours, both scores, the Moon and its confidence.</summary>
+    /// <param name="window">The night.</param>
+    /// <param name="hours">The night's scored hours.</param>
+    /// <param name="index">The night's index from tonight (0), which decides its confidence.</param>
+    /// <param name="coordinate">The place.</param>
+    /// <param name="cloudSpread">The models' mean cloud spread over its hours, or null.</param>
+    /// <param name="rating">The rating options (observation windows, twilight and run length).</param>
+    /// <returns>The night.</returns>
     private static NightForecast NightOf(NightWindow window, IReadOnlyList<HourForecast> hours, int index, Coordinate coordinate,
         double? cloudSpread, NightRatingOptions rating)
     {
@@ -78,12 +116,20 @@ public static class ForecastBuilder
             cloudSpread);
     }
 
-    /// The night's score from the hours `options` rate, taking each observation window on its own (the whole night with
-    /// none) and keeping the best: the highest rating, then the longer best window, then the earlier. Twilight is left
-    /// out when ignored (the Sun at or above `twilightAltitude`). With one consecutive hour a window's score is its best
-    /// window (`BestWindow.Find`); with more, its best average over that many consecutive hours (`BestWindow.BestAverage`),
-    /// so a shorter window has none. With no score in any window the night is Bad, limited by twilight when a window had
-    /// one before twilight was left out, else by having no observing window.
+    /// <summary>
+    /// The night's score from the hours <c>options</c> rate, taking each observation window on its own (the whole night
+    /// with none) and keeping the best: the highest rating, then the longer best window, then the earlier. Twilight is
+    /// left out when ignored (the Sun at or above <c>twilightAltitude</c>). With one consecutive hour a window's score
+    /// is its best window (<c>BestWindow.Find</c>); with more, its best average over that many consecutive hours
+    /// (<c>BestWindow.BestAverage</c>), so a shorter window has none. With no score in any window the night is Bad,
+    /// limited by twilight when a window had one before twilight was left out, else by having no observing window.
+    /// </summary>
+    /// <param name="hours">The night's scored hours.</param>
+    /// <param name="score">Reads the score being rated from an hour.</param>
+    /// <param name="options">How hours and nights are rated; the defaults when null.</param>
+    /// <param name="twilightAltitude">The Sun altitude from which an hour counts as twilight, degrees.</param>
+    /// <param name="zone">The zone observation windows are read in; UTC when null.</param>
+    /// <returns>The night's rating, best window and what limits it.</returns>
     public static NightScore NightScoreOf(IReadOnlyList<HourForecast> hours, Func<HourForecast, Score> score,
         NightRatingOptions? options = null, double twilightAltitude = NightRatingOptions.DeepSkyTwilightAltitude,
         DateTimeZone? zone = null)
@@ -117,7 +163,11 @@ public static class ForecastBuilder
         return new NightScore(best.Rating, best.Interval, MostFrequent(factors));
     }
 
+    /// <summary>
     /// The most frequent kind of factor, with its most severe value among those hours; ties go to the kind seen first.
+    /// </summary>
+    /// <param name="factors">The limiting factors of the window's hours.</param>
+    /// <returns>The factor to show, or <c>.none</c> with no hours.</returns>
     private static LimitingFactor MostFrequent(IEnumerable<LimitingFactor> factors)
     {
         var counts = new List<(LimitingFactor Factor, int Count)>();

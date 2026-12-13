@@ -1,6 +1,15 @@
+// AstroForecast/Settings/WeatherModelName.swift
+//
+// Purpose:
+//   The display names of the weather models in Settings.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 
+/// Display names.
 extension WeatherModel {
     /// The model's name in Settings. Only "Best match" is translated; the others are names.
     var name: Text {

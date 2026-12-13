@@ -1,12 +1,24 @@
+// windows/AstroForecast.App/Services/EveningCheckHost.cs
+//
+// Purpose:
+//   Runs the evening alert check headless for the scheduled task, then exits.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using AstroForecast.Core.OpenMeteo;
 using AstroForecast.ViewModels;
 
 namespace AstroForecast.App.Services;
 
-/// `AstroForecast.exe --evening-check`, run by the scheduled task: no window; checks tonight, shows the notification
-/// if the rule says so, and exits.
+/// <summary>
+/// <c>AstroForecast.exe --evening-check</c>, run by the scheduled task: no window; checks tonight, shows the
+/// notification if the rule says so, and exits.
+/// </summary>
 internal static class EveningCheckHost
 {
+    /// <summary>Runs the check, waiting at most 2 minutes.</summary>
+    /// <returns>0 when it ran, 1 when it failed (the next evening tries again).</returns>
     public static int Run()
     {
         try

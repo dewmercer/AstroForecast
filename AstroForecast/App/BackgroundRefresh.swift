@@ -1,3 +1,12 @@
+// AstroForecast/App/BackgroundRefresh.swift
+//
+// Purpose:
+//   iPhone only: the evening check, a background app refresh that fetches tonight's forecast and
+//   schedules the evening (and best-night) alert when the user's rule is met.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 // iOS only: macOS has no BGTaskScheduler, and the Mac app has no evening alert.
 #if os(iOS)
 import AstroForecastKit
@@ -9,13 +18,16 @@ import UserNotifications
 /// The evening check: a background refresh that fetches tonight's forecast and, if it meets the
 /// notification rule, schedules the alert. iOS decides when it actually runs.
 enum BackgroundRefresh {
+    /// The background task's identifier (listed in BGTaskSchedulerPermittedIdentifiers).
     static let taskIdentifier = "org.davemercer.astroforecast.refresh"
     /// How long before the target time the check may start, so the alert can be ready for it.
     static let lead: TimeInterval = 3600
 
+    /// The evening check's log.
     fileprivate static let logger = Logger(subsystem: "org.davemercer.astroforecast", category: "BackgroundRefresh")
 
     /// Registers the launch handler. Call once, before the app finishes launching.
+    /// - Parameter appModel: The app's model, which the check reads places and settings from.
     @MainActor static func register(appModel: AppModel) {
         let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
             // Delivered on the main queue, as requested above.
@@ -33,6 +45,9 @@ enum BackgroundRefresh {
     /// Asks iOS for the next check, or cancels it when notifications are off.
     /// A new request replaces the pending one. Both the app (on going to the background) and the
     /// check itself call this, and both get the same answer: see `earliestBeginDate`.
+    /// - Parameters:
+    ///   - rule: The alert rule.
+    ///   - now: The current time.
     static func scheduleNext(rule: NotificationRule, now: Date) {
         guard rule.enabled else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
@@ -50,6 +65,11 @@ enum BackgroundRefresh {
     /// The start of the next lead hour that has not begun yet: `lead` before the first target time
     /// (`rule.hour:rule.minute`, device zone) that is more than `lead` after `now`. So it is never in
     /// the past, and a check that runs inside today's lead hour asks for tomorrow's.
+    /// - Parameters:
+    ///   - rule: The alert rule.
+    ///   - now: The current time.
+    ///   - calendar: The device calendar; the current one by default.
+    /// - Returns: When the next check may begin.
     static func earliestBeginDate(rule: NotificationRule, now: Date, calendar: Calendar = .current) -> Date {
         let components = DateComponents(hour: rule.hour, minute: rule.minute, second: 0)
         let after = now.addingTimeInterval(lead)
@@ -60,6 +80,13 @@ enum BackgroundRefresh {
     /// Loads the rule's place (or the last known location), fetches and builds the forecast, and schedules
     /// tonight's notification if the rule is met and the night has not been notified yet, and, when the rule
     /// asks, one about the coming week's best night.
+    /// - Parameters:
+    ///   - appModel: The app's model.
+    ///   - center: The notification center.
+    ///   - now: The current time.
+    /// - Throws: The client's error when the forecast can't be fetched, `URLError(.notConnectedToInternet)` when only
+    ///   a cached forecast is available, `CancellationError` when the task expired, or the notification center's
+    ///   error when an alert can't be scheduled.
     @MainActor static func check(appModel: AppModel, center: NotificationCenterProtocol, now: Date) async throws {
         let settings = appModel.settings
         let rule = settings.notificationRule
@@ -106,6 +133,11 @@ enum BackgroundRefresh {
         }
     }
 
+    /// Runs one background check: schedules the next, runs `check`, and completes the task (cancelling the work if
+    /// iOS expires it).
+    /// - Parameters:
+    ///   - completion: Completes the task once.
+    ///   - appModel: The app's model.
     @MainActor private static func handle(_ completion: TaskCompletion, appModel: AppModel) {
         // Reschedule first, so every path leaves a next check.
         let now = Date()
@@ -129,12 +161,18 @@ enum BackgroundRefresh {
 
 /// Calls `setTaskCompleted` exactly once, whichever of the work and the expiration handler finishes first.
 private final class TaskCompletion: @unchecked Sendable {
+    /// The background task.
     let task: BGTask
+    /// Guards `completed`.
     private let lock = NSLock()
+    /// Whether the task has been completed.
     private var completed = false
 
+    /// - Parameter task: The background task.
     init(_ task: BGTask) { self.task = task }
 
+    /// Completes the task the first time it is called; later calls are logged and ignored.
+    /// - Parameter success: Whether the check succeeded.
     func complete(success: Bool) {
         let first = lock.withLock {
             defer { completed = true }

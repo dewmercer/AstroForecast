@@ -1,6 +1,17 @@
+// AstroForecastKit/Sources/AstroForecastKit/Forecast/BestWindow.swift
+//
+// Purpose:
+//   Finds a night's best observing window from hourly ratings: the best run of good hours, or the best
+//   average over a fixed number of consecutive hours.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// Window-finding over a chronological series of hourly ratings.
 public enum BestWindow {
+    /// One hour in seconds: hours this far apart are consecutive.
     private static let hour: TimeInterval = 3600
 
     /// The best contiguous run of hours: the highest rating reached by a run of at least two
@@ -9,6 +20,8 @@ public enum BestWindow {
     /// a long stretch of mediocre hours never hides a clearly better single hour
     /// (`[2, 4, 2]` is a 1-hour window rated 4, not a 3-hour window rated 2).
     /// Input must be in chronological order.
+    /// - Parameter hours: Each hour's start and rating, earliest first.
+    /// - Returns: The window's rating and span, or nil when `hours` is empty.
     public static func find(_ hours: [(time: Date, rating: Rating)]) -> (rating: Rating, interval: DateInterval)? {
         guard !hours.isEmpty else { return nil }
         let peak = hours.reduce(hours[0]) { $1.rating > $0.rating ? $1 : $0 }
@@ -28,6 +41,10 @@ public enum BestWindow {
     /// is that long. Input must be in chronological order.
     public static func bestAverage(
         _ hours: [(time: Date, rating: Rating)], length: Int
+    /// - Parameters:
+    ///   - hours: Each hour's start and rating, earliest first.
+    ///   - length: The run length in hours (1 or more).
+    /// - Returns: The best run's rounded mean rating and span, or nil when no run is long enough or `length` < 1.
     ) -> (rating: Rating, interval: DateInterval)? {
         guard length >= 1 else { return nil }
         var best: (total: Int, start: Int)?
@@ -46,6 +63,11 @@ public enum BestWindow {
 
     private static func runs(
         _ hours: [(time: Date, rating: Rating)], atLeast threshold: Rating
+    /// Splits the hours into runs of consecutive hours rated at least `threshold`.
+    /// - Parameters:
+    ///   - hours: Each hour's start and rating, earliest first.
+    ///   - threshold: The lowest rating a run may contain.
+    /// - Returns: The runs, earliest first.
     ) -> [ArraySlice<(time: Date, rating: Rating)>] {
         var result: [ArraySlice<(time: Date, rating: Rating)>] = []
         var startIndex: Int?
@@ -66,6 +88,9 @@ public enum BestWindow {
         return result
     }
 
+    /// The span a run covers: from its first hour's start to the end of its last hour.
+    /// - Parameter run: A non-empty run of hours.
+    /// - Returns: The span.
     private static func interval(of run: ArraySlice<(time: Date, rating: Rating)>) -> DateInterval {
         DateInterval(start: run.first!.time, end: run.last!.time.addingTimeInterval(hour))
     }

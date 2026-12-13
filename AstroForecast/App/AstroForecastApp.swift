@@ -1,14 +1,27 @@
+// AstroForecast/App/AstroForecastApp.swift
+//
+// Purpose:
+//   The app's entry point: builds the app model, its windows and scenes (and the Mac's menus, Settings
+//   and About windows), and refreshes when the app becomes active.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import SwiftUI
 
+/// The app.
 @main
 struct AstroForecastApp: App {
+    /// The app's model.
     @State private var model: AppModel
+    /// Whether the app is active, inactive or in the background.
     @Environment(\.scenePhase) private var scenePhase
     #if os(macOS)
     /// The scene stays active while the app is open, so the Mac also refreshes on these triggers.
     @State private var refreshTrigger: MacRefreshTrigger
     #endif
 
+    /// Creates the model and, on iOS, registers background refresh and starts the watch sync.
     init() {
         let model = AppModel()
         _model = State(initialValue: model)
@@ -21,6 +34,7 @@ struct AstroForecastApp: App {
         #endif
     }
 
+    /// The app's scenes.
     var body: some Scene {
         #if os(iOS)
         WindowGroup {
@@ -58,12 +72,15 @@ struct AstroForecastApp: App {
         #endif
     }
 
+    /// The forecast screen with the settings in its environment.
     private var mainContent: some View {
         ForecastView(model: model)
             .environment(model.settings)
     }
 
     /// `initial: true` covers launch, since the scene starts out active.
+    /// Refreshes when active and, on iOS, schedules the evening check on entering the background.
+    /// - Parameter phase: The new phase.
     private func scenePhaseChanged(_ phase: ScenePhase) {
         switch phase {
         case .active:
@@ -82,14 +99,18 @@ struct AstroForecastApp: App {
 #if os(macOS)
 /// The Mac's window ids.
 enum MacWindow {
+    /// The main window.
     static let main = "main"
+    /// The About window.
     static let about = "about"
 }
 
 /// The Mac menu bar: About in the app menu, File > New Place… (⌘N) and View > Refresh (⌘R).
 private struct MacCommands: Commands {
+    /// The app's model.
     let model: AppModel
 
+    /// The menu commands.
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             AboutCommand()
@@ -111,8 +132,10 @@ private struct MacCommands: Commands {
 
 /// App menu > About AstroForecast: opens (or brings forward) the About window.
 private struct AboutCommand: View {
+    /// Opens a window by id.
     @Environment(\.openWindow) private var openWindow
 
+    /// The view's content.
     var body: some View {
         Button {
             openWindow(id: MacWindow.about)
@@ -124,9 +147,12 @@ private struct AboutCommand: View {
 
 /// File > New Place…: brings the main window back if it was closed, then shows the add-place sheet.
 private struct NewPlaceCommand: View {
+    /// The app's model.
     let model: AppModel
+    /// Opens a window by id.
     @Environment(\.openWindow) private var openWindow
 
+    /// The view's content.
     var body: some View {
         Button {
             openWindow(id: MacWindow.main)

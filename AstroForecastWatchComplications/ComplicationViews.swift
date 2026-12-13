@@ -1,3 +1,12 @@
+// AstroForecastWatchComplications/ComplicationViews.swift
+//
+// Purpose:
+//   The complication views for each watch-face family (rectangular, circular, corner, inline) and the
+//   set-up and no-forecast messages.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import AstroForecastKit
 import SwiftUI
 import WidgetKit
@@ -5,9 +14,12 @@ import WidgetKit
 /// Every complication family: tonight when there is a forecast, otherwise a short message. Tapping it opens
 /// the watch app.
 struct ComplicationView: View {
+    /// The timeline entry shown.
     let entry: ComplicationEntry
+    /// The complication's family.
     @Environment(\.widgetFamily) private var family
 
+    /// The view's content.
     var body: some View {
         ComplicationFamilyView(entry: entry, family: family)
             .containerBackground(.clear, for: .widget)
@@ -16,9 +28,12 @@ struct ComplicationView: View {
 
 /// The view for one family. It takes the family as a value, so it can be drawn outside WidgetKit.
 struct ComplicationFamilyView: View {
+    /// The timeline entry shown.
     let entry: ComplicationEntry
+    /// The complication's family.
     let family: WidgetFamily
 
+    /// The view's content.
     var body: some View {
         switch entry.content {
         case let .summary(summary):
@@ -47,9 +62,12 @@ struct ComplicationFamilyView: View {
 /// "Tonight" and the better score's best window (or "Can’t update" when stale), then the dots for both
 /// scores, as on the iPhone's Lock Screen.
 struct ComplicationRectangularView: View {
+    /// The timeline entry shown.
     let entry: ComplicationEntry
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         let better = summary.night.betterScore
         VStack(alignment: .leading, spacing: 2) {
@@ -73,6 +91,11 @@ struct ComplicationRectangularView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// One score's dots and name.
+    /// - Parameters:
+    ///   - kind: Which score.
+    ///   - score: The score.
+    /// - Returns: The row.
     private func row(_ kind: NightScoreKind, _ score: NightScore) -> some View {
         HStack(spacing: 6) {
             KindDots(kind: kind, rating: score.rating)
@@ -89,8 +112,10 @@ struct ComplicationRectangularView: View {
 
 /// A 1–5 gauge for the better of the two scores, its glyph saying which.
 struct ComplicationCircularView: View {
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         let better = summary.night.betterScore
         let rating = better.score.rating
@@ -110,8 +135,10 @@ struct ComplicationCircularView: View {
 
 /// The better score's glyph in the corner, with its 1–5 gauge curving along the bezel.
 struct ComplicationCornerView: View {
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         let better = summary.night.betterScore
         let rating = better.score.rating
@@ -141,8 +168,10 @@ struct ComplicationCornerView: View {
 /// words, which do not both fit on a watch face in any language ("Excellent / Excellent"); VoiceOver reads
 /// the words. Stale: the no-forecast glyph and "Out of date".
 struct ComplicationInlineView: View {
+    /// Tonight's summary.
     let summary: TonightSummary
 
+    /// The view's content.
     var body: some View {
         if summary.isStale {
             Text(Image(systemName: ComplicationSymbol.noForecast)) + Text(verbatim: " ") + ComplicationText.outOfDate
@@ -157,10 +186,19 @@ struct ComplicationInlineView: View {
         }
     }
 
+    /// Both scores' glyphs and ratings out of 5.
+    /// - Parameters:
+    ///   - planetary: The planetary rating.
+    ///   - deepSky: The deep-sky rating.
+    /// - Returns: The text.
     static func ratings(planetary: Rating, deepSky: Rating) -> Text {
         score(.planetary, planetary) + Text(verbatim: "  ") + score(.deepSky, deepSky)
     }
 
+    /// - Parameters:
+    ///   - kind: Which score.
+    ///   - rating: Its rating.
+    /// - Returns: Its glyph and "n/5".
     private static func score(_ kind: NightScoreKind, _ rating: Rating) -> Text {
         Text(Image(systemName: KindGlyph.symbolName(for: kind))) + Text(verbatim: " \(rating.rawValue)/5")
     }
@@ -178,11 +216,14 @@ enum ComplicationSymbol {
 
 /// Set-up and no-forecast messages, fitted to each family.
 private struct ComplicationMessageView: View {
+    /// The complication's family.
     let family: WidgetFamily
     /// Circular and corner show only this symbol, so each message has its own.
     let symbol: String
+    /// The message.
     let message: Text
 
+    /// The view's content.
     var body: some View {
         switch family {
         case .accessoryInline:
@@ -202,15 +243,19 @@ private struct ComplicationMessageView: View {
     }
 }
 
+/// Text the complication views share.
 private enum ComplicationText {
+    /// "Tonight".
     static var tonight: Text {
         Text("Tonight", comment: "Widget title: tonight's observing conditions")
     }
 
+    /// "Can't update".
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
     }
 
+    /// "Out of date" (inline, short).
     static var outOfDate: Text {
         Text("Out of date", comment: "Apple Watch inline complication: the forecast could not be updated and the one shown is old (short)")
     }

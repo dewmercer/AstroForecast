@@ -1,6 +1,22 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/Credits.kt
+//
+// Purpose:
+//   The third-party libraries and data sources credited in the About screen and the README.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app
 
-/** A third-party library or data source, credited in the About screen and the README. */
+/**
+ * A third-party library or data source, credited in the About screen and the README.
+ *
+ * @property name The library's or data source's name.
+ * @property owner Who holds the copyright.
+ * @property license The licence's name.
+ * @property url The project's web page.
+ * @property modules The "group:module" prefixes of the libraries this credit covers (empty for data).
+ */
 data class Credit(
     val name: String,
     val owner: String,
@@ -15,8 +31,10 @@ data class Credit(
  * list stays complete.
  */
 object Credits {
+    /** The Apache licence's name. */
     private const val APACHE = "Apache License 2.0"
 
+    /** The libraries the app ships. */
     val libraries: List<Credit> = listOf(
         Credit("Kotlin standard library", "JetBrains s.r.o. and Kotlin contributors", APACHE,
             "https://github.com/JetBrains/kotlin", listOf("org.jetbrains.kotlin:")),
@@ -46,7 +64,12 @@ object Credits {
             "https://www.willbell.com/math/mc1.htm"),
     )
 
-    /** The credit for a "group:module" dependency, or null. The most specific prefix wins. */
+    /**
+     * The credit for a "group:module" dependency, or null. The most specific prefix wins.
+     *
+     * @param module The dependency, as "group:module".
+     * @return The credit, or null when none covers it.
+     */
     fun creditFor(module: String): Credit? =
         libraries.flatMap { credit -> credit.modules.filter { module.startsWith(it) }.map { it to credit } }
             .maxByOrNull { it.first.length }?.second

@@ -1,3 +1,12 @@
+// android/app/src/main/kotlin/org/davemercer/astroforecast/app/ui/night/HourlyGrid.kt
+//
+// Purpose:
+//   The night detail's hour-by-hour grid of scores, cloud, seeing, transparency, wind, temperature,
+//   the Moon and dew.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 package org.davemercer.astroforecast.app.ui.night
 
 import androidx.compose.foundation.background
@@ -53,12 +62,16 @@ import org.davemercer.astroforecast.viewmodels.GridColumn
 import org.davemercer.astroforecast.viewmodels.GridRow
 import org.davemercer.astroforecast.viewmodels.GridRowKind
 
+/** A row's height at the default font size. */
 private val BaseRowHeight: Dp = 30.dp
+/** An hour column's width at the default font size. */
 private val BaseColumnWidth: Dp = 52.dp
 
 /** Rows and columns grow with the phone's font size so large text still fits. */
 private val RowHeight: Dp @Composable get() = BaseRowHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
+/** An hour column's width, grown with the font size. */
 private val ColumnWidth: Dp @Composable get() = BaseColumnWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
+/** The twilight hours' blue tint. */
 private val Twilight = Color(0xFF3F6FD8)
 
 /**
@@ -66,6 +79,10 @@ private val Twilight = Color(0xFF3F6FD8)
  * by rating (best window outlined), cloud and haze shaded by amount, twilight hours tinted blue. The hours the scores
  * were computed from are framed (one frame round each run); with observation windows, a bar runs along the top of
  * the hours in them and the others are dimmed. Tapping a seeing value shows its likely range in arcseconds.
+ *
+ * @param rows The grid's rows, top to bottom.
+ * @param columns The hour columns, in time order.
+ * @param modifier The grid's modifier.
  */
 @Composable
 fun HourlyGrid(rows: List<GridRow>, columns: List<GridColumn>, modifier: Modifier = Modifier) {
@@ -117,6 +134,14 @@ fun HourlyGrid(rows: List<GridRow>, columns: List<GridColumn>, modifier: Modifie
     }
 }
 
+/**
+ * One grid cell: its rating colour or shade, framing and window marks; tapping a seeing value shows its range.
+ * tooltip.
+ *
+ * @param row The cell's row.
+ * @param cell The cell.
+ * @param hour The hour's label, for accessibility.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Cell(row: GridRow, cell: GridCell, hour: String) {
@@ -156,6 +181,12 @@ private fun Cell(row: GridRow, cell: GridCell, hour: String) {
     }
 }
 
+/**
+ * What a cell shows: a value, a placeholder or the dew symbol.
+ *
+ * @param row The cell's row.
+ * @param cell The cell.
+ */
 @Composable
 private fun CellContent(row: GridRow, cell: GridCell) {
     val onSurface = MaterialTheme.colorScheme.onSurface

@@ -1,3 +1,12 @@
+// windows/AstroForecast.App/Views/PlacesDialog.cs
+//
+// Purpose:
+//   The Places dialog: the current location and saved places, with rename, light pollution, move and
+//   delete.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using AstroForecast.ViewModels;
 using Microsoft.UI.Xaml;
@@ -5,17 +14,28 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AstroForecast.App.Views;
 
+/// <summary>
 /// Manage places: the current location, then saved places with rename, move and delete. "Add a place" closes this
 /// dialog and asks the window to open the add-place dialog (WinUI shows one dialog at a time).
+/// </summary>
 internal sealed class PlacesDialog : ContentDialog
 {
+    /// <summary>The places' rows and actions.</summary>
     private readonly PlacesViewModel _places;
+    /// <summary>The text lookup.</summary>
     private readonly IStrings _s;
+    /// <summary>The place rows.</summary>
     private readonly StackPanel _list = new() { Spacing = 0 };
+    /// <summary>The location-access message, when access is off.</summary>
     private readonly StackPanel _location = new() { Spacing = 8, Margin = new Thickness(0, 0, 0, 12) };
 
+    /// <summary>Whether "Add a place" was chosen.</summary>
     public bool AddRequested { get; private set; }
 
+    /// <summary>Builds the dialog; it follows the places' changes.</summary>
+    /// <param name="places">The places view model.</param>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="root">The window's XAML root the dialog opens over.</param>
     public PlacesDialog(PlacesViewModel places, IStrings strings, XamlRoot root)
     {
         _places = places;
@@ -52,6 +72,7 @@ internal sealed class PlacesDialog : ContentDialog
         Build();
     }
 
+    /// <summary>Rebuilds the location message and the place rows.</summary>
     private void Build()
     {
         _location.Children.Clear();
@@ -76,6 +97,8 @@ internal sealed class PlacesDialog : ContentDialog
         foreach (var row in _places.Rows) _list.Children.Add(Row(row));
     }
 
+    /// <summary>A button that opens Windows' location privacy settings.</summary>
+    /// <returns>The button.</returns>
     private Button OpenLocationSettings()
     {
         var button = new Button { Content = _s["Open Settings"] };
@@ -83,6 +106,9 @@ internal sealed class PlacesDialog : ContentDialog
         return button;
     }
 
+    /// <summary>A place's card: its icon, name and detail, and for a saved place the rename, light pollution, move and delete buttons.</summary>
+    /// <param name="row">The place's row.</param>
+    /// <returns>The card.</returns>
     private FrameworkElement Row(PlaceRowViewModel row)
     {
         var grid = new Grid { ColumnSpacing = 8, Padding = new Thickness(12, 8, 8, 8) };
@@ -122,7 +148,9 @@ internal sealed class PlacesDialog : ContentDialog
         return Cards.Frame(grid);
     }
 
-    /// Not set, or a Bortle class 1–9; the current one is checked.
+    /// <summary>Not set, or a Bortle class 1–9; the current one is checked.</summary>
+    /// <param name="row">The place's row.</param>
+    /// <returns>The menu.</returns>
     private MenuFlyout BortleFlyout(PlaceRowViewModel row)
     {
         var flyout = new MenuFlyout();
@@ -135,6 +163,9 @@ internal sealed class PlacesDialog : ContentDialog
         return flyout;
     }
 
+    /// <summary>A flyout to rename a place; Enter or the button saves.</summary>
+    /// <param name="row">The place's row.</param>
+    /// <returns>The flyout.</returns>
     private Flyout RenameFlyout(PlaceRowViewModel row)
     {
         var flyout = new Flyout();

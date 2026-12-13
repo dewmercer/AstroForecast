@@ -1,10 +1,22 @@
+// AstroForecastKit/Tests/AstroForecastKitTests/TonightSummaryTests.swift
+//
+// Purpose:
+//   Tests for the glance summary: picking tonight, advancing and staleness.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 import Testing
 @testable import AstroForecastKit
 
+/// Tests for Tonight Summary.
 struct TonightSummaryTests {
+    /// The base time the test nights are built from.
     private let base = Date(timeIntervalSince1970: 1_800_000_000)
 
+    /// - Parameter time: The hour's start.
+    /// - Returns: A placeholder scored hour.
     private func hour(_ time: Date) -> HourForecast {
         let weather = WeatherHour(time: time, temperature: 10, dewPoint: 5, relativeHumidity: 50,
                                   windSpeed10m: 2, windGusts10m: 4, visibility: nil, cloudCover: 0,
@@ -16,6 +28,12 @@ struct TonightSummaryTests {
                             planetary: score, deepSky: score)
     }
 
+    /// A night window `day` days after `base`.
+    /// - Parameters:
+    ///   - day: Days after `base`.
+    ///   - withHours: Whether it has dark hours; true by default.
+    ///   - zone: The time zone identifier; UTC by default.
+    /// - Returns: The night.
     private func night(day: Int, withHours: Bool = true, zone: String = "UTC") -> NightForecast {
         let start = base.addingTimeInterval(Double(day) * 86_400)
         let window = NightWindow(
@@ -29,22 +47,36 @@ struct TonightSummaryTests {
                              moon: MoonNight(isUpAtStart: false, events: [], illumination: nil))
     }
 
+    /// - Parameter name: The place's name; "Home" by default.
+    /// - Returns: A place.
     private func place(_ name: String = "Home") -> Place {
         Place(name: name, coordinate: Coordinate(latitude: 51, longitude: 0)!)
     }
 
+    /// Builds a summary.
+    /// - Parameters:
+    ///   - nights: The nights.
+    ///   - fetchedAt: The fetch time; `base` by default.
+    ///   - failed: Whether the fetch failed.
+    ///   - now: The current time; `base` by default.
+    ///   - place: The place; `place()` by default.
+    /// - Returns: The summary, or nil.
     private func make(_ nights: [NightForecast], fetchedAt: Date? = nil, failed: Bool = false,
                       now: Date? = nil, place: Place? = nil) -> TonightSummary? {
         TonightSummary.make(place: place ?? self.place(), nights: nights, fetchedAt: fetchedAt ?? base,
                             fetchFailed: failed, now: now ?? base)
     }
 
+    /// Test: Uses first night with dark hours.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func usesFirstNightWithDarkHours() throws {
         let nights = [night(day: 0, withHours: false), night(day: 1), night(day: 2)]
         let summary = try #require(make(nights))
         #expect(summary.night == nights[1])
     }
 
+    /// Test: Next nights are the two after.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func nextNightsAreTheTwoAfter() throws {
         let nights = (0..<5).map { night(day: $0) }
         let summary = try #require(make(nights))
@@ -52,11 +84,14 @@ struct TonightSummaryTests {
         #expect(summary.nextNights == [nights[1], nights[2]])
     }
 
+    /// Test: No dark night gives nil.
     @Test func noDarkNightGivesNil() {
         #expect(make([night(day: 0, withHours: false), night(day: 1, withHours: false)]) == nil)
         #expect(make([]) == nil)
     }
 
+    /// Test: Stale only when fetch failed and older than six hours.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func staleOnlyWhenFetchFailedAndOlderThanSixHours() throws {
         let nights = [night(day: 0)]
         let now = base.addingTimeInterval(100_000)
@@ -68,6 +103,8 @@ struct TonightSummaryTests {
         #expect(!fine.isStale)
     }
 
+    /// Test: Place zone is kept.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func placeZoneIsKept() throws {
         let p = place("Sydney")
         let summary = try #require(make([night(day: 0, zone: "Australia/Sydney")], place: p))
@@ -77,6 +114,7 @@ struct TonightSummaryTests {
 
     /// After dawn, the next night with dark hours becomes tonight, keeping the fetch time and freshness, and the
     /// medium widget still gets two following nights while the forecast has them.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func advancedMovesToTheNextDarkNight() throws {
         let nights = (0..<5).map { night(day: $0) }
         let summary = try #require(make(nights, fetchedAt: base.addingTimeInterval(-7 * 3600), failed: true))
@@ -95,6 +133,7 @@ struct TonightSummaryTests {
     }
 
     /// A later night without dark hours (the midnight sun) is skipped.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func advancedSkipsNightsWithoutDarkHours() throws {
         let nights = [night(day: 0), night(day: 1, withHours: false), night(day: 2)]
         let next = try #require(make(nights)?.advanced())
@@ -103,6 +142,7 @@ struct TonightSummaryTests {
     }
 
     /// Once the cache passes the stale age, a summary can be shown as stale without rebuilding it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func markedStaleChangesOnlyTheFlag() throws {
         let fresh = try #require(make([night(day: 0), night(day: 1)]))
         let stale = fresh.markedStale()

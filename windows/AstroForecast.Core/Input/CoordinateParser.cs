@@ -1,12 +1,25 @@
+// windows/AstroForecast.Core/Input/CoordinateParser.cs
+//
+// Purpose:
+//   Parses typed coordinates, decimal or degrees, minutes and seconds.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using AstroForecast.Core.Models;
 
 namespace AstroForecast.Core.Input;
 
-/// Port of Input/CoordinateParser.swift: decimal pairs (`.` or `,` as decimal mark), hemisphere letters,
-/// DMS (`51°30'26"N`) and DM (`40° 26.767' N`).
+/// <summary>
+/// Port of Input/CoordinateParser.swift: decimal pairs (<c>.</c> or <c>,</c> as decimal mark), hemisphere letters, DMS
+/// (<c>51°30'26"N</c>) and DM (<c>40° 26.767' N</c>).
+/// </summary>
 public static class CoordinateParser
 {
+    /// <summary>Parses a typed coordinate pair.</summary>
+    /// <param name="text">The text typed.</param>
+    /// <returns>The coordinate, or null when the text isn't a valid pair or is out of range.</returns>
     public static Coordinate? Parse(string text)
     {
         var tokens = Tokenize(ResolveCommas(text));
@@ -26,7 +39,9 @@ public static class CoordinateParser
         };
     }
 
-    /// Makes `.` the only decimal mark and whitespace the only separator.
+    /// <summary>Makes <c>.</c> the only decimal mark and whitespace the only separator.</summary>
+    /// <param name="text">The text typed.</param>
+    /// <returns>The normalized text.</returns>
     private static string ResolveCommas(string text)
     {
         var s = text;
@@ -55,16 +70,33 @@ public static class CoordinateParser
         }
     }
 
+    /// <summary>A unit mark: °, ′ or ″.</summary>
     private enum Mark { Degree, Minute, Second }
+    /// <summary>Which coordinate a hemisphere letter names.</summary>
     private enum Axis { Latitude, Longitude }
 
+    /// <summary>One lexical piece of the input.</summary>
     private abstract record Token;
+    /// <summary>A number, with whether a minus sign preceded it.</summary>
+    /// <param name="Value">The number.</param>
+    /// <param name="Negative">Whether a minus sign preceded it.</param>
     private sealed record NumberToken(double Value, bool Negative) : Token;
+    /// <summary>A unit mark.</summary>
+    /// <param name="Mark">A unit mark: °, ′ or ″.</param>
     private sealed record MarkToken(Mark Mark) : Token;
+    /// <summary>A hemisphere letter: N, S, E or W.</summary>
+    /// <param name="Axis">Which coordinate a hemisphere letter names.</param>
+    /// <param name="Negative">True for S or W.</param>
     private sealed record HemisphereToken(Axis Axis, bool Negative) : Token;
 
+    /// <summary>Whether a character is an ASCII digit 0–9.</summary>
+    /// <param name="c">The character.</param>
+    /// <returns>True when it is one.</returns>
     private static bool IsAsciiDigit(char c) => c is >= '0' and <= '9';
 
+    /// <summary>Splits normalized text into tokens.</summary>
+    /// <param name="s">The normalized text.</param>
+    /// <returns>The tokens, or null on an unexpected character.</returns>
     private static List<Token>? Tokenize(string s)
     {
         var tokens = new List<Token>();
@@ -107,15 +139,22 @@ public static class CoordinateParser
         return tokens;
     }
 
+    /// <summary>One coordinate's tokens: an optional leading or trailing hemisphere letter and its numbers.</summary>
     private sealed class Component
     {
+        /// <summary>A hemisphere letter before the numbers, or null.</summary>
         public (Axis Axis, bool Negative)? Prefix;
+        /// <summary>A hemisphere letter after the numbers, or null.</summary>
         public (Axis Axis, bool Negative)? Suffix;
+        /// <summary>The numbers, each with its sign and unit mark.</summary>
         public readonly List<(double Value, bool Negative, Mark? Mark)> Parts = new();
+        /// <summary>Whether nothing has been read into the component.</summary>
         public bool IsEmpty => Parts.Count == 0 && Prefix is null && Suffix is null;
     }
 
-    /// Splits the tokens into one component per latitude/longitude.
+    /// <summary>Splits the tokens into one component per latitude/longitude.</summary>
+    /// <param name="tokens">The tokens.</param>
+    /// <returns>The components, or null when they can't be split.</returns>
     private static List<Component>? Split(List<Token> tokens)
     {
         var components = new List<Component>();
@@ -168,6 +207,9 @@ public static class CoordinateParser
         return components;
     }
 
+    /// <summary>A component's value in decimal degrees, and the axis its letter names.</summary>
+    /// <param name="c">The component.</param>
+    /// <returns>The value and axis, or null when the component is malformed.</returns>
     private static (double Degrees, Axis? Axis)? ValueOf(Component c)
     {
         if (c.Parts.Count == 0) return null;

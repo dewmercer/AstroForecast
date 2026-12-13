@@ -1,3 +1,11 @@
+// windows/AstroForecast.App/Views/SettingsPage.cs
+//
+// Purpose:
+//   The Settings and About pages.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 using System.Reflection;
 using AstroForecast.ViewModels;
 using Microsoft.UI.Text;
@@ -7,11 +15,15 @@ using Microsoft.UI.Xaml.Documents;
 
 namespace AstroForecast.App.Views;
 
-/// A page in the window's content area with a back button and a title.
+/// <summary>A page in the window's content area with a back button and a title.</summary>
 internal abstract class BackPage : UserControl
 {
+    /// <summary>Raised by the back button, Escape or Alt+Left.</summary>
     public event EventHandler? BackRequested;
 
+    /// <summary>Builds the header: a back button and the title.</summary>
+    /// <param name="strings">The text lookup.</param>
+    /// <param name="title">The page's title.</param>
     protected BackPage(IStrings strings, string title)
     {
         var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 0, 0, 8) };
@@ -27,8 +39,13 @@ internal abstract class BackPage : UserControl
         KeyboardAccelerators.Add(Accelerator(Windows.System.VirtualKey.Back, Windows.System.VirtualKeyModifiers.Menu));
     }
 
+    /// <summary>The page's content, under the header.</summary>
     protected StackPanel Body { get; } = new() { MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Stretch };
 
+    /// <summary>A keyboard shortcut that goes back.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="modifiers">Its modifier keys; none by default.</param>
+    /// <returns>The accelerator.</returns>
     private Microsoft.UI.Xaml.Input.KeyboardAccelerator Accelerator(Windows.System.VirtualKey key,
         Windows.System.VirtualKeyModifiers modifiers = Windows.System.VirtualKeyModifiers.None)
     {
@@ -42,14 +59,25 @@ internal abstract class BackPage : UserControl
     }
 }
 
+/// <summary>
 /// Settings: units, time display, coordinates, the Moon option, observing, the evening alert, places, reset and About.
+/// </summary>
 internal sealed class SettingsPage : BackPage
 {
+    /// <summary>Raised by "Manage places".</summary>
     public event EventHandler? ManagePlacesRequested;
+    /// <summary>Raised by "About".</summary>
     public event EventHandler? AboutRequested;
+    /// <summary>
     /// Raised after the settings were reset, so the window can show the page afresh with the default values.
+    /// </summary>
     public event EventHandler? ResetCompleted;
 
+    /// <summary>Builds the page from the settings and the alert's settings.</summary>
+    /// <param name="settings">The display and observing settings.</param>
+    /// <param name="alert">The evening alert's settings.</param>
+    /// <param name="store">The app's saved state, followed for changes.</param>
+    /// <param name="s">The text lookup.</param>
     public SettingsPage(SettingsViewModel settings, AlertSettingsViewModel alert, AppStore store, IStrings s) : base(s, s["Settings"])
     {
         Body.Children.Add(Cards.Section(s["Units"]));
@@ -115,8 +143,13 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", "Astro Forecast", AboutPage.VersionText(s), about));
     }
 
+    /// <summary>
     /// Up to two observation windows (each a start and end hour, with a remove button), ignoring twilight and the
     /// number of consecutive hours. The window cards are rebuilt after each add or remove.
+    /// </summary>
+    /// <param name="settings">The observing settings.</param>
+    /// <param name="s">The text lookup.</param>
+    /// <returns>The section.</returns>
     private static FrameworkElement ObservingSection(SettingsViewModel settings, IStrings s)
     {
         var section = new StackPanel();
@@ -192,6 +225,12 @@ internal sealed class SettingsPage : BackPage
         return section;
     }
 
+    /// <summary>The evening alert section: on/off, then the place, score, threshold, best night and time while it is on, and any scheduling error.</summary>
+    /// <param name="alert">The evening alert's settings.</param>
+    /// <param name="settings">The display settings, for the time picker's clock.</param>
+    /// <param name="store">The app's saved state, followed for place and clock changes.</param>
+    /// <param name="s">The text lookup.</param>
+    /// <returns>The section.</returns>
     private static FrameworkElement AlertSection(AlertSettingsViewModel alert, SettingsViewModel settings, AppStore store, IStrings s)
     {
         var section = new StackPanel();
@@ -275,9 +314,11 @@ internal sealed class SettingsPage : BackPage
     }
 }
 
-/// What the scores mean, the data sources with their licences, and the version.
+/// <summary>What the scores mean, the data sources with their licences, and the version.</summary>
 internal sealed class AboutPage : BackPage
 {
+    /// <summary>Builds the page: how the scores work, the data sources and the version.</summary>
+    /// <param name="s">The text lookup.</param>
     public AboutPage(IStrings s) : base(s, s["About Astro Forecast"])
     {
         Body.Children.Add(Cards.Section(s["What it does and how"]));
@@ -309,7 +350,9 @@ internal sealed class AboutPage : BackPage
         Body.Children.Add(Cards.Frame(version));
     }
 
-    /// "1.0.0 (build 1a2b3c4)": the version, and the commit CI built it from when known.
+    /// <summary>"1.0.0 (build 1a2b3c4)": the version, and the commit CI built it from when known.</summary>
+    /// <param name="s">The text lookup.</param>
+    /// <returns>The version text.</returns>
     public static string VersionText(IStrings s)
     {
         var assembly = typeof(AboutPage).Assembly;
@@ -319,8 +362,17 @@ internal sealed class AboutPage : BackPage
         return build is null ? parts[0] : AppleFormat.Apply(s["%@ (build %@)"], parts[0], build);
     }
 
+    /// <summary>A wrapping paragraph.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The paragraph.</returns>
     private static TextBlock Plain(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
+    /// <summary>A source's link, then its licence's link.</summary>
+    /// <param name="text">The source's name.</param>
+    /// <param name="url">The source's address.</param>
+    /// <param name="licence">The licence's name.</param>
+    /// <param name="licenceUrl">The licence's address.</param>
+    /// <returns>The paragraph.</returns>
     private static TextBlock Linked(string text, string url, string licence, string licenceUrl)
     {
         var block = new TextBlock { TextWrapping = TextWrapping.Wrap };

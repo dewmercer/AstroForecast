@@ -1,6 +1,24 @@
+// AstroForecastKit/Sources/AstroForecastKit/Forecast/ForecastBuilder.swift
+//
+// Purpose:
+//   Builds the nights the app shows from a fetched forecast: scores each dark hour, groups hours into
+//   nights, rates each night by its observation windows, and sets each night's confidence.
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
 import Foundation
 
+/// Turns a forecast bundle into scored nights.
 public enum ForecastBuilder {
+    /// The coming nights, each with its scored dark hours and night scores.
+    /// - Parameters:
+    ///   - bundle: The fetched forecast.
+    ///   - coordinate: The place.
+    ///   - now: The current time; hours that ended over an hour ago are dropped.
+    ///   - nightCount: How many nights to build; seven by default.
+    ///   - options: How hours and nights are scored.
+    /// - Returns: The nights, earliest first.
     public static func build(
         _ bundle: ForecastBundle, coordinate: Coordinate, now: Date, nightCount: Int = 7,
         options: ScoringOptions = ScoringOptions()
@@ -33,6 +51,12 @@ public enum ForecastBuilder {
     /// (The midnight check keeps a night with no dark hours, under the midnight sun, in the afternoon.)
     private static func upcomingNights(
         now: Date, count: Int, timeZone: TimeZone, coordinate: Coordinate
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - count: How many nights.
+    ///   - timeZone: The place's time zone.
+    ///   - coordinate: The place.
+    /// - Returns: The night windows, earliest first.
     ) -> [NightWindow] {
         let windows = NightCalendar.nights(containing: now, count: count + 1, timeZone: timeZone, coordinate: coordinate)
         guard let first = windows.first else { return [] }
@@ -41,6 +65,14 @@ public enum ForecastBuilder {
         return Array(windows.dropFirst(isOver ? 1 : 0).prefix(count))
     }
 
+    /// Scores one hour: seeing, transparency, the Sun and Moon, dew, and both scores.
+    /// - Parameters:
+    ///   - weather: The hour's weather.
+    ///   - previous: The hour before, for the seeing model's cooling term.
+    ///   - aerosol: The hour's AOD, or nil.
+    ///   - coordinate: The place.
+    ///   - options: How the hour is scored.
+    /// - Returns: The scored hour.
     private static func hourForecast(
         _ weather: WeatherHour, previous: WeatherHour?, aerosol: Double?, coordinate: Coordinate,
         options: ScoringOptions
@@ -70,6 +102,16 @@ public enum ForecastBuilder {
         )
     }
 
+    /// Assembles one night: its scores, confidence (lower from the fourth night, seeing from the third, or when
+    /// the models disagree) and Moon.
+    /// - Parameters:
+    ///   - window: The night's window.
+    ///   - hours: Its scored dark hours.
+    ///   - index: Its position from tonight (0).
+    ///   - coordinate: The place.
+    ///   - cloudSpread: The models' mean cloud spread over its hours, or nil.
+    ///   - rating: Which hours rate the night.
+    /// - Returns: The night.
     private static func night(
         window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate, cloudSpread: Double?,
         rating: NightRatingOptions
@@ -102,12 +144,20 @@ public enum ForecastBuilder {
     /// consecutive hours (`BestWindow.bestAverage`), so a shorter window has none. With no score in any window
     /// the night is Bad, limited by twilight when a window had one before twilight was left out, else by
     /// having no observing window.
+    /// - Parameters:
+    ///   - hours: The night's scored hours, earliest first.
+    ///   - score: Which score to rate (planetary or deep sky).
+    ///   - options: The observing options; the defaults rate the whole night.
+    ///   - twilightAltitude: The Sun altitude from which an hour counts as twilight, degrees.
+    ///   - timeZone: The place's time zone, for the windows' hours.
+    /// - Returns: The night score.
     static func nightScore(
         _ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>,
         options: NightRatingOptions = NightRatingOptions(), twilightAltitude: Double = -18,
         timeZone: TimeZone = TimeZone(identifier: "UTC")!
     ) -> NightScore {
         guard !hours.isEmpty else { return NightScore(rating: .bad, window: nil, limitingFactor: .none) }
+        /// One window's best rating and span, or nil when it has none.
         func best(_ hours: [HourForecast]) -> (rating: Rating, interval: DateInterval)? {
             let series = hours.map { (time: $0.time, rating: $0[keyPath: score].rating) }
             return options.consecutiveHours <= 1
@@ -137,6 +187,8 @@ public enum ForecastBuilder {
     /// highest cloud %, AOD, jet or gust speed, or Moon %), so a Poor night never reads "Cloud 25%".
     /// Ties go to the kind that occurs first. Kinds are counted across values, so smoke at AOD 0.6,
     /// 0.7 and 0.8 counts as three hours of one factor.
+    /// - Parameter factors: The limiting factors of the window's hours.
+    /// - Returns: The factor to show, or `.none` with no hours.
     private static func mostFrequent(_ factors: [LimitingFactor]) -> LimitingFactor {
         var counts: [(factor: LimitingFactor, count: Int)] = []
         for factor in factors {
@@ -166,6 +218,9 @@ private extension LimitingFactor {
         }
     }
 
+    /// Whether two factors are the same kind, ignoring their values.
+    /// - Parameter other: The other factor.
+    /// - Returns: True for the same case.
     func isSameKind(as other: LimitingFactor) -> Bool {
         switch (self, other) {
         case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.gusts, .gusts), (.cooling, .cooling),

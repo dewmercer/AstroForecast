@@ -25,8 +25,7 @@ permissions:
 
 # The jobs.
 jobs:
-  # Languages CodeQL reads without building: the workflows, the scripts, the Windows app (C#) and the Android app
-  # (Kotlin).
+  # Languages CodeQL reads without building: the workflows, the scripts and the Windows app (C#).
   analyze:
     runs-on: ubuntu-latest
     permissions:
@@ -36,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, python, csharp, java-kotlin]
+        language: [actions, python, csharp]
     steps:
       # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
       # passed for the fetch only, not stored in .git/config.
@@ -61,6 +60,54 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
+  # Kotlin needs a build: the Android engine, view models and app compile under CodeQL (the Kotlin compiler in
+  # Gradle's process, no build cache, so every source file is seen).
+  kotlin:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      # JDK 21 for Gradle.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # The runner image ships the Android SDK; accept its licences so Gradle can download the platform it needs.
+      - name: Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          queries: security-and-quality
+
+      - name: Build
+        working-directory: android
+        run: >
+          ./gradlew --no-daemon --no-build-cache -Pkotlin.compiler.execution.strategy=in-process
+          :core:compileKotlin :viewmodels:compileKotlin :app:compileDebugKotlin
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:java-kotlin
+
   # Swift needs a build: the Kit with SwiftPM, then the app, widgets and shared code for macOS, unsigned.
   swift:
     runs-on: macos-latest
@@ -81,6 +128,12 @@ jobs:
           git checkout -q --detach FETCH_HEAD
           git log -1 --oneline
 
+      # Installed and generated before CodeQL starts watching: Homebrew refuses to run under its build tracer.
+      - name: Generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate --quiet
+
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: swift
@@ -89,8 +142,6 @@ jobs:
 
       - name: Build
         run: |
-          brew install xcodegen
-          xcodegen generate --quiet
           swift build --package-path AstroForecastKit
           xcodebuild build -project AstroForecast.xcodeproj -scheme AstroForecast -destination 'generic/platform=macOS' \
             CODE_SIGNING_ALLOWED=NO -quiet

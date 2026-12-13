@@ -54,7 +54,7 @@ There is also a Windows app, for friends without an Apple device. It runs on Win
 
 **Getting it.** The installer isn't published anywhere: ask the person who shared Astro Forecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds Astro Forecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
 
-**"Windows protected your PC".** The installer isn't signed, so SmartScreen warns about it the first time. Choose **More info**, then **Run anyway**.
+**"Windows protected your PC".** Until the installer is code-signed, SmartScreen warns about it the first time. Choose **More info**, then **Run anyway**.
 
 **The evening alert** is a Windows notification. Turning it on adds a task, "Astro Forecast Evening Check", to Task Scheduler, which checks tonight at the time you choose. It only fires while the PC is on and you're signed in; if the PC was off at that time, it fires soon after you sign in, as long as tonight's best window hasn't ended.
 
@@ -154,6 +154,16 @@ python scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --ch
   AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings
 dotnet publish windows/AstroForecast.App -c Release -r win-x64 --self-contained -p:Platform=x64 -o publish/AstroForecast
 ```
+
+**Code signing.** The workflow signs the app's own executable and libraries, the installer and its uninstaller with
+Authenticode once a code-signing certificate is stored in the repository's Actions secrets. Use a certificate from a
+code-signing authority (OV or EV) or exported from Azure Trusted Signing:
+
+- `WINDOWS_CERT_PFX_BASE64`: the `.pfx` file, base64 (`base64 -i codesign.pfx | pbcopy` on the Mac);
+- `WINDOWS_CERT_PASSWORD`: its password.
+
+Add them with `gh secret set WINDOWS_CERT_PFX_BASE64 < codesign.b64` and `gh secret set WINDOWS_CERT_PASSWORD`. Without
+them, and on pull requests, the build stays unsigned and the run says so.
 
 ### Android
 

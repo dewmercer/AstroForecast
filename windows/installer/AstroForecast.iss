@@ -48,6 +48,12 @@ Compression=lzma2/max
 SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
+; Signed builds (CI passes /DSign and a "signtool" command with /S when the code-signing certificate is set up):
+; the installer and the uninstaller it writes are both signed.
+#ifdef Sign
+SignTool=signtool
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"

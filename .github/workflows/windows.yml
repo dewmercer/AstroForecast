@@ -84,6 +84,41 @@ jobs:
           -p:Version="${VERSION}" -p:InformationalVersion="${MARKETING}+${GITHUB_RUN_NUMBER}"
           -o publish/AstroForecast
 
+      # Authenticode signing, so SmartScreen and users can tell the app and installer are genuine. It runs only when
+      # the certificate is stored in the repository's secrets (WINDOWS_CERT_PFX_BASE64: the .pfx file, base64;
+      # WINDOWS_CERT_PASSWORD: its password); without them, and on pull requests, the build stays unsigned. The
+      # certificate is written to the runner's temporary folder for this job and deleted at the end.
+      - name: Code-signing certificate
+        shell: pwsh
+        env:
+          CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+        run: |
+          if (-not $env:CERT_PFX -or $env:GITHUB_EVENT_NAME -eq 'pull_request') {
+            Write-Output "::notice::No code-signing certificate: the app and installer are unsigned."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_PFX))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (-not $signtool) { throw "signtool.exe not found in the Windows SDK" }
+          "SIGNTOOL=$($signtool.FullName)" >> $env:GITHUB_ENV
+          "CODESIGN_PFX=$pfx" >> $env:GITHUB_ENV
+          Write-Output "Signing with $($signtool.FullName)"
+
+      # The app's own executable and libraries (the bundled runtime's files are Microsoft-signed already).
+      - name: Sign the app
+        if: env.CODESIGN_PFX != ''
+        shell: pwsh
+        env:
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $files = Get-ChildItem publish/AstroForecast -File | Where-Object { $_.Name -like 'AstroForecast*.exe' -or $_.Name -like 'AstroForecast*.dll' }
+          & $env:SIGNTOOL sign /f $env:CODESIGN_PFX /p $env:CERT_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 $files.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:SIGNTOOL verify /pa $files.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       # Without its PRI (strings) and compiled XAML the app can't start, and the publish doesn't fail by itself.
       - name: Check the build has its resources
         shell: bash
@@ -103,16 +138,33 @@ jobs:
           ! grep -qi 'PrivilegesRequiredOverridesAllowed' windows/installer/AstroForecast.iss
           grep -qx 'DefaultDirName={localappdata}\\Programs\\AstroForecast' windows/installer/AstroForecast.iss
 
+      # With a certificate, Inno Setup signs the installer and its uninstaller (SignTool in AstroForecast.iss).
       - name: Build the installer
         shell: pwsh
+        env:
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             choco install innosetup --no-progress -y | Out-Null
           }
-          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\publish\AstroForecast" "/DOutputDir=$PWD\installer-out" windows\installer\AstroForecast.iss
+          $sign = @()
+          if ($env:CODESIGN_PFX) {
+            $sign = @("/DSign", "/Ssigntool=`"$env:SIGNTOOL`" sign /f `"$env:CODESIGN_PFX`" /p `"$env:CERT_PASSWORD`" /fd sha256 /tr http://timestamp.digicert.com /td sha256 `$f")
+          }
+          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\publish\AstroForecast" "/DOutputDir=$PWD\installer-out" @sign windows\installer\AstroForecast.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:CODESIGN_PFX) {
+            & $env:SIGNTOOL verify /pa (Get-ChildItem installer-out\*.exe).FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           Get-ChildItem installer-out | Format-Table Name, Length
+
+      # The certificate never outlives the job, even when a step failed.
+      - name: Remove the certificate
+        if: always() && env.CODESIGN_PFX != ''
+        shell: pwsh
+        run: Remove-Item -Force $env:CODESIGN_PFX -ErrorAction SilentlyContinue
 
       # Keeps the installer as a run artifact.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

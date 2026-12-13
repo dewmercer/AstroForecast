@@ -1,7 +1,28 @@
 # Astro Forecast
 
-**Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Mac and Apple Watch app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
+**Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
+## Features
+
+- **Seven-night forecast.** Confidence drops after the third night, and the app marks those nights as low confidence.
+- **Hour by hour.** Useful when the clear spell comes before dawn.
+- **Your location or saved places.** Search by town or postal code, or enter coordinates in decimal or degrees-minutes-seconds.
+- **Observation Windows.** Allows the user to set up to `2` observation windows (e.g. `1900` to `2400` and `0400` to `0600`) that will be used to rate the night. Any conditions outside those windows will be ignored for the nights rating. The default is all night.
+- **Ignore Twilight** Allows the user to decide if they want to observe during the twilight hours.  The default is `no`.
+- **Consecutive Hours** Allows the user to specify how many consecutive hours will bes used to score the night. For example, if you need 3 consecutive hours to make the night worth it the night will be scored by the average conditions over the period you specify within the observation windows you may have set. If the you need `x` hours but one of your observation windows is less than `x` hours long, that window is ignored got the nights score. The default is `1`
+- **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
+- **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
+- **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.
+- **Apple Watch and complications.** A watch app shows tonight, the next nights and an hourly list for each night, and watch-face complications (circular, corner, rectangular and inline) show tonight's ratings. It runs on watchOS 10 or later, including the Series 4. The iPhone sends your places and settings to the watch, which fetches the forecast itself. The one-line complication shows ratings as n/5.
+- **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
+- **Your choice of weather model.** Open-Meteo's best match by default, or ECMWF, GFS, ICON, the UK Met Office, Météo-France or GEM; gaps in a model's data are filled from best match.
+- **Observing log.** Note what you saw and how the sky really was, next to the forecast, synced through iCloud between iPhone, iPad and Mac.
+- **Light pollution.** Give a place its Bortle class and the deep-sky score allows for its sky glow.
+- **Best night this week.** The evening alert can also tell you when a night in the coming week beats tonight.
+- **What's up.** Each night lists the planets well up in the dark hours, active meteor showers and any lunar eclipse you can see.
+- **Share a night.** Send a picture of a night's forecast, with a text summary, from the share button.
+- **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
+  
 <table>
   <tr>
     <td><img src="docs/images/iphone-forecast.png" width="250" alt="Main screen: tonight's planetary and deep-sky scores above the next nights"></td>
@@ -24,27 +45,6 @@ Every night gets two scores from 1 (Bad) to 5 (Excellent):
 - **Deep sky**: clouds, smoke and haze, transparency and darkness, including how bright the Moon is and how long it's up. You can tell it to ignore the Moon, for narrowband imaging or when trees hide it.
 
 Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smoke/haze (AOD 1.2)" or "Moon 78%". It also gives the **best window**: the longest stretch of the night at or near its best. An hourly grid shows everything behind the scores: cloud at three heights, seeing, transparency, smoke and haze (aerosol optical depth), jet stream, wind, temperature, dew point, the Moon, and the hours when dew is likely to form on your optics.
-
-## Features
-
-- **Seven-night forecast.** Confidence drops after the third night, and the app marks those nights as low confidence.
-- **Hour by hour.** Useful when the clear spell comes before dawn.
-- **Your location or saved places.** Search by town or postal code, or enter coordinates in decimal or degrees-minutes-seconds.
-- **Observation Windows.** Allows the user to set up to `2` observation windows (e.g. `1900` to `2400` and `0400` to `0600`) that will be used to rate the night. Any conditions outside those windows will be ignored for the nights rating. The default is all night.
-- **Ignore Twilight** Allows the user to decide if they want to observe during the twilight hours.  The default is `no`.
-- **Consecutive Hours** Allows the user to specify how many consecutive hours will bes used to score the night. For example, if you need 3 consecutive hours to make the night worth it the night will be scored by the average conditions over the period you specify within the observation windows you may have set. If the you need `x` hours but one of your observation windows is less than `x` hours long, that window is ignored got the nights score. The default is `1`
-- **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
-- **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
-- **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.
-- **Apple Watch and complications.** A watch app shows tonight, the next nights and an hourly list for each night, and watch-face complications (circular, corner, rectangular and inline) show tonight's ratings. It runs on watchOS 10 or later, including the Series 4. The iPhone sends your places and settings to the watch, which fetches the forecast itself. The one-line complication shows ratings as n/5.
-- **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
-- **Your choice of weather model.** Open-Meteo's best match by default, or ECMWF, GFS, ICON, the UK Met Office, Météo-France or GEM; gaps in a model's data are filled from best match.
-- **Observing log.** Note what you saw and how the sky really was, next to the forecast, synced through iCloud between iPhone, iPad and Mac.
-- **Light pollution.** Give a place its Bortle class and the deep-sky score allows for its sky glow.
-- **Best night this week.** The evening alert can also tell you when a night in the coming week beats tonight.
-- **What's up.** Each night lists the planets well up in the dark hours, active meteor showers and any lunar eclipse you can see.
-- **Share a night.** Send a picture of a night's forecast, with a text summary, from the share button.
-- **Languages.** English, French, German, Dutch, Brazilian Portuguese and Spanish.
 
 ## Windows
 

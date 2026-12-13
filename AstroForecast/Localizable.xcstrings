@@ -1221,6 +1221,76 @@
         }
       }
     },
+    "Automatic" : {
+      "comment" : "Light pollution: use the estimated Bortle class, not looked up yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático"
+          }
+        }
+      }
+    },
+    "Automatic (Bortle %lld)" : {
+      "comment" : "Light pollution: use the estimated Bortle class, e.g. 'Automatic (Bortle 5)'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch (Bortle %lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático (Bortle %lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatique (Bortle %lld)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch (Bortle %lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automático (Bortle %lld)"
+          }
+        }
+      }
+    },
     "Automatic (region)" : {
       "comment" : "Unit choice: follow the device's region",
       "localizations" : {
@@ -1497,6 +1567,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bortle %lld"
+          }
+        }
+      }
+    },
+    "Bortle %lld (estimated)" : {
+      "comment" : "A place's automatically estimated light pollution class, e.g. 'Bortle 5 (estimated)'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld (geschätzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld (estimado)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld (estimé)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld (geschat)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bortle %lld (estimado)"
           }
         }
       }
@@ -3566,6 +3671,76 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Poluição luminosa (Bortle %lld)"
+          }
+        }
+      }
+    },
+    "Light pollution (Bortle class) is estimated automatically and caps the deep-sky score. Control-click a place to choose your own class. Data: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+      "comment" : "Footer under the saved places on the Mac when Bortle classes are filled in automatically; keep the name and the link",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Lichtverschmutzung (Bortle-Klasse) wird automatisch geschätzt und begrenzt die Deep-Sky-Bewertung. Klicke bei gedrückter Ctrl-Taste auf einen Ort, um selbst eine Klasse zu wählen. Daten: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La contaminación lumínica (clase de Bortle) se estima automáticamente y limita la puntuación de cielo profundo. Haz clic con la tecla Control pulsada en un lugar para elegir tu propia clase. Datos: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pollution lumineuse (classe de Bortle) est estimée automatiquement et plafonne le score du ciel profond. Cliquez sur un lieu en maintenant la touche Contrôle pour choisir votre propre classe. Données : Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtvervuiling (Bortle-klasse) wordt automatisch geschat en begrenst de deep-sky-score. Klik met Control ingedrukt op een plaats om zelf een klasse te kiezen. Gegevens: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A poluição luminosa (classe de Bortle) é estimada automaticamente e limita a pontuação de céu profundo. Clique em um local com a tecla Control pressionada para escolher sua própria classe. Dados: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        }
+      }
+    },
+    "Light pollution (Bortle class) is estimated automatically and caps the deep-sky score. Touch and hold a place to choose your own class. Data: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+      "comment" : "Footer under the saved places on iPhone and iPad when Bortle classes are filled in automatically; keep the name and the link",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Lichtverschmutzung (Bortle-Klasse) wird automatisch geschätzt und begrenzt die Deep-Sky-Bewertung. Halte einen Ort gedrückt, um selbst eine Klasse zu wählen. Daten: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La contaminación lumínica (clase de Bortle) se estima automáticamente y limita la puntuación de cielo profundo. Mantén pulsado un lugar para elegir tu propia clase. Datos: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pollution lumineuse (classe de Bortle) est estimée automatiquement et plafonne le score du ciel profond. Touchez longuement un lieu pour choisir votre propre classe. Données : Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichtvervuiling (Bortle-klasse) wordt automatisch geschat en begrenst de deep-sky-score. Houd een plaats ingedrukt om zelf een klasse te kiezen. Gegevens: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A poluição luminosa (classe de Bortle) é estimada automaticamente e limita a pontuação de céu profundo. Toque e segure um local para escolher sua própria classe. Dados: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info)."
           }
         }
       }

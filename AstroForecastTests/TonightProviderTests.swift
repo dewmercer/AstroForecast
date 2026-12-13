@@ -84,7 +84,7 @@ struct TonightProviderTests {
     @Test func contentUsesThePlacesBortleClass() async throws {
         let bundle = MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon)
         var city = london
-        city.bortle = 8
+        city.chooseBortle(8)
         let result = await content(
             places: (nil, [city]), settings: migratedSettings(TestStorage(), ignoreMoon: true), bundle: bundle
         )

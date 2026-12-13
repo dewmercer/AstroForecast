@@ -1,7 +1,8 @@
 // AstroForecastTests/PlaceStoreTests.swift
 //
 // Purpose:
-//   Tests for the place store: saving, loading, ordering and the current location.
+//   Tests for the place store: saving, loading, ordering, the current location, and chosen and estimated
+//   Bortle classes.
 //
 // Copyright (c) 2026 David Mercer
 // SPDX-License-Identifier: MIT
@@ -119,5 +120,62 @@ struct PlaceStoreTests {
         try manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: fileURL.path)
         #expect(try Data(contentsOf: fileURL) == before)
         #expect(PlaceStore(fileURL: fileURL).saved.map(\.name) == ["London"])
+    }
+
+    /// Test: An estimate fills a place, the user's class then wins and persists, and automatic brings the estimate
+    /// back.
+    @Test func manualBortleOverridesEstimateAndPersists() {
+        let store = PlaceStore(fileURL: fileURL)
+        let site = place("Site", 51.51, -0.13)
+        store.add(site)
+        #expect(store.placesNeedingBortleEstimate.map(\.id) == [site.id])
+
+        store.setEstimatedBortle(8, for: site.id, at: site.coordinate)
+        #expect(store.saved.first?.bortle == 8)
+        #expect(store.placesNeedingBortleEstimate.isEmpty)
+
+        store.setBortle(id: site.id, to: 4)
+        store.setEstimatedBortle(9, for: site.id, at: site.coordinate)
+        #expect(store.saved.first?.bortle == 4)
+
+        let reloaded = PlaceStore(fileURL: fileURL)
+        #expect(reloaded.saved.first?.bortle == 4)
+        #expect(reloaded.saved.first?.estimatedBortle == 9)
+        #expect(reloaded.saved.first?.bortleIsManual == true)
+
+        reloaded.useAutomaticBortle(id: site.id)
+        #expect(reloaded.saved.first?.bortle == 9)
+        #expect(PlaceStore(fileURL: fileURL).saved.first?.bortle == 9)
+    }
+
+    /// Test: "Not set" chosen by the user stays unset after a reload, and is never estimated.
+    @Test func manualNotSetPersists() {
+        let store = PlaceStore(fileURL: fileURL)
+        let site = place("Site", 51.51, -0.13)
+        store.add(site)
+        store.setBortle(id: site.id, to: nil)
+        #expect(store.placesNeedingBortleEstimate.isEmpty)
+        let reloaded = PlaceStore(fileURL: fileURL)
+        #expect(reloaded.saved.first?.bortle == nil)
+        #expect(reloaded.placesNeedingBortleEstimate.isEmpty)
+    }
+
+    /// Test: The current location keeps its estimate while it stays put, and needs a new one when it moves. An
+    /// estimate for a coordinate the place has left is dropped.
+    @Test func currentLocationEstimateFollowsTheCoordinate() throws {
+        let store = PlaceStore(fileURL: fileURL)
+        store.updateCurrentLocation(Coordinate(latitude: 51.5074, longitude: -0.1278)!, name: "London")
+        let here = try #require(store.current)
+        #expect(store.placesNeedingBortleEstimate.map(\.id) == [here.id])
+        store.setEstimatedBortle(9, for: here.id, at: here.coordinate)
+        #expect(store.current?.bortle == 9)
+
+        store.updateCurrentLocation(Coordinate(latitude: 51.5071, longitude: -0.1276)!, name: "London")
+        #expect(store.current?.bortle == 9)
+
+        store.updateCurrentLocation(Coordinate(latitude: 51.75, longitude: -1.26)!, name: "Oxford")
+        #expect(store.current?.bortle == nil)
+        store.setEstimatedBortle(9, for: here.id, at: here.coordinate)
+        #expect(store.current?.bortle == nil)
     }
 }

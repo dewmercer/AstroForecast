@@ -40,7 +40,7 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
 - **Your choice of weather model.** Open-Meteo's best match by default, or ECMWF, GFS, ICON, the UK Met Office, Météo-France or GEM; gaps in a model's data are filled from best match.
 - **Observing log.** Note what you saw and how the sky really was, next to the forecast, synced through iCloud between iPhone, iPad and Mac.
-- **Light pollution.** Give a place its Bortle class and the deep-sky score allows for its sky glow.
+- **Light pollution.** Each place's Bortle class is estimated automatically from light pollution data (on iPhone, iPad and Mac, in builds with a [lightpollutionmap.info](https://www.lightpollutionmap.info) API key; data by Jurij Stare), and you can choose your own class instead. The deep-sky score allows for its sky glow.
 - **Best night this week.** The evening alert can also tell you when a night in the coming week beats tonight.
 - **What's up.** Each night lists the planets well up in the dark hours, active meteor showers and any lunar eclipse you can see.
 - **Share a night.** Send a picture of a night's forecast, with a text summary, from the share button.

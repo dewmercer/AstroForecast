@@ -95,3 +95,6 @@ android/keystore.properties
 # Claude Code local files and the root build output
 /.claude/
 /build/
+
+# lightpollutionmap.info API key (never commit)
+Config/LightPollution.local.xcconfig

@@ -68,6 +68,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         NSLocationWhenInUseUsageDescription: Used to forecast observing conditions where you are.
+        # The lightpollutionmap.info API key for automatic Bortle classes, from Config/LightPollution.xcconfig.
+        # Empty (auto-fill off) unless Config/LightPollution.local.xcconfig sets it.
+        AFLightPollutionAPIKey: $(LIGHT_POLLUTION_API_KEY)
         # App Store: HTTPS only (exempt encryption), so no export compliance questions per upload.
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [fetch]
@@ -84,6 +87,10 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
+    # LIGHT_POLLUTION_API_KEY, empty unless the git-ignored Config/LightPollution.local.xcconfig sets it.
+    configFiles:
+      Debug: Config/LightPollution.xcconfig
+      Release: Config/LightPollution.xcconfig
     settings:
       base:
         # One bundle id on iOS and macOS: one App Store Connect record for both (universal purchase).

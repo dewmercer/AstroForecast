@@ -27,6 +27,8 @@ final class AppModel {
     let settings: AppSettings
     /// The observing log.
     let log: ObservingLogStore
+    /// Fills in estimated Bortle classes.
+    let bortleAutoFill: BortleAutoFill
     /// Reloads the widgets.
     @ObservationIgnored private let reloader: any WidgetReloading
     /// Where the app's views read the clock setting from (`Formatters`' default).
@@ -42,12 +44,14 @@ final class AppModel {
     ///   - reloader: Reloads the widgets; WidgetKit by default.
     ///   - clock: The shared display clock; the app's by default.
     ///   - log: The observing log; an in-memory one by default.
+    ///   - bortleLookup: Looks up Bortle estimates; none (auto-fill off) by default.
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
         settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared,
-        log: ObservingLogStore? = nil
+        log: ObservingLogStore? = nil, bortleLookup: (any BortleLookup)? = nil
     ) {
         self.log = log ?? ObservingLogStore(fileURL: nil, cloud: nil)
+        bortleAutoFill = BortleAutoFill(places: places, lookup: bortleLookup)
         displayClock = clock
         clock.format = settings.clock
         self.client = client
@@ -84,6 +88,8 @@ final class AppModel {
                 self.displayClock.format = self.settings.clock
                 self.forecast.placesChanged()
                 self.reloader.reloadAll()
+                // A new place, or a current location that moved, needs a Bortle estimate.
+                self.bortleAutoFill.fillMissing()
                 #if os(iOS)
                 self.sendToWatch()
                 #endif
@@ -131,7 +137,7 @@ final class AppModel {
             places: places, location: LocationProvider(),
             forecast: ForecastViewModel(client: client, places: places, settings: settings, prefetchesOtherPlaces: true),
             client: client,
-            settings: settings, log: log
+            settings: settings, log: log, bortleLookup: BortleAutoFill.configuredLookup()
         )
     }
 
@@ -308,6 +314,8 @@ final class AppModel {
             refreshRequested = false
             await refreshOnce()
         } while refreshRequested
+        // Places saved before auto-fill, or whose lookup failed earlier, get their estimate now.
+        bortleAutoFill.fillMissing()
         // The shared forecast cache may be newer now.
         reloader.reloadAll()
     }

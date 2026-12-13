@@ -1,0 +1,12 @@
+// Config/LightPollution.xcconfig
+//
+// Purpose:
+//   The lightpollutionmap.info API key the app uses to estimate each place's Bortle class. It is empty here, which
+//   turns automatic Bortle classes off. To turn them on, create Config/LightPollution.local.xcconfig (git-ignored,
+//   never commit it) with the line: LIGHT_POLLUTION_API_KEY = <your key>
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
+LIGHT_POLLUTION_API_KEY =
+#include? "LightPollution.local.xcconfig"

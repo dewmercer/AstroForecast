@@ -1,8 +1,8 @@
 // AstroForecast/Places/PlacesView.swift
 //
 // Purpose:
-//   The places list: rename, reorder, delete and set the light pollution of saved places, with the
-//   current location shown read-only; Mac-style list editing on the Mac.
+//   The places list: rename, reorder, delete and set the light pollution of saved places (automatic, or the
+//   user's own Bortle class), with the current location shown read-only; Mac-style list editing on the Mac.
 //
 // Copyright (c) 2026 David Mercer
 // SPDX-License-Identifier: MIT
@@ -29,6 +29,8 @@ struct PlacesView: View {
 
     /// The places.
     private var places: PlaceStore { model.places }
+    /// True when Bortle classes are filled in automatically.
+    private var autoFills: Bool { model.bortleAutoFill.isEnabled }
 
     /// The view's content.
     var body: some View {
@@ -98,7 +100,11 @@ struct PlacesView: View {
                 .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
             } footer: {
                 if !places.saved.isEmpty {
-                    Text("Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on iPhone and iPad; keep the link")
+                    if autoFills {
+                        Text("Light pollution (Bortle class) is estimated automatically and caps the deep-sky score. Touch and hold a place to choose your own class. Data: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on iPhone and iPad when Bortle classes are filled in automatically; keep the name and the link")
+                    } else {
+                        Text("Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on iPhone and iPad; keep the link")
+                    }
                 }
             }
         }
@@ -112,7 +118,11 @@ struct PlacesView: View {
                 .onMove { places.move(from: $0, to: $1) }
             } footer: {
                 if !places.saved.isEmpty {
-                    Text("Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on the Mac; keep the link")
+                    if autoFills {
+                        Text("Light pollution (Bortle class) is estimated automatically and caps the deep-sky score. Control-click a place to choose your own class. Data: Jurij Stare, [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on the Mac when Bortle classes are filled in automatically; keep the name and the link")
+                    } else {
+                        Text("Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on the Mac; keep the link")
+                    }
                 }
             }
         }
@@ -136,7 +146,17 @@ struct PlacesView: View {
     @ViewBuilder private var currentSection: some View {
         if let current = places.current {
             Section {
-                Label(current.name, systemImage: "location.fill")
+                Label {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: current.name)
+                        if let bortle = current.bortle {
+                            Text("Bortle \(bortle) (estimated)", comment: "A place's automatically estimated light pollution class, e.g. 'Bortle 5 (estimated)'")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                } icon: {
+                    Image(systemName: "location.fill")
+                }
             } footer: {
                 Text("Your current location can’t be renamed or removed.", comment: "Footer under the current location in the places list")
             }
@@ -153,7 +173,9 @@ struct PlacesView: View {
                 if let bortle = place.bortle {
                     Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
                         + Text(verbatim: " · ")
-                        + Text("Bortle \(bortle)", comment: "A place's light pollution class, e.g. 'Bortle 5'")
+                        + (place.bortleIsManual
+                            ? Text("Bortle \(bortle)", comment: "A place's light pollution class, e.g. 'Bortle 5'")
+                            : Text("Bortle \(bortle) (estimated)", comment: "A place's automatically estimated light pollution class, e.g. 'Bortle 5 (estimated)'"))
                 } else {
                     Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
                 }
@@ -162,14 +184,33 @@ struct PlacesView: View {
         }
     }
 
-    /// Chooses a saved place's Bortle class, or none.
+    /// Chooses a saved place's Bortle class: automatic (when estimates are on, or one was made), none, or a class.
     /// - Parameter place: The saved place.
     /// - Returns: The menu.
     private func bortleMenu(_ place: Place) -> some View {
-        Picker(selection: Binding(get: { place.bortle }, set: { places.setBortle(id: place.id, to: $0) })) {
-            Text("Not set", comment: "Light pollution: no Bortle class chosen").tag(Int?.none)
+        let offersAutomatic = autoFills || place.estimatedBortle != nil
+        return Picker(selection: Binding(
+            get: { BortleChoice(place, offersAutomatic: offersAutomatic) },
+            set: { choice in
+                switch choice {
+                case .automatic: places.useAutomaticBortle(id: place.id)
+                case .notSet: places.setBortle(id: place.id, to: nil)
+                case .bortle(let bortle): places.setBortle(id: place.id, to: bortle)
+                }
+            }
+        )) {
+            if offersAutomatic {
+                if let estimate = place.estimatedBortle {
+                    Text("Automatic (Bortle \(estimate))", comment: "Light pollution: use the estimated Bortle class, e.g. 'Automatic (Bortle 5)'")
+                        .tag(BortleChoice.automatic)
+                } else {
+                    Text("Automatic", comment: "Light pollution: use the estimated Bortle class, not looked up yet")
+                        .tag(BortleChoice.automatic)
+                }
+            }
+            Text("Not set", comment: "Light pollution: no Bortle class chosen").tag(BortleChoice.notSet)
             ForEach(Place.bortleClasses, id: \.self) { bortle in
-                Text(BortleText.label(bortle)).tag(Int?.some(bortle))
+                Text(BortleText.label(bortle)).tag(BortleChoice.bortle(bortle))
             }
         } label: {
             Label {

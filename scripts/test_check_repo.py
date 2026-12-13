@@ -55,7 +55,7 @@ class CheckRepoTests(unittest.TestCase):
 
     def test_secret_file_names_fail(self):
         """Signing keys, keystores and env files are refused by name, wherever they are."""
-        for path in ["android/keystore.properties", "release.jks", "AuthKey_ABC123.p8", "cert.p12", ".env",
+        for path in ["android/keystore.properties", "Config/LightPollution.local.xcconfig", "release.jks", "AuthKey_ABC123.p8", "cert.p12", ".env",
                      ".env.production", ".claude/settings.local.json", "dist.mobileprovision", "server.pem"]:
             self.assertTrue(tool.check_text(path, ""), path)
         for path in ["gradle.properties", "environment.swift", "keystore.md"]:

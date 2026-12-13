@@ -32,7 +32,8 @@ HEADER_MARKERS = ("SPDX-License-Identifier:", "Copyright (c)")
 
 # File names that hold secrets and must never be committed, matched against the path's last component.
 SECRET_NAMES = re.compile(
-    r"^(keystore\.properties|local\.properties|\.env(\..+)?|settings\.local\.json|credentials\.json"
+    r"^(keystore\.properties|local\.properties|.+\.local\.xcconfig|\.env(\..+)?|settings\.local\.json"
+    r"|credentials\.json"
     r"|AuthKey_.+\.p8|.+\.(jks|keystore|p8|p12|pfx|pem|key|mobileprovision|provisionprofile|cer))$",
     re.IGNORECASE,
 )

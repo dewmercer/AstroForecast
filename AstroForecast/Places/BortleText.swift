@@ -1,11 +1,12 @@
 // AstroForecast/Places/BortleText.swift
 //
 // Purpose:
-//   The light-pollution menu's labels for the Bortle classes.
+//   The light-pollution menu's labels for the Bortle classes, and its choices.
 //
 // Copyright (c) 2026 David Mercer
 // SPDX-License-Identifier: MIT
 
+import AstroForecastKit
 import Foundation
 
 /// The Bortle scale's classes, as the light pollution menu names them.
@@ -23,6 +24,30 @@ enum BortleText {
         case 7: LocalizedStringResource("7 · Suburban/urban transition", comment: "Bortle class 7")
         case 8: LocalizedStringResource("8 · City sky", comment: "Bortle class 8")
         default: LocalizedStringResource("9 · Inner-city sky", comment: "Bortle class 9")
+        }
+    }
+}
+
+/// What the light pollution menu can choose for a place.
+enum BortleChoice: Hashable {
+    /// The automatic estimate.
+    case automatic
+    /// No class: light pollution doesn't cap deep sky.
+    case notSet
+    /// The user's own class, 1–9.
+    case bortle(Int)
+
+    /// The menu's choice for a place.
+    /// - Parameters:
+    ///   - place: The place.
+    ///   - offersAutomatic: Whether the menu offers the automatic choice.
+    init(_ place: Place, offersAutomatic: Bool) {
+        if !place.bortleIsManual && offersAutomatic {
+            self = .automatic
+        } else if let bortle = place.bortle {
+            self = .bortle(bortle)
+        } else {
+            self = .notSet
         }
     }
 }

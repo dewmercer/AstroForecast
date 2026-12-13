@@ -113,7 +113,7 @@ public static class LunarEclipses
     /// <returns>The last instant at which it holds.</returns>
     private static double Boundary(double time, double direction, Func<double, bool> condition)
     {
-        double inner = time, outer = time;
+        double inner, outer = time;
         do
         {
             inner = outer;

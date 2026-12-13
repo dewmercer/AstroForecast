@@ -89,7 +89,7 @@ public sealed class AppStore
     /// </summary>
     private readonly HashSet<string> _unreadable = [];
     /// <summary>The saved places, in the user's order.</summary>
-    private List<Place> _saved = [];
+    private readonly List<Place> _saved = [];
 
     /// <summary>How the files are written and read: camel case, the Apple apps' unit keys, enums as strings.</summary>
     public static readonly JsonSerializerOptions Json = new()
@@ -115,7 +115,7 @@ public sealed class AppStore
         _directory = directory;
         if (Read<PlacesFile>("places.json") is { } places)
         {
-            _saved = places.Saved?.Where(p => p is not null).ToList() ?? [];
+            _saved.AddRange(places.Saved?.Where(p => p is not null) ?? []);
             Current = places.Current;
         }
         Settings = Read<AppSettings>("settings.json") ?? new AppSettings();

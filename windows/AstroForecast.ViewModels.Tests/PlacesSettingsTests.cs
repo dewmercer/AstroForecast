@@ -19,8 +19,8 @@ namespace AstroForecast.ViewModels.Tests;
 /// <param name="fix">The fix it answers with.</param>
 internal sealed class FakeLocation(LocationFix fix) : ILocationService
 {
-    /// <summary>The fix it answers with; tests may change it.</summary>
-    public LocationFix Fix = fix;
+    /// <summary>The fix it answers with.</summary>
+    public readonly LocationFix Fix = fix;
     /// <summary>Answers with <c>Fix</c>.</summary>
     /// <param name="cancellationToken">Ignored.</param>
     /// <returns>The fix.</returns>

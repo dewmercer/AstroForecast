@@ -210,7 +210,7 @@ public sealed class LogViewModel : ObservableObject
     /// <returns>The draft entry.</returns>
     public static LogEntry Draft(NightForecast? night, Place? place, double now)
     {
-        var start = night?.Window.DarkInterval?.Start ?? (night?.Window.DarkHours.Count > 0 ? night.Window.DarkHours[0] : now);
+        var start = night?.Window.DarkInterval?.Start ?? (night is { Window.DarkHours.Count: > 0 } ? night.Window.DarkHours[0] : now);
         var hasHours = night is { Hours.Count: > 0 };
         return new LogEntry(Guid.NewGuid(), start, place?.Name ?? "", now, place?.Id,
             hasHours ? night!.Planetary.Rating : null, hasHours ? night!.DeepSky.Rating : null);

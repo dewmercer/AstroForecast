@@ -171,6 +171,30 @@ struct AppSettingsTests {
         #expect(makeSettings().sentNightKeys.isEmpty)
     }
 
+    @Test func nightRatingDefaultsAndPersists() {
+        let settings = makeSettings()
+        #expect(settings.nightRating == NightRatingOptions())
+        let options = NightRatingOptions(
+            windows: [ObservationWindow(startHour: 19, endHour: 24), ObservationWindow(startHour: 4, endHour: 6)],
+            ignoreTwilight: true, consecutiveHours: 3
+        )
+        settings.nightRating = options
+        let reloaded = makeSettings()
+        #expect(reloaded.nightRating == options)
+        #expect(reloaded.scoringOptions == ScoringOptions(night: options))
+    }
+
+    /// The windows, twilight and run length change tonight's scores, so an edit withdraws the pending alert.
+    @Test func nightRatingChangeWithdrawsTonightsAlert() {
+        let center = FakeNotificationCenter()
+        let settings = makeSettings(center: center)
+        settings.notificationRule = NotificationRule(enabled: true)
+        settings.recordSent("tonight")
+        settings.nightRating.consecutiveHours = 2
+        #expect(center.removedIdentifiers == ["tonight"])
+        #expect(settings.sentNightKeys.isEmpty)
+    }
+
     @Test func unchangedRuleKeepsSentKeys() {
         let center = FakeNotificationCenter()
         let settings = makeSettings(center: center)

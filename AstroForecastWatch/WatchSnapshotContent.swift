@@ -42,7 +42,8 @@ extension TonightEntryContent {
         guard let snapshot else { return .setUp }
         return await makeContent(
             choice: choice, places: (snapshot.current, snapshot.saved), appSelected: snapshot.selectedPlaceID,
-            ignoreMoon: snapshot.ignoreMoonForDeepSky, fetch: fetch, now: now
+            ignoreMoon: snapshot.ignoreMoonForDeepSky, nightRating: snapshot.nightRating ?? NightRatingOptions(),
+            fetch: fetch, now: now
         )
     }
 }

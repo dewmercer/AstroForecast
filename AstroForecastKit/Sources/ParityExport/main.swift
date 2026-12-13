@@ -76,6 +76,7 @@ func factor(_ factor: LimitingFactor) -> String {
     case .twilight: "twilight"
     case .moon(let percent): "moon:\(percent)"
     case .lightPollution(let bortle): "lightPollution:\(bortle)"
+    case .noObservingWindow: "noObservingWindow"
     case .none: "none"
     }
 }

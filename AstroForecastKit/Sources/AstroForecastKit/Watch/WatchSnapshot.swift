@@ -13,6 +13,8 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     public var speedUnitKey: String?
     public var timeDisplayUTC: Bool
     public var ignoreMoonForDeepSky: Bool
+    /// Observation windows, twilight and run length; nil (or absent, from an older phone) is the default.
+    public var nightRating: NightRatingOptions?
     /// The app's clock choice ("twelveHour" or "twentyFourHour"); nil follows the watch. Optional, so a snapshot
     /// from a phone without the setting still reads.
     public var clockKey: String?
@@ -28,6 +30,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         speedUnitKey: String? = nil,
         timeDisplayUTC: Bool = false,
         ignoreMoonForDeepSky: Bool = false,
+        nightRating: NightRatingOptions? = nil,
         clockKey: String? = nil,
         weatherModelKey: String? = nil,
         version: Int = WatchSnapshot.currentVersion
@@ -39,6 +42,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.speedUnitKey = speedUnitKey
         self.timeDisplayUTC = timeDisplayUTC
         self.ignoreMoonForDeepSky = ignoreMoonForDeepSky
+        self.nightRating = nightRating
         self.clockKey = clockKey
         self.weatherModelKey = weatherModelKey
         self.version = version

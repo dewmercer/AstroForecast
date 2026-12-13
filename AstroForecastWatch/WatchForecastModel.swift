@@ -109,7 +109,8 @@ final class WatchForecastModel {
         guard let snapshot, let place = place(for: snapshot) else { return .setUp }
         // The same fetch, scoring and choice of tonight as the widgets and the complications.
         switch await TonightEntryContent.load(
-            place: place, ignoreMoon: snapshot.ignoreMoonForDeepSky, fetch: fetch, now: now
+            place: place, ignoreMoon: snapshot.ignoreMoonForDeepSky,
+            nightRating: snapshot.nightRating ?? NightRatingOptions(), fetch: fetch, now: now
         ) {
         case .unavailable: return .unavailable
         case .noDarkHours: return .noDarkHours

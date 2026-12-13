@@ -112,6 +112,8 @@ struct SettingsView: View {
                 )
             }
 
+            ObservingSection(settings: settings)
+
             #if os(iOS)
             // The evening alert needs background checks, which only iOS runs.
             notificationsSection
@@ -134,6 +136,9 @@ struct SettingsView: View {
             model.weatherModelChanged()
         }
         .onChange(of: settings.ignoreMoonForDeepSky) {
+            model.scoringOptionsChanged()
+        }
+        .onChange(of: settings.nightRating) {
             model.scoringOptionsChanged()
         }
     }

@@ -21,13 +21,14 @@ enum TonightEntryContent: Equatable, Sendable {
         places: (current: Place?, saved: [Place]),
         appSelected: UUID?,
         ignoreMoon: Bool,
+        nightRating: NightRatingOptions = NightRatingOptions(),
         fetch: (Coordinate) async throws -> ForecastResult,
         now: Date
     ) async -> TonightEntryContent {
         guard let place = WidgetPlace.resolve(
             choice, current: places.current, saved: places.saved, appSelected: appSelected
         ) else { return .chooseAPlace }
-        switch await load(place: place, ignoreMoon: ignoreMoon, fetch: fetch, now: now) {
+        switch await load(place: place, ignoreMoon: ignoreMoon, nightRating: nightRating, fetch: fetch, now: now) {
         case .unavailable: return .unavailable
         case .noDarkHours: return .noDarkHours
         case let .loaded(summary, _): return .summary(summary)
@@ -46,11 +47,12 @@ enum TonightEntryContent: Equatable, Sendable {
     }
 
     static func load(
-        place: Place, ignoreMoon: Bool, fetch: (Coordinate) async throws -> ForecastResult, now: Date
+        place: Place, ignoreMoon: Bool, nightRating: NightRatingOptions = NightRatingOptions(),
+        fetch: (Coordinate) async throws -> ForecastResult, now: Date
     ) async -> Load {
         guard let result = try? await fetch(place.coordinate) else { return .unavailable }
         let nights = ForecastBuilder.build(
-            result.bundle, coordinate: place.coordinate, now: now, options: ScoringOptions(ignoreMoon: ignoreMoon, bortle: place.bortle)
+            result.bundle, coordinate: place.coordinate, now: now, options: ScoringOptions(ignoreMoon: ignoreMoon, bortle: place.bortle, night: nightRating)
         )
         guard let summary = TonightSummary.make(
             place: place, nights: nights, fetchedAt: result.bundle.fetchedAt,

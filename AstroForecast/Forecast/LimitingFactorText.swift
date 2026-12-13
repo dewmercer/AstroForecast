@@ -51,6 +51,11 @@ enum LimitingFactorText {
             LocalizedStringResource("Moon \(illuminationPercent)%", comment: "Limiting factor: moon up, percent illuminated")
         case .lightPollution(let bortle):
             LocalizedStringResource("Light pollution (Bortle \(bortle))", comment: "Limiting factor: the place's sky glow, with its Bortle class 1–9")
+        case .noObservingWindow:
+            LocalizedStringResource(
+                "No observing window",
+                comment: "Limiting factor: the user's observation windows hold no run of their chosen consecutive hours"
+            )
         case .none:
             switch kind {
             case .planetary:

@@ -109,16 +109,42 @@ struct NightDetailView: View {
     }
 
     private func columns(width: CGFloat) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(night.hours) { hour in
-                column(hour, width: width)
+        let hours = night.hours
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(hours.indices, id: \.self) { index in
+                column(hours[index], width: width,
+                       framedBefore: index > 0 && isScored(hours[index - 1]),
+                       framedAfter: index < hours.count - 1 && isScored(hours[index + 1]))
             }
         }
     }
 
+    /// Whether the user has set observation windows, which the grid then marks.
+    private var hasObservationWindows: Bool { !settings.nightRating.windows.isEmpty }
+
+    /// Whether the hour is in one of the observation windows (always, with none), in the place's own time
+    /// as the scores are.
+    private func isInWindows(_ hour: HourForecast) -> Bool {
+        settings.nightRating.isInWindows(hour.time, timeZone: night.window.timeZone)
+    }
+
+    /// Whether the hour is one a night score was computed from: in the planetary or deep-sky score's window
+    /// (the same hours whose rating cells are highlighted).
+    private func isScored(_ hour: HourForecast) -> Bool {
+        isInScoreWindow(hour, night.planetary) || isInScoreWindow(hour, night.deepSky)
+    }
+
+    private func isInScoreWindow(_ hour: HourForecast, _ score: NightScore) -> Bool {
+        score.rating > .bad && score.window?.containsHour(hour.time) == true
+    }
+
     /// One VoiceOver element per hour, read as a summary (which includes the seeing popover's arcseconds).
-    private func column(_ hour: HourForecast, width: CGFloat) -> some View {
-        VStack(spacing: 0) {
+    /// The hours the scores were computed from are framed, one frame around each run of them. With observation
+    /// windows, a bar runs along the top of the hours in them and the other hours are dimmed.
+    private func column(_ hour: HourForecast, width: CGFloat, framedBefore: Bool, framedAfter: Bool) -> some View {
+        let inWindows = isInWindows(hour)
+        let scored = isScored(hour)
+        return VStack(spacing: 0) {
             ForEach(rows) { row in
                 cell(row.kind, hour)
                     .frame(width: width, height: Self.rowHeight)
@@ -126,8 +152,28 @@ struct NightDetailView: View {
             }
         }
         .background(twilightShade(hour.sunAltitude))
+        .background { if scored { Color.white.opacity(0.06) } }
+        .opacity(inWindows ? 1 : 0.35)
+        .overlay(alignment: .top) {
+            if hasObservationWindows && inWindows {
+                Rectangle().fill(Color.accentColor).frame(height: 3)
+            }
+        }
+        .overlay {
+            if scored {
+                ScoredFrame(leading: !framedBefore, trailing: !framedAfter)
+                    .stroke(Color.white.opacity(0.85), lineWidth: 1.5)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: HourSummary.text(hour, timeZone: timeZone)))
+        .accessibilityValue(
+            scored
+                ? Text("Used for the score", comment: "Accessibility: an hour the night's score was computed from")
+                : hasObservationWindows && !inWindows
+                    ? Text("Outside your observation windows", comment: "Accessibility: an hour the night's scores leave out")
+                    : Text(verbatim: "")
+        )
     }
 
     @ViewBuilder private func cell(_ kind: RowKind, _ hour: HourForecast) -> some View {
@@ -236,7 +282,27 @@ struct NightDetailView: View {
 
     private var legend: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Highlighted scores are each score’s best window. Shaded columns are twilight.", comment: "Night detail legend")
+            Label {
+                Text(
+                    "Framed columns are the hours the scores were computed from; each score’s own hours are highlighted. Shaded columns are twilight.",
+                    comment: "Night detail legend"
+                )
+            } icon: {
+                RoundedRectangle(cornerRadius: 2).stroke(Color.white.opacity(0.85), lineWidth: 1.5).frame(width: 12, height: 12)
+            }
+            if hasObservationWindows {
+                Label {
+                    Text(
+                        "The bar marks your observation windows. Dimmed hours are outside them and don’t count toward the scores.",
+                        comment: "Night detail legend, shown when the user has set observation windows"
+                    )
+                } icon: {
+                    RoundedRectangle(cornerRadius: 1).fill(Color.accentColor).frame(width: 14, height: 3)
+                }
+            }
+            if settings.nightRating.ignoreTwilight {
+                Text("Twilight hours don’t count toward the scores.", comment: "Night detail legend, shown when the user ignores twilight")
+            }
             Text("Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds.", comment: "Night detail legend")
             if night.hours.contains(where: \.dewRisk) {
                 Label {
@@ -336,6 +402,33 @@ private extension DateInterval {
 
 /// The dew row's cell: the dew symbol in hours when dew may form on optics. It is a view either way,
 /// so the row keeps its height in every column.
+/// One column's part of the frame around a run of scored hours: its top and bottom edges, and its leading or
+/// trailing edge where the run starts or ends.
+struct ScoredFrame: Shape {
+    var leading: Bool
+    var trailing: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: 0, dy: 0.75)
+        let minX = leading ? r.minX + 0.75 : r.minX
+        let maxX = trailing ? r.maxX - 0.75 : r.maxX
+        var path = Path()
+        path.move(to: CGPoint(x: minX, y: r.minY))
+        path.addLine(to: CGPoint(x: maxX, y: r.minY))
+        path.move(to: CGPoint(x: minX, y: r.maxY))
+        path.addLine(to: CGPoint(x: maxX, y: r.maxY))
+        if leading {
+            path.move(to: CGPoint(x: minX, y: r.minY))
+            path.addLine(to: CGPoint(x: minX, y: r.maxY))
+        }
+        if trailing {
+            path.move(to: CGPoint(x: maxX, y: r.minY))
+            path.addLine(to: CGPoint(x: maxX, y: r.maxY))
+        }
+        return path
+    }
+}
+
 struct DewCell: View {
     let dewRisk: Bool
 

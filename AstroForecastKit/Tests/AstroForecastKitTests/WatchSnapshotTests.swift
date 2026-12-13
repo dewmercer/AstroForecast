@@ -13,6 +13,7 @@ import Testing
             speedUnitKey: "kn",
             timeDisplayUTC: true,
             ignoreMoonForDeepSky: true,
+            nightRating: NightRatingOptions(windows: [ObservationWindow(startHour: 21, endHour: 3)], ignoreTwilight: true),
             clockKey: "twelveHour",
             weatherModelKey: "gfs_seamless",
             version: version

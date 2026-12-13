@@ -30,6 +30,9 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 - **Seven-night forecast.** Confidence drops after the third night, and the app marks those nights as low confidence.
 - **Hour by hour.** Useful when the clear spell comes before dawn.
 - **Your location or saved places.** Search by town or postal code, or enter coordinates in decimal or degrees-minutes-seconds.
+- **Observation Windows.** Allows the user to set up to `2` observation windows (e.g. `1900` to `2400` and `0400` to `0600`) that will be used to rate the night. Any conditions outside those windows will be ignored for the nights rating. The default is all night.
+- **Ignore Twilight** Allows the user to decide if they want to observe during the twilight hours.  The default is `no`.
+- **Consecutive Hours** Allows the user to specify how many consecutive hours will bes used to score the night. For example, if you need 3 consecutive hours to make the night worth it the night will be scored by the average conditions over the period you specify within the observation windows you may have set. If the you need `x` hours but one of your observation windows is less than `x` hours long, that window is ignored got the nights score. The default is `1`
 - **Optional evening alert, off by default.** A local notification when tonight reaches your chosen score for planetary, deep sky or either.
 - **iPad and Mac.** The nights list sits beside the full hourly detail. The Mac app is native, for Apple silicon Macs running macOS 14 or later. It has no evening alert.
 - **Widgets.** Home Screen (small and medium) and Lock Screen (rectangular, circular and inline) widgets on iPhone and iPad, and desktop and Notification Center widgets (small and medium) on the Mac. Tapping one opens that night. A widget set to "Same as app" follows the place you last viewed in the app, including after you tap another widget.

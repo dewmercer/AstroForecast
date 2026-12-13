@@ -1011,6 +1011,41 @@
         }
       }
     },
+    "Add observation window" : {
+      "comment" : "Button: add a span of the night to rate",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beobachtungsfenster hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir ventana de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une plage d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarneemvenster toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar janela de observação"
+          }
+        }
+      }
+    },
     "Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API." : {
       "comment" : "About: air quality attribution",
       "localizations" : {
@@ -1042,6 +1077,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qualidade do ar: contém informações modificadas do Copernicus Atmosphere Monitoring Service, via API Open-Meteo Air Quality."
+          }
+        }
+      }
+    },
+    "All night" : {
+      "comment" : "Observation windows: none set, so the whole night is rated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ganze Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda la noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute la nuit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De hele nacht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite toda"
           }
         }
       }
@@ -1742,6 +1812,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuvens %lld%%"
+          }
+        }
+      }
+    },
+    "Consecutive hours" : {
+      "comment" : "Setting: how many hours in a row a night is scored by",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufeinanderfolgende Stunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas consecutivas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures consécutives"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opeenvolgende uren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas consecutivas"
           }
         }
       }
@@ -2555,6 +2660,41 @@
         }
       }
     },
+    "End" : {
+      "comment" : "Accessibility: when an observation window closes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einde"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim"
+          }
+        }
+      }
+    },
     "Eta Aquariids" : {
       "comment" : "Meteor shower",
       "localizations" : {
@@ -2835,6 +2975,41 @@
         }
       }
     },
+    "Framed columns are the hours the scores were computed from; each score’s own hours are highlighted. Shaded columns are twilight." : {
+      "comment" : "Night detail legend",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les colonnes encadrées sont les heures dont les notes sont calculées ; les heures de chaque note sont en surbrillance. Les colonnes ombrées sont le crépuscule."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umrahmte Spalten sind die Stunden, aus denen die Bewertungen berechnet wurden; die Stunden jeder Bewertung sind hervorgehoben. Schattierte Spalten sind Dämmerung."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omkaderde kolommen zijn de uren waaruit de scores zijn berekend; de uren van elke score zijn gemarkeerd. Gearceerde kolommen zijn schemering."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As colunas com moldura são as horas usadas no cálculo das notas; as horas de cada nota estão destacadas. As colunas sombreadas são crepúsculo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las columnas enmarcadas son las horas con las que se calcularon las puntuaciones; las horas de cada puntuación están resaltadas. Las columnas sombreadas son crepúsculo."
+          }
+        }
+      }
+    },
     "Geminids" : {
       "comment" : "Meteor shower",
       "localizations" : {
@@ -3111,6 +3286,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar a Lua no céu profundo"
+          }
+        }
+      }
+    },
+    "Ignore twilight" : {
+      "comment" : "Toggle: leave twilight hours out of the night's scores",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dämmerung ignorieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar el crepúsculo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer le crépuscule"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemering negeren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar o crepúsculo"
           }
         }
       }
@@ -4245,6 +4455,41 @@
         }
       }
     },
+    "Nights are rated only within your windows, in each place’s own time, or all night without one. Ignoring twilight leaves out hours before full dark. With more than one consecutive hour, a night is rated by its best run of that many hours, and a window shorter than that is skipped." : {
+      "comment" : "Footer of the observing settings",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächte werden nur innerhalb deiner Fenster bewertet, in der Ortszeit des jeweiligen Orts, ohne Fenster die ganze Nacht. Wird die Dämmerung ignoriert, zählen Stunden vor völliger Dunkelheit nicht. Bei mehr als einer aufeinanderfolgenden Stunde zählt die beste Folge so vieler Stunden, und ein kürzeres Fenster wird übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las noches se valoran solo dentro de tus ventanas, en la hora local de cada lugar, o toda la noche sin ventana. Ignorar el crepúsculo deja fuera las horas antes de la oscuridad total. Con más de una hora consecutiva, la noche se valora por su mejor tramo de esas horas, y una ventana más corta se omite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nuits ne sont notées que dans vos plages, à l’heure locale de chaque lieu, ou toute la nuit sans plage. Ignorer le crépuscule exclut les heures avant la nuit noire. Avec plus d’une heure consécutive, une nuit est notée sur sa meilleure série de ce nombre d’heures, et une plage plus courte est ignorée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachten worden alleen binnen je vensters beoordeeld, in de eigen tijd van elke plek, of de hele nacht zonder venster. Schemering negeren laat uren vóór volledige duisternis weg. Met meer dan één opeenvolgend uur telt de beste reeks van zoveel uren, en een korter venster wordt overgeslagen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As noites são avaliadas só dentro das suas janelas, no horário de cada lugar, ou a noite toda sem janela. Ignorar o crepúsculo deixa de fora as horas antes do escuro total. Com mais de uma hora consecutiva, a noite é avaliada pela sua melhor sequência dessas horas, e uma janela mais curta é ignorada."
+          }
+        }
+      }
+    },
     "No dark hours left to forecast" : {
       "comment" : "A night with no forecast hours",
       "localizations" : {
@@ -4451,6 +4696,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nenhuma observação ainda"
+          }
+        }
+      }
+    },
+    "No observing window" : {
+      "comment" : "Limiting factor: the user's observation windows hold no run of their chosen consecutive hours",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Beobachtungsfenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna ventana de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune plage d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen waarneemvenster"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma janela de observação"
           }
         }
       }
@@ -4731,6 +5011,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notificações estão desativadas para o Astro Forecast. Para receber o alerta noturno, permita as notificações em Ajustes."
+          }
+        }
+      }
+    },
+    "Observation windows" : {
+      "comment" : "Setting: the spans of the night the user observes in",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beobachtungsfenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plages d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarneemvensters"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janelas de observação"
+          }
+        }
+      }
+    },
+    "Observing" : {
+      "comment" : "Settings section: when the user observes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beobachten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarnemen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observação"
           }
         }
       }
@@ -5081,6 +5431,41 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Desatualizado"
+          }
+        }
+      }
+    },
+    "Outside your observation windows" : {
+      "comment" : "Accessibility: an hour the night's scores leave out",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dehors de vos plages d’observation"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb deiner Beobachtungsfenster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buiten je waarneemvensters"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fora das suas janelas de observação"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de tus ventanas de observación"
           }
         }
       }
@@ -5536,6 +5921,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizar"
+          }
+        }
+      }
+    },
+    "Remove observation window" : {
+      "comment" : "Accessibility: delete a window",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beobachtungsfenster entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar ventana de observación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la plage d’observation"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarneemvenster verwijderen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover janela de observação"
           }
         }
       }
@@ -6139,6 +6559,41 @@
         }
       }
     },
+    "Start" : {
+      "comment" : "Accessibility: when an observation window opens",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início"
+          }
+        }
+      }
+    },
     "Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms." : {
       "comment" : "About: astronomy attribution",
       "localizations" : {
@@ -6310,6 +6765,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temperatura"
+          }
+        }
+      }
+    },
+    "The bar marks your observation windows. Dimmed hours are outside them and don’t count toward the scores." : {
+      "comment" : "Night detail legend, shown when the user has set observation windows",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barre indique vos plages d’observation. Les heures atténuées sont en dehors et ne comptent pas dans les notes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Balken markiert deine Beobachtungsfenster. Abgeblendete Stunden liegen außerhalb und zählen nicht für die Bewertung."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De balk geeft je waarneemvensters aan. Gedimde uren vallen erbuiten en tellen niet mee voor de scores."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A barra marca suas janelas de observação. As horas esmaecidas ficam fora delas e não contam para as notas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra marca tus ventanas de observación. Las horas atenuadas quedan fuera y no cuentan para las puntuaciones."
           }
         }
       }
@@ -7084,6 +7574,41 @@
         }
       }
     },
+    "Twilight hours don’t count toward the scores." : {
+      "comment" : "Night detail legend, shown when the user ignores twilight",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les heures de crépuscule ne comptent pas dans les notes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dämmerungsstunden zählen nicht für die Bewertung."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemeringsuren tellen niet mee voor de scores."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As horas de crepúsculo não contam para as notas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las horas de crepúsculo no cuentan para las puntuaciones."
+          }
+        }
+      }
+    },
     "UTC" : {
       "comment" : "Time display: Coordinated Universal Time",
       "localizations" : {
@@ -7255,6 +7780,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar coordenadas"
+          }
+        }
+      }
+    },
+    "Used for the score" : {
+      "comment" : "Accessibility: an hour the night's score was computed from",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée pour la note"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Bewertung verwendet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikt voor de score"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada para a nota"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada para la puntuación"
           }
         }
       }
@@ -7539,6 +8099,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vento (%@)"
+          }
+        }
+      }
+    },
+    "Window %lld" : {
+      "comment" : "Label of an observation window row, e.g. 'Window 1'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venster %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janela %lld"
           }
         }
       }

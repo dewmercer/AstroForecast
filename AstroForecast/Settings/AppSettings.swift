@@ -38,6 +38,15 @@ final class AppSettings {
             withdrawAlerts()
         }
     }
+    /// The observation windows, whether twilight counts and the run of hours a night is scored by. Like the
+    /// Moon setting, a change withdraws the pending alert and forgets the nights already notified.
+    var nightRating: NightRatingOptions {
+        didSet {
+            guard nightRating != oldValue else { return }
+            defaults.set(try? JSONEncoder().encode(nightRating), forKey: Key.nightRating)
+            withdrawAlerts()
+        }
+    }
     /// Any change (on/off, place, score, threshold, time) withdraws the pending alert and forgets the
     /// nights already notified, so the new rule can alert tonight.
     var notificationRule: NotificationRule {
@@ -88,6 +97,7 @@ final class AppSettings {
         clock = defaults.string(forKey: Key.clock).flatMap(ClockFormat.init)
         weatherModel = defaults.string(forKey: Key.weatherModel).flatMap(WeatherModel.init) ?? .bestMatch
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
+        nightRating = NightRatingOptions.saved(in: defaults)
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()
         sentKeys = defaults.stringArray(forKey: Key.sentNightKeys) ?? []
@@ -109,7 +119,7 @@ final class AppSettings {
 
     /// How the forecast and the evening check score hours.
     var scoringOptions: ScoringOptions {
-        ScoringOptions(ignoreMoon: ignoreMoonForDeepSky)
+        ScoringOptions(ignoreMoon: ignoreMoonForDeepSky, night: nightRating)
     }
 
     // MARK: Notifications

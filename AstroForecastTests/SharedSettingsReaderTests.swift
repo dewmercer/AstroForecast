@@ -21,6 +21,7 @@ struct SharedSettingsReaderTests {
         #expect(automatic.selectedPlaceID == nil)
         #expect(automatic.clock == nil)
         #expect(automatic.weatherModel == .bestMatch)
+        #expect(automatic.nightRating == NightRatingOptions())
 
         let id = UUID()
         settings.speedUnit = .knots
@@ -30,6 +31,7 @@ struct SharedSettingsReaderTests {
         settings.selectedPlaceID = id
         settings.clock = .twelveHour
         settings.weatherModel = .icon
+        settings.nightRating = NightRatingOptions(windows: [ObservationWindow(startHour: 20, endHour: 2)], consecutiveHours: 2)
 
         let reader = SharedSettingsReader(defaults: storage.defaults, locale: locale)
         #expect(reader.clock == .twelveHour)
@@ -41,5 +43,6 @@ struct SharedSettingsReaderTests {
         #expect(reader.timeDisplay == settings.timeDisplay)
         #expect(reader.ignoreMoonForDeepSky == settings.ignoreMoonForDeepSky)
         #expect(reader.selectedPlaceID == id)
+        #expect(reader.nightRating == settings.nightRating)
     }
 }

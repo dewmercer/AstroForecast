@@ -20,7 +20,10 @@ public enum ForecastBuilder {
             }
             let spreads = hours.compactMap { bundle.cloudSpread[$0.time] }
             let spread = spreads.isEmpty ? nil : spreads.reduce(0, +) / Double(spreads.count)
-            return night(window: window, hours: hours, index: index, coordinate: coordinate, cloudSpread: spread)
+            return night(
+                window: window, hours: hours, index: index, coordinate: coordinate, cloudSpread: spread,
+                rating: options.night
+            )
         }
     }
 
@@ -68,17 +71,21 @@ public enum ForecastBuilder {
     }
 
     private static func night(
-        window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate, cloudSpread: Double?
+        window: NightWindow, hours: [HourForecast], index: Int, coordinate: Coordinate, cloudSpread: Double?,
+        rating: NightRatingOptions
     ) -> NightForecast {
         // Later nights are less certain; so is any night the global models disagree on.
         let disagree = (cloudSpread ?? 0) >= ModelSpread.disagreement
         let deepSky = window.darkness == .none
             ? NightScore(rating: .bad, window: nil, limitingFactor: .twilight)
-            : nightScore(hours, \.deepSky)
+            : nightScore(hours, \.deepSky, options: rating,
+                         twilightAltitude: NightRatingOptions.deepSkyTwilightAltitude, timeZone: window.timeZone)
+        let planetary = nightScore(hours, \.planetary, options: rating,
+                                   twilightAltitude: NightRatingOptions.planetaryTwilightAltitude, timeZone: window.timeZone)
         return NightForecast(
             window: window,
             hours: hours,
-            planetary: nightScore(hours, \.planetary),
+            planetary: planetary,
             deepSky: deepSky,
             confidence: index < 3 && !disagree ? .normal : .low,
             seeingConfidence: index < 2 && !disagree ? .normal : .low,
@@ -88,9 +95,39 @@ public enum ForecastBuilder {
         )
     }
 
-    static func nightScore(_ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>) -> NightScore {
-        guard let best = BestWindow.find(hours.map { ($0.time, $0[keyPath: score].rating) }) else {
-            return NightScore(rating: .bad, window: nil, limitingFactor: .none)
+    /// The night's score from the hours `options` rate, taking each observation window on its own (the whole
+    /// night with none) and keeping the best: the highest rating, then the longer best window, then the
+    /// earlier. Twilight is left out when ignored (the Sun at or above `twilightAltitude`). With one consecutive
+    /// hour a window's score is its best window (`BestWindow.find`); with more, its best average over that many
+    /// consecutive hours (`BestWindow.bestAverage`), so a shorter window has none. With no score in any window
+    /// the night is Bad, limited by twilight when a window had one before twilight was left out, else by
+    /// having no observing window.
+    static func nightScore(
+        _ hours: [HourForecast], _ score: KeyPath<HourForecast, Score>,
+        options: NightRatingOptions = NightRatingOptions(), twilightAltitude: Double = -18,
+        timeZone: TimeZone = TimeZone(identifier: "UTC")!
+    ) -> NightScore {
+        guard !hours.isEmpty else { return NightScore(rating: .bad, window: nil, limitingFactor: .none) }
+        func best(_ hours: [HourForecast]) -> (rating: Rating, interval: DateInterval)? {
+            let series = hours.map { (time: $0.time, rating: $0[keyPath: score].rating) }
+            return options.consecutiveHours <= 1
+                ? BestWindow.find(series)
+                : BestWindow.bestAverage(series, length: options.consecutiveHours)
+        }
+        let windows = options.hoursByWindow(hours, time: \.time, timeZone: timeZone)
+        let rated = options.ignoreTwilight ? windows.map { $0.filter { $0.sunAltitude < twilightAltitude } } : windows
+        let candidates = rated.compactMap(best)
+        guard let best = candidates.dropFirst().reduce(candidates.first, { current, next in
+            guard let current else { return next }
+            if next.rating != current.rating { return next.rating > current.rating ? next : current }
+            if next.interval.duration != current.interval.duration {
+                return next.interval.duration > current.interval.duration ? next : current
+            }
+            return next.interval.start < current.interval.start ? next : current
+        }) else {
+            let factor: LimitingFactor = options.ignoreTwilight && windows.contains { best($0) != nil }
+                ? .twilight : .noObservingWindow
+            return NightScore(rating: .bad, window: nil, limitingFactor: factor)
         }
         let factors = hours.filter { $0.time >= best.interval.start && $0.time < best.interval.end }.map { $0[keyPath: score].limitingFactor }
         return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
@@ -125,7 +162,7 @@ private extension LimitingFactor {
         case .haze(let opticalDepth): opticalDepth
         case .moon(let percent): Double(percent)
         case .lightPollution(let bortle): Double(bortle)
-        case .seeing, .cooling, .transparency, .twilight, .none: 0
+        case .seeing, .cooling, .transparency, .twilight, .noObservingWindow, .none: 0
         }
     }
 
@@ -134,7 +171,7 @@ private extension LimitingFactor {
         case (.cloud, .cloud), (.seeing, .seeing), (.jetStream, .jetStream), (.gusts, .gusts), (.cooling, .cooling),
              (.transparency, .transparency),
              (.haze, .haze), (.twilight, .twilight), (.moon, .moon), (.lightPollution, .lightPollution),
-             (.none, .none):
+             (.noObservingWindow, .noObservingWindow), (.none, .none):
             true
         default:
             false

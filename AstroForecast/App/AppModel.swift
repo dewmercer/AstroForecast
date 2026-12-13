@@ -49,6 +49,7 @@ final class AppModel {
             _ = settings.clock
             _ = settings.weatherModel
             _ = settings.ignoreMoonForDeepSky
+            _ = settings.nightRating
             _ = settings.selectedPlaceID
         } onChange: { [weak self] in
             // Runs before the change lands; reload and observe again once it has.

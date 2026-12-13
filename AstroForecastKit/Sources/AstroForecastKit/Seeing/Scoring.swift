@@ -15,6 +15,8 @@ public enum LimitingFactor: Sendable, Equatable {
     case moon(illuminationPercent: Int)
     /// The place's sky glow capped the deep-sky score; its Bortle class.
     case lightPollution(bortle: Int)
+    /// The user's observation windows hold no run of their chosen consecutive hours.
+    case noObservingWindow
     case none
 }
 
@@ -34,10 +36,13 @@ public struct ScoringOptions: Sendable, Equatable {
     public var ignoreMoon: Bool
     /// The place's Bortle class, which caps deep sky (see `Scoring.lightPollutionCap`); nil when unknown.
     public var bortle: Int?
+    /// Which hours rate the night: observation windows, twilight and the run length.
+    public var night: NightRatingOptions
 
-    public init(ignoreMoon: Bool = false, bortle: Int? = nil) {
+    public init(ignoreMoon: Bool = false, bortle: Int? = nil, night: NightRatingOptions = NightRatingOptions()) {
         self.ignoreMoon = ignoreMoon
         self.bortle = bortle
+        self.night = night
     }
 }
 

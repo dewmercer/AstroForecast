@@ -1,0 +1,42 @@
+# .github/dependabot.yml
+#
+# Purpose:
+#   Dependabot: opens a pull request each week when a GitHub Action the workflows use has a new release (updating its
+#   pinned commit and the version comment beside it), and when the Android app's Gradle dependencies or the Windows
+#   app's NuGet packages have updates. Each ecosystem's updates come as one grouped pull request.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+version: 2
+updates:
+  # The actions in .github/workflows, pinned to full commit SHAs.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Grouped, so one pull request covers every action that moved that week.
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # The Android app's Gradle dependencies and plugins (android/gradle/libs.versions.toml and the build scripts).
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns:
+          - "*"
+
+  # The Windows app's NuGet packages (the .csproj files under windows/).
+  - package-ecosystem: nuget
+    directory: /windows
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns:
+          - "*"

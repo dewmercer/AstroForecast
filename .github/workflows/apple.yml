@@ -1,0 +1,70 @@
+# .github/workflows/apple.yml
+#
+# Purpose:
+#   GitHub Actions: tests the Swift engine (AstroForecastKit) on every push and pull request, guards engine parity
+#   (the Windows and Android fixtures must match what the Kit exports), and checks the XcodeGen project, the Mac
+#   Info.plist and the string catalogs.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+# The app, widget and watch test suites need simulators and signing, so they stay on the owner's Mac; the Kit holds
+# the forecast engine, and its tests catch most regressions.
+name: Apple
+
+# When the workflow runs: every push and pull request, so it can be a required check on main.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# The token's permissions: read the repository only.
+permissions:
+  contents: read
+
+# The jobs.
+jobs:
+  kit:
+    runs-on: macos-latest
+    steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Kit tests
+        run: swift test --package-path AstroForecastKit
+
+      # Scoring changes must reach the C# and Kotlin engines in the same commit: the fixtures they test against are
+      # exported from the Kit, so a stale export means a port was missed.
+      - name: Parity fixtures are up to date
+        run: |
+          swift run --package-path AstroForecastKit ParityExport export windows/Parity
+          git status --porcelain windows/Parity
+          git diff --exit-code --stat windows/Parity
+          test -z "$(git status --porcelain windows/Parity)"
+
+      # The project generates from project.yml; the hand-kept Mac Info.plist must keep the iOS one's shared keys.
+      - name: Project and Info.plist
+        run: |
+          brew install xcodegen
+          xcodegen generate --quiet
+          python3 scripts/check-mac-infoplist.py
+
+      - name: Localizations
+        run: |
+          python3 scripts/check-localizations.py --self-test
+          python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings

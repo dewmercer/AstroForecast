@@ -1,0 +1,50 @@
+# .github/workflows/checks.yml
+#
+# Purpose:
+#   GitHub Actions: on every push and pull request, checks that each source file has the license header and that
+#   no secret has been committed (scripts/check-repo.py, the same check as the local pre-commit hook), and runs the
+#   localization checks.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+name: Checks
+
+# When the workflow runs: every push and pull request, whatever it touches.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# The token's permissions: read the repository only.
+permissions:
+  contents: read
+
+# The jobs.
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      # Every tracked file: license headers on source files, no secret files or secret-looking content.
+      - name: Headers and secrets
+        run: python3 scripts/check-repo.py --all
+
+      # The check's own tests, then every string catalog: all five languages with matching format specifiers.
+      - name: Scripts and localizations
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_check_repo.py'
+          python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings \
+            android/Strings/Android.xcstrings windows/Strings/Windows.xcstrings

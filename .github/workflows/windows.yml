@@ -37,20 +37,22 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly.
+      # actions/checkout can't fetch from a SHA-256 repository, so check out with git directly. The token is
+      # passed for the fetch only, not stored in .git/config.
       - name: Check out
         shell: bash
         env:
           TOKEN: ${{ github.token }}
         run: |
           git init --object-format=sha256 -q .
-          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_REF}"
           git checkout -q --detach FETCH_HEAD
           git log -1 --oneline
 
       # The .NET SDK for the build and tests.
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
 
@@ -113,7 +115,7 @@ jobs:
           Get-ChildItem installer-out | Format-Table Name, Length
 
       # Keeps the installer as a run artifact.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: AstroForecast-Setup-${{ env.VERSION }}-x64
           path: installer-out/AstroForecast-Setup-${{ env.VERSION }}-x64.exe
@@ -125,7 +127,7 @@ jobs:
         run: Compress-Archive -Path publish/AstroForecast/* -DestinationPath AstroForecast-win-x64.zip
 
       # Keeps the zipped app as a run artifact.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: AstroForecast-win-x64
           path: AstroForecast-win-x64.zip

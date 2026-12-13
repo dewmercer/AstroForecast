@@ -49,6 +49,8 @@ dotnet test windows/AstroForecast.sln --filter FullyQualifiedName~ParityTests   
 python3 scripts/xcstrings-to-resw.py --out windows/AstroForecast.App/Strings --check-sources windows \
   AstroForecast/Localizable.xcstrings windows/Strings/Windows.xcstrings      # .resw (git-ignored); fails on gaps
 python3 -m unittest discover -s scripts -p 'test_*.py'
+scripts/install-git-hooks.sh                 # once per clone: pre-commit (headers, secrets, strings, Mac plist) and pre-push (quick tests)
+python3 scripts/check-repo.py --all          # license headers and secrets on every tracked file (also CI: .github/workflows/checks.yml)
 swift run --package-path AstroForecastKit ParityExport export windows/Parity   # regenerate parity fixtures
 scripts/record-parity-inputs.sh   # dev only, hits the network: re-record parity inputs, then re-export
 ```

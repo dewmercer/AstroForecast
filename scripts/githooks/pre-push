@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# scripts/githooks/pre-push
+#
+# Purpose:
+#   Git pre-push hook: runs the quick test suites before anything leaves the Mac. These are the Kit's swift test, the
+#   Windows engine and view models' dotnet test, and the scripts' Python tests, plus the header and secret check on
+#   every tracked file. The slower iOS, watch and Android builds are left to CI and the release scripts. A tool that
+#   isn't installed is skipped with a note. Turn it on with scripts/install-git-hooks.sh; skip it once with
+#   git push --no-verify.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# Prints a step's title.
+# $1: the title.
+step() { printf '\n== pre-push: %s\n' "$1"; }
+
+step "headers and secrets"
+python3 scripts/check-repo.py --all
+
+step "scripts"
+python3 -m unittest discover -s scripts -p 'test_*.py' -q
+
+if command -v swift >/dev/null; then
+    step "AstroForecastKit (swift test)"
+    (cd AstroForecastKit && swift test -q)
+else
+    echo "pre-push: swift not found, skipping the Kit tests" >&2
+fi
+
+if command -v dotnet >/dev/null; then
+    step "Windows engine and view models (dotnet test)"
+    dotnet test windows/AstroForecast.sln --nologo -v quiet
+else
+    echo "pre-push: dotnet not found, skipping the Windows tests" >&2
+fi

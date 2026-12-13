@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# scripts/githooks/pre-commit
+#
+# Purpose:
+#   Git pre-commit hook: refuses a commit that adds a secret or a source file without the license header, and runs
+#   the localization and Mac Info.plist checks when their files are staged. Turn it on with
+#   scripts/install-git-hooks.sh; skip it once with git commit --no-verify.
+#
+# Copyright (c) 2026 David Mercer
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# The staged paths (added, copied, modified or renamed), one per line.
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$staged" ] || exit 0
+
+# Headers and secrets, on the staged contents.
+python3 scripts/check-repo.py --staged
+
+# Every string catalog must have all five languages with matching format specifiers.
+if grep -q '\.xcstrings$' <<<"$staged"; then
+    python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings AstroForecast/InfoPlist.xcstrings \
+        android/Strings/Android.xcstrings windows/Strings/Windows.xcstrings
+fi
+
+# The hand-kept Mac Info.plist must keep the generated iOS one's shared keys.
+if grep -qE '^(project\.yml|AstroForecast/Info(-macOS)?\.plist)$' <<<"$staged"; then
+    python3 scripts/check-mac-infoplist.py
+fi

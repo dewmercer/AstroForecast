@@ -36,8 +36,7 @@ class EveningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val graph = AppGraph.of(applicationContext)
         val display = graph.display()
         try {
-            val alerts = EveningCheck(graph.client, graph.store, graph.strings, display).run()
-            alerts.forEach { AlertNotifications.post(applicationContext, graph, it) }
+            EveningCheck(graph.client, graph.store, graph.strings, display).run { AlertNotifications.post(applicationContext, graph, it) }
         } catch (e: CancellationException) {
             // Stopped by the system (WorkManager runs it again) or replaced by a settings change (which scheduled
             // the next run): either way, don't schedule tomorrow from here.

@@ -86,11 +86,11 @@ class AlertHarness(threshold: Rating = Rating.Bad, kind: ScoreKind = ScoreKind.E
     }
 
     /**
-     * Runs the check.
+     * Runs the check, showing nothing.
      *
-     * @return The first alert shown, or null.
+     * @return The alerts shown.
      */
-    fun run(): List<EveningAlert> = runBlocking { check.run() }
+    fun run(): List<EveningAlert> = runBlocking { check.run { } }
 
     /**
      * Tonight as the check sees it.
@@ -126,6 +126,16 @@ class AlertTest {
         assertEquals(1, first.size)
         assertTrue(a.run().isEmpty())
         assertTrue(first[0].nightKey in a.h.store.sentNightKeys)
+    }
+
+    /** Test: An alert that couldn't be shown isn't recorded, so the next run tries it again. */
+    @Test
+    fun recordsOnlyAlertsThatWereShown() {
+        val a = AlertHarness()
+        val failure = runCatching { runBlocking { a.check.run { throw IllegalStateException("no notification") } } }
+        assertTrue(failure.isFailure)
+        assertTrue(a.h.store.sentNightKeys.isEmpty())
+        assertEquals(1, a.run().size)
     }
 
     /** Test: Late Run Still Alerts While Window Open. */

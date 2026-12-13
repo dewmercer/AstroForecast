@@ -58,12 +58,14 @@ class EveningCheck(
     private val now: () -> Double = { System.currentTimeMillis() / 1000.0 },
 ) {
     /**
-     * Fetches (through the cache), decides and records tonight's alert and, when the rule asks, the week's best night.
-     * Returns the alerts for the caller to post; their keys are already recorded.
+     * Fetches (through the cache) and decides tonight's alert and, when the rule asks, the week's best night. Each
+     * alert is shown first and recorded as sent only after, so one that never got shown is tried again next time.
      *
-     * @return The first alert shown, or null when none was due or the forecast couldn't be fetched.
+     * @param show Shows an alert (posts its notification).
+     * @return The alerts shown; empty when none was due or the forecast couldn't be fetched.
+     * @throws CancellationException The work was stopped; alerts shown before then are recorded.
      */
-    suspend fun run(): List<EveningAlert> {
+    suspend fun run(show: suspend (EveningAlert) -> Unit): List<EveningAlert> {
         val settings = store.settings.value
         val rule = settings.notificationRule
         if (!rule.enabled) return emptyList()
@@ -89,7 +91,10 @@ class EveningCheck(
         val nights = ForecastBuilder.build(result.bundle, place.coordinate, time, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle, settings.nightRating))
         if (nights.isEmpty()) return emptyList()
         val alerts = listOfNotNull(decide(nights[0], place, settings, time), decideBest(nights, place, settings, time))
-        alerts.forEach { store.recordSent(it.nightKey) }
+        for (alert in alerts) {
+            show(alert)
+            store.recordSent(alert.nightKey)
+        }
         return alerts
     }
 

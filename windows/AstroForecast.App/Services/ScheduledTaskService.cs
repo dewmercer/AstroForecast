@@ -77,9 +77,17 @@ internal sealed class ScheduledTaskService : IScheduledTaskService
         {
             using var process = Process.Start(start);
             if (process is null) return -1;
-            process.StandardOutput.ReadToEnd();
-            process.StandardError.ReadToEnd();
-            return process.WaitForExit(15000) ? process.ExitCode : -1;
+            // Drain both pipes in the background: reading them to the end first would wait for the process to exit,
+            // so a hung schtasks.exe would never time out.
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(15000))
+            {
+                try { process.Kill(); } catch (InvalidOperationException) { }
+                return -1;
+            }
+            Task.WaitAll(output, error);
+            return process.ExitCode;
         }
         catch (System.ComponentModel.Win32Exception)
         {

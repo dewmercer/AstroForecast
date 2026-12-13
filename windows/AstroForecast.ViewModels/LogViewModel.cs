@@ -25,17 +25,31 @@ public sealed class LogStore
     private readonly Func<double> _now;
     /// <summary>The entries, newest first.</summary>
     private IReadOnlyList<LogEntry> _entries;
+    /// <summary>
+    /// True when the log file exists but couldn't be read at startup (locked, say): it is then never written, so an
+    /// empty log in memory can't replace the entries on disk.
+    /// </summary>
+    private readonly bool _readFailed;
 
-    /// <summary>Opens the log, reading the file when there is one; a file that can't be decoded starts empty.</summary>
+    /// <summary>
+    /// Opens the log, reading the file when there is one; a file that can't be decoded starts empty. A file that
+    /// can't be read also starts empty, and is then left untouched for this session.
+    /// </summary>
     /// <param name="directory">The folder holding observing-log.json.</param>
     /// <param name="now">The current time.</param>
-    /// <exception cref="IOException">The log file exists but can't be read.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log file can't be opened.</exception>
     public LogStore(string directory, Func<double>? now = null)
     {
         _path = Path.Combine(directory, "observing-log.json");
         _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0);
-        _entries = File.Exists(_path) ? ObservingLog.Decode(File.ReadAllText(_path)) ?? [] : [];
+        try
+        {
+            _entries = File.Exists(_path) ? ObservingLog.Decode(File.ReadAllText(_path)) ?? [] : [];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _entries = [];
+            _readFailed = true;
+        }
         _entries = ObservingLog.Sorted(_entries);
     }
 
@@ -47,8 +61,6 @@ public sealed class LogStore
 
     /// <summary>Adds or replaces an entry, stamped with the time of the edit.</summary>
     /// <param name="entry">The entry.</param>
-    /// <exception cref="IOException">The log can't be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log's folder or file can't be written.</exception>
     public void Save(LogEntry entry)
     {
         _entries = ObservingLog.Sorted(_entries.Where(e => e.Id != entry.Id).Append(entry with { Modified = _now() }));
@@ -57,23 +69,32 @@ public sealed class LogStore
 
     /// <summary>Deletes an entry; an unknown id does nothing.</summary>
     /// <param name="id">The entry's id.</param>
-    /// <exception cref="IOException">The log can't be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log's folder or file can't be written.</exception>
     public void Delete(Guid id)
     {
         _entries = _entries.Where(e => e.Id != id).ToList();
         Persist();
     }
 
-    /// <summary>Writes the log through a temporary file, then raises <c>Changed</c>.</summary>
-    /// <exception cref="IOException">The log can't be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log's folder or file can't be written.</exception>
+    /// <summary>
+    /// Writes the log through a temporary file, then raises <c>Changed</c>. A failed write keeps the change in memory
+    /// for this session, as the places and settings do.
+    /// </summary>
     private void Persist()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        var temporary = _path + ".tmp";
-        File.WriteAllText(temporary, ObservingLog.Encode(_entries));
-        File.Move(temporary, _path, overwrite: true);
+        if (!_readFailed)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+                var temporary = _path + ".tmp";
+                File.WriteAllText(temporary, ObservingLog.Encode(_entries));
+                File.Move(temporary, _path, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Nothing to do: the change stays in memory for this session.
+            }
+        }
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }
@@ -175,13 +196,9 @@ public sealed class LogViewModel : ObservableObject
     public LogEntry? Entry(Guid id) => _log.Entries.FirstOrDefault(e => e.Id == id);
     /// <summary>Adds or replaces an entry, stamped with the time of the edit.</summary>
     /// <param name="entry">The entry.</param>
-    /// <exception cref="IOException">The log can't be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log's folder or file can't be written.</exception>
     public void Save(LogEntry entry) => _log.Save(entry);
     /// <summary>Deletes an entry; an unknown id does nothing.</summary>
     /// <param name="id">The entry's id.</param>
-    /// <exception cref="IOException">The log can't be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The log's folder or file can't be written.</exception>
     public void Delete(Guid id) => _log.Delete(id);
 
     /// <summary>

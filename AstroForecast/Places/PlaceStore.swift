@@ -23,6 +23,10 @@ final class PlaceStore {
 
     /// The places file.
     @ObservationIgnored let fileURL: URL
+    /// True when the places file exists but couldn't be read at launch (protected data still locked, say): it is then
+    /// never written this session, so an empty list can't replace the saved places. A file that reads but doesn't
+    /// decode is overwritten as before.
+    @ObservationIgnored private var readFailed = false
 
     /// Loads the places from a file.
     /// - Parameter fileURL: The places file.
@@ -32,6 +36,8 @@ final class PlaceStore {
         if let snapshot = PlacesSnapshot.read(from: fileURL) {
             saved = snapshot.saved
             current = snapshot.current
+        } else if FileManager.default.fileExists(atPath: fileURL.path), (try? Data(contentsOf: fileURL)) == nil {
+            readFailed = true
         }
     }
 
@@ -98,8 +104,9 @@ final class PlaceStore {
         persist()
     }
 
-    /// Writes the places file; a failure is logged.
+    /// Writes the places file; a failure is logged. Does nothing when the file couldn't be read at launch.
     private func persist() {
+        guard !readFailed else { return }
         do {
             let data = try JSONEncoder().encode(PlacesSnapshot(saved: saved, current: current))
             try FileManager.default.createDirectory(

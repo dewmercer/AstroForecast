@@ -234,10 +234,13 @@ class SettingsViewModel(private val store: AppStore, private val strings: String
 class LogStore(directory: File, private val now: () -> Double = { System.currentTimeMillis() / 1000.0 }) {
     /** The log file. */
     private val file = File(directory, "observing-log.json")
+    /**
+     * True when the log file exists but couldn't be read at startup: it is then never written, so an empty log in
+     * memory can't replace the entries on disk. (A file that reads but can't be decoded starts empty, as before.)
+     */
+    private var readFailed = false
     /** The entries, newest first. */
-    private val _entries = MutableStateFlow(
-        ObservingLog.sorted(if (file.exists()) runCatching { ObservingLog.decode(file.readText()) }.getOrNull().orEmpty() else emptyList()),
-    )
+    private val _entries = MutableStateFlow(ObservingLog.sorted(read()))
 
     /** Newest observation first. */
     val entriesFlow: StateFlow<List<LogEntry>> = _entries.asStateFlow()
@@ -266,8 +269,25 @@ class LogStore(directory: File, private val now: () -> Double = { System.current
         persist()
     }
 
-    /** Writes the log through a temporary file, then raises `Changed`. */
+    /**
+     * Reads the log file, noting in [readFailed] when it exists but can't be read.
+     *
+     * @return The entries; empty when there is no file, it can't be read, or it can't be decoded.
+     */
+    private fun read(): List<LogEntry> {
+        if (!file.exists()) return emptyList()
+        val text = try {
+            file.readText()
+        } catch (e: IOException) {
+            readFailed = true
+            return emptyList()
+        }
+        return runCatching { ObservingLog.decode(text) }.getOrNull().orEmpty()
+    }
+
+    /** Writes the log through a temporary file; does nothing when the file couldn't be read at startup. */
     private fun persist() {
+        if (readFailed) return
         try {
             file.parentFile?.mkdirs()
             val temporary = File(file.parentFile, file.name + ".tmp")

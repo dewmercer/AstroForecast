@@ -99,4 +99,25 @@ struct PlaceStoreTests {
         #expect(store.saved.isEmpty)
         #expect(store.current == nil)
     }
+
+    /// Test: A places file that exists but can't be read is left alone, so adding a place can't replace it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func leavesAnUnreadablePlacesFileAlone() throws {
+        PlaceStore(fileURL: fileURL).add(place("London", 51.51, -0.13))
+        let before = try Data(contentsOf: fileURL)
+        let manager = FileManager.default
+        try manager.setAttributes([.posixPermissions: 0], ofItemAtPath: fileURL.path)
+        defer { try? manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: fileURL.path) }
+        try #require((try? Data(contentsOf: fileURL)) == nil, "the file must be unreadable for this test")
+
+        let store = PlaceStore(fileURL: fileURL)
+        #expect(store.saved.isEmpty)
+        store.add(place("Paris", 48.86, 2.35))
+        store.updateCurrentLocation(Coordinate(latitude: 51.5, longitude: -0.12)!, name: "Here")
+        #expect(store.saved.map(\.name) == ["Paris"])
+
+        try manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: fileURL.path)
+        #expect(try Data(contentsOf: fileURL) == before)
+        #expect(PlaceStore(fileURL: fileURL).saved.map(\.name) == ["London"])
+    }
 }

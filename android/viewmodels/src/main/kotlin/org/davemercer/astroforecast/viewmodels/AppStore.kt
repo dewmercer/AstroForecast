@@ -108,6 +108,17 @@ class AppStore(private val directory: File) {
     private val settingsState: MutableStateFlow<AppSettings>
     /** Counts changes to places or settings. */
     private val changeCount = MutableStateFlow(0L)
+    /**
+     * The files that exist but couldn't be read: they are never written this session, so defaults in memory can't
+     * replace what is on disk. Files that read but don't decode are overwritten as before. Declared before `init`,
+     * which fills it.
+     */
+    private val unreadable: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** The current-location place, or null. Declared before `init`, which sets it. */
+    var current: Place? = null
+        @Synchronized get
+        private set
 
     init {
         read("places.json", PlacesFile.serializer())?.let { places ->
@@ -124,11 +135,6 @@ class AppStore(private val directory: File) {
 
     /** The saved places, in the user's order. */
     val saved: List<Place> @Synchronized get() = savedPlaces.toList()
-
-    /** The current-location place, or null. */
-    var current: Place? = null
-        @Synchronized get
-        private set
 
     /** The current location first, then the saved places. */
     val allPlaces: List<Place> @Synchronized get() = listOfNotNull(current) + savedPlaces
@@ -294,22 +300,32 @@ class AppStore(private val directory: File) {
      */
     private fun <T> read(name: String, serializer: KSerializer<T>): T? = try {
         val file = File(directory, name)
-        if (file.exists()) JSON.decodeFromString(serializer, file.readText()) else null
-    } catch (e: IOException) {
-        null
+        if (!file.exists()) {
+            null
+        } else {
+            val text = try {
+                file.readText().also { unreadable.remove(name) }
+            } catch (e: IOException) {
+                unreadable.add(name)
+                null
+            }
+            text?.let { JSON.decodeFromString(serializer, it) }
+        }
     } catch (e: RuntimeException) {
         // SerializationException, IllegalArgumentException: a corrupt or foreign file starts empty.
         null
     }
 
     /**
-     * Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file.
+     * Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file, and a file
+     * that couldn't be read at startup is left alone.
      *
      * @param name The file's name.
      * @param serializer Writes the value as JSON.
      * @param value What to write.
      */
     private fun <T> write(name: String, serializer: KSerializer<T>, value: T) {
+        if (name in unreadable) return
         try {
             directory.mkdirs()
             val target = File(directory, name)

@@ -83,6 +83,11 @@ public sealed class AppStore
     private const int SentKeyLimit = 14;
     /// <summary>The folder holding places.json, settings.json and sent-nights.json.</summary>
     private readonly string _directory;
+    /// <summary>
+    /// The files that exist but couldn't be read (locked by a virus scanner, say): they are never written this session,
+    /// so defaults in memory can't replace what is on disk. Files that read but don't decode are overwritten as before.
+    /// </summary>
+    private readonly HashSet<string> _unreadable = [];
     /// <summary>The saved places, in the user's order.</summary>
     private List<Place> _saved = [];
 
@@ -266,7 +271,19 @@ public sealed class AppStore
         try
         {
             var path = Path.Combine(_directory, name);
-            return File.Exists(path) ? JsonSerializer.Deserialize<T>(File.ReadAllBytes(path), Json) : null;
+            if (!File.Exists(path)) return null;
+            byte[] bytes;
+            try
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                _unreadable.Add(name);
+                return null;
+            }
+            _unreadable.Remove(name);
+            return JsonSerializer.Deserialize<T>(bytes, Json);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {
@@ -275,12 +292,14 @@ public sealed class AppStore
     }
 
     /// <summary>
-    /// Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file.
+    /// Atomic: a temporary file in the same directory, then a replace. A failed write keeps the old file, and a file
+    /// that couldn't be read at startup is left alone.
     /// </summary>
     /// <param name="name">The file's name.</param>
     /// <param name="value">What to write.</param>
     private void Write<T>(string name, T value)
     {
+        if (_unreadable.Contains(name)) return;
         try
         {
             Directory.CreateDirectory(_directory);

@@ -171,4 +171,27 @@ struct ObservingLogStoreTests {
         let blank = LogEntry.draft(night: nil, place: nil, now: CloudyThenClear.afternoon)
         #expect(blank.placeName.isEmpty && blank.date == CloudyThenClear.afternoon && blank.forecastDeepSky == nil)
     }
+
+    /// Test: A log file that exists but can't be read is left alone, so a save can't replace it.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func leavesAnUnreadableLogAlone() throws {
+        let storage = TestStorage()
+        let file = storage.root.appendingPathComponent("log.json")
+        let kept = entry(notes: "kept")
+        ObservingLogStore(fileURL: file, cloud: nil).save(kept)
+        let before = try Data(contentsOf: file)
+        let manager = FileManager.default
+        try manager.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+        defer { try? manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path) }
+        try #require((try? Data(contentsOf: file)) == nil, "the file must be unreadable for this test")
+
+        let store = ObservingLogStore(fileURL: file, cloud: nil)
+        #expect(store.entries.isEmpty)
+        store.save(entry(notes: "new"))
+        #expect(store.entries.map(\.notes) == ["new"])
+
+        try manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        #expect(try Data(contentsOf: file) == before)
+        #expect(ObservingLogStore(fileURL: file, cloud: nil).entries.map(\.id) == [kept.id])
+    }
 }

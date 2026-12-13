@@ -61,6 +61,9 @@ final class ObservingLogStore {
     @ObservationIgnored private let now: () -> Date
     /// The iCloud change observer.
     @ObservationIgnored private var observer: NSObjectProtocol?
+    /// True when the log or tombstones file exists but couldn't be read at launch (protected data still locked, say):
+    /// the files are then never written this session, so a log that looks empty can't replace the one on disk.
+    @ObservationIgnored private var readFailed = false
 
     /// `fileURL` nil keeps the log in memory; `cloud` nil keeps it on this device.
     /// Loads the log and merges it with iCloud.
@@ -72,10 +75,10 @@ final class ObservingLogStore {
         self.fileURL = fileURL
         self.cloud = cloud
         self.now = now
-        if let fileURL, let data = try? Data(contentsOf: fileURL), let saved = ObservingLog.decodeAll(data) {
+        if let fileURL, let data = readFile(fileURL), let saved = ObservingLog.decodeAll(data) {
             entries = ObservingLog.sorted(saved)
         }
-        if let url = tombstonesURL, let data = try? Data(contentsOf: url),
+        if let url = tombstonesURL, let data = readFile(url),
            let saved = ObservingLog.decodeTombstones(data) {
             tombstones = saved
         }
@@ -183,9 +186,21 @@ final class ObservingLogStore {
         }
     }
 
-    /// Writes the log and tombstone files; a failure is logged.
+    /// Reads a file, setting `readFailed` when it exists but can't be read.
+    /// - Parameter url: The file.
+    /// - Returns: Its contents, or nil when it is missing or unreadable.
+    private func readFile(_ url: URL) -> Data? {
+        do {
+            return try Data(contentsOf: url)
+        } catch {
+            if FileManager.default.fileExists(atPath: url.path) { readFailed = true }
+            return nil
+        }
+    }
+
+    /// Writes the log and tombstone files; a failure is logged. Does nothing when they couldn't be read at launch.
     private func persist() {
-        guard let fileURL else { return }
+        guard let fileURL, !readFailed else { return }
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try (ObservingLog.encode(entries) ?? Data()).write(to: fileURL, options: .atomic)

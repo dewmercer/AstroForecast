@@ -15,6 +15,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
+import org.davemercer.astroforecast.core.forecast.NightRatingOptions
 import org.davemercer.astroforecast.core.models.Coordinate
 import org.davemercer.astroforecast.core.models.Place
 import org.davemercer.astroforecast.core.models.UUIDSerializer
@@ -54,6 +55,8 @@ data class AppSettings(
     @Serializable(with = WeatherModelSerializer::class) val weatherModel: WeatherModel = WeatherModel.BestMatch,
     /** Rate deep sky by twilight alone, e.g. for narrowband imaging. */
     val ignoreMoonForDeepSky: Boolean = false,
+    /** The observation windows, whether twilight counts and the run of hours a night is scored by. */
+    val nightRating: NightRatingOptions = NightRatingOptions(),
     val notificationRule: NotificationRule = NotificationRule(),
     /** The place last viewed, so the app reopens on it. Null means the default. */
     @Serializable(with = UUIDSerializer::class) val selectedPlaceId: UUID? = null,

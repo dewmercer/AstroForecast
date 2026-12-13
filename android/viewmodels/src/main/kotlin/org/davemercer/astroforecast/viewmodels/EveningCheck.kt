@@ -55,12 +55,13 @@ class EveningCheck(
         if (result.servedFromCacheAfterError) return emptyList()
         // The settings changed while fetching: the next run uses the new ones.
         val latest = store.settings.value
-        if (latest.notificationRule != rule || latest.ignoreMoonForDeepSky != settings.ignoreMoonForDeepSky || latest.weatherModel != settings.weatherModel) {
+        if (latest.notificationRule != rule || latest.ignoreMoonForDeepSky != settings.ignoreMoonForDeepSky ||
+            latest.nightRating != settings.nightRating || latest.weatherModel != settings.weatherModel) {
             return emptyList()
         }
 
         val time = now()
-        val nights = ForecastBuilder.build(result.bundle, place.coordinate, time, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle))
+        val nights = ForecastBuilder.build(result.bundle, place.coordinate, time, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle, settings.nightRating))
         if (nights.isEmpty()) return emptyList()
         val alerts = listOfNotNull(decide(nights[0], place, settings, time), decideBest(nights, place, settings, time))
         alerts.forEach { store.recordSent(it.nightKey) }

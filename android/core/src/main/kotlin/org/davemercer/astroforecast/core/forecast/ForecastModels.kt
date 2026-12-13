@@ -87,6 +87,26 @@ object BestWindow {
         return peak.second to Interval(peak.first, peak.first + HOUR)
     }
 
+    /**
+     * The run of exactly [length] consecutive hours with the highest mean rating (the earliest on a tie), rated by that
+     * mean rounded half up. Hours must be one hour apart to be consecutive. Null when no run is that long.
+     */
+    fun bestAverage(hours: List<Pair<Double, Rating>>, length: Int): Pair<Rating, Interval>? {
+        if (length < 1) return null
+        var best: Pair<Int, Int>? = null // total, start
+        var runStart = 0
+        for (index in hours.indices) {
+            if (index > 0 && hours[index].first - hours[index - 1].first != HOUR) runStart = index
+            val start = index - length + 1
+            if (start < runStart) continue
+            var total = 0
+            for (i in start..index) total += hours[i].second.value
+            if (total > (best?.first ?: Int.MIN_VALUE)) best = total to start
+        }
+        val (total, start) = best ?: return null
+        return Rating.clamping(total.toDouble() / length) to Interval(hours[start].first, hours[start + length - 1].first + HOUR)
+    }
+
     private fun runs(hours: List<Pair<Double, Rating>>, threshold: Rating): List<Pair<Int, Int>> {
         val result = mutableListOf<Pair<Int, Int>>()
         var start: Int? = null

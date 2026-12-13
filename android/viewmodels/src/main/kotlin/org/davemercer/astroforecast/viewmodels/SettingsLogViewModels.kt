@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.davemercer.astroforecast.core.forecast.NightForecast
+import org.davemercer.astroforecast.core.forecast.NightRatingOptions
+import org.davemercer.astroforecast.core.forecast.ObservationWindow
 import org.davemercer.astroforecast.core.log.AccuracyKind
 import org.davemercer.astroforecast.core.log.LogAccuracy
 import org.davemercer.astroforecast.core.log.LogEntry
@@ -22,8 +24,8 @@ import kotlin.math.abs
 
 // Ports of SettingsViewModel.cs and LogViewModel.cs.
 
-/** Units, time display, clock, weather model, coordinate format and the Moon option, saved as they change. */
-class SettingsViewModel(private val store: AppStore, strings: Strings, private val display: DisplayContext) {
+/** Units, time display, clock, weather model, coordinate format, the Moon option and observing, saved as they change. */
+class SettingsViewModel(private val store: AppStore, private val strings: Strings, private val display: DisplayContext) {
     private val automatic = strings["Automatic (region)"]
 
     val temperatureOptions: List<Option<TemperatureUnit>> =
@@ -91,12 +93,68 @@ class SettingsViewModel(private val store: AppStore, strings: Strings, private v
         get() = settings.ignoreMoonForDeepSky
         set(value) = store.updateSettings { it.copy(ignoreMoonForDeepSky = value) }
 
+    val nightRating: NightRatingOptions get() = settings.nightRating
+
+    val canAddObservationWindow: Boolean get() = nightRating.windows.size < NightRatingOptions.MAXIMUM_WINDOWS
+
+    /** Adds the next suggested window (19:00–00:00, then 04:00–06:00). */
+    fun addObservationWindow() {
+        if (!canAddObservationWindow) return
+        updateNightRating { it.copy(windows = it.windows + SUGGESTED_WINDOWS[it.windows.size]) }
+    }
+
+    fun removeObservationWindow(index: Int) = updateNightRating {
+        if (index !in it.windows.indices) it else it.copy(windows = it.windows.filterIndexed { i, _ -> i != index })
+    }
+
+    fun setObservationWindow(index: Int, startHour: Int? = null, endHour: Int? = null) = updateNightRating {
+        if (index !in it.windows.indices) return@updateNightRating it
+        val window = it.windows[index]
+        it.copy(windows = it.windows.toMutableList().also { list ->
+            list[index] = ObservationWindow(startHour ?: window.startHour, endHour ?: window.endHour)
+        })
+    }
+
+    var ignoreTwilight: Boolean
+        get() = nightRating.ignoreTwilight
+        set(value) = updateNightRating { it.copy(ignoreTwilight = value) }
+
+    var consecutiveHours: Int
+        get() = nightRating.consecutiveHours
+        set(value) = updateNightRating { it.copy(consecutiveHours = value) }
+
+    /** "Window 1", "Window 2". */
+    fun windowLabel(index: Int): String = AppleFormat.apply(display.locale, strings["Window %lld"], index + 1)
+
+    /** A window's opening hours (0–23) and closing hours (1–24, 24 reading as midnight), on the app's clock. */
+    val startHourOptions: List<Option<Int>> get() = hourOptions(0..23)
+    val endHourOptions: List<Option<Int>> get() = hourOptions(1..24)
+
+    private fun hourOptions(hours: IntRange): List<Option<Int>> {
+        val formats = Formats(Text(strings, display.locale), display, clock)
+        return hours.map { Option(formats.time((it % 24) * 3600.0, java.time.ZoneOffset.UTC), it) }
+    }
+
+    private fun updateNightRating(change: (NightRatingOptions) -> NightRatingOptions) =
+        store.updateSettings { it.copy(nightRating = change(it.nightRating).normalized()) }
+
+    /**
+     * Puts every setting back to its default: units, time display, clock, coordinates, weather model, the Moon,
+     * observing and the evening alert (turned off). Places, the observing log and the place last viewed are kept.
+     */
+    fun resetToDefaults() = store.updateSettings { AppSettings(selectedPlaceId = it.selectedPlaceId) }
+
     /** Whether times show on a 12-hour clock: the chosen clock, or the phone's. */
     val uses12HourClock: Boolean get() = Formats.is12Hour(clock, display)
 
     /** The unit in use: the chosen one, or the region's. */
     val effectiveSpeedUnit: SpeedUnit get() = speedUnit ?: display.defaultSpeedUnit
     val effectiveTemperatureUnit: TemperatureUnit get() = temperatureUnit ?: display.defaultTemperatureUnit
+
+    private companion object {
+        /** New windows: the evening, then the hours before dawn. */
+        val SUGGESTED_WINDOWS = listOf(ObservationWindow(19, 24), ObservationWindow(4, 6))
+    }
 }
 
 /**

@@ -116,7 +116,7 @@ fun NightDetailScreen(
             }
             HorizontalDivider()
             HourlyGrid(detail.rows, detail.columns)
-            (detail.legend + listOfNotNull(detail.dewLegend)).forEach {
+            (detail.legend + listOfNotNull(detail.windowLegend, detail.twilightLegend, detail.dewLegend)).forEach {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             detail.skyHeading?.let { heading ->

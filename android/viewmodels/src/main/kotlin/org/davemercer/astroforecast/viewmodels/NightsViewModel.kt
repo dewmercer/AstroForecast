@@ -189,7 +189,7 @@ class NightsViewModel(
         val place = store.allPlaces.firstOrNull { it.id == source.place.id } ?: source.place
         val now = now()
         val settings = store.settings.value
-        val built = ForecastBuilder.build(source.bundle, place.coordinate, now, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle))
+        val built = ForecastBuilder.build(source.bundle, place.coordinate, now, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle, settings.nightRating))
         val presenter = presenter(now)
         _nights.value = built.mapIndexed { i, night -> NightCardViewModel(night, i == 0, presenter) }
         _isDimmed.value = _isStale.value && now - source.bundle.fetchedAt > TonightSummary.STALE_AFTER

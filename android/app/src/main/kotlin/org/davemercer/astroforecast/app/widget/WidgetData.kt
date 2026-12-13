@@ -72,7 +72,7 @@ object WidgetData {
         val now = System.currentTimeMillis() / 1000.0
         val nights: List<NightForecast> = try {
             val result = graph.client.forecast(place.coordinate, settings.weatherModel, false)
-            ForecastBuilder.build(result.bundle, place.coordinate, now, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle))
+            ForecastBuilder.build(result.bundle, place.coordinate, now, options = ScoringOptions(settings.ignoreMoonForDeepSky, place.bortle, settings.nightRating))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

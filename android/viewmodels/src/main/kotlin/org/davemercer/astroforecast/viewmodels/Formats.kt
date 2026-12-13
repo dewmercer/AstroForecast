@@ -203,6 +203,7 @@ class ScoreText(private val text: Text, private val formats: Formats) {
         FactorKind.Twilight -> text["Twilight"]
         FactorKind.Moon -> text.t("Moon %lld%%", factor.value.toInt())
         FactorKind.LightPollution -> text.t("Light pollution (Bortle %lld)", factor.value.toInt())
+        FactorKind.NoObservingWindow -> text["No observing window"]
         FactorKind.None -> if (kind == NightScoreKind.Planetary) text["Clear and steady"] else text["Clear and dark"]
     }
 

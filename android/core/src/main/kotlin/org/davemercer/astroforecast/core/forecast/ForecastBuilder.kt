@@ -20,6 +20,7 @@ import org.davemercer.astroforecast.core.seeing.ScoringOptions
 import org.davemercer.astroforecast.core.seeing.SeeingModel
 import org.davemercer.astroforecast.core.seeing.TransparencyModel
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** Port of Forecast/ForecastBuilder.swift via ForecastBuilder.cs: scores each dark hour and each night. */
 object ForecastBuilder {
@@ -42,7 +43,7 @@ object ForecastBuilder {
                 hours.add(hourOf(weather, weatherByTime[time - 3600], bundle.aerosol[time], coordinate, options))
             }
             val spreads = hours.mapNotNull { bundle.cloudSpread[it.time] }
-            nightOf(window, hours, index, coordinate, if (spreads.isEmpty()) null else spreads.average())
+            nightOf(window, hours, index, coordinate, if (spreads.isEmpty()) null else spreads.average(), options.night.normalized())
         }
     }
 
@@ -75,12 +76,20 @@ object ForecastBuilder {
         )
     }
 
-    private fun nightOf(window: NightWindow, hours: List<HourForecast>, index: Int, coordinate: Coordinate, cloudSpread: Double?): NightForecast {
+    private fun nightOf(
+        window: NightWindow, hours: List<HourForecast>, index: Int, coordinate: Coordinate, cloudSpread: Double?,
+        rating: NightRatingOptions,
+    ): NightForecast {
         // Later nights are less certain; so is any night the global models disagree on.
         val disagree = (cloudSpread ?: 0.0) >= ModelSpread.DISAGREEMENT
-        val deepSky = if (window.darkness == Darkness.None) NightScore(Rating.Bad, null, LimitingFactor.TWILIGHT) else nightScoreOf(hours) { it.deepSky }
+        val deepSky = if (window.darkness == Darkness.None) {
+            NightScore(Rating.Bad, null, LimitingFactor.TWILIGHT)
+        } else {
+            nightScoreOf(hours, rating, NightRatingOptions.DEEP_SKY_TWILIGHT_ALTITUDE, window.timeZone) { it.deepSky }
+        }
+        val planetary = nightScoreOf(hours, rating, NightRatingOptions.PLANETARY_TWILIGHT_ALTITUDE, window.timeZone) { it.planetary }
         return NightForecast(
-            window, hours, nightScoreOf(hours) { it.planetary }, deepSky,
+            window, hours, planetary, deepSky,
             if (index < 3 && !disagree) Confidence.Normal else Confidence.Low,
             if (index < 2 && !disagree) Confidence.Normal else Confidence.Low,
             Lunar.illumination(window.start + 12 * 3600),
@@ -89,8 +98,44 @@ object ForecastBuilder {
         )
     }
 
-    fun nightScoreOf(hours: List<HourForecast>, score: (HourForecast) -> Score): NightScore {
-        val best = BestWindow.find(hours.map { it.time to score(it).rating }) ?: return NightScore(Rating.Bad, null, LimitingFactor.NONE)
+    /**
+     * The night's score from the hours [options] rate, taking each observation window on its own (the whole night with
+     * none) and keeping the best: the highest rating, then the longer best window, then the earlier. Twilight is left
+     * out when ignored (the Sun at or above [twilightAltitude]). With one consecutive hour a window's score is its best
+     * window ([BestWindow.find]); with more, its best average over that many consecutive hours
+     * ([BestWindow.bestAverage]), so a shorter window has none. With no score in any window the night is Bad, limited
+     * by twilight when a window had one before twilight was left out, else by having no observing window.
+     */
+    fun nightScoreOf(
+        hours: List<HourForecast>,
+        options: NightRatingOptions = NightRatingOptions(),
+        twilightAltitude: Double = NightRatingOptions.DEEP_SKY_TWILIGHT_ALTITUDE,
+        zone: ZoneId = ZoneOffset.UTC,
+        score: (HourForecast) -> Score,
+    ): NightScore {
+        if (hours.isEmpty()) return NightScore(Rating.Bad, null, LimitingFactor.NONE)
+        fun bestOf(rated: List<HourForecast>): Pair<Rating, Interval>? {
+            val series = rated.map { it.time to score(it).rating }
+            return if (options.consecutiveHours <= 1) BestWindow.find(series) else BestWindow.bestAverage(series, options.consecutiveHours)
+        }
+        val windows = options.hoursByWindow(hours, { it.time }, zone)
+        val candidates = windows
+            .map { w -> if (options.ignoreTwilight) w.filter { it.sunAltitude < twilightAltitude } else w }
+            .mapNotNull(::bestOf)
+        if (candidates.isEmpty()) {
+            val factor = if (options.ignoreTwilight && windows.any { bestOf(it) != null }) LimitingFactor.TWILIGHT else LimitingFactor.NO_OBSERVING_WINDOW
+            return NightScore(Rating.Bad, null, factor)
+        }
+        var best = candidates[0]
+        for (next in candidates.drop(1)) {
+            if (next.first != best.first) {
+                if (next.first > best.first) best = next
+            } else if (next.second.duration != best.second.duration) {
+                if (next.second.duration > best.second.duration) best = next
+            } else if (next.second.start < best.second.start) {
+                best = next
+            }
+        }
         val factors = hours.filter { it.time >= best.second.start && it.time < best.second.end }.map { score(it).limitingFactor }
         return NightScore(best.first, best.second, mostFrequent(factors))
     }

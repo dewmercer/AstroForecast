@@ -30,6 +30,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,8 +63,9 @@ private val Twilight = Color(0xFF3F6FD8)
 
 /**
  * The hour-by-hour grid: row names fixed on the left, one column per hour scrolling sideways. Scores are coloured
- * by rating (best window outlined), cloud and haze shaded by amount, twilight hours tinted blue. Tapping a seeing
- * value shows its likely range in arcseconds.
+ * by rating (best window outlined), cloud and haze shaded by amount, twilight hours tinted blue. The hours the scores
+ * were computed from are framed (one frame round each run); with observation windows, a bar runs along the top of
+ * the hours in them and the others are dimmed. Tapping a seeing value shows its likely range in arcseconds.
  */
 @Composable
 fun HourlyGrid(rows: List<GridRow>, columns: List<GridColumn>, modifier: Modifier = Modifier) {
@@ -80,10 +86,29 @@ fun HourlyGrid(rows: List<GridRow>, columns: List<GridColumn>, modifier: Modifie
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             columns.forEach { column ->
                 val hour = column.cells.firstOrNull()?.text.orEmpty()
+                val frame = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+                val bar = MaterialTheme.colorScheme.primary
                 Column(
                     Modifier
                         .width(ColumnWidth)
-                        .background(Twilight.copy(alpha = column.twilightShade.toFloat()), RoundedCornerShape(4.dp)),
+                        .background(if (column.isScored) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f) else Color.Transparent)
+                        .background(Twilight.copy(alpha = column.twilightShade.toFloat()), RoundedCornerShape(4.dp))
+                        .alpha(if (column.isInWindows) 1f else 0.35f)
+                        .drawWithContent {
+                            drawContent()
+                            if (column.showsWindowBar) drawRect(bar, size = Size(size.width, 3.dp.toPx()))
+                            if (column.isScored) {
+                                val w = 1.5.dp.toPx()
+                                val half = w / 2
+                                val left = if (column.framedBefore) 0f else half
+                                val right = if (column.framedAfter) size.width else size.width - half
+                                drawLine(frame, Offset(left, half), Offset(right, half), w)
+                                drawLine(frame, Offset(left, size.height - half), Offset(right, size.height - half), w)
+                                if (!column.framedBefore) drawLine(frame, Offset(half, 0f), Offset(half, size.height), w)
+                                if (!column.framedAfter) drawLine(frame, Offset(size.width - half, 0f), Offset(size.width - half, size.height), w)
+                            }
+                        }
+                        .semantics { column.accessibilityValue?.let { stateDescription = it } },
                 ) {
                     rows.zip(column.cells).forEach { (row, cell) -> Cell(row, cell, hour) }
                 }

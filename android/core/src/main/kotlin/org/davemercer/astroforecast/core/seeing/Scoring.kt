@@ -5,7 +5,7 @@ import org.davemercer.astroforecast.core.models.roundAwayFromZero
 
 // Port of Seeing/Scoring.swift via Scoring.cs.
 
-enum class FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, None }
+enum class FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, NoObservingWindow, None }
 
 /** Why a score is what it is. [value] is the cloud %, jet or gust m/s, AOD (to 0.1), Moon % or Bortle class; 0 for the other kinds. */
 data class LimitingFactor(val kind: FactorKind, val value: Double = 0.0) {
@@ -39,6 +39,8 @@ data class LimitingFactor(val kind: FactorKind, val value: Double = 0.0) {
         val COOLING = LimitingFactor(FactorKind.Cooling)
         val TRANSPARENCY = LimitingFactor(FactorKind.Transparency)
         val TWILIGHT = LimitingFactor(FactorKind.Twilight)
+        /** The user's observation windows hold no run of their chosen consecutive hours. */
+        val NO_OBSERVING_WINDOW = LimitingFactor(FactorKind.NoObservingWindow)
         val NONE = LimitingFactor(FactorKind.None)
     }
 }
@@ -49,8 +51,13 @@ data class Score(val rating: Rating, val limitingFactor: LimitingFactor)
  * Choices that change how hours are scored.
  * @property ignoreMoon rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.
  * @property bortle the place's Bortle class, which caps deep sky ([Scoring.lightPollutionCap]); null when unknown.
+ * @property night which hours rate the night: observation windows, twilight and the run length.
  */
-data class ScoringOptions(val ignoreMoon: Boolean = false, val bortle: Int? = null)
+data class ScoringOptions(
+    val ignoreMoon: Boolean = false,
+    val bortle: Int? = null,
+    val night: org.davemercer.astroforecast.core.forecast.NightRatingOptions = org.davemercer.astroforecast.core.forecast.NightRatingOptions(),
+)
 
 /** Aerosol optical depth (AOD) thresholds for the smoke and haze caps. */
 object AerosolThresholds {

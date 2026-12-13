@@ -94,8 +94,23 @@ data class GridCell(
     val tooltip: String? = null,
 )
 
-/** One hour's column. [twilightShade] is the blue tint's opacity: 0.22 while the Sun is above −12°, 0.11 above −18°. */
-data class GridColumn(val time: Double, val twilightShade: Double, val cells: List<GridCell>)
+/**
+ * One hour's column. [twilightShade] is the blue tint's opacity: 0.22 while the Sun is above −12°, 0.11 above −18°.
+ * [isInWindows] is false for an hour outside the observation windows (dimmed); [showsWindowBar] marks the hours in them
+ * when any are set. [isScored] marks an hour a night score was computed from (framed); [framedBefore] and [framedAfter]
+ * say whether the neighbouring column is framed too, so one frame runs around each run of them.
+ */
+data class GridColumn(
+    val time: Double,
+    val twilightShade: Double,
+    val cells: List<GridCell>,
+    val isInWindows: Boolean = true,
+    val showsWindowBar: Boolean = false,
+    val isScored: Boolean = false,
+    val framedBefore: Boolean = false,
+    val framedAfter: Boolean = false,
+    val accessibilityValue: String? = null,
+)
 
 /** The night detail: header lines, both scores in full, the hourly grid and its legend, What's up and share text. */
 class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: NightPresenter, place: Place? = null, skyCache: SkyCache = SkyCache.shared) {
@@ -124,9 +139,36 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
     }
     val timeZoneNote: String? = p.formats.timeZoneNote(night.window.timeZone, p.settings.timeDisplay, p.now)
     val rows: List<GridRow> = rowsFor(p.text, p.speedUnit, p.temperatureUnit).map { it.copy(isFaded = fades(it.kind, night)) }
-    val columns: List<GridColumn> = night.hours.map { column(it, night, zone, p) }
+    val hasObservationWindows: Boolean = p.settings.nightRating.windows.isNotEmpty()
+    val columns: List<GridColumn> = run {
+        val rating = p.settings.nightRating
+        val scored = night.hours.map { isScored(it, night) }
+        night.hours.mapIndexed { i, hour ->
+            val inWindows = rating.isInWindows(hour.time, night.window.timeZone)
+            column(hour, night, zone, p).copy(
+                isInWindows = inWindows,
+                showsWindowBar = hasObservationWindows && inWindows,
+                isScored = scored[i],
+                framedBefore = i > 0 && scored[i - 1],
+                framedAfter = i < scored.size - 1 && scored[i + 1],
+                accessibilityValue = when {
+                    scored[i] -> p.text["Used for the score"]
+                    hasObservationWindows && !inWindows -> p.text["Outside your observation windows"]
+                    else -> null
+                },
+            )
+        }
+    }
+    /** Explains the window bar and dimming, when windows are set. */
+    val windowLegend: String? = if (hasObservationWindows) {
+        p.text["The bar marks your observation windows. Dimmed hours are outside them and don’t count toward the scores."]
+    } else {
+        null
+    }
+    /** Shown when twilight is ignored. */
+    val twilightLegend: String? = if (p.settings.nightRating.ignoreTwilight) p.text["Twilight hours don’t count toward the scores."] else null
     val legend: List<String> = listOf(
-        p.text["Highlighted scores are each score’s best window. Shaded columns are twilight."],
+        p.text["Framed columns are the hours the scores were computed from; each score’s own hours are highlighted. Shaded columns are twilight."],
         p.text["Seeing is a forecast estimate. Tap a seeing value for its likely range in arcseconds."],
     )
     val dewLegend: String? = if (night.hours.any { it.dewRisk }) {
@@ -165,6 +207,13 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
             GridRowKind.Hour -> false
             GridRowKind.Planetary, GridRowKind.Seeing, GridRowKind.JetStream -> night.seeingConfidence == Confidence.Low
             else -> night.confidence == Confidence.Low
+        }
+
+        /** Whether the hour is one a night score was computed from: in either score's window (its highlighted cells). */
+        private fun isScored(hour: HourForecast, night: NightForecast): Boolean {
+            fun inWindow(score: org.davemercer.astroforecast.core.forecast.NightScore) =
+                score.rating > Rating.Bad && score.window?.let { hour.time >= it.start && hour.time < it.end } == true
+            return inWindow(night.planetary) || inWindow(night.deepSky)
         }
 
         private fun column(hour: HourForecast, night: NightForecast, zone: ZoneId, p: NightPresenter): GridColumn {

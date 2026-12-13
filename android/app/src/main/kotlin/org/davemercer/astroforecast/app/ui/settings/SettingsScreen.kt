@@ -30,8 +30,8 @@ import org.davemercer.astroforecast.app.ui.openAppSettings
 import org.davemercer.astroforecast.viewmodels.SettingsViewModel
 
 /**
- * Units, time display, clock, coordinates, weather model, ignoring the Moon, [alertSection] (the evening alert) and
- * the app's language (Android 13+, the system's per-app language page).
+ * Units, time display, clock, coordinates, weather model, ignoring the Moon, observing, [alertSection] (the evening
+ * alert), the app's language (Android 13+, the system's per-app language page) and Reset Settings.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +67,8 @@ fun SettingsScreen(model: AppViewModel, onBack: () -> Unit, alertSection: @Compo
             ChoiceSetting(text["Weather model"], settings.weatherModelOptions, current.weatherModel) { it?.let { v -> settings.weatherModel = v } }
             SwitchSetting(text["Ignore the Moon for deep sky"], current.ignoreMoonForDeepSky) { settings.ignoreMoonForDeepSky = it }
 
+            ObservingSection(settings, current.nightRating)
+
             alertSection()
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -81,6 +83,12 @@ fun SettingsScreen(model: AppViewModel, onBack: () -> Unit, alertSection: @Compo
                         openAppSettings(context)
                     }
                 }
+            }
+
+            ResetSection {
+                settings.resetToDefaults()
+                // The alert is off now: cancel its scheduled check.
+                model.alert.sync()
             }
         }
     }

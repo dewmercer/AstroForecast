@@ -49,6 +49,19 @@ and anything odd. Use your real location or London; never post screenshots that 
 - [ ] Tapping a night in a widget opens that night in the app.
 - [ ] After a few hours, the widgets still show the current night (they refresh about every 2 hours).
 
+## Observing and reset
+
+- [ ] **Settings › Observing** shows "Observation windows: All night", **Add observation window**, **Ignore
+      twilight** (off) and **Consecutive hours** (1), with the explanation underneath.
+- [ ] **Add observation window** adds **Window 1** at 19:00 – 00:00, then **Window 2** at 04:00 – 06:00, and the
+      row goes away. The hour menus follow the Clock setting. The bin removes a window.
+- [ ] Change a window and go back: the nights are re-rated straight away. **Consecutive hours** 3 with only a
+      04:00 – 06:00 window reads **Bad · No observing window**.
+- [ ] On a night, a frame runs round the hours the scores came from; with windows set, a bar runs along the top of
+      the hours in them and the rest are dimmed. The legend explains both (and twilight, when ignored).
+- [ ] **Reset Settings** asks first; **Cancel** changes nothing. Confirming puts every setting back and turns the
+      evening alert off. Places, the log and the place on screen are kept.
+
 ## Log and share
 
 - [ ] On a night, **Share** sends text and a picture of the scores and grid (try Messages or email).

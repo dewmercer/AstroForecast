@@ -5,13 +5,13 @@ How to get the iPhone/iPad app (with the Apple Watch app) and the Mac app into T
 
 ## Once: create the apps in App Store Connect
 
-The iPhone and Mac apps have different bundle ids, so they are two apps in App Store Connect. In
-[App Store Connect](https://appstoreconnect.apple.com) › Apps › **+** › New App, create:
+The iPhone/iPad and Mac apps share one bundle id, so they are one app in App Store Connect with two platforms
+(a universal purchase: buying or installing on one covers the other). In
+[App Store Connect](https://appstoreconnect.apple.com) › Apps › **+** › New App, tick both **iOS** and **macOS** and create:
 
-| Platform | Name | Bundle ID | SKU |
+| Platforms | Name | Bundle ID | SKU |
 |---|---|---|---|
-| iOS | Astro Forecast | `org.davemercer.astroforecast.ios` | `astroforecast-ios` |
-| macOS | Astro Forecast | `org.davemercer.astroforecast.mac` | `astroforecast-mac` |
+| iOS, macOS | Astro Forecast | `org.davemercer.astroforecast` | `astroforecast` |
 
 App names are unique across the store. If "Astro Forecast" is taken, pick a variant such as "Astro Forecast: Seeing"; the
 name on the Home Screen stays "Astro Forecast". The watch app needs no record of its own: it ships inside the iOS app.
@@ -21,7 +21,7 @@ signing registers it.
 ## Each release: upload
 
 ```sh
-scripts/app-store-upload.sh                    # both apps; the build number is the date and time
+scripts/app-store-upload.sh                    # both platforms; the build number is the date and time
 scripts/app-store-upload.sh --platform ios     # or just one
 scripts/app-store-upload.sh --testflight-only  # internal testers only; can never go to the store
 scripts/app-store-upload.sh --export-only      # build and sign locally, don't upload

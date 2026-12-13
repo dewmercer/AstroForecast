@@ -23,7 +23,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     # The app and the widgets share one version.
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_STRICT_CONCURRENCY: complete
 
@@ -86,8 +86,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.ios
-        PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]: org.davemercer.astroforecast.mac
+        # One bundle id on iOS and macOS: one App Store Connect record for both (universal purchase).
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast
         # Automatic signing with the developer's team, as in SenseCAP Weather.
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
@@ -139,8 +139,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.ios.widgets
-        PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]: org.davemercer.astroforecast.mac.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.widgets
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
         CODE_SIGN_ENTITLEMENTS: AstroForecastWidgets/AstroForecastWidgets.entitlements
@@ -186,13 +185,13 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
         WKApplication: true
-        WKCompanionAppBundleIdentifier: org.davemercer.astroforecast.ios
+        WKCompanionAppBundleIdentifier: org.davemercer.astroforecast
         # Places and settings come from the iPhone.
         WKRunsIndependentlyOfCompanionApp: false
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.ios.watch
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watch
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
         # The watch App Group: the snapshot and the forecast cache, shared with the complications.
@@ -239,7 +238,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.ios.watch.complications
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watch.complications
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
         CODE_SIGN_ENTITLEMENTS: AstroForecastWatchComplications/AstroForecastWatchComplications.entitlements
@@ -258,7 +257,7 @@ targets:
       - target: AstroForecastWatch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.ios.watch.tests
+        PRODUCT_BUNDLE_IDENTIFIER: org.davemercer.astroforecast.watch.tests
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 439DFSB44F
         GENERATE_INFOPLIST_FILE: YES

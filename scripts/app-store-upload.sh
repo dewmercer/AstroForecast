@@ -25,8 +25,8 @@
 #
 # Signing in: by default the upload uses the Apple account signed in to Xcode (Settings › Accounts), so nothing is
 # asked here. For an App Store Connect API key instead, set ASC_KEY_PATH (the .p8 file), ASC_KEY_ID and
-# ASC_ISSUER_ID. The apps must already exist in App Store Connect (bundle ids org.davemercer.astroforecast.ios and
-# org.davemercer.astroforecast.mac).
+# ASC_ISSUER_ID. The app must already exist in App Store Connect (bundle id org.davemercer.astroforecast, with its iOS
+# and macOS platforms).
 set -euo pipefail
 
 # The Apple developer team that signs the apps.

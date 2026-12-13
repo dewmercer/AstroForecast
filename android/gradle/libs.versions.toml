@@ -8,7 +8,7 @@
 
 # Versions shared by several entries below.
 [versions]
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 agp = "9.5.3"
 serialization = "1.13.0"
 coroutines = "1.11.0"

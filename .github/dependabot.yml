@@ -30,6 +30,13 @@ updates:
       gradle:
         patterns:
           - "*"
+    # CodeQL's Kotlin extractor supports Kotlin below 2.4.30 only; a newer compiler breaks the Kotlin scan. Lift this
+    # once CodeQL supports the newer version.
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin:*"
+        versions: [">= 2.4.30"]
+      - dependency-name: "org.jetbrains.kotlin.*"
+        versions: [">= 2.4.30"]
 
   # The Windows app's NuGet packages (the .csproj files under windows/).
   - package-ecosystem: nuget

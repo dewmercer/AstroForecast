@@ -25,7 +25,12 @@ scripts/app-store-upload.sh                    # both apps; the build number is 
 scripts/app-store-upload.sh --platform ios     # or just one
 scripts/app-store-upload.sh --testflight-only  # internal testers only; can never go to the store
 scripts/app-store-upload.sh --export-only      # build and sign locally, don't upload
+scripts/testflight-ios.sh                      # shortcuts: the iPhone/iPad app (with the watch app) ...
+scripts/testflight-mac.sh                      # ... or the Mac app; both take the options above
 ```
+
+An upload is built from committed code only: the script stops if tracked files have uncommitted changes, so a temporary
+launch hook (such as a screenshot one) never reaches testers. `--allow-dirty` overrides that.
 
 It signs in with the Apple account in Xcode › Settings › Accounts, so it asks for nothing. For CI or another Mac, use an
 App Store Connect API key (Users and Access › Integrations › Team Keys, App Manager role): set `ASC_KEY_PATH`,

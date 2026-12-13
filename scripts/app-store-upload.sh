@@ -4,13 +4,15 @@
 # then submitted to the App Store from App Store Connect (see docs/app-store.md).
 #
 # Usage:
-#   scripts/app-store-upload.sh [--platform ios|mac|all] [--build N] [--testflight-only] [--export-only]
+#   scripts/app-store-upload.sh [--platform ios|mac|all] [--build N] [--testflight-only] [--export-only] [--allow-dirty]
 #
 #   --platform         which app to upload (default: all)
 #   --build N          the build number, the same for every target (default: the date and time, yyyymmddHHMM,
 #                      so each upload's number is higher than the last)
 #   --testflight-only  mark the build for internal TestFlight testers only; it can never be submitted to the store
 #   --export-only      build and sign the .ipa/.pkg in build/appstore/ without uploading (a local test run)
+#   --allow-dirty      upload even with uncommitted changes to tracked files (normally refused, so a temporary
+#                      hook, such as a screenshot one, never reaches testers)
 #
 # Signing in: by default the upload uses the Apple account signed in to Xcode (Settings › Accounts), so nothing is
 # asked here. For an App Store Connect API key instead, set ASC_KEY_PATH (the .p8 file), ASC_KEY_ID and
@@ -26,13 +28,15 @@ platform=all
 build=$(date +%Y%m%d%H%M)
 internal_only=false
 destination=upload
+allow_dirty=false
 while [ $# -gt 0 ]; do
     case "$1" in
         --platform) platform="$2"; shift 2 ;;
         --build) build="$2"; shift 2 ;;
         --testflight-only) internal_only=true; shift ;;
         --export-only) destination=export; shift ;;
-        -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+        --allow-dirty) allow_dirty=true; shift ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -58,6 +62,13 @@ step() { printf '\n==> %s\n' "$*"; }
 
 cd "$ROOT"
 mkdir -p "$OUT"
+
+# An upload is built from committed code only: uncommitted edits (a temporary launch hook, say) would ship.
+if [ "$destination" = upload ] && [ "$allow_dirty" = false ] && ! git diff --quiet HEAD --; then
+    echo "Uncommitted changes to tracked files; commit or discard them first (or pass --allow-dirty):" >&2
+    git status --short --untracked-files=no >&2
+    exit 1
+fi
 
 step "Generating the Xcode project and checking the Mac Info.plist"
 xcodegen generate --quiet

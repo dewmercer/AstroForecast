@@ -30,6 +30,7 @@ python3 scripts/check-mac-infoplist.py --self-test
 scripts/make-dmg.sh --version 1.0.0          # --skip-notarize for a local test run; output build/dmg/AstroForecast-<version>.dmg
 # TestFlight / App Store: archive, sign and upload the iOS (with watch) and Mac apps; see docs/app-store.md
 scripts/app-store-upload.sh [--platform ios|mac|all] [--testflight-only] [--export-only]
+scripts/testflight-ios.sh   # or scripts/testflight-mac.sh: one app; same options; refuses uncommitted changes
 # iPad layout (split view at regular width): build or run on 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)'
 
 # Apple Watch (watchOS 10.5 simulator, the owner's Series 4); run xcodegen generate first

@@ -39,7 +39,7 @@ android {
         targetSdk = 37
         versionCode = 1
         // Matches MARKETING_VERSION in project.yml.
-        versionName = "1.0.0"
+        versionName = "1.1.0"
     }
 
     signingConfigs {

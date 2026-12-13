@@ -91,6 +91,17 @@ Weather comes from the [Open-Meteo](https://open-meteo.com) forecast API. Wind a
 
 Aerosols come from the Open-Meteo Air Quality API, and they feed into transparency along with humidity and high cloud. Thick wildfire smoke or haze also caps the scores, as cloud does. Sun and Moon positions are computed on the device using Jean Meeus's *Astronomical Algorithms*.
 
+A place's Bortle class caps the deep-sky score, however clear and dark the night, because sky glow from the ground doesn't change with the weather:
+
+| Bortle class | Sky | Best deep-sky rating |
+| --- | --- | --- |
+| 1–3 | Excellent to rural | Excellent |
+| 4 | Rural/suburban transition | Good |
+| 5–6 | Suburban | Fair |
+| 7–9 | Suburban/urban transition to inner city | Poor |
+
+A place with no Bortle class is left uncapped. When light pollution is what holds a night back, it is named as the limiting factor; on a tie, cloud, haze, moonlight and twilight are named first, as they change from night to night. The planetary score ignores it, since sky glow barely affects bright planets.
+
 The seeing score is a forecast heuristic, not a measurement. The formula, its coefficients and spot checks against 7Timer! and Meteoblue are documented in [docs/seeing-algorithm.md](docs/seeing-algorithm.md).
 
 ## Privacy

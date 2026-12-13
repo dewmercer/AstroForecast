@@ -6030,6 +6030,76 @@
         }
       }
     },
+    "Reset Settings" : {
+      "comment" : "Button: put every setting back to its default",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les réglages"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen zurücksetzen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen herstellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir ajustes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer ajustes"
+          }
+        }
+      }
+    },
+    "Reset all settings to their defaults?" : {
+      "comment" : "Title of the reset settings confirmation",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir tous les réglages par défaut ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen auf die Standardwerte zurücksetzen?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle instellingen terugzetten naar de standaardwaarden?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir todos os ajustes para o padrão?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer todos los ajustes a sus valores predeterminados?"
+          }
+        }
+      }
+    },
     "Retry" : {
       "comment" : "Button: try loading the forecast again",
       "localizations" : {
@@ -8169,6 +8239,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sua localização atual não pode ser renomeada nem removida."
+          }
+        }
+      }
+    },
+    "Your places and observing log are kept." : {
+      "comment" : "Footer of the reset settings button",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux et votre journal d’observation sont conservés."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Orte und dein Beobachtungslog bleiben erhalten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plekken en waarneemlogboek blijven bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus lugares e o diário de observação são mantidos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus lugares y tu diario de observación se conservan."
           }
         }
       }

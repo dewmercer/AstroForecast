@@ -122,6 +122,21 @@ final class AppSettings {
         ScoringOptions(ignoreMoon: ignoreMoonForDeepSky, night: nightRating)
     }
 
+    /// Puts every choice on the Settings screen back to its default: units, time display, clock, weather model,
+    /// the Moon, observing and the evening alert (which turns it off). Places, the observing log and the place
+    /// last viewed are kept. Each change saves and, where it affects scores, withdraws alerts as an edit does.
+    func resetToDefaults() {
+        temperatureUnit = nil
+        speedUnit = nil
+        coordinateFormat = .decimal
+        timeDisplay = .local
+        clock = nil
+        weatherModel = .bestMatch
+        ignoreMoonForDeepSky = false
+        nightRating = NightRatingOptions()
+        notificationRule = NotificationRule()
+    }
+
     // MARK: Notifications
 
     var sentNightKeys: Set<String> { Set(sentKeys) }

@@ -195,6 +195,40 @@ struct AppSettingsTests {
         #expect(settings.sentNightKeys.isEmpty)
     }
 
+    @Test func resetRestoresDefaultsAndKeepsThePlace() {
+        let center = FakeNotificationCenter()
+        let settings = makeSettings(center: center)
+        let placeID = UUID()
+        settings.temperatureUnit = .fahrenheit
+        settings.speedUnit = .knots
+        settings.coordinateFormat = .degreesMinutesSeconds
+        settings.timeDisplay = .utc
+        settings.clock = .twelveHour
+        settings.weatherModel = .icon
+        settings.ignoreMoonForDeepSky = true
+        settings.nightRating = NightRatingOptions(ignoreTwilight: true, consecutiveHours: 3)
+        settings.notificationRule = NotificationRule(enabled: true, threshold: .excellent)
+        settings.selectedPlaceID = placeID
+        settings.recordSent("tonight")
+
+        settings.resetToDefaults()
+
+        for reset in [settings, makeSettings()] {
+            #expect(reset.temperatureUnit == nil)
+            #expect(reset.speedUnit == nil)
+            #expect(reset.coordinateFormat == .decimal)
+            #expect(reset.timeDisplay == .local)
+            #expect(reset.clock == nil)
+            #expect(reset.weatherModel == .bestMatch)
+            #expect(reset.ignoreMoonForDeepSky == false)
+            #expect(reset.nightRating == NightRatingOptions())
+            #expect(reset.notificationRule == NotificationRule())
+            #expect(reset.selectedPlaceID == placeID)
+            #expect(reset.sentNightKeys.isEmpty)
+        }
+        #expect(center.removedIdentifiers.contains("tonight"))
+    }
+
     @Test func unchangedRuleKeepsSentKeys() {
         let center = FakeNotificationCenter()
         let settings = makeSettings(center: center)

@@ -8,6 +8,7 @@ struct SettingsView: View {
     /// True while the permission prompt is up, so the toggle stays on until the answer arrives.
     @State private var requestingPermission = false
     @State private var permissionDenied = false
+    @State private var confirmingReset = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -117,6 +118,11 @@ struct SettingsView: View {
             #if os(iOS)
             // The evening alert needs background checks, which only iOS runs.
             notificationsSection
+            #endif
+
+            resetSection
+
+            #if os(iOS)
 
             Section {
                 NavigationLink {
@@ -140,6 +146,31 @@ struct SettingsView: View {
         }
         .onChange(of: settings.nightRating) {
             model.scoringOptionsChanged()
+        }
+    }
+
+    // MARK: Reset
+
+    private var resetSection: some View {
+        Section {
+            Button(role: .destructive) {
+                confirmingReset = true
+            } label: {
+                Text("Reset Settings", comment: "Button: put every setting back to its default")
+            }
+            .confirmationDialog(
+                Text("Reset all settings to their defaults?", comment: "Title of the reset settings confirmation"),
+                isPresented: $confirmingReset, titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    permissionDenied = false
+                    settings.resetToDefaults()
+                } label: {
+                    Text("Reset Settings", comment: "Button: put every setting back to its default")
+                }
+            }
+        } footer: {
+            Text("Your places and observing log are kept.", comment: "Footer of the reset settings button")
         }
     }
 

@@ -131,6 +131,16 @@ accepts no app previews for Apple Watch.
 | iPad 13" (iPad Pro 13-inch (M5)) | 1200 × 1600 | 23 s | `screenshots/ipad/ipad-preview.mp4` |
 | Mac | 1920 × 1080 | 19 s | `screenshots/mac/mac-preview.mp4` |
 
+### Header and search results (iOS 27 and later)
+
+`screenshots/header/header-universal.png` is the universal creative asset (5244 × 2950 PNG, no alpha): a woman at her
+telescope under a clearing sky, with no text or app screen. The woman and telescope sit inside Apple's art safe area
+(1402 × 962 at x 1921, y 660). Upload it on the Header tab and turn on "Use header asset in search results".
+
+For older iOS, where search results show the first screenshots, `screenshots/iphone/iphone-hero-6.9in.png`
+(1320 × 2868) and `screenshots/iphone/iphone-hero.png` (1206 × 2622) put the same scene above the app in a phone
+frame. Drag them first in the 6.9" and 6.3" screenshot slots.
+
 ## What's already set up in the project
 
 - Privacy manifests for the app and the widgets (`AstroForecast/PrivacyInfo.xcprivacy`,

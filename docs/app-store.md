@@ -109,16 +109,27 @@ used for **App Functionality**, **not linked** to the user, **not used for track
 
 ### Screenshots
 
-All in `screenshots/` (London, en-GB, 24-hour, dark mode):
+All in `screenshots/` (en-GB, 24-hour, dark mode; London, except the iPhone shots, which use Moab, Utah):
 
 | Device | Size (pixels) | Files |
 |---|---|---|
-| iPhone 6.9" (iPhone 17 Pro Max) | 1320 × 2868 | `screenshots/iphone/iphone-{list,night,settings}.png` |
+| iPhone 6.3" (iPhone 17) | 1206 × 2622 | `screenshots/iphone/iphone-{list,night,settings}.png` |
 | iPad 13" (iPad Pro 13-inch (M5)) | 2064 × 2752 | `screenshots/ipad/ipad-{list,night,settings}.png` |
 | Mac | 2880 × 1800 | `screenshots/mac/mac-{list,night}.png` |
 | Apple Watch (Series 4, 44 mm) | 368 × 448 | `screenshots/watch/watch-{tonight,nights,sky,hours}.png` |
 
 Smaller iPhone and iPad sizes are scaled from these. Retake them with the CLAUDE.md screenshot rules when the screens change.
+
+### App previews
+
+App preview videos (Moab, Utah; H.264 High 4.0, 30 fps, about 11 Mbps, silent 256 kbps stereo AAC track). Apple
+accepts no app previews for Apple Watch.
+
+| Device | Size (pixels) | Length | File |
+|---|---|---|---|
+| iPhone with Dynamic Island (iPhone 17) | 886 × 1920 | 23 s | `screenshots/iphone/iphone-preview.mp4` |
+| iPad 13" (iPad Pro 13-inch (M5)) | 1200 × 1600 | 23 s | `screenshots/ipad/ipad-preview.mp4` |
+| Mac | 1920 × 1080 | 19 s | `screenshots/mac/mac-preview.mp4` |
 
 ## What's already set up in the project
 

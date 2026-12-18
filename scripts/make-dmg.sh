@@ -27,6 +27,9 @@
 # the keychain, and XcodeGen. Upload the result with: gh release upload <tag> build/dmg/AstroForecast-<version>.dmg
 set -euo pipefail
 
+# A release must carry the lightpollutionmap.info key, or automatic Bortle lookups would be skipped.
+"$(cd "$(dirname "$0")" && pwd)/require-lightpollution-key.sh"
+
 # The Apple developer team that signs the app.
 TEAM_ID=439DFSB44F
 # The certificate the DMG is signed with.

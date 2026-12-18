@@ -27,6 +27,12 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_STRICT_CONCURRENCY: complete
 
+# The build settings file every configuration includes: it carries the light-pollution API key (when the
+# git-ignored local file exists) into the app's Info.plist.
+configFiles:
+  Debug: AstroForecast/Config/Shared.xcconfig
+  Release: AstroForecast/Config/Shared.xcconfig
+
 # The local Swift package the targets share.
 packages:
   AstroForecastKit:
@@ -47,7 +53,7 @@ targets:
       - path: AstroForecast
         # The widgets' sample forecast (placeholders and gallery) is not needed in the app. The Mac
         # Info.plist is the Mac build's INFOPLIST_FILE, not a resource.
-        excludes: ["Shared/Resources/**", "Info-macOS.plist"]
+        excludes: ["Shared/Resources/**", "Info-macOS.plist", "Config/**"]
     dependencies:
       - package: AstroForecastKit
       # The widgets: Home Screen and Lock Screen on iOS, desktop and Notification Center on the Mac.
@@ -67,6 +73,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, fr, de, nl, pt-BR, es]
+        # The lightpollutionmap.info API key (empty without the git-ignored local xcconfig).
+        LightPollutionAPIKey: $(LIGHTPOLLUTION_API_KEY)
         NSLocationWhenInUseUsageDescription: Used to forecast observing conditions where you are.
         # App Store: HTTPS only (exempt encryption), so no export compliance questions per upload.
         ITSAppUsesNonExemptEncryption: false

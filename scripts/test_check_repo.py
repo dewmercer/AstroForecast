@@ -53,6 +53,12 @@ class CheckRepoTests(unittest.TestCase):
         for path in ["a.json", "Localizable.xcstrings", "Info.plist", "LICENSE", "res/values/strings.xml"]:
             self.assertEqual(tool.check_text(path, "{}"), [], path)
 
+    def test_local_xcconfig_is_a_secret_file_name(self):
+        """A local xcconfig (it holds the light-pollution key) is refused by name, wherever it is."""
+        for path in ["AstroForecast/Config/LightPollution.local.xcconfig", "x.local.xcconfig"]:
+            self.assertTrue(tool.check_text(path, ""), path)
+        self.assertEqual(tool.check_text("AstroForecast/Config/Shared.xcconfig", ""), [])
+
     def test_secret_file_names_fail(self):
         """Signing keys, keystores and env files are refused by name, wherever they are."""
         for path in ["android/keystore.properties", "release.jks", "AuthKey_ABC123.p8", "cert.p12", ".env",

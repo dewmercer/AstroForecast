@@ -95,3 +95,6 @@ android/keystore.properties
 # Claude Code local files and the root build output
 /.claude/
 /build/
+
+# Local light-pollution API key file (secret; never commit)
+AstroForecast/Config/*.local.xcconfig

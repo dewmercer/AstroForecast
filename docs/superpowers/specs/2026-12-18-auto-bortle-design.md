@@ -46,11 +46,15 @@ nag on every refresh. The key must never be committed, printed or logged.
 ignore it; they only read `Place.bortle`). Settings gets a switch and a footer: "Looks up each place's sky brightness on
 lightpollutionmap.info. Classes you set yourself are never changed."
 
-*Lookup.* The Kit asks lightpollutionmap.info's raster query for the artificial sky brightness at the place, rounded to
-2 places, and converts it to a Bortle class 1 to 9 with a fixed table of brightness thresholds (the thresholds are the
-builder's to pin down from the site's own legend, recorded in `docs/seeing-algorithm.md` beside the cap). The exact
-endpoint, layer and response shape are to be confirmed with one real request, using the key from the local file, before
-the Kit code is written. Results are cached by place, so a place is looked up once.
+*Lookup.* Confirmed on 2026-12-18 with the real key. `GET https://www.lightpollutionmap.info/QueryRaster/?ql=wa_2015&qt=point&qd=<lon>,<lat>&key=<key>`
+answers HTTP 200 with a bare number as plain text: the World Atlas 2015 artificial sky brightness in mcd/m² (London
+51.51, -0.13 gave 11.339; Kielder 55.23, -2.58 gave 0.0191; mid-ocean gave 0). Longitude comes first in `qd`. A missing or
+wrong key answers "Invalid or missing authentication" (not a number, so it is a decoding failure). The Kit conversion adds the
+natural background of 0.174 mcd/m², converts to magnitudes per square arcsecond, `sqm = -2.5 * log10((artificial +
+0.174) / 1000 / 1.08e5)` (London 17.43, Kielder 21.87), and maps that to a class with the usual Bortle SQM bands:
+>= 21.99 gives 1; >= 21.89 gives 2; >= 21.69 gives 3; >= 20.49 gives 4; >= 19.50 gives 5; >= 18.94 gives 6; >= 18.38 gives
+7; >= 17.80 gives 8; below that 9. These bands are my call (the cap table is coarse, and the boundaries that matter are
+3|4, 4|5 and 6|7). Results are cached by place, so a place is looked up once.
 
 *New places.* When a place is saved without a class and the setting is on, the lookup runs in the background and
 fills `Place.bortle`. A class the user sets is marked as theirs and never replaced. The Places screen shows "Bortle 5"

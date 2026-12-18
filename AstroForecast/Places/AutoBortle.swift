@@ -41,7 +41,7 @@ final class AutoBortle {
     }
 
     /// Looks a place up when it needs it. Does nothing when the setting is off, the user set the class, the place is
-    /// unknown or a lookup for it is already running. A missing key is silent; any other failure raises the notice
+    /// unknown or a lookup for it is already running. A missing key or a lookup cancelled with its refresh is silent; any other failure raises the notice
     /// (once) and, for a current location that has moved 10 km or more, clears the class that no longer fits.
     /// - Parameter placeID: The saved place's or the current location's id.
     func update(placeID: UUID) async {
@@ -55,6 +55,10 @@ final class AutoBortle {
             places.applyAutomaticBortle(id: placeID, bortle: bortle, pulledAt: point)
             noticeRaised = false
         } catch LightPollutionError.missingKey {
+            return
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
             return
         } catch {
             if place.isCurrentLocation && place.bortleIsAutomatic {

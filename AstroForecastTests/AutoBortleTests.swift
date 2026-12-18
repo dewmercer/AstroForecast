@@ -148,6 +148,18 @@ struct AutoBortleTests {
         #expect(rig.places.saved[0].bortle == nil)
     }
 
+    /// Test: A lookup cancelled with its refresh is not a failure and raises no notice.
+    @Test func cancelledLookupIsSilent() async {
+        let rig = makeRig()
+        let place = Place(name: "London", coordinate: london)
+        rig.places.add(place)
+        for error in [CancellationError() as Error, URLError(.cancelled)] {
+            rig.lookup.result = .failure(error)
+            await rig.service.update(placeID: place.id)
+            #expect(!rig.service.failureNotice)
+        }
+    }
+
     /// Test: A second update while one is in flight makes no second request.
     @Test func secondUpdateWhileInFlightMakesOneRequest() async {
         let rig = makeRig()

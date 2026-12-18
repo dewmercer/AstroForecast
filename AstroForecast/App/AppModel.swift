@@ -25,6 +25,8 @@ final class AppModel {
     let client: OpenMeteoClient
     /// The settings.
     let settings: AppSettings
+    /// Looks up places' Bortle classes; nil in tests and anywhere lookups aren't wanted.
+    let autoBortle: AutoBortle?
     /// The observing log.
     let log: ObservingLogStore
     /// Reloads the widgets.
@@ -42,11 +44,13 @@ final class AppModel {
     ///   - reloader: Reloads the widgets; WidgetKit by default.
     ///   - clock: The shared display clock; the app's by default.
     ///   - log: The observing log; an in-memory one by default.
+    ///   - autoBortle: Looks up Bortle classes; none by default.
     init(
         places: PlaceStore, location: any LocationProviding, forecast: ForecastViewModel, client: OpenMeteoClient,
         settings: AppSettings, reloader: any WidgetReloading = WidgetCenterReloader(), clock: DisplayClock = .shared,
-        log: ObservingLogStore? = nil
+        log: ObservingLogStore? = nil, autoBortle: AutoBortle? = nil
     ) {
+        self.autoBortle = autoBortle
         self.log = log ?? ObservingLogStore(fileURL: nil, cloud: nil)
         displayClock = clock
         clock.format = settings.clock
@@ -60,6 +64,22 @@ final class AppModel {
         forecast.weatherModel = settings.weatherModel
         forgetMissingAlertPlace()
         reloadWidgetsOnChange()
+        observeAutoBortleSetting()
+    }
+
+    /// Looks every place up again whenever "Set Bortle class automatically" is turned on. Observation fires once per
+    /// registration, so each change registers again.
+    private func observeAutoBortleSetting() {
+        guard autoBortle != nil else { return }
+        withObservationTracking {
+            _ = settings.autoBortle
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.settings.autoBortle { await self.autoBortle?.updateAll() }
+                self.observeAutoBortleSetting()
+            }
+        }
     }
 
     /// Reloads the widgets whenever a place or a setting they show changes, however it was changed
@@ -127,11 +147,15 @@ final class AppModel {
             cloud: cloud
         )
         log.observeCloud(cloud)
+        // The key is empty in builds without LightPollution.local.xcconfig, which skips the lookups.
+        let key = Bundle.main.object(forInfoDictionaryKey: "LightPollutionAPIKey") as? String
+        let lightPollution = LightPollutionClient(apiKey: key?.isEmpty == false ? key : nil)
         self.init(
             places: places, location: LocationProvider(),
             forecast: ForecastViewModel(client: client, places: places, settings: settings, prefetchesOtherPlaces: true),
             client: client,
-            settings: settings, log: log
+            settings: settings, log: log,
+            autoBortle: AutoBortle(places: places, settings: settings) { try await lightPollution.bortle(at: $0) }
         )
     }
 
@@ -324,10 +348,19 @@ final class AppModel {
         places.updateCurrentLocation(coordinate, name: interimName)
         // Apple's reverse geocoder gets the same ~1 km precision as Open-Meteo, never the exact fix.
         async let resolvedName = location.placeName(for: coordinate.rounded(toPlaces: 2))
+        async let bortle: Void = lookUpBortle(of: places.current?.id)
         await forecast.load()
+        await bortle
         // A failed lookup keeps the existing name rather than replacing it with coordinates.
         if let name = await resolvedName {
             places.updateCurrentLocation(coordinate, name: name)
         }
+    }
+
+    /// Looks up the Bortle class of the current location, when it needs one.
+    /// - Parameter id: The current location's id, or nil for none.
+    private func lookUpBortle(of id: UUID?) async {
+        guard let id else { return }
+        await autoBortle?.update(placeID: id)
     }
 }

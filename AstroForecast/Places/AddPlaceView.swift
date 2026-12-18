@@ -266,6 +266,8 @@ struct AddPlaceView: View {
         if target.id == place.id { model.places.add(place) }
         model.forecast.selectedPlaceID = target.id
         Task { await model.forecast.load() }
+        // A new place gets its Bortle class (a place that was already saved is left alone by the policy).
+        Task { await model.autoBortle?.update(placeID: target.id) }
         dismiss()
     }
 }

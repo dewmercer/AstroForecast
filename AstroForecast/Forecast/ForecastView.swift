@@ -300,6 +300,30 @@ struct ForecastView: View {
     /// - Returns: The list.
     private func nightList(_ nights: [NightForecast], fetchedAt: Date, isStale: Bool) -> some View {
         List(selection: usesSplitView ? nightSelection : nil) {
+            if model.autoBortle?.failureNotice == true {
+                Section {
+                    HStack {
+                        Label {
+                            Text(
+                                "The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution.",
+                                comment: "Banner when the light pollution lookup fails"
+                            )
+                        } icon: {
+                            Image(systemName: "moon.stars")
+                        }
+                        Spacer()
+                        Button {
+                            model.autoBortle?.dismissNotice()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Dismiss", comment: "Button: hide a banner"))
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                }
+            }
             if isStale {
                 Section {
                     Label {

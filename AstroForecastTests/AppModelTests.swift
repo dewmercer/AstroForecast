@@ -98,6 +98,24 @@ struct AppModelTests {
         ), location, h)
     }
 
+    /// A refresh gives the current location its Bortle class from the lookup.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func refreshLooksUpTheCurrentLocationsBortleClass() async throws {
+        let h = try Harness()
+        let settings = AppSettings(
+            defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
+            notificationCenter: FakeNotificationCenter()
+        )
+        let model = AppModel(
+            places: h.places, location: FakeLocation(), forecast: h.viewModel, client: h.client, settings: settings,
+            reloader: FakeWidgetReloader(),
+            autoBortle: AutoBortle(places: h.places, settings: settings) { _ in 7 }
+        )
+        await model.refresh()
+        #expect(h.places.current?.bortle == 7)
+        #expect(h.places.current?.bortleIsAutomatic == true)
+    }
+
     /// The widgets reload after each refresh and whenever a place or a setting they show changes.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func widgetsReloadAfterRefreshAndPlaceAndSettingsChanges() async throws {

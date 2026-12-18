@@ -66,13 +66,40 @@ final class PlaceStore {
         persist()
     }
 
-    /// Sets (or, with nil, clears) a saved place's Bortle class.
+    /// Sets (or, with nil, clears) a saved place's Bortle class by hand: it is then the user's own, which automatic
+    /// lookups never replace.
     /// - Parameters:
     ///   - id: The place's id.
     ///   - bortle: The class, clamped to 1–9, or nil.
     func setBortle(id: UUID, to bortle: Int?) {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
         saved[index].bortle = bortle.map { min(max($0, Place.bortleClasses.lowerBound), Place.bortleClasses.upperBound) }
+        saved[index].bortleIsAutomatic = false
+        saved[index].bortlePulledAt = nil
+        persist()
+    }
+
+    /// The saved place or the current location with this id.
+    /// - Parameter id: The place's id.
+    /// - Returns: The place, or nil.
+    func place(id: UUID) -> Place? {
+        saved.first { $0.id == id } ?? (current?.id == id ? current : nil)
+    }
+
+    /// Records an automatic Bortle class on a saved place or the current location. A class the user set is left
+    /// alone, and nothing happens for an unknown id.
+    /// - Parameters:
+    ///   - id: The place's id.
+    ///   - bortle: The class found (1...9), or nil to clear an automatic class.
+    ///   - pulledAt: Where it was looked up.
+    func applyAutomaticBortle(id: UUID, bortle: Int?, pulledAt: Coordinate) {
+        if let index = saved.firstIndex(where: { $0.id == id }) {
+            saved[index] = AutoBortlePolicy.applying(bortle, pulledAt: pulledAt, to: saved[index])
+        } else if let current, current.id == id {
+            self.current = AutoBortlePolicy.applying(bortle, pulledAt: pulledAt, to: current)
+        } else {
+            return
+        }
         persist()
     }
 
@@ -99,7 +126,9 @@ final class PlaceStore {
     func updateCurrentLocation(_ coordinate: Coordinate, name: String) {
         current = Place(
             id: current?.id ?? UUID(), name: name,
-            coordinate: coordinate.rounded(toPlaces: 2), isCurrentLocation: true
+            coordinate: coordinate.rounded(toPlaces: 2), isCurrentLocation: true,
+            bortle: current?.bortle, bortleIsAutomatic: current?.bortleIsAutomatic ?? false,
+            bortlePulledAt: current?.bortlePulledAt
         )
         persist()
     }

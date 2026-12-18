@@ -2481,6 +2481,47 @@
         }
       }
     },
+    "Dismiss" : {
+      "comment" : "Button: hide a banner",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dismiss"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluiten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar"
+          }
+        }
+      }
+    },
     "Done" : {
       "comment" : "Button: close settings\nButton: close the places list",
       "localizations" : {
@@ -7092,6 +7133,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O serviço de previsão retornou um erro (%lld). Tente novamente mais tarde."
+          }
+        }
+      }
+    },
+    "The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution." : {
+      "comment" : "Banner when the light pollution lookup fails",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Himmelshelligkeit für diesen Ort konnte nicht heruntergeladen werden, daher wird die Deep-Sky-Bewertung nicht an die Lichtverschmutzung angepasst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo descargar el brillo del cielo de este lugar, así que la puntuación de cielo profundo no se ajusta a la contaminación lumínica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La luminosité du ciel de ce lieu n’a pas pu être téléchargée ; le score ciel profond n’est donc pas ajusté à la pollution lumineuse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De hemelhelderheid voor deze plaats kon niet worden gedownload, dus de deep-sky-score is niet aangepast voor lichtvervuiling."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar o brilho do céu deste local, então a pontuação de céu profundo não é ajustada pela poluição luminosa."
           }
         }
       }

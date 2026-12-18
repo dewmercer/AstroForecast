@@ -339,7 +339,10 @@ final class AppModel {
     /// One refresh: locates (when allowed), updates the current location and its name, and reloads the forecast.
     private func refreshOnce() async {
         guard location.isAuthorized, let coordinate = await location.currentCoordinate() else {
+            // Saved places still get their Bortle class (those saved before the setting existed, say).
+            async let bortle: Void = lookUpBortleClasses()
             await forecast.load()
+            await bortle
             return
         }
         // Store the new coordinate under the existing name, so the forecast loads without
@@ -348,7 +351,7 @@ final class AppModel {
         places.updateCurrentLocation(coordinate, name: interimName)
         // Apple's reverse geocoder gets the same ~1 km precision as Open-Meteo, never the exact fix.
         async let resolvedName = location.placeName(for: coordinate.rounded(toPlaces: 2))
-        async let bortle: Void = lookUpBortle(of: places.current?.id)
+        async let bortle: Void = lookUpBortleClasses()
         await forecast.load()
         await bortle
         // A failed lookup keeps the existing name rather than replacing it with coordinates.
@@ -357,10 +360,8 @@ final class AppModel {
         }
     }
 
-    /// Looks up the Bortle class of the current location, when it needs one.
-    /// - Parameter id: The current location's id, or nil for none.
-    private func lookUpBortle(of id: UUID?) async {
-        guard let id else { return }
-        await autoBortle?.update(placeID: id)
+    /// Looks up the Bortle class of every place that needs one: the current location and the saved places.
+    private func lookUpBortleClasses() async {
+        await autoBortle?.updateAll()
     }
 }

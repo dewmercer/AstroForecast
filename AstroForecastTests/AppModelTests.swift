@@ -116,6 +116,32 @@ struct AppModelTests {
         #expect(h.places.current?.bortleIsAutomatic == true)
     }
 
+    /// A refresh also gives saved places that have no class one, even when location isn't authorized.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func refreshLooksUpSavedPlacesWithoutAClass() async throws {
+        let h = try Harness()
+        let settings = AppSettings(
+            defaults: UserDefaults(suiteName: "AppModelTests-\(UUID().uuidString)")!,
+            notificationCenter: FakeNotificationCenter()
+        )
+        let location = FakeLocation()
+        location.authorization = .denied
+        let kielder = Place(name: "Kielder", coordinate: Coordinate(latitude: 55.23, longitude: -2.58)!)
+        let rome = Place(name: "Rome", coordinate: Coordinate(latitude: 41.9, longitude: 12.5)!, bortle: 4)
+        h.places.add(kielder)
+        h.places.add(rome)
+        let model = AppModel(
+            places: h.places, location: location, forecast: h.viewModel, client: h.client, settings: settings,
+            reloader: FakeWidgetReloader(),
+            autoBortle: AutoBortle(places: h.places, settings: settings) { _ in 3 }
+        )
+        await model.refresh()
+        #expect(h.places.saved[0].bortle == 3)
+        #expect(h.places.saved[0].bortleIsAutomatic)
+        #expect(h.places.saved[1].bortle == 4)
+        #expect(!h.places.saved[1].bortleIsAutomatic)
+    }
+
     /// The widgets reload after each refresh and whenever a place or a setting they show changes.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func widgetsReloadAfterRefreshAndPlaceAndSettingsChanges() async throws {

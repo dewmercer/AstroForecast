@@ -25,4 +25,14 @@ enum BortleText {
         default: LocalizedStringResource("9 · Inner-city sky", comment: "Bortle class 9")
         }
     }
+
+    /// - Parameters:
+    ///   - bortle: The Bortle class, 1–9.
+    ///   - isAutomatic: True when the class was found automatically rather than set by the user.
+    /// - Returns: The label for the place's row, e.g. "Bortle 5" or "Bortle 5 (automatic)".
+    static func rowLabel(bortle: Int, isAutomatic: Bool) -> LocalizedStringResource {
+        isAutomatic
+            ? LocalizedStringResource("Bortle \(bortle) (automatic)", comment: "A place's light pollution class found automatically, e.g. 'Bortle 5 (automatic)'")
+            : LocalizedStringResource("Bortle \(bortle)", comment: "A place's light pollution class, e.g. 'Bortle 5'")
+    }
 }

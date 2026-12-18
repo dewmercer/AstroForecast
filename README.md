@@ -4,7 +4,7 @@
 >
 > **Added in 1.2.0**
 >
-> - _Nothing yet._
+> - Automatic Bortle class: new places, and your current location as it moves, get their light-pollution class from lightpollutionmap.info (iPhone, iPad and Mac first). A new setting, on by default, turns it off.
 >
 > **Fixed in 1.2.0**
 >
@@ -27,7 +27,7 @@
 - **Your choice of units.** Temperature, speed (wind and jet stream) and coordinates follow your region unless you change them. Times can be shown in the place's local time or UTC, on a 12- or 24-hour clock (or the device's own setting).
 - **Your choice of weather model.** Open-Meteo's best match by default, or ECMWF, GFS, ICON, the UK Met Office, Météo-France or GEM; gaps in a model's data are filled from best match.
 - **Observing log.** Note what you saw and how the sky really was, next to the forecast, synced through iCloud between iPhone, iPad and Mac.
-- **Light pollution.** Give a place its Bortle class and the deep-sky score allows for its sky glow.
+- **Light pollution.** Give a place its Bortle class and the deep-sky score allows for its sky glow. On iPhone, iPad and Mac the app looks the class up for you from [lightpollutionmap.info](https://www.lightpollutionmap.info), for new places and as your current location moves, unless you turn it off in Settings.
 - **Best night this week.** The evening alert can also tell you when a night in the coming week beats tonight.
 - **What's up.** Each night lists the planets well up in the dark hours, active meteor showers and any lunar eclipse you can see.
 - **Share a night.** Send a picture of a night's forecast, with a text summary, from the share button.
@@ -116,7 +116,7 @@ The seeing score is a forecast heuristic, not a measurement. The formula, its co
 
 ## Privacy
 
-No accounts, analytics, ads or tracking. Only your location rounded to about 1 km, and any place name you search for, leaves the device. They are used to fetch the forecast and to name your current place. Places and settings stay on your device. See [PRIVACY.md](PRIVACY.md).
+No accounts, analytics, ads or tracking. Only your location rounded to about 1 km, and any place name you search for, leaves the device. They are used to fetch the forecast, to look up a place's sky brightness on [lightpollutionmap.info](https://www.lightpollutionmap.info) (iPhone, iPad and Mac, off in Settings) and to name your current place. Places and settings stay on your device. See [PRIVACY.md](PRIVACY.md).
 
 ## Building
 
@@ -222,6 +222,7 @@ Issues and pull requests are welcome, especially:
 
 - Weather data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Air quality: contains modified Copernicus Atmosphere Monitoring Service information.
+- Light pollution: sky brightness from [lightpollutionmap.info](https://www.lightpollutionmap.info), using the World Atlas of Artificial Night Sky Brightness (Falchi et al. 2016, [doi:10.5880/GFZ.1.4.2016.001](https://doi.org/10.5880/GFZ.1.4.2016.001)).
 - Place search: Open-Meteo Geocoding API, based on [GeoNames](https://www.geonames.org/) data (CC BY 4.0).
 - Sun and Moon positions: algorithms from Jean Meeus, *Astronomical Algorithms*.
 

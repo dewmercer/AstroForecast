@@ -3658,6 +3658,47 @@
         }
       }
     },
+    "Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info." : {
+      "comment" : "About: light pollution attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtverschmutzung: Himmelshelligkeit aus dem Weltatlas der künstlichen Nachthimmelshelligkeit (Falchi et al., 2016), über lightpollutionmap.info."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contaminación lumínica: brillo del cielo del Atlas Mundial del Brillo Artificial del Cielo Nocturno (Falchi et al., 2016), a través de lightpollutionmap.info."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pollution lumineuse : luminosité du ciel issue de l’Atlas mondial de la luminosité artificielle du ciel nocturne (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtvervuiling: hemelhelderheid uit de World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poluição luminosa: brilho do céu do Atlas Mundial do Brilho Artificial do Céu Noturno (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        }
+      }
+    },
     "Loading forecast…" : {
       "comment" : "Shown while the forecast loads",
       "localizations" : {

@@ -49,6 +49,14 @@ final class AppSettings {
             withdrawAlerts()
         }
     }
+    /// Look up each new place's Bortle class on lightpollutionmap.info (and follow the current location). On by
+    /// default; off leaves every place's class to the user.
+    var autoBortle: Bool {
+        didSet {
+            guard autoBortle != oldValue else { return }
+            defaults.set(autoBortle, forKey: Key.autoBortle)
+        }
+    }
     /// The observation windows, whether twilight counts and the run of hours a night is scored by. Like the
     /// Moon setting, a change withdraws the pending alert and forgets the nights already notified.
     var nightRating: NightRatingOptions {
@@ -119,6 +127,7 @@ final class AppSettings {
         clock = defaults.string(forKey: Key.clock).flatMap(ClockFormat.init)
         weatherModel = defaults.string(forKey: Key.weatherModel).flatMap(WeatherModel.init) ?? .bestMatch
         ignoreMoonForDeepSky = defaults.bool(forKey: Key.ignoreMoonForDeepSky)
+        autoBortle = defaults.object(forKey: Key.autoBortle) as? Bool ?? true
         nightRating = NightRatingOptions.saved(in: defaults)
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()
@@ -159,6 +168,7 @@ final class AppSettings {
         clock = nil
         weatherModel = .bestMatch
         ignoreMoonForDeepSky = false
+        autoBortle = true
         nightRating = NightRatingOptions()
         notificationRule = NotificationRule()
     }

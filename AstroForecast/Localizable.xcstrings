@@ -3745,6 +3745,47 @@
         }
       }
     },
+    "Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed." : {
+      "comment" : "Footer of the automatic Bortle class setting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruft die Himmelshelligkeit jedes Ortes von lightpollutionmap.info ab. Von Ihnen selbst festgelegte Klassen werden nie geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta el brillo del cielo de cada lugar en lightpollutionmap.info. Las clases que establezca usted mismo nunca se modifican."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte la luminosité du ciel de chaque lieu sur lightpollutionmap.info. Les classes que vous définissez vous-même ne sont jamais modifiées."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haalt de hemelhelderheid van elke plaats op bij lightpollutionmap.info. Klassen die je zelf instelt, worden nooit gewijzigd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta o brilho do céu de cada local em lightpollutionmap.info. As classes que você define nunca são alteradas."
+          }
+        }
+      }
+    },
     "Low cloud" : {
       "comment" : "Row: low cloud cover",
       "localizations" : {
@@ -6415,6 +6456,47 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Seeing: %@"
+          }
+        }
+      }
+    },
+    "Set Bortle class automatically" : {
+      "comment" : "Toggle: look up each place's light pollution class",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle-Klasse automatisch festlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set Bortle class automatically"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer la clase de Bortle automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir la classe de Bortle automatiquement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle-klasse automatisch instellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir a classe de Bortle automaticamente"
           }
         }
       }

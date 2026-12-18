@@ -51,8 +51,8 @@ answers HTTP 200 with a bare number as plain text: the World Atlas 2015 artifici
 51.51, -0.13 gave 11.339; Kielder 55.23, -2.58 gave 0.0191; mid-ocean gave 0). Longitude comes first in `qd`. A missing or
 wrong key answers "Invalid or missing authentication" (not a number, so it is a decoding failure). The Kit conversion adds the
 natural background of 0.174 mcd/m², converts to magnitudes per square arcsecond, `sqm = -2.5 * log10((artificial +
-0.174) / 1000 / 1.08e5)` (London 17.43, Kielder 21.87), and maps that to a class with the usual Bortle SQM bands:
->= 21.99 gives 1; >= 21.89 gives 2; >= 21.69 gives 3; >= 20.49 gives 4; >= 19.50 gives 5; >= 18.94 gives 6; >= 18.38 gives
+0.174) / 1000 / 1.08e5)` (London 17.43, Kielder 21.87, so London is 9 and Kielder 3), and maps that to a class with the usual Bortle SQM bands:
+>= 21.97 gives 1 (21.99 is the usual edge, but the natural sky alone computes to 21.98 with these constants); >= 21.89 gives 2; >= 21.69 gives 3; >= 20.49 gives 4; >= 19.50 gives 5; >= 18.94 gives 6; >= 18.38 gives
 7; >= 17.80 gives 8; below that 9. These bands are my call (the cap table is coarse, and the boundaries that matter are
 3|4, 4|5 and 6|7). Results are cached by place, so a place is looked up once.
 

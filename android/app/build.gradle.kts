@@ -37,9 +37,9 @@ android {
         applicationId = "org.davemercer.astroforecast.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         // Matches MARKETING_VERSION in project.yml.
-        versionName = "1.1.0"
+        versionName = "1.2.0"
     }
 
     signingConfigs {

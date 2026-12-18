@@ -1,5 +1,15 @@
 # Astro Forecast
 
+> **Forthcoming: version 1.2.0.** This version is not released yet. The lists below are kept up to date until it ships, then move into the release notes.
+>
+> **Added in 1.2.0**
+>
+> - _Nothing yet._
+>
+> **Fixed in 1.2.0**
+>
+> - _Nothing yet._
+
 **Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 ## Features

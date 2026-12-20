@@ -63,12 +63,15 @@ public sealed class AutoBortle : ObservableObject
         }
         catch (LightPollutionException e) when (e.Failure == LightPollutionFailure.MissingKey)
         {
+            // A build without a key skips lookups quietly: nothing to tell the user.
         }
         catch (OperationCanceledException)
         {
+            // A cancelled lookup is not a failure.
         }
         catch (Exception)
         {
+            // Any other failure (offline, HTTP error, a rejected key) leaves the place as it was and raises the notice.
             if (place.IsCurrentLocation && place.BortleIsAutomatic) _store.ApplyAutomaticBortle(placeId, null, point);
             if (!_noticeRaised)
             {

@@ -164,7 +164,7 @@ public class ForecastBuilderTests
     {
         static HourForecast Hour(int offset, double cloud, L factor)
         {
-            var h = Builders.Hour(Builders.T0 + offset * 3600, Rating.Bad, factor);
+            var h = Builders.Hour(Builders.T0 + offset * 3600.0, Rating.Bad, factor);
             return h with { Weather = h.Weather with { CloudCover = cloud } };
         }
         var hours = new[] { Hour(0, 100, L.Cloud(100)), Hour(1, 0, L.JetStream(40)), Hour(2, 100, L.Cloud(100)) };

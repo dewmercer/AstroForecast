@@ -164,7 +164,7 @@ public static class ForecastBuilder
         var top = inWindow.Max(h => score(h).Rating);
         var topHours = inWindow.Where(h => score(h).Rating == top).ToList();
         var clearest = topHours.Min(h => h.Weather.CloudCover);
-        var factors = topHours.Where(h => h.Weather.CloudCover == clearest).Select(h => score(h).LimitingFactor);
+        var factors = topHours.Where(h => h.Weather.CloudCover <= clearest).Select(h => score(h).LimitingFactor);
         return new NightScore(best.Rating, best.Interval, MostFrequent(factors));
     }
 

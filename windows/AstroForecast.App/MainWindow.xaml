@@ -65,7 +65,10 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <InfoBar x:Name="StaleBar" Grid.Row="0" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,0,0,8" />
+                <StackPanel Grid.Row="0">
+                    <InfoBar x:Name="StaleBar" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,0,0,8" />
+                    <InfoBar x:Name="LightPollutionBar" Severity="Informational" IsClosable="True" IsOpen="False" Margin="0,0,0,8" />
+                </StackPanel>
                 <ListView x:Name="NightList" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnNightSelected">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="vm:NightCardViewModel">

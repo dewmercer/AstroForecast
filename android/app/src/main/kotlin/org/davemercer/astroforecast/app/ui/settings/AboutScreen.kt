@@ -80,6 +80,10 @@ fun AboutScreen(onBack: () -> Unit) {
                 open("https://open-meteo.com/en/docs/air-quality-api")
             }
             LinkSetting(text["Place search: Open-Meteo Geocoding API, based on GeoNames data, CC BY 4.0."], "geonames.org") { open("https://www.geonames.org/") }
+            LinkSetting(
+                text["Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."],
+                "lightpollutionmap.info",
+            ) { open("https://www.lightpollutionmap.info/") }
             ListItem(headlineContent = { Text(text["Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms."]) })
 
             SectionHeader(text["Open-source libraries"])

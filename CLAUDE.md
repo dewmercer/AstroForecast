@@ -64,6 +64,8 @@ cd android && ./gradlew :app:releaseApk   # signed with android/keystore.propert
 python3 scripts/check-localizations.py AstroForecast/Localizable.xcstrings android/Strings/Android.xcstrings
 ```
 
+The lightpollutionmap.info API key (automatic Bortle classes) is never committed: it lives in the git-ignored `AstroForecast/Config/LightPollution.local.xcconfig` (`LIGHTPOLLUTION_API_KEY = ...`). The Apple builds read it through `Shared.xcconfig`, `scripts/make-dmg.sh` and `app-store-upload.sh` refuse to run without it, and the Android Gradle build reads the same file (or the `LIGHTPOLLUTION_API_KEY` environment variable) into `BuildConfig`, with `packageRelease` failing when it is missing. Windows CI compiles it in from the `LIGHTPOLLUTION_API_KEY` repository secret; without it the app silently skips lookups. Never print it.
+
 Android CI is `.github/workflows/android.yml` (ubuntu-latest, the same plain-git checkout): string checks, then `./gradlew test lint assembleDebug`. Release APKs are built and signed only on the owner's Mac.
 
 Windows CI is `.github/workflows/windows.yml` (windows-latest): it checks out with plain git because the repo uses SHA-256 object ids (actions/checkout can't), generates the strings, runs the tests, publishes the app and builds the Inno Setup installer. Read results with `gh run watch` and `gh run view --log-failed`; the artifacts are the zip and `AstroForecast-Setup-<version>-x64.exe`.

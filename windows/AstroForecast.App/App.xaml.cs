@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 using AstroForecast.App.Services;
+using AstroForecast.Core.LightPollution;
 using AstroForecast.Core.OpenMeteo;
 using AstroForecast.ViewModels;
 using Microsoft.UI.Xaml;
@@ -40,7 +41,9 @@ public partial class App : Application
         var settings = new SettingsViewModel(store, strings);
         var alert = new AlertSettingsViewModel(store, new ScheduledTaskService(), strings);
         var log = new LogViewModel(new LogStore(DataDirectory), strings, () => store.Settings);
-        _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings, log);
+        var lightPollution = new LightPollutionClient(LightPollutionKey.Value, new HttpClientFetcher());
+        var autoBortle = new AutoBortle(store, lightPollution.BortleAsync);
+        _window = new MainWindow(nights, places, settings, alert, () => new AddPlaceViewModel(client, strings, null, store), store, strings, log, autoBortle);
 
         // Notification clicks in this process (Program registered for them), and second launches redirected here
         // (a click, or the Start menu while open): each brings the window forward, a click also opens its night.

@@ -25,11 +25,15 @@ import kotlinx.serialization.encoding.decodeStructure
 import kotlinx.serialization.encoding.encodeStructure
 import java.util.UUID
 import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sign
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 // Ports of Models/{Coordinate,Place,Rating}.swift (via Models.cs). Instants are Unix seconds (Double), mirroring
 // Swift's `Date` arithmetic so bisection and stepping give the same values as the Kit.
@@ -63,6 +67,21 @@ class Coordinate private constructor(val latitude: Double, val longitude: Double
     fun rounded(places: Int): Coordinate {
         val scale = 10.0.pow(places)
         return Coordinate(roundAwayFromZero(latitude * scale) / scale + 0.0, roundAwayFromZero(longitude * scale) / scale + 0.0)
+    }
+
+    /**
+     * The great-circle distance to another coordinate (haversine, Earth radius 6371 km).
+     *
+     * @param other The other coordinate.
+     * @return The distance in kilometres, 0 or more.
+     */
+    fun distanceKilometres(other: Coordinate): Double {
+        val lat1 = Math.toRadians(latitude)
+        val lat2 = Math.toRadians(other.latitude)
+        val dLat = lat2 - lat1
+        val dLon = Math.toRadians(other.longitude - longitude)
+        val a = sin(dLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(dLon / 2).pow(2)
+        return 2 * 6371.0 * asin(min(1.0, sqrt(a)))
     }
 
     /**
@@ -182,6 +201,13 @@ data class Place(
     @EncodeDefault val isCurrentLocation: Boolean = false,
     /** The sky's Bortle class, 1 (darkest) to 9 (inner city), when set. It caps deep sky. */
     val bortle: Int? = null,
+    /**
+     * True when [bortle] was found automatically (lightpollutionmap.info) rather than set by the user. A class the
+     * user set is never replaced automatically.
+     */
+    val bortleIsAutomatic: Boolean = false,
+    /** Where an automatic class was looked up, so a moving current location can be looked up again; null otherwise. */
+    val bortlePulledAt: Coordinate? = null,
 )
 
 /**

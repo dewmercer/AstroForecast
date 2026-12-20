@@ -98,7 +98,9 @@ fun AddPlaceScreen(model: AppViewModel, onBack: () -> Unit, onAdded: () -> Unit)
                 Text(text["Coordinates"], style = MaterialTheme.typography.titleSmall)
                 OutlinedTextField(name, { name = it }, label = { Text(text["Name"]) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    add.add(add.placeFrom(coordinate, name))
+                    val place = add.placeFrom(coordinate, name)
+                    add.add(place)
+                    model.placeAdded(place.id)
                     onAdded()
                 }) { Text(text["Use coordinates"]) }
             }
@@ -106,7 +108,9 @@ fun AddPlaceScreen(model: AppViewModel, onBack: () -> Unit, onAdded: () -> Unit)
                 items(results, key = { it.id }) { result ->
                     ListItem(
                         modifier = Modifier.clickable {
-                            add.add(add.placeFrom(result))
+                            val place = add.placeFrom(result)
+                            add.add(place)
+                            model.placeAdded(place.id)
                             onAdded()
                         },
                         leadingContent = { Icon(Icons.Default.Place, contentDescription = null) },

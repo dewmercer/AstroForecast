@@ -24,6 +24,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 import org.davemercer.astroforecast.core.forecast.NightRatingOptions
+import org.davemercer.astroforecast.core.lightpollution.AutoBortlePolicy
 import org.davemercer.astroforecast.core.models.Coordinate
 import org.davemercer.astroforecast.core.models.Place
 import org.davemercer.astroforecast.core.models.UUIDSerializer
@@ -92,6 +93,8 @@ data class AppSettings(
     val notificationRule: NotificationRule = NotificationRule(),
     /** The place last viewed, so the app reopens on it. Null means the default. */
     @Serializable(with = UUIDSerializer::class) val selectedPlaceId: UUID? = null,
+    /** Look up each place's Bortle class on lightpollutionmap.info; on by default. Classes set by hand are never changed. */
+    val autoBortle: Boolean = true,
 )
 
 /**
@@ -178,7 +181,36 @@ class AppStore(private val directory: File) {
      * @param bortle The class, clamped to 1–9, or null.
      */
     @Synchronized
-    fun setBortle(id: UUID, bortle: Int?) = updatePlace(id) { it.copy(bortle = bortle?.coerceIn(1, 9)) }
+    fun setBortle(id: UUID, bortle: Int?) =
+        updatePlace(id) { it.copy(bortle = bortle?.coerceIn(1, 9), bortleIsAutomatic = false, bortlePulledAt = null) }
+
+    /**
+     * The saved place or the current location with an id.
+     *
+     * @param id The place's id.
+     * @return The place, or null when there is none.
+     */
+    @Synchronized
+    fun place(id: UUID): Place? = allPlaces.firstOrNull { it.id == id }
+
+    /**
+     * Applies an automatic Bortle lookup to the current location or a saved place. A class the user set is never
+     * replaced; a null class clears an automatic one. Does nothing when the place is gone.
+     *
+     * @param id The place's id.
+     * @param bortle The looked-up class (1 to 9, clamped), or null to clear an automatic class.
+     * @param pulledAt Where it was looked up.
+     */
+    @Synchronized
+    fun applyAutomaticBortle(id: UUID, bortle: Int?, pulledAt: Coordinate) {
+        val clamped = bortle?.coerceIn(1, 9)
+        if (current?.id == id) {
+            current = AutoBortlePolicy.applying(clamped, pulledAt, current!!)
+            savePlaces()
+        } else {
+            updatePlace(id) { AutoBortlePolicy.applying(clamped, pulledAt, it) }
+        }
+    }
 
     /**
      * Moves a saved place; an index out of range does nothing.
@@ -222,7 +254,9 @@ class AppStore(private val directory: File) {
      */
     @Synchronized
     fun updateCurrentLocation(coordinate: Coordinate, name: String) {
-        current = Place(current?.id ?: UUID.randomUUID(), name, coordinate.rounded(2), isCurrentLocation = true)
+        val moved = current
+        current = moved?.copy(name = name, coordinate = coordinate.rounded(2), isCurrentLocation = true)
+            ?: Place(UUID.randomUUID(), name, coordinate.rounded(2), isCurrentLocation = true)
         savePlaces()
     }
 

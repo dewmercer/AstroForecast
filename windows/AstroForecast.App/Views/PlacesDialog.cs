@@ -52,7 +52,7 @@ internal sealed class PlacesDialog : ContentDialog
         content.Children.Add(new ScrollViewer { Content = _list, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         content.Children.Add(new TextBlock
         {
-            Text = strings["Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score."],
+            Text = strings["Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from lightpollutionmap.info; choose one yourself to replace it."],
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Foreground = Look.Secondary,

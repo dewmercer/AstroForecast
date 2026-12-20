@@ -47,6 +47,10 @@ public sealed partial class MainWindow : Window
     private readonly AppStore _store;
     /// <summary>The text lookup.</summary>
     private readonly IStrings _strings;
+    /// <summary>Looks up places' Bortle classes (lightpollutionmap.info).</summary>
+    private readonly AutoBortle _autoBortle;
+    /// <summary>Whether "Set Bortle class automatically" was on at the last store change, to spot it being turned on.</summary>
+    private bool _autoBortleWasOn;
     /// <summary>Whether the picker is being changed in code (so its events are ignored), and whether a dialog is open.</summary>
     private bool _updatingPicker, _dialogOpen;
     /// <summary>
@@ -68,9 +72,12 @@ public sealed partial class MainWindow : Window
     /// <param name="store">The app's saved state.</param>
     /// <param name="strings">The text lookup.</param>
     /// <param name="log">The observing log's view model.</param>
+    /// <param name="autoBortle">Looks up places' Bortle classes.</param>
     public MainWindow(NightsViewModel nights, PlacesViewModel places, SettingsViewModel settings, AlertSettingsViewModel alert,
-        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings, LogViewModel log)
+        Func<AddPlaceViewModel> addPlace, AppStore store, IStrings strings, LogViewModel log, AutoBortle autoBortle)
     {
+        _autoBortle = autoBortle;
+        _autoBortleWasOn = store.Settings.AutoBortle;
         _log = log;
         _nights = nights;
         _places = places;
@@ -117,6 +124,13 @@ public sealed partial class MainWindow : Window
             if (e.PropertyName == nameof(PlacesViewModel.LocationMessage)) UpdateState();
         };
         MessageSecondary.Content = strings["Open Settings"];
+        LightPollutionBar.Message = strings["The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution."];
+        LightPollutionBar.CloseButtonClick += (_, _) => _autoBortle.DismissNotice();
+        _autoBortle.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AutoBortle.FailureNotice))
+                DispatcherQueue.TryEnqueue(() => LightPollutionBar.IsOpen = _autoBortle.FailureNotice);
+        };
         _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(OnStoreChanged);
         Root.Loaded += async (_, _) =>
         {
@@ -154,6 +168,8 @@ public sealed partial class MainWindow : Window
     private async Task LoadAsync(bool forceRefresh)
     {
         _shownPlace = _store.SelectedPlace;
+        // Looks up Bortle classes alongside the forecast; a failed lookup never holds up the forecast.
+        var lookup = _autoBortle.UpdateAllAsync();
         try
         {
             await _nights.LoadAsync(forceRefresh);
@@ -162,6 +178,7 @@ public sealed partial class MainWindow : Window
         {
             // The view model turns fetch failures into states; anything else leaves the screen as it was.
         }
+        await lookup;
     }
 
     /// <summary>
@@ -171,6 +188,10 @@ public sealed partial class MainWindow : Window
     private void OnStoreChanged()
     {
         UpdatePlaces();
+        // Turning "Set Bortle class automatically" on looks up the places that have no class.
+        var autoBortleOn = _store.Settings.AutoBortle;
+        if (autoBortleOn && !_autoBortleWasOn) _ = _autoBortle.UpdateAllAsync();
+        _autoBortleWasOn = autoBortleOn;
         var selected = _store.SelectedPlace;
         if (selected?.Id != _shownPlace?.Id || selected?.Coordinate != _shownPlace?.Coordinate || _nights.NeedsLoad) _ = LoadAsync(false);
         else _nights.Rebuild();

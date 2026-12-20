@@ -95,6 +95,28 @@ struct ForecastBuilderTests {
         #expect(nights.map(\.seeingConfidence) == [.normal, .normal, .low, .low, .low, .low, .low])
     }
 
+    /// Test: A Bad night whose clearest hour is held back by something other than cloud names that factor,
+    /// not the cloud of the other hours.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func limitingFactorComesFromTheClearestHours() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let seeing = SeeingEstimate(rating: .bad, arcseconds: 3...4, jetStreamSpeed: nil, maxShear: nil)
+        func hour(_ offset: Double, cloud: Double, _ factor: LimitingFactor) -> HourForecast {
+            let weather = WeatherHour(time: t0.addingTimeInterval(offset * 3600), temperature: 5, dewPoint: 0,
+                                      relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: nil,
+                                      cloudCover: cloud, cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
+            let score = Score(rating: .bad, limitingFactor: factor)
+            return HourForecast(time: weather.time, weather: weather, seeing: seeing, transparency: .good,
+                                dewRisk: false, sunAltitude: -30, moonAltitude: -10, moonIllumination: 0,
+                                planetary: score, deepSky: score)
+        }
+        let hours = [hour(0, cloud: 100, .cloud(percent: 100)), hour(1, cloud: 0, .jetStream(metersPerSecond: 40)),
+                     hour(2, cloud: 100, .cloud(percent: 100))]
+        let score = ForecastBuilder.nightScore(hours, \.planetary)
+        #expect(score.rating == .bad)
+        #expect(score.limitingFactor == .jetStream(metersPerSecond: 40))
+    }
+
     /// Test: Limiting factor ignores hour at window end.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func limitingFactorIgnoresHourAtWindowEnd() throws {

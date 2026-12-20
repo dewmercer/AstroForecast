@@ -8,7 +8,7 @@
 >
 > **Fixed in 1.2.0**
 >
-> - _Nothing yet._
+> - A night's reason now comes from its best, clearest hours, so a clear hour held back by seeing no longer reads "Cloud 100%" because the rest of the night was cloudy.
 
 **Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 

@@ -188,7 +188,13 @@ object ForecastBuilder {
                 best = next
             }
         }
-        val factors = hours.filter { it.time >= best.second.start && it.time < best.second.end }.map { score(it).limitingFactor }
+        val inWindow = hours.filter { it.time >= best.second.start && it.time < best.second.end }
+        // The best hours: the highest-rated, and of those the clearest, so a clear hour held back by seeing
+        // is not reported as the cloud of the rest of a Bad night.
+        val top = inWindow.maxOfOrNull { score(it).rating }
+        val topHours = inWindow.filter { score(it).rating == top }
+        val clearest = topHours.minOfOrNull { it.weather.cloudCover }
+        val factors = topHours.filter { it.weather.cloudCover == clearest }.map { score(it).limitingFactor }
         return NightScore(best.first, best.second, mostFrequent(factors))
     }
 

@@ -89,7 +89,7 @@
       ],
       "darkness" : "nautical",
       "deepSky" : {
-        "factor" : "cloud:71",
+        "factor" : "twilight",
         "rating" : 2,
         "window" : [
           1796954400,
@@ -298,7 +298,7 @@
       },
       "moonIlluminationAtMidnight" : 0.039675893678311702,
       "planetary" : {
-        "factor" : "cloud:71",
+        "factor" : "cloud:39",
         "rating" : 2,
         "window" : [
           1796954400,
@@ -563,7 +563,7 @@
       ],
       "darkness" : "nautical",
       "deepSky" : {
-        "factor" : "cloud:100",
+        "factor" : "twilight",
         "rating" : 1,
         "window" : [
           1797123600,
@@ -1234,7 +1234,7 @@
       },
       "moonIlluminationAtMidnight" : 0.29819242285218245,
       "planetary" : {
-        "factor" : "cloud:99",
+        "factor" : "cloud:97",
         "rating" : 1,
         "window" : [
           1797296400,

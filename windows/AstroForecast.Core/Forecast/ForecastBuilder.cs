@@ -158,8 +158,13 @@ public static class ForecastBuilder
             if (next.Interval.Duration != best.Interval.Duration) { if (next.Interval.Duration > best.Interval.Duration) best = next; continue; }
             if (next.Interval.Start < best.Interval.Start) best = next;
         }
-        var factors = hours.Where(h => h.Time >= best.Interval.Start && h.Time < best.Interval.End)
-            .Select(h => score(h).LimitingFactor);
+        var inWindow = hours.Where(h => h.Time >= best.Interval.Start && h.Time < best.Interval.End).ToList();
+        // The best hours: the highest-rated, and of those the clearest, so a clear hour held back by seeing
+        // is not reported as the cloud of the rest of a Bad night.
+        var top = inWindow.Max(h => score(h).Rating);
+        var topHours = inWindow.Where(h => score(h).Rating == top).ToList();
+        var clearest = topHours.Min(h => h.Weather.CloudCover);
+        var factors = topHours.Where(h => h.Weather.CloudCover == clearest).Select(h => score(h).LimitingFactor);
         return new NightScore(best.Rating, best.Interval, MostFrequent(factors));
     }
 

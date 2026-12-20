@@ -27,6 +27,8 @@ import org.davemercer.astroforecast.viewmodels.PlacesViewModel
 import org.davemercer.astroforecast.core.log.LogEntry
 import org.davemercer.astroforecast.viewmodels.NightsViewModel
 import java.util.UUID
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Holds the main screen's [NightsViewModel] across rotation. Created per language and 12/24-hour setting (the
@@ -83,7 +85,11 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
     fun refreshLocation() {
         // Called at launch and on every return to the app: one read at a time.
         if (locating?.isActive == true) return
-        locating = viewModelScope.launch { places.refreshLocation() }
+        locating = viewModelScope.launch {
+            places.refreshLocation()
+            // The location may have moved far enough to need its Bortle class looked up again.
+            graph.autoBortle.updateAll()
+        }
     }
 
     /** The location read in flight, or null. */
@@ -110,6 +116,10 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
         viewModelScope.launch {
             nights.nights.drop(1).collect { if (it.isNotEmpty()) graph.refreshWidgets() }
         }
+        // Turning "Set Bortle class automatically" on (and every launch with it on) looks up places without a class.
+        viewModelScope.launch {
+            graph.store.settings.map { it.autoBortle }.distinctUntilChanged().collect { if (it) graph.autoBortle.updateAll() }
+        }
         // A change of place, location or weather model loads; any other change (units, Bortle, ignoring the Moon)
         // rebuilds from the forecast already loaded.
         viewModelScope.launch {
@@ -130,7 +140,19 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
      *
      * @return The load.
      */
-    fun refresh() = nights.load(forceRefresh = true)
+    fun refresh() {
+        nights.load(forceRefresh = true)
+        viewModelScope.launch { graph.autoBortle.updateAll() }
+    }
+
+    /**
+     * Looks up a newly added place's Bortle class (when the setting is on and the place has none).
+     *
+     * @param id The new place's id.
+     */
+    fun placeAdded(id: UUID) {
+        viewModelScope.launch { graph.autoBortle.update(id) }
+    }
 
     /** Backs `screens`. */
     private val stack = MutableStateFlow<List<Screen>>(listOf(Screen.Nights))

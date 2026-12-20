@@ -316,37 +316,37 @@
         }
       }
     },
-    "Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score.": {
+    "Use a place’s light bulb button to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from lightpollutionmap.info; choose one yourself to replace it.": {
       "comment": "Places dialog on Windows: footer",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mit der Glühbirnen-Taste eines Orts legst du seine Lichtverschmutzung (Bortle-Klasse) fest, die die Deep-Sky-Bewertung begrenzt."
+            "value": "Mit der Glühbirnen-Taste eines Orts legst du seine Lichtverschmutzung (Bortle-Klasse) fest, die die Deep-Sky-Bewertung begrenzt. Eine als automatisch markierte Klasse stammt von lightpollutionmap.info; wähle selbst eine, um sie zu ersetzen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Usa el botón de bombilla de un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la puntuación de cielo profundo."
+            "value": "Usa el botón de bombilla de un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la puntuación de cielo profundo. Una clase marcada como automática procede de lightpollutionmap.info; elige una tú mismo para sustituirla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Utilisez le bouton ampoule d’un lieu pour définir sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond."
+            "value": "Utilisez le bouton ampoule d’un lieu pour définir sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond. Une classe marquée automatique vient de lightpollutionmap.info ; choisissez-en une vous-même pour la remplacer."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Gebruik de lampknop van een plaats om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score."
+            "value": "Gebruik de lampknop van een plaats om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score. Een als automatisch gemarkeerde klasse komt van lightpollutionmap.info; kies er zelf een om haar te vervangen."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Use o botão de lâmpada de um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo."
+            "value": "Use o botão de lâmpada de um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo. Uma classe marcada como automática vem do lightpollutionmap.info; escolha uma você mesmo para substituí-la."
           }
         }
       }

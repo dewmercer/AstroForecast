@@ -80,6 +80,11 @@ fun SettingsScreen(model: AppViewModel, onBack: () -> Unit, alertSection: @Compo
             ChoiceSetting(text["Weather model"], settings.weatherModelOptions, current.weatherModel) { it?.let { v -> settings.weatherModel = v } }
             SwitchSetting(text["Ignore the Moon for deep sky"], current.ignoreMoonForDeepSky) { settings.ignoreMoonForDeepSky = it }
 
+            SwitchSetting(
+                text["Set Bortle class automatically"], current.autoBortle,
+                note = text["Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed."],
+            ) { settings.autoBortle = it }
+
             ObservingSection(settings, current.nightRating)
 
             alertSection()

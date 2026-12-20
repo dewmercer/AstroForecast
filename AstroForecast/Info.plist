@@ -46,6 +46,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LightPollutionAPIKey</key>
+	<string>$(LIGHTPOLLUTION_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Used to forecast observing conditions where you are.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -29,6 +29,18 @@
     <Product>Astro Forecast</Product>
     <AssemblyTitle>Astro Forecast</AssemblyTitle>
   </PropertyGroup>
+  <!-- The lightpollutionmap.info API key, from the LIGHTPOLLUTION_API_KEY environment variable (a GitHub Actions secret in
+       CI) or -p:LightPollutionApiKey=...; without one the app skips automatic Bortle lookups. It is compiled in as assembly
+       metadata and never printed or committed. -->
+  <PropertyGroup>
+    <LightPollutionApiKey Condition="'$(LightPollutionApiKey)' == ''">$(LIGHTPOLLUTION_API_KEY)</LightPollutionApiKey>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(LightPollutionApiKey)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>LightPollutionApiKey</_Parameter1>
+      <_Parameter2>$(LightPollutionApiKey)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
   <ItemGroup>
     <!-- The window's title bar and taskbar icon (AppWindow.SetIcon reads it from the output folder). -->
     <Content Include="Assets\AstroForecast.ico" CopyToOutputDirectory="PreserveNewest" />

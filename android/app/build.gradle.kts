@@ -26,6 +26,18 @@ plugins {
 val releaseKeystore: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
 
+/**
+ * The lightpollutionmap.info API key, from the LIGHTPOLLUTION_API_KEY environment variable (CI) or else the
+ * git-ignored AstroForecast/Config/LightPollution.local.xcconfig that the Apple builds read. Empty when neither has
+ * one: the app then skips automatic Bortle lookups. The key is never printed or committed.
+ */
+val lightPollutionKey: String = System.getenv("LIGHTPOLLUTION_API_KEY")?.trim().orEmpty().ifEmpty {
+    rootProject.file("../AstroForecast/Config/LightPollution.local.xcconfig").takeIf { it.exists() }
+        ?.readLines()
+        ?.firstNotNullOfOrNull { Regex("""^\s*LIGHTPOLLUTION_API_KEY\s*=\s*(\S+)""").find(it)?.groupValues?.get(1) }
+        .orEmpty()
+}
+
 // SDK levels, the app id and version, release signing and the build types.
 android {
     namespace = "org.davemercer.astroforecast.app"
@@ -40,6 +52,7 @@ android {
         versionCode = 3
         // Matches MARKETING_VERSION in project.yml.
         versionName = "1.2.0"
+        buildConfigField("String", "LIGHT_POLLUTION_API_KEY", "\"$lightPollutionKey\"")
     }
 
     signingConfigs {
@@ -104,6 +117,18 @@ tasks.matching { it.name == "packageRelease" }.configureEach {
     doFirst {
         if (releaseKeystore == null) {
             throw GradleException("android/keystore.properties is missing: it names the release key (storeFile, storePassword, keyAlias, keyPassword).")
+        }
+    }
+}
+
+// A release build without the lightpollutionmap.info key would silently skip automatic Bortle lookups.
+tasks.matching { it.name == "packageRelease" }.configureEach {
+    doFirst {
+        if (lightPollutionKey.isEmpty()) {
+            throw GradleException(
+                "No lightpollutionmap.info API key: set LIGHTPOLLUTION_API_KEY, or create " +
+                    "AstroForecast/Config/LightPollution.local.xcconfig with the line LIGHTPOLLUTION_API_KEY = <your key>.",
+            )
         }
     }
 }

@@ -96,7 +96,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:66",
+        "factor" : "transparency",
         "rating" : 2,
         "window" : [
           1796976000,
@@ -487,7 +487,7 @@
       },
       "moonIlluminationAtMidnight" : 0.059743025243597869,
       "planetary" : {
-        "factor" : "cloud:64",
+        "factor" : "jetStream:82",
         "rating" : 2,
         "window" : [
           1797015600,
@@ -913,7 +913,7 @@
       },
       "moonIlluminationAtMidnight" : 0.11142955761080398,
       "planetary" : {
-        "factor" : "jetStream:74",
+        "factor" : "jetStream:70",
         "rating" : 2,
         "window" : [
           1797062400,
@@ -1339,7 +1339,7 @@
       },
       "moonIlluminationAtMidnight" : 0.17718347878713664,
       "planetary" : {
-        "factor" : "cloud:44",
+        "factor" : "cloud:27",
         "rating" : 3,
         "window" : [
           1797148800,
@@ -2191,7 +2191,7 @@
       },
       "moonIlluminationAtMidnight" : 0.34346207653279448,
       "planetary" : {
-        "factor" : "jetStream:71",
+        "factor" : "jetStream:70",
         "rating" : 1,
         "window" : [
           1797321600,
@@ -2226,7 +2226,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:100",
+        "factor" : "cloud:76",
         "rating" : 1,
         "window" : [
           1797408000,
@@ -2617,7 +2617,7 @@
       },
       "moonIlluminationAtMidnight" : 0.43960378047212201,
       "planetary" : {
-        "factor" : "cloud:78",
+        "factor" : "cloud:69",
         "rating" : 2,
         "window" : [
           1797408000,
@@ -2652,7 +2652,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:100",
+        "factor" : "transparency",
         "rating" : 1,
         "window" : [
           1797494400,
@@ -3043,7 +3043,7 @@
       },
       "moonIlluminationAtMidnight" : 0.54080501090038424,
       "planetary" : {
-        "factor" : "cloud:100",
+        "factor" : "jetStream:72",
         "rating" : 1,
         "window" : [
           1797494400,

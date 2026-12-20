@@ -27,6 +27,8 @@
 	<string>Astro Forecast</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>LightPollutionAPIKey</key>
+	<string>$(LIGHTPOLLUTION_API_KEY)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleURLTypes</key>

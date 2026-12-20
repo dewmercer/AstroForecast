@@ -1501,6 +1501,47 @@
         }
       }
     },
+    "Bortle %lld (automatic)" : {
+      "comment" : "A place's light pollution class found automatically, e.g. 'Bortle 5 (automatic)'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle %lld (automatisch)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bortle %lld (automatic)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle %lld (automático)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle %lld (automatique)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle %lld (automatisch)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle %lld (automático)"
+          }
+        }
+      }
+    },
     "Both" : {
       "comment" : "Widget setting: show the better of the two scores",
       "localizations" : {
@@ -1851,37 +1892,43 @@
         }
       }
     },
-    "Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+    "Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it." : {
       "comment" : "Footer under the saved places on the Mac; keep the link",
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Klicke bei gedrückter Ctrl-Taste auf einen Ort, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen; sie begrenzt die Deep-Sky-Bewertung. Nachschlagen auf [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Klicken Sie mit gedrückter Control-Taste auf einen Ort, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen, die die Deep-Sky-Bewertung begrenzt. Eine als automatisch markierte Klasse stammt von [lightpollutionmap.info](https://www.lightpollutionmap.info); wählen Sie selbst eine, um sie zu ersetzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Haz clic con la tecla Control pulsada en un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la nota de cielo profundo. Consúltala en [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Haga clic con Control en un lugar para establecer su contaminación lumínica (clase de Bortle), que limita la puntuación de cielo profundo. Una clase marcada como automática procede de [lightpollutionmap.info](https://www.lightpollutionmap.info); elija una usted mismo para sustituirla."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cliquez sur un lieu en maintenant la touche Contrôle pour régler sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond. Trouvez-la sur [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Cliquez en maintenant Contrôle sur un lieu pour définir sa pollution lumineuse (classe de Bortle), qui plafonne le score ciel profond. Une classe marquée automatique provient de [lightpollutionmap.info](https://www.lightpollutionmap.info) ; choisissez-en une vous-même pour la remplacer."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Klik met Control ingedrukt op een plaats om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score. Zoek die op via [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Klik met Control op een plaats om de lichtvervuiling (Bortle-klasse) in te stellen, die de deep-sky-score begrenst. Een klasse die als automatisch is gemarkeerd, komt van [lightpollutionmap.info](https://www.lightpollutionmap.info); kies er zelf een om hem te vervangen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Clique com a tecla Control pressionada em um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo. Consulte em [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Clique com Control em um local para definir sua poluição luminosa (classe de Bortle), que limita a pontuação de céu profundo. Uma classe marcada como automática vem de [lightpollutionmap.info](https://www.lightpollutionmap.info); escolha uma você mesmo para substituí-la."
           }
         }
       }
@@ -2477,6 +2524,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ponto de orvalho (%@)"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "comment" : "Button: hide a banner",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dismiss"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluiten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar"
           }
         }
       }
@@ -3570,6 +3658,47 @@
         }
       }
     },
+    "Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info." : {
+      "comment" : "About: light pollution attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtverschmutzung: Himmelshelligkeit aus dem Weltatlas der künstlichen Nachthimmelshelligkeit (Falchi et al., 2016), über lightpollutionmap.info."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contaminación lumínica: brillo del cielo del Atlas Mundial del Brillo Artificial del Cielo Nocturno (Falchi et al., 2016), a través de lightpollutionmap.info."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pollution lumineuse : luminosité du ciel issue de l’Atlas mondial de la luminosité artificielle du ciel nocturne (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtvervuiling: hemelhelderheid uit de World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poluição luminosa: brilho do céu do Atlas Mundial do Brilho Artificial do Céu Noturno (Falchi et al., 2016), via lightpollutionmap.info."
+          }
+        }
+      }
+    },
     "Loading forecast…" : {
       "comment" : "Shown while the forecast loads",
       "localizations" : {
@@ -3741,6 +3870,47 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Registre uma noite para comparar o que você viu com a previsão. Seu diário é sincronizado com o iCloud."
+          }
+        }
+      }
+    },
+    "Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed." : {
+      "comment" : "Footer of the automatic Bortle class setting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruft die Himmelshelligkeit jedes Ortes von lightpollutionmap.info ab. Von Ihnen selbst festgelegte Klassen werden nie geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta el brillo del cielo de cada lugar en lightpollutionmap.info. Las clases que establezca usted mismo nunca se modifican."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte la luminosité du ciel de chaque lieu sur lightpollutionmap.info. Les classes que vous définissez vous-même ne sont jamais modifiées."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haalt de hemelhelderheid van elke plaats op bij lightpollutionmap.info. Klassen die je zelf instelt, worden nooit gewijzigd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta o brilho do céu de cada local em lightpollutionmap.info. As classes que você define nunca são alteradas."
           }
         }
       }
@@ -6419,6 +6589,47 @@
         }
       }
     },
+    "Set Bortle class automatically" : {
+      "comment" : "Toggle: look up each place's light pollution class",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle-Klasse automatisch festlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set Bortle class automatically"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer la clase de Bortle automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir la classe de Bortle automatiquement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bortle-klasse automatisch instellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir a classe de Bortle automaticamente"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "Button: open settings\nTitle of the settings screen",
       "localizations" : {
@@ -7014,6 +7225,47 @@
         }
       }
     },
+    "The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution." : {
+      "comment" : "Banner when the light pollution lookup fails",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Himmelshelligkeit für diesen Ort konnte nicht heruntergeladen werden, daher wird die Deep-Sky-Bewertung nicht an die Lichtverschmutzung angepasst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo descargar el brillo del cielo de este lugar, así que la puntuación de cielo profundo no se ajusta a la contaminación lumínica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La luminosité du ciel de ce lieu n’a pas pu être téléchargée ; le score ciel profond n’est donc pas ajusté à la pollution lumineuse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De hemelhelderheid voor deze plaats kon niet worden gedownload, dus de deep-sky-score is niet aangepast voor lichtvervuiling."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar o brilho do céu deste local, então a pontuação de céu profundo não é ajustada pela poluição luminosa."
+          }
+        }
+      }
+    },
     "The weather models disagree on cloud: %lld points apart on average." : {
       "comment" : "Night detail: the global models' cloud forecasts differ this much, in percentage points",
       "localizations" : {
@@ -7469,37 +7721,43 @@
         }
       }
     },
-    "Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info)." : {
+    "Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it." : {
       "comment" : "Footer under the saved places on iPhone and iPad; keep the link",
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Halte einen Ort gedrückt, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen; sie begrenzt die Deep-Sky-Bewertung. Nachschlagen auf [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Halten Sie einen Ort gedrückt, um seine Lichtverschmutzung (Bortle-Klasse) festzulegen, die die Deep-Sky-Bewertung begrenzt. Eine als automatisch markierte Klasse stammt von [lightpollutionmap.info](https://www.lightpollutionmap.info); wählen Sie selbst eine, um sie zu ersetzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mantén pulsado un lugar para fijar su contaminación lumínica (clase de Bortle), que limita la nota de cielo profundo. Consúltala en [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Mantenga pulsado un lugar para establecer su contaminación lumínica (clase de Bortle), que limita la puntuación de cielo profundo. Una clase marcada como automática procede de [lightpollutionmap.info](https://www.lightpollutionmap.info); elija una usted mismo para sustituirla."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Touchez longuement un lieu pour régler sa pollution lumineuse (classe de Bortle), qui plafonne la note du ciel profond. Trouvez-la sur [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Touchez et maintenez un lieu pour définir sa pollution lumineuse (classe de Bortle), qui plafonne le score ciel profond. Une classe marquée automatique provient de [lightpollutionmap.info](https://www.lightpollutionmap.info) ; choisissez-en une vous-même pour la remplacer."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Houd een plaats ingedrukt om de lichtvervuiling (Bortle-klasse) in te stellen; die begrenst de deep-sky-score. Zoek die op via [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Houd een plaats ingedrukt om de lichtvervuiling (Bortle-klasse) in te stellen, die de deep-sky-score begrenst. Een klasse die als automatisch is gemarkeerd, komt van [lightpollutionmap.info](https://www.lightpollutionmap.info); kies er zelf een om hem te vervangen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Toque e segure um local para definir a poluição luminosa (classe de Bortle), que limita a nota de céu profundo. Consulte em [lightpollutionmap.info](https://www.lightpollutionmap.info)."
+            "state" : "translated",
+            "value" : "Toque e segure um local para definir sua poluição luminosa (classe de Bortle), que limita a pontuação de céu profundo. Uma classe marcada como automática vem de [lightpollutionmap.info](https://www.lightpollutionmap.info); escolha uma você mesmo para substituí-la."
           }
         }
       }

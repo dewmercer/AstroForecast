@@ -84,7 +84,7 @@ The watch app is submitted with the iOS app.
 > Also: Home Screen and Lock Screen widgets, an Apple Watch app with complications, an optional evening alert when
 > tonight looks good, an observing log, and six languages. No accounts, ads or tracking.
 >
-> Weather data by Open-Meteo.com.
+> Weather data by Open-Meteo.com. Light pollution data by lightpollutionmap.info.
 
 For the Mac app, change the "Also:" paragraph to: "Also: desktop and Notification Center widgets, an observing log,
 and six languages. No accounts, ads or tracking." (The Mac has no watch app, Lock Screen widgets or evening alert.)
@@ -96,7 +96,8 @@ Brazilian Portuguese and Spanish.
 
 Apple counts data as collected only if it leaves the device and is kept for longer than it takes to answer the
 request. The app sends only coordinates rounded to about 1 km and place searches to Open-Meteo to fetch the forecast,
-and the developer receives nothing (see PRIVACY.md). The usual answer is therefore **Data Not Collected**, which
+coordinates rounded to about 1 km to lightpollutionmap.info for a place's sky brightness (the Settings switch "Set
+Bortle class automatically" turns that off), and the developer receives nothing (see PRIVACY.md). The usual answer is therefore **Data Not Collected**, which
 matches the privacy manifests (`PrivacyInfo.xcprivacy`). If you'd rather be conservative, declare **Coarse Location**,
 used for **App Functionality**, **not linked** to the user, **not used for tracking**.
 
@@ -105,7 +106,8 @@ used for **App Functionality**, **not linked** to the user, **not used for track
 > Astro Forecast needs no account. On first launch it asks for location (When In Use) to forecast where you are;
 > declining is fine, and a place can be added by searching (try "London"). The evening alert (Settings › Evening alert)
 > sends a local notification at a chosen time when tonight's score is good enough; it uses Background App Refresh.
-> Forecast data comes from the Open-Meteo API.
+> Forecast data comes from the Open-Meteo API. A place's light pollution class is looked up on lightpollutionmap.info
+> (Settings › Set Bortle class automatically, on by default).
 
 ### Screenshots
 

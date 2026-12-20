@@ -158,6 +158,21 @@ public class ForecastBuilderTests
         Assert.Equal(L.Seeing, score.LimitingFactor);
     }
 
+    /// <summary>Test: A Bad night whose clearest hour is held back by something other than cloud names that factor.</summary>
+    [Fact]
+    public void LimitingFactorComesFromTheClearestHours()
+    {
+        static HourForecast Hour(int offset, double cloud, L factor)
+        {
+            var h = Builders.Hour(Builders.T0 + offset * 3600.0, Rating.Bad, factor);
+            return h with { Weather = h.Weather with { CloudCover = cloud } };
+        }
+        var hours = new[] { Hour(0, 100, L.Cloud(100)), Hour(1, 0, L.JetStream(40)), Hour(2, 100, L.Cloud(100)) };
+        var score = ForecastBuilder.NightScoreOf(hours, h => h.Planetary);
+        Assert.Equal(Rating.Bad, score.Rating);
+        Assert.Equal(L.JetStream(40), score.LimitingFactor);
+    }
+
     /// <summary>
     /// Two cloudless, calm London days with no AOD, from noon on 23 December 2026. Nights the global models disagree on
     /// (a mean cloud spread of 40 points or more) are low confidence, for both scores; a close agreement leaves the

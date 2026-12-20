@@ -64,8 +64,22 @@ jobs:
           echo "VERSION=${marketing}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "Version ${marketing}.${GITHUB_RUN_NUMBER}"
 
+      - name: Check the lightpollutionmap.info key
+        shell: bash
+        env:
+          LIGHTPOLLUTION_API_KEY: ${{ secrets.LIGHTPOLLUTION_API_KEY }}
+        run: |
+          if [ -z "${LIGHTPOLLUTION_API_KEY}" ]; then
+            echo "::notice::No LIGHTPOLLUTION_API_KEY secret: this build skips automatic Bortle lookups."
+          fi
+
+      # The lightpollutionmap.info API key comes from the LIGHTPOLLUTION_API_KEY repository secret and is compiled into
+      # the app (AstroForecast.App.csproj). Without it (pull requests from forks, say) the build still works and the
+      # app skips automatic Bortle lookups. The key is never echoed.
       - name: Build the app (unpackaged, self-contained, x64)
         shell: bash
+        env:
+          LIGHTPOLLUTION_API_KEY: ${{ secrets.LIGHTPOLLUTION_API_KEY }}
         run: >
           dotnet publish windows/AstroForecast.App/AstroForecast.App.csproj
           -c Release -r win-x64 --self-contained -p:Platform=x64

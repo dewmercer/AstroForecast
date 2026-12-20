@@ -98,7 +98,7 @@ struct PlacesView: View {
                 .onDelete { offsets in offsets.map { places.saved[$0] }.forEach(delete) }
             } footer: {
                 if !places.saved.isEmpty {
-                    Text("Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on iPhone and iPad; keep the link")
+                    Text("Touch and hold a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it.", comment: "Footer under the saved places on iPhone and iPad; keep the link")
                 }
             }
         }
@@ -112,7 +112,7 @@ struct PlacesView: View {
                 .onMove { places.move(from: $0, to: $1) }
             } footer: {
                 if !places.saved.isEmpty {
-                    Text("Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. Look it up on [lightpollutionmap.info](https://www.lightpollutionmap.info).", comment: "Footer under the saved places on the Mac; keep the link")
+                    Text("Control-click a place to set its light pollution (Bortle class), which caps the deep-sky score. A class marked automatic comes from [lightpollutionmap.info](https://www.lightpollutionmap.info); choose one yourself to replace it.", comment: "Footer under the saved places on the Mac; keep the link")
                 }
             }
         }
@@ -153,7 +153,7 @@ struct PlacesView: View {
                 if let bortle = place.bortle {
                     Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
                         + Text(verbatim: " · ")
-                        + Text("Bortle \(bortle)", comment: "A place's light pollution class, e.g. 'Bortle 5'")
+                        + Text(BortleText.rowLabel(bortle: bortle, isAutomatic: place.bortleIsAutomatic))
                 } else {
                     Text(verbatim: Formatters.coordinate(place.coordinate, format: model.settings.coordinateFormat))
                 }

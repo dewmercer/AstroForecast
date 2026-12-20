@@ -37,6 +37,51 @@ struct PlaceStoreTests {
         #expect(store.savedPlace(near: Coordinate(latitude: 48.90, longitude: 2.35)!) == nil)
     }
 
+    /// Test: Setting a class by hand marks it as the user's and forgets any pull point.
+    @Test func settingBortleByHandMarksItTheUsers() {
+        let store = PlaceStore(fileURL: fileURL)
+        let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!, bortle: 8,
+                          bortleIsAutomatic: true, bortlePulledAt: Coordinate(latitude: 48.86, longitude: 2.35)!)
+        store.add(paris)
+        store.setBortle(id: paris.id, to: 5)
+        #expect(store.saved[0].bortle == 5)
+        #expect(!store.saved[0].bortleIsAutomatic)
+        #expect(store.saved[0].bortlePulledAt == nil)
+    }
+
+    /// Test: An automatic class is stored on a saved place and persists.
+    @Test func automaticBortleIsStoredAndPersists() {
+        let store = PlaceStore(fileURL: fileURL)
+        let paris = place("Paris", 48.86, 2.35)
+        store.add(paris)
+        store.applyAutomaticBortle(id: paris.id, bortle: 8, pulledAt: paris.coordinate)
+        #expect(store.saved[0].bortle == 8)
+        #expect(store.saved[0].bortleIsAutomatic)
+        #expect(PlaceStore(fileURL: fileURL).saved[0].bortlePulledAt == paris.coordinate)
+    }
+
+    /// Test: An automatic class never replaces one the user set.
+    @Test func automaticBortleDoesNotReplaceHandSetClass() {
+        let store = PlaceStore(fileURL: fileURL)
+        let paris = Place(name: "Paris", coordinate: Coordinate(latitude: 48.86, longitude: 2.35)!, bortle: 3)
+        store.add(paris)
+        store.applyAutomaticBortle(id: paris.id, bortle: 9, pulledAt: paris.coordinate)
+        #expect(store.saved[0].bortle == 3)
+    }
+
+    /// Test: Moving the current location keeps its automatic class and where it was pulled.
+    @Test func currentLocationKeepsAutomaticClassWhenItMoves() {
+        let store = PlaceStore(fileURL: fileURL)
+        let first = Coordinate(latitude: 51.5, longitude: -0.12)!
+        store.updateCurrentLocation(first, name: "London")
+        let id = store.current!.id
+        store.applyAutomaticBortle(id: id, bortle: 8, pulledAt: first)
+        store.updateCurrentLocation(Coordinate(latitude: 51.52, longitude: -0.12)!, name: "London")
+        #expect(store.current?.bortle == 8)
+        #expect(store.current?.bortleIsAutomatic == true)
+        #expect(store.current?.bortlePulledAt == first)
+    }
+
     /// Test: Persists across instances.
     @Test func persistsAcrossInstances() {
         let store = PlaceStore(fileURL: fileURL)

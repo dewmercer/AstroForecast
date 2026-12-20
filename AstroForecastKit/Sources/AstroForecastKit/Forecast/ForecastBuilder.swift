@@ -179,7 +179,13 @@ public enum ForecastBuilder {
                 ? .twilight : .noObservingWindow
             return NightScore(rating: .bad, window: nil, limitingFactor: factor)
         }
-        let factors = hours.filter { $0.time >= best.interval.start && $0.time < best.interval.end }.map { $0[keyPath: score].limitingFactor }
+        let inWindow = hours.filter { $0.time >= best.interval.start && $0.time < best.interval.end }
+        // The best hours: the highest-rated, and of those the clearest, so a clear hour held back by seeing
+        // is not reported as the cloud of the rest of a Bad night.
+        let top = inWindow.map { $0[keyPath: score].rating }.max()
+        let topHours = inWindow.filter { $0[keyPath: score].rating == top }
+        let clearest = topHours.map { $0.weather.cloudCover }.min()
+        let factors = topHours.filter { $0.weather.cloudCover == clearest }.map { $0[keyPath: score].limitingFactor }
         return NightScore(rating: best.rating, window: best.interval, limitingFactor: mostFrequent(factors))
     }
 

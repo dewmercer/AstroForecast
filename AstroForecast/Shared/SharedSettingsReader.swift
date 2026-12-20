@@ -34,11 +34,13 @@ enum SettingsKey {
     static let sentNightKeys = "sentNightKeys"
     /// The selected place's key.
     static let selectedPlaceID = "selectedPlaceID"
+    /// The automatic Bortle class setting's key.
+    static let autoBortle = "autoBortle"
 
     /// Every key.
     static let all = [
         temperatureUnit, speedUnit, coordinateFormat, timeDisplay, clock, weatherModel, ignoreMoonForDeepSky, nightRating,
-        notificationRule, sentNightKeys, selectedPlaceID,
+        notificationRule, sentNightKeys, selectedPlaceID, autoBortle,
     ]
 }
 

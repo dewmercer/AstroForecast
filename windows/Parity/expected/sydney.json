@@ -92,7 +92,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:48",
+        "factor" : "cloud:34",
         "rating" : 3,
         "window" : [
           1796986800,
@@ -379,7 +379,7 @@
       },
       "moonIlluminationAtMidnight" : 0.056121844600702353,
       "planetary" : {
-        "factor" : "cloud:48",
+        "factor" : "cloud:34",
         "rating" : 3,
         "window" : [
           1796986800,
@@ -410,7 +410,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:100",
+        "factor" : "cloud:94",
         "rating" : 1,
         "window" : [
           1797066000,
@@ -697,7 +697,7 @@
       },
       "moonIlluminationAtMidnight" : 0.10656179682252087,
       "planetary" : {
-        "factor" : "cloud:100",
+        "factor" : "cloud:94",
         "rating" : 1,
         "window" : [
           1797066000,
@@ -1364,7 +1364,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:74",
+        "factor" : "cloud:66",
         "rating" : 2,
         "window" : [
           1797332400,
@@ -1651,7 +1651,7 @@
       },
       "moonIlluminationAtMidnight" : 0.33577118862133742,
       "planetary" : {
-        "factor" : "cloud:74",
+        "factor" : "cloud:60",
         "rating" : 2,
         "window" : [
           1797328800,
@@ -1682,7 +1682,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "cloud:72",
+        "factor" : "cloud:63",
         "rating" : 2,
         "window" : [
           1797429600,
@@ -1965,7 +1965,7 @@
       },
       "moonIlluminationAtMidnight" : 0.43135580290909126,
       "planetary" : {
-        "factor" : "cloud:72",
+        "factor" : "cloud:63",
         "rating" : 2,
         "window" : [
           1797429600,
@@ -2283,7 +2283,7 @@
       },
       "moonIlluminationAtMidnight" : 0.5322587770501962,
       "planetary" : {
-        "factor" : "cloud:40",
+        "factor" : "jetStream:39",
         "rating" : 3,
         "window" : [
           1797501600,

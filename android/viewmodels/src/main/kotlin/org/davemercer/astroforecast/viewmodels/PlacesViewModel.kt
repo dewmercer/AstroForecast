@@ -105,14 +105,29 @@ class PlacesViewModel(
             val format = store.settings.value.coordinateFormat
             val saved = store.saved
             val rows = mutableListOf<PlaceRowViewModel>()
-            store.current?.let { rows.add(PlaceRowViewModel(it.id, it.name, formats.coordinate(it.coordinate, format), true, false, false)) }
+            store.current?.let {
+                rows.add(PlaceRowViewModel(it.id, it.name, withBortle(formats.coordinate(it.coordinate, format), it, text), true, false, false))
+            }
             saved.forEachIndexed { i, place ->
-                var detail = formats.coordinate(place.coordinate, format)
-                place.bortle?.let { detail += " · " + text.t("Bortle %lld", it) }
+                val detail = withBortle(formats.coordinate(place.coordinate, format), place, text)
                 rows.add(PlaceRowViewModel(place.id, place.name, detail, false, i > 0, i < saved.size - 1, place.bortle))
             }
             return rows
         }
+
+    /**
+     * A place's detail line with its Bortle class when it has one, marked "(automatic)" when found automatically.
+     *
+     * @param coordinates The place's formatted coordinates.
+     * @param place The place.
+     * @param text The text lookup.
+     * @return The detail line.
+     */
+    private fun withBortle(coordinates: String, place: Place, text: Text): String {
+        val bortle = place.bortle ?: return coordinates
+        val label = if (place.bortleIsAutomatic) text.t("Bortle %lld (automatic)", bortle) else text.t("Bortle %lld", bortle)
+        return "$coordinates · $label"
+    }
 
     /**
      * Reads the location: a fix replaces the current location, rounded; denied access removes it; a failed reading

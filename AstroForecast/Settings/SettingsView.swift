@@ -130,6 +130,17 @@ struct SettingsView: View {
                 )
             }
 
+            Section {
+                Toggle(isOn: $settings.autoBortle) {
+                    Text("Set Bortle class automatically", comment: "Toggle: look up each place's light pollution class")
+                }
+            } footer: {
+                Text(
+                    "Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed.",
+                    comment: "Footer of the automatic Bortle class setting"
+                )
+            }
+
             ObservingSection(settings: settings)
 
             #if os(iOS)

@@ -31,6 +31,34 @@ struct AppSettingsTests {
         AppSettings(defaults: defaults, locale: locale, notificationCenter: center)
     }
 
+    /// Test: Automatic Bortle defaults on.
+    @Test func autoBortleDefaultsToOn() {
+        #expect(makeSettings().autoBortle == true)
+    }
+
+    /// Test: Turning automatic Bortle off is saved.
+    @Test func autoBortleOffIsSaved() {
+        let first = makeSettings()
+        first.autoBortle = false
+        #expect(makeSettings().autoBortle == false)
+    }
+
+    /// Test: Turning automatic Bortle back on is saved.
+    @Test func autoBortleOnAfterOffIsSaved() {
+        let first = makeSettings()
+        first.autoBortle = false
+        first.autoBortle = true
+        #expect(makeSettings().autoBortle == true)
+    }
+
+    /// Test: Resetting to defaults turns automatic Bortle on.
+    @Test func resetTurnsAutoBortleOn() {
+        let settings = makeSettings()
+        settings.autoBortle = false
+        settings.resetToDefaults()
+        #expect(settings.autoBortle == true)
+    }
+
     /// Test: Rule defaults off.
     @Test func ruleDefaultsOff() {
         #expect(makeSettings().notificationRule.enabled == false)

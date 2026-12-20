@@ -74,6 +74,17 @@ struct AboutView: View {
                     }
                     .font(.subheadline)
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(
+                        "Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info.",
+                        comment: "About: light pollution attribution"
+                    )
+                    .font(.subheadline)
+                    Link(destination: URL(string: "https://www.lightpollutionmap.info/")!) {
+                        Text(verbatim: "lightpollutionmap.info")
+                    }
+                    .font(.subheadline)
+                }
                 Text(
                     "Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms.",
                     comment: "About: astronomy attribution"

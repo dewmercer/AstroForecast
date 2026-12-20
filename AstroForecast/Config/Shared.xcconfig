@@ -1,0 +1,15 @@
+// AstroForecast/Config/Shared.xcconfig
+//
+// Purpose:
+//   Build settings shared by every configuration. It carries the lightpollutionmap.info API key from the
+//   git-ignored LightPollution.local.xcconfig into the app's Info.plist (LightPollutionAPIKey).
+//
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+
+// The lightpollutionmap.info API key. Empty unless LightPollution.local.xcconfig (git-ignored, never committed)
+// sets it below; an empty key makes the app skip automatic Bortle lookups.
+LIGHTPOLLUTION_API_KEY =
+
+// The local file, when present, overrides the empty default above (the later setting wins).
+#include? "LightPollution.local.xcconfig"

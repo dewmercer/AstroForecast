@@ -50,6 +50,19 @@ public readonly record struct Coordinate
         Math.Round(Latitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0,
         Math.Round(Longitude * 20, MidpointRounding.AwayFromZero) / 20 + 0.0);
 
+    /// <summary>The great-circle distance to another coordinate (haversine, Earth radius 6371 km).</summary>
+    /// <param name="other">The other coordinate.</param>
+    /// <returns>The distance in kilometres, 0 or more.</returns>
+    public double DistanceKilometres(Coordinate other)
+    {
+        static double Radians(double degrees) => degrees * Math.PI / 180;
+        var lat1 = Radians(Latitude);
+        var lat2 = Radians(other.Latitude);
+        var a = Math.Pow(Math.Sin((lat2 - lat1) / 2), 2)
+            + Math.Cos(lat1) * Math.Cos(lat2) * Math.Pow(Math.Sin(Radians(other.Longitude - Longitude) / 2), 2);
+        return 2 * 6371.0 * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+    }
+
     /// <summary>Rounds both components to the given number of decimal places.</summary>
     /// <param name="places">The number of decimal places to keep (0 or more).</param>
     /// <returns>The rounded coordinate (rounding never takes a valid coordinate out of range).</returns>
@@ -105,13 +118,20 @@ public sealed class CoordinateJsonConverter : JsonConverter<Coordinate>
 /// <param name="Bortle">
 /// The sky's Bortle class, 1 (darkest) to 9 (inner city), when the user has set it. It caps deep sky.
 /// </param>
+/// <param name="BortleIsAutomatic">True when Bortle was found automatically rather than set by the user.</param>
+/// <param name="BortlePulledAt">Where an automatic class was looked up, or null.</param>
 public sealed record Place(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("coordinate")] Coordinate Coordinate,
     [property: JsonPropertyName("isCurrentLocation")] bool IsCurrentLocation = false,
     /// The sky's Bortle class, 1 (darkest) to 9 (inner city), when set. It caps deep sky.
-    [property: JsonPropertyName("bortle")] int? Bortle = null);
+    [property: JsonPropertyName("bortle")] int? Bortle = null,
+    /// True when Bortle was found automatically (lightpollutionmap.info) rather than set by the user. A class the
+    /// user set is never replaced automatically.
+    [property: JsonPropertyName("bortleIsAutomatic")] bool BortleIsAutomatic = false,
+    /// Where an automatic class was looked up, so a moving current location can be looked up again; null otherwise.
+    [property: JsonPropertyName("bortlePulledAt")] Coordinate? BortlePulledAt = null);
 
 /// <summary>A rating from 1 (bad) to 5 (excellent), ordered so that better ratings compare greater.</summary>
 public enum Rating

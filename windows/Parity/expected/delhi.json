@@ -522,7 +522,7 @@
       ],
       "darkness" : "astronomical",
       "deepSky" : {
-        "factor" : "haze:0.7",
+        "factor" : "haze:0.6",
         "rating" : 2,
         "window" : [
           1797078600,
@@ -3039,7 +3039,7 @@
       },
       "moonIlluminationAtMidnight" : 0.55578648817377019,
       "planetary" : {
-        "factor" : "jetStream:77",
+        "factor" : "jetStream:75",
         "rating" : 2,
         "window" : [
           1797514200,

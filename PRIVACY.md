@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Astro Forecast**
-Last updated: December 10, 2026
+Last updated: December 18, 2026
 
 Astro Forecast forecasts observing conditions for home astronomy. This policy
 explains what the app handles, where it goes and what stays on your
@@ -9,8 +9,10 @@ device.
 
 **The short version:** we don't collect any information about you. There is
 no account, no server of ours, no analytics, no advertising, no tracking and
-no third-party SDK. The app talks directly to Open-Meteo for weather data and
-to Apple to name your current place, and nothing it sends reaches us.
+no third-party SDK. The app talks directly to Open-Meteo for weather data, to
+lightpollutionmap.info for a place's sky brightness (unless you turn that off in
+Settings) and, on iPhone, iPad and Mac, to Apple to name your current place,
+and nothing it sends reaches us.
 
 ## Information we collect
 
@@ -25,6 +27,10 @@ can forecast where you are. The precise location is used on your device. Only
 coordinates rounded to 2 decimal places (about 1 km) leave it, to:
 
 - **Open-Meteo**, to fetch the forecast and air-quality data for that spot;
+- **lightpollutionmap.info**, to look up the sky
+  brightness at a place and so its Bortle class, when "Set Bortle class
+  automatically" is on, which it is by default; turn it off in Settings to stop
+  these requests;
 - **Apple**, through the system's reverse-geocoding service, to show the name
   of the place you are in.
 
@@ -40,10 +46,12 @@ internet request. Their own privacy policies apply to what they receive.
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) Forecast and Air Quality APIs | Weather and aerosol forecasts | Coordinates rounded to 2 decimal places |
 | [Open-Meteo](https://open-meteo.com) Geocoding API | Place search | The text you type in the search box, and your language |
+| [lightpollutionmap.info](https://www.lightpollutionmap.info) | A place's sky brightness, for its Bortle class; off with "Set Bortle class automatically" | Coordinates rounded to 2 decimal places, and the app's API key |
 | Apple (reverse geocoding) | The name of your current place | Coordinates rounded to 2 decimal places |
 
 The app adds no name, account or device identifier to these requests. See
-[Open-Meteo's terms and privacy policy](https://open-meteo.com/en/terms) and
+[Open-Meteo's terms and privacy policy](https://open-meteo.com/en/terms),
+[lightpollutionmap.info's help page](https://www.lightpollutionmap.info/help.html) and
 [Apple's privacy policy](https://www.apple.com/legal/privacy/).
 
 ## Information stored on your device
@@ -83,8 +91,8 @@ differences:
 - **Location.** It uses Windows location services, only if location access is
   on for desktop apps. Coordinates are rounded to 2 decimal places before
   they are used or stored. It doesn't look up the name of your current place,
-  so it contacts no service other than Open-Meteo: only the forecast,
-  air-quality and geocoding requests in the table above.
+  so it contacts no service other than Open-Meteo and lightpollutionmap.info:
+  only the requests in the table above.
 - **Storage.** Places, settings and the forecast cache are JSON files in
   `%LOCALAPPDATA%\AstroForecast` on your PC. Uninstalling asks whether to
   delete them; by default they are kept.
@@ -102,9 +110,9 @@ differences:
 - **Location.** It asks for approximate location only (Android's "coarse"
   location, about 1–3 km), once, on first launch. Coordinates are rounded to 2
   decimal places before they are used or stored. It doesn't look up the name
-  of your current place, so it contacts no service other than Open-Meteo: only
-  the forecast, air-quality and geocoding requests in the table above. If you
-  don't allow location, you can still search for and save places.
+  of your current place, so it contacts no service other than Open-Meteo and
+  lightpollutionmap.info: only the requests in the table above. If you don't
+  allow location, you can still search for and save places.
 - **Storage.** Places, settings, the observing log and the forecast cache are
   files in the app's private storage on your phone, which other apps can't
   read. Uninstalling the app deletes them.

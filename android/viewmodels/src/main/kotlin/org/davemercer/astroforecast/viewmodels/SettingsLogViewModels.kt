@@ -122,6 +122,11 @@ class SettingsViewModel(private val store: AppStore, private val strings: String
         get() = settings.ignoreMoonForDeepSky
         set(value) = store.updateSettings { it.copy(ignoreMoonForDeepSky = value) }
 
+    /** Look up each place's Bortle class automatically (lightpollutionmap.info). */
+    var autoBortle: Boolean
+        get() = settings.autoBortle
+        set(value) = store.updateSettings { it.copy(autoBortle = value) }
+
     /** Observation windows, twilight and the run of hours nights are rated by. */
     val nightRating: NightRatingOptions get() = settings.nightRating
 

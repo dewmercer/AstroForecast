@@ -190,6 +190,15 @@ public sealed class PlacesViewModel : ObservableObject
         if (index >= 0) _store.MovePlace(index, index + by);
     }
 
+    /// <summary>A place's detail line with its Bortle class when it has one, marked "(automatic)" when found automatically.</summary>
+    /// <param name="coordinates">The place's formatted coordinates.</param>
+    /// <param name="place">The place.</param>
+    /// <param name="text">The text lookup.</param>
+    /// <returns>The detail line.</returns>
+    private static string WithBortle(string coordinates, Place place, Text text) => place.Bortle is not { } bortle
+        ? coordinates
+        : coordinates + " · " + text.T(place.BortleIsAutomatic ? "Bortle %lld (automatic)" : "Bortle %lld", bortle);
+
     /// <summary>Rebuilds the rows from the store.</summary>
     private void UpdateRows()
     {
@@ -197,13 +206,12 @@ public sealed class PlacesViewModel : ObservableObject
         var format = _store.Settings.CoordinateFormat;
         var saved = _store.Saved;
         var rows = new List<PlaceRowViewModel>();
-        if (_store.Current is { } current)
-            rows.Add(new(current.Id, current.Name, formats.Coordinate(current.Coordinate, format), true, false, false));
         var text = new Text(_strings, _display.Culture);
+        if (_store.Current is { } current)
+            rows.Add(new(current.Id, current.Name, WithBortle(formats.Coordinate(current.Coordinate, format), current, text), true, false, false));
         for (var i = 0; i < saved.Count; i++)
         {
-            var detail = formats.Coordinate(saved[i].Coordinate, format);
-            if (saved[i].Bortle is { } bortle) detail += " · " + text.T("Bortle %lld", bortle);
+            var detail = WithBortle(formats.Coordinate(saved[i].Coordinate, format), saved[i], text);
             rows.Add(new(saved[i].Id, saved[i].Name, detail, false, i > 0, i < saved.Count - 1, saved[i].Bortle));
         }
         Rows = rows;

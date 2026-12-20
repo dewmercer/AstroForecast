@@ -315,6 +315,19 @@ class ForecastBuilderTest {
     private fun reason(vararg factors: L): L =
         ForecastBuilder.nightScoreOf(factors.mapIndexed { i, f -> Builders.hour(Builders.T0 + i * 3600.0, Rating.Poor, f) }) { it.deepSky }.limitingFactor
 
+    /** Test: A Bad night whose clearest hour is held back by something other than cloud names that factor. */
+    @Test
+    fun limitingFactorComesFromTheClearestHours() {
+        fun hour(offset: Int, cloud: Double, factor: L): HourForecast {
+            val h = Builders.hour(Builders.T0 + offset * 3600.0, Rating.Bad, factor)
+            return h.copy(weather = h.weather.copy(cloudCover = cloud))
+        }
+        val hours = listOf(hour(0, 100.0, L.cloud(100)), hour(1, 0.0, L.jetStream(40)), hour(2, 100.0, L.cloud(100)))
+        val score = ForecastBuilder.nightScoreOf(hours) { it.planetary }
+        assertEquals(Rating.Bad, score.rating)
+        assertEquals(L.jetStream(40), score.limitingFactor)
+    }
+
     /** Test: Night Reason Counts AFactor Across Values And Shows The Most Severe. */
     @Test
     fun nightReasonCountsAFactorAcrossValuesAndShowsTheMostSevere() {

@@ -3,6 +3,9 @@
 Decided by Claude while Dave was away (2026-12-10); feature 6 of the list Dave picked. Dave chose "you enter the
 Bortle class".
 
+Superseded in part: since 1.2.0 the class can also be looked up automatically; see
+`2026-12-18-auto-bortle-design.md`.
+
 **Intent.** A clear, moonless night in a city is not an Excellent deep-sky night. Let each place carry its sky glow.
 
 **Design.**

@@ -29,6 +29,9 @@
 # and macOS platforms).
 set -euo pipefail
 
+# A release must carry the lightpollutionmap.info key, or automatic Bortle lookups would be skipped.
+"$(cd "$(dirname "$0")" && pwd)/require-lightpollution-key.sh"
+
 # The Apple developer team that signs the apps.
 TEAM_ID=439DFSB44F
 # The repository root.

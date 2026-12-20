@@ -10,6 +10,7 @@ using AstroForecast.Core.Forecast;
 using AstroForecast.Core.OpenMeteo;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AstroForecast.Core.LightPollution;
 using AstroForecast.Core.Models;
 using AstroForecast.Core.Notifications;
 
@@ -58,6 +59,8 @@ public sealed record AppSettings
     public NotificationRule NotificationRule { get; init; } = new();
     /// <summary>The place last viewed, so the app reopens on it. Null means the default.</summary>
     public Guid? SelectedPlaceId { get; init; }
+    /// <summary>Look up each place's Bortle class on lightpollutionmap.info; on by default. Classes set by hand are never changed.</summary>
+    public bool AutoBortle { get; init; } = true;
 
     /// <inheritdoc/>
     public bool Equals(AppSettings? other) =>
@@ -66,7 +69,7 @@ public sealed record AppSettings
         && WeatherModel == other.WeatherModel
         && IgnoreMoonForDeepSky == other.IgnoreMoonForDeepSky && Equals(NightRating, other.NightRating)
         && NotificationRule == other.NotificationRule
-        && SelectedPlaceId == other.SelectedPlaceId;
+        && SelectedPlaceId == other.SelectedPlaceId && AutoBortle == other.AutoBortle;
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(TemperatureUnit, SpeedUnit, TimeDisplay, NotificationRule, SelectedPlaceId);
@@ -181,7 +184,37 @@ public sealed class AppStore
     {
         var index = _saved.FindIndex(p => p.Id == id);
         if (index < 0) return;
-        _saved[index] = _saved[index] with { Bortle = bortle is { } b ? Math.Clamp(b, 1, 9) : null };
+        _saved[index] = _saved[index] with
+        {
+            Bortle = bortle is { } b ? Math.Clamp(b, 1, 9) : null, BortleIsAutomatic = false, BortlePulledAt = null,
+        };
+        SavePlaces();
+    }
+
+    /// <summary>The saved place or the current location with an id.</summary>
+    /// <param name="id">The place's id.</param>
+    /// <returns>The place, or null when there is none.</returns>
+    public Place? Place(Guid id) => AllPlaces.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>
+    /// Applies an automatic Bortle lookup to the current location or a saved place. A class the user set is never
+    /// replaced; a null class clears an automatic one. Does nothing when the place is gone.
+    /// </summary>
+    /// <param name="id">The place's id.</param>
+    /// <param name="bortle">The looked-up class (1 to 9, clamped), or null to clear an automatic class.</param>
+    /// <param name="pulledAt">Where it was looked up.</param>
+    public void ApplyAutomaticBortle(Guid id, int? bortle, Coordinate pulledAt)
+    {
+        int? clamped = bortle is { } b ? Math.Clamp(b, 1, 9) : null;
+        if (Current?.Id == id)
+        {
+            Current = AutoBortlePolicy.Applying(clamped, pulledAt, Current);
+            SavePlaces();
+            return;
+        }
+        var index = _saved.FindIndex(p => p.Id == id);
+        if (index < 0) return;
+        _saved[index] = AutoBortlePolicy.Applying(clamped, pulledAt, _saved[index]);
         SavePlaces();
     }
 
@@ -216,7 +249,9 @@ public sealed class AppStore
     /// <param name="name">Its name.</param>
     public void UpdateCurrentLocation(Coordinate coordinate, string name)
     {
-        Current = new Place(Current?.Id ?? Guid.NewGuid(), name, coordinate.Rounded(2), IsCurrentLocation: true);
+        Current = Current is { } moved
+            ? moved with { Name = name, Coordinate = coordinate.Rounded(2), IsCurrentLocation = true }
+            : new Place(Guid.NewGuid(), name, coordinate.Rounded(2), IsCurrentLocation: true);
         SavePlaces();
     }
 

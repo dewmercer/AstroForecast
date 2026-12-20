@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -95,6 +96,7 @@ fun NightsScreen(
     val cards by nights.nights.collectAsStateWithLifecycle()
     val refreshing by nights.isRefreshing.collectAsStateWithLifecycle()
     val stale by nights.staleBanner.collectAsStateWithLifecycle()
+    val lightNotice by model.graph.autoBortle.failureNotice.collectAsStateWithLifecycle()
     val dimmed by nights.isDimmed.collectAsStateWithLifecycle()
     val error by nights.errorMessage.collectAsStateWithLifecycle()
     val version by model.graph.store.changes.collectAsStateWithLifecycle()
@@ -141,6 +143,22 @@ fun NightsScreen(
                             item(key = "stale") {
                                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                                     Text(banner, Modifier.fillMaxWidth().padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                                }
+                            }
+                        }
+                        if (lightNotice) {
+                            item(key = "lightNotice") {
+                                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
+                                    Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text["The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution."],
+                                            Modifier.weight(1f).padding(vertical = 12.dp),
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        )
+                                        IconButton(onClick = { model.graph.autoBortle.dismissNotice() }) {
+                                            Icon(Icons.Default.Close, contentDescription = text["Dismiss"])
+                                        }
+                                    }
                                 }
                             }
                         }

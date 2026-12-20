@@ -135,6 +135,13 @@ public sealed class SettingsViewModel : ObservableObject
         set => _store.UpdateSettings(s => s with { CoordinateFormat = value });
     }
 
+    /// <summary>Look up each place's Bortle class automatically (lightpollutionmap.info).</summary>
+    public bool AutoBortle
+    {
+        get => _store.Settings.AutoBortle;
+        set => _store.UpdateSettings(s => s with { AutoBortle = value });
+    }
+
     /// <summary>Rate deep-sky darkness by the Sun alone, ignoring the Moon.</summary>
     public bool IgnoreMoonForDeepSky
     {

@@ -105,6 +105,11 @@ internal sealed class SettingsPage : BackPage
         Body.Children.Add(Cards.Card("", s["Ignore the Moon for deep sky"],
             s["For narrowband imaging or when the Moon will be behind trees or buildings. Moon rows stay visible."], moon));
 
+        var autoBortle = new ToggleSwitch { IsOn = settings.AutoBortle, OnContent = "", OffContent = "", MinWidth = 0 };
+        autoBortle.Toggled += (_, _) => settings.AutoBortle = autoBortle.IsOn;
+        Body.Children.Add(Cards.Card("\uEA80", s["Set Bortle class automatically"],
+            s["Looks up each place’s sky brightness on lightpollutionmap.info. Classes you set yourself are never changed."], autoBortle));
+
         Body.Children.Add(Cards.Section(s["Observing"]));
         Body.Children.Add(ObservingSection(settings, s));
 
@@ -340,6 +345,8 @@ internal sealed class AboutPage : BackPage
             s["Licensed under CC BY 4.0"], "https://creativecommons.org/licenses/by/4.0/"));
         sources.Children.Add(Plain(s["Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API."]));
         sources.Children.Add(Plain(s["Place search: Open-Meteo Geocoding API, based on GeoNames data, CC BY 4.0."]));
+        sources.Children.Add(Linked(s["Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."],
+            "https://www.lightpollutionmap.info/"));
         sources.Children.Add(Plain(s["Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms."]));
         Body.Children.Add(Cards.Frame(sources));
 
@@ -366,6 +373,19 @@ internal sealed class AboutPage : BackPage
     /// <param name="text">The text.</param>
     /// <returns>The paragraph.</returns>
     private static TextBlock Plain(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
+
+    /// <summary>A source's text as one link.</summary>
+    /// <param name="text">The source's name.</param>
+    /// <param name="url">The source's address.</param>
+    /// <returns>The paragraph.</returns>
+    private static TextBlock Linked(string text, string url)
+    {
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var link = new Hyperlink { NavigateUri = new Uri(url) };
+        link.Inlines.Add(new Run { Text = text });
+        block.Inlines.Add(link);
+        return block;
+    }
 
     /// <summary>A source's link, then its licence's link.</summary>
     /// <param name="text">The source's name.</param>

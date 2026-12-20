@@ -13,10 +13,12 @@ import android.content.Context
 import android.text.format.DateFormat
 import org.davemercer.astroforecast.app.alert.WorkAlertScheduler
 import org.davemercer.astroforecast.app.widget.WidgetRefreshWorker
+import org.davemercer.astroforecast.core.lightpollution.LightPollutionClient
 import org.davemercer.astroforecast.core.openmeteo.ForecastCache
 import org.davemercer.astroforecast.core.openmeteo.OpenMeteoClient
 import org.davemercer.astroforecast.core.openmeteo.UrlConnectionFetcher
 import org.davemercer.astroforecast.viewmodels.AppStore
+import org.davemercer.astroforecast.viewmodels.AutoBortle
 import org.davemercer.astroforecast.viewmodels.DisplayContext
 import org.davemercer.astroforecast.viewmodels.LogStore
 import org.davemercer.astroforecast.viewmodels.Strings
@@ -42,6 +44,8 @@ class AppGraph(context: Context) {
     /** The Open-Meteo client. */
     val client = OpenMeteoClient(UrlConnectionFetcher(), cache)
     /** The text lookup, from the generated string resources. */
+    /** Looks up Bortle classes on lightpollutionmap.info; with no key in the build it quietly does nothing. */
+    val autoBortle = AutoBortle(store) { LightPollutionClient(BuildConfig.LIGHT_POLLUTION_API_KEY, UrlConnectionFetcher()).bortle(it) }
     val strings: Strings = ResourceStrings({ app.resources }, app.packageName)
     /** Schedules the evening check. */
     val scheduler = WorkAlertScheduler(app)

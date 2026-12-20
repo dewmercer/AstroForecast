@@ -68,4 +68,16 @@ public struct Coordinate: Codable, Hashable, Sendable {
             longitude: (longitude * scale).rounded() / scale
         )!
     }
+
+    /// The great-circle distance to another point.
+    /// - Parameter other: The other point.
+    /// - Returns: The distance in kilometres (haversine, mean Earth radius 6371 km), 0 or more.
+    public func distanceKilometres(to other: Coordinate) -> Double {
+        let radius = 6371.0
+        let lat1 = latitude * .pi / 180, lat2 = other.latitude * .pi / 180
+        let dLat = lat2 - lat1
+        let dLon = (other.longitude - longitude) * .pi / 180
+        let a = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * radius * asin(min(1, sqrt(a)))
+    }
 }

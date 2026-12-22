@@ -14,7 +14,13 @@ namespace AstroForecast.Core.Sky;
 // Port of Sky/LunarEclipses.swift. Times are Unix seconds.
 
 /// <summary>Whether the Moon passes partly or wholly into Earth's umbra.</summary>
-public enum EclipseKind { Partial, Total }
+public enum EclipseKind
+{
+    /// <summary>The Moon passes partly into the umbra.</summary>
+    Partial,
+    /// <summary>The Moon passes wholly into the umbra.</summary>
+    Total,
+}
 
 /// <summary>One umbral lunar eclipse and its contact times.</summary>
 /// <param name="Kind">Partial (the Moon partly in the umbra) or total (wholly in it).</param>
@@ -67,6 +73,9 @@ public static class LunarEclipses
         var moon = Lunar.Position(jd);
         var sun = Solar.Position(jd);
         var shadow = new Equatorial(AstroMath.Normalized(sun.Equatorial.RightAscension + 180), -sun.Equatorial.Declination);
+        /// <summary>Degrees to radians.</summary>
+        /// <param name="d">The angle, degrees.</param>
+        /// <returns>The angle, radians.</returns>
         static double R(double d) => AstroMath.Radians(d);
         var cosine = Math.Sin(R(moon.Equatorial.Declination)) * Math.Sin(R(shadow.Declination))
             + Math.Cos(R(moon.Equatorial.Declination)) * Math.Cos(R(shadow.Declination))
@@ -94,7 +103,13 @@ public static class LunarEclipses
         var greatest = (a + b) / 2;
         var middle = Separation(greatest);
         if (middle.Distance >= middle.Umbra + middle.Moon) return null;
+        /// <summary>Whether any of the Moon is in the umbra.</summary>
+        /// <param name="t">The time, Unix seconds.</param>
+        /// <returns>True when it is.</returns>
         bool Touching(double t) { var s = Separation(t); return s.Distance < s.Umbra + s.Moon; }
+        /// <summary>Whether all of the Moon is in the umbra.</summary>
+        /// <param name="t">The time, Unix seconds.</param>
+        /// <returns>True when it is.</returns>
         bool Inside(double t) { var s = Separation(t); return s.Distance < s.Umbra - s.Moon; }
         Interval? totality = middle.Distance < middle.Umbra - middle.Moon
             ? new Interval(Boundary(greatest, -1, Inside), Boundary(greatest, 1, Inside))

@@ -57,6 +57,11 @@ class SeeingModelTest {
     /** Test: Jet Shear And Gusts Are Monotonic. */
     @Test
     fun jetShearAndGustsAreMonotonic() {
+        /**
+         * Checks that the seeing never improves from one hour to the next.
+         *
+         * @param hours The hours, from the mildest to the harshest.
+         */
         fun monotonic(hours: List<WeatherHour>) {
             var last = Rating.Excellent
             for (h in hours) {
@@ -246,6 +251,12 @@ class ScoringTest {
     /** Test: Planetary Names Largest Seeing Penalty. */
     @Test
     fun planetaryNamesLargestSeeingPenalty() {
+        /**
+         * The planetary limiting factor under fair seeing.
+         *
+         * @param largest The largest seeing penalty, or null.
+         * @return The factor.
+         */
         fun factor(largest: SeeingTerm?) =
             Scoring.planetary(0.0, -30.0, seeing(Rating.Fair, 36.0, largest, 12.0), Rating.Excellent).limitingFactor
         assertEquals(L.jetStream(36), factor(SeeingTerm.JetStream))
@@ -279,6 +290,13 @@ class ScoringTest {
     /** Test: Planetary Capped In Civil Twilight. */
     @Test
     fun planetaryCappedInCivilTwilight() {
+        /**
+         * The planetary score under excellent seeing and transparency.
+         *
+         * @param sun The Sun's altitude, degrees.
+         * @param cloud Total cloud, percent (0 to 100); 0 by default.
+         * @return The score.
+         */
         fun p(sun: Double, cloud: Double = 0.0) = Scoring.planetary(cloud, sun, seeing(Rating.Excellent), Rating.Excellent)
         assertEquals(Score(Rating.Bad, L.TWILIGHT), p(-3.0))
         assertEquals(Score(Rating.Bad, L.TWILIGHT), p(2.0))

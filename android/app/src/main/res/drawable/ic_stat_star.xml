@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The notification icon: the app icon's four-point star, in one colour. -->
+<!--
+  android/app/src/main/res/drawable/ic_stat_star.xml
+
+  Purpose:
+    The notification icon: the app icon's four-point star, in one colour.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"

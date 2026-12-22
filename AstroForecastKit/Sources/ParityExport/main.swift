@@ -26,15 +26,15 @@ struct Case: Decodable {
     let inputs: String?
     /// The place's name.
     let name: String
-    /// The place's latitude.
+    /// The place's latitude, degrees (-90 to 90).
     let latitude: Double
-    /// The place's longitude.
+    /// The place's longitude, degrees (-180 to 180).
     let longitude: Double
     /// The place's id (fixed so notification keys are stable).
     let placeID: UUID
     /// Whether deep sky ignores the Moon.
     let ignoreMoon: Bool
-    /// The place's Bortle class, or nil.
+    /// The place's Bortle class, 1 to 9, or nil.
     let bortle: Int?
     /// A fixed "now" in Unix seconds, or nil to take it from the meta file.
     let now: Double?
@@ -44,9 +44,15 @@ struct Case: Decodable {
 }
 
 /// The cases.json file: its list of cases.
-struct Cases: Decodable { let cases: [Case] }
+struct Cases: Decodable {
+    /// The cases.
+    let cases: [Case]
+}
 /// A meta file: when the inputs were recorded, in Unix seconds.
-struct Meta: Decodable { let now: Double }
+struct Meta: Decodable {
+    /// When the inputs were recorded, Unix seconds.
+    let now: Double
+}
 
 /// Prints a message to standard error and exits with status 1.
 /// - Parameter message: The message.

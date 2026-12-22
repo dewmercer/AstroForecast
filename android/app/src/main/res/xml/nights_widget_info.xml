@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Medium: tonight and the next two nights. -->
+<!--
+  android/app/src/main/res/xml/nights_widget_info.xml
+
+  Purpose:
+    The medium widget: tonight and the next two nights.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"

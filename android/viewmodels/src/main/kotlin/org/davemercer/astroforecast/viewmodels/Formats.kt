@@ -380,7 +380,12 @@ class Formats(private val text: Text, private val display: DisplayContext, priva
 }
 
 /** Which of a night's two scores is shown. (The Kit's `ScoreKind` also has `.either`, for notifications.) */
-enum class NightScoreKind { Planetary, DeepSky }
+enum class NightScoreKind {
+    /** The planetary score. */
+    Planetary,
+    /** The deep-sky score. */
+    DeepSky,
+}
 
 /**
  * The words behind scores and nights: rating labels, reasons, the darkness and Moon lines.

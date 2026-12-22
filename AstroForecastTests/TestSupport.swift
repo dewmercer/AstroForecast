@@ -130,11 +130,11 @@ final class Clock: @unchecked Sendable {
 }
 
 /// Polls `condition` until it holds, failing the test after about two seconds.
-@MainActor
 /// - Parameters:
 ///   - condition: The condition.
 ///   - sourceLocation: Where a timeout is reported; the caller's by default.
 /// - Throws: `CancellationError` if the task is cancelled while waiting.
+@MainActor
 func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
     for _ in 0..<400 {
         if condition() { return }

@@ -71,9 +71,23 @@ public static class CoordinateParser
     }
 
     /// <summary>A unit mark: °, ′ or ″.</summary>
-    private enum Mark { Degree, Minute, Second }
+    private enum Mark
+    {
+        /// <summary>Degrees, °.</summary>
+        Degree,
+        /// <summary>Minutes, ′.</summary>
+        Minute,
+        /// <summary>Seconds, ″.</summary>
+        Second,
+    }
     /// <summary>Which coordinate a hemisphere letter names.</summary>
-    private enum Axis { Latitude, Longitude }
+    private enum Axis
+    {
+        /// <summary>North or south.</summary>
+        Latitude,
+        /// <summary>East or west.</summary>
+        Longitude,
+    }
 
     /// <summary>One lexical piece of the input.</summary>
     private abstract record Token;
@@ -160,13 +174,15 @@ public static class CoordinateParser
         var components = new List<Component>();
         var current = new Component();
 
+        /// <summary>Ends the current component, keeping it if it holds anything, and starts the next.</summary>
         void Flush()
         {
             if (!current.IsEmpty) components.Add(current);
             current = new Component();
         }
 
-        // Closed once it ended in a hemisphere letter, a plain number, or a seconds mark.
+        /// <summary>Whether the current component is closed: it ended in a hemisphere letter, a plain number, or a seconds mark.</summary>
+        /// <returns>True when it is closed.</returns>
         bool IsClosed()
         {
             if (current.Suffix is not null) return true;

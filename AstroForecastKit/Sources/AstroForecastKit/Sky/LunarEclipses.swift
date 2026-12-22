@@ -12,7 +12,12 @@ import Foundation
 /// One umbral lunar eclipse and its contact times.
 public struct LunarEclipse: Sendable, Equatable {
     /// Partial (the Moon partly in the umbra) or total (wholly in it).
-    public enum Kind: Sendable, Equatable { case partial, total }
+    public enum Kind: Sendable, Equatable {
+        /// The Moon is partly in the umbra.
+        case partial
+        /// The Moon is wholly in the umbra.
+        case total
+    }
     /// Partial or total.
     public var kind: Kind
     /// When the Moon first and last touches the umbra.

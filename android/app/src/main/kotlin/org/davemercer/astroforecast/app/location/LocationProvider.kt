@@ -51,9 +51,9 @@ class LocationProvider(context: Context) : LocationService {
 
     /**
      * Reads a fix: a fresh one within 15 seconds, else the last known one.
-     * seconds).
      *
      * @return The fix, or Denied (no permission) or Unavailable (location off or no fix).
+     * @throws CancellationException When the caller is cancelled.
      */
     override suspend fun locate(): LocationFix {
         if (!hasPermission()) return LocationFix(LocationStatus.Denied)
@@ -83,9 +83,15 @@ class LocationProvider(context: Context) : LocationService {
         return suspendCancellableCoroutine { continuation ->
             val signals = providers.map { CancellationSignal() }
             var remaining = providers.size
+            /** Cancels every provider's request. */
             fun cancelAll() = signals.forEach { it.cancel() }
             continuation.invokeOnCancellation { cancelAll() }
             providers.forEachIndexed { i, provider ->
+                /**
+                 * Takes one provider's answer: the first fix wins, and null is the answer once every provider has failed.
+                 *
+                 * @param location The provider's fix, or null when it has none.
+                 */
                 fun answer(location: Location?) {
                     if (!continuation.isActive) return
                     remaining--

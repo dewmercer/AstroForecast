@@ -171,7 +171,10 @@ struct TonightProviderTests {
     }
 
     /// The content wasn't a summary.
-    private enum TimelineTestError: Error { case noSummary }
+    private enum TimelineTestError: Error {
+        /// There was no summary.
+        case noSummary
+    }
 
     /// A fresh forecast turns stale 6 hours after it was fetched, even if WidgetKit defers the reload.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.

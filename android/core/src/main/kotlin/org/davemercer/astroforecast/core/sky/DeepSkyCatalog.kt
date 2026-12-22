@@ -14,7 +14,20 @@ import kotlin.math.abs
 // Port of Sky/DeepSkyCatalog.swift via DeepSkyCatalog.cs (keep the lists the same).
 
 /** The kinds of deep-sky object in the catalogue. */
-enum class DeepSkyType { Galaxy, GlobularCluster, OpenCluster, Nebula, PlanetaryNebula, SupernovaRemnant }
+enum class DeepSkyType {
+    /** A galaxy. */
+    Galaxy,
+    /** A globular star cluster. */
+    GlobularCluster,
+    /** An open star cluster. */
+    OpenCluster,
+    /** A diffuse nebula. */
+    Nebula,
+    /** A planetary nebula. */
+    PlanetaryNebula,
+    /** A supernova remnant. */
+    SupernovaRemnant,
+}
 
 /**
  * A deep-sky object at its J2000 position (precession since 2000 doesn't matter for "is it well up tonight").

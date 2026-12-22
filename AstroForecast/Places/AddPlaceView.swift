@@ -36,7 +36,7 @@ final class AddPlaceViewModel {
     /// The language for result names.
     @ObservationIgnored private let languageCode: String
 
-    /// The shortest text searched.
+    /// The shortest text searched, in characters.
     private static let minimumQueryLength = 2
 
     /// - Parameters:

@@ -55,7 +55,12 @@ data class HourForecast(
 )
 
 /** How much to trust a forecast: normal, or low (the models disagree, or the data is far out or incomplete). */
-enum class Confidence { Normal, Low }
+enum class Confidence {
+    /** The usual trust. */
+    Normal,
+    /** The models disagree, or the data is far out or incomplete. */
+    Low,
+}
 
 /**
  * One of a night's two scores: its rating, the window it comes from, and what limited it.

@@ -59,6 +59,7 @@ class OpenMeteoClientTest {
          *
          * @param url The URL.
          * @return The body.
+         * @throws Throwable The failure set for every request, when there is one.
          */
         override suspend fun get(url: String): ByteArray {
             calls.add(url)

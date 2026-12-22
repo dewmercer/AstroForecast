@@ -19,7 +19,10 @@ import kotlin.math.sqrt
 // Port of Sky/Planets.swift via Planets.cs.
 
 /** The planets the app looks for (the naked-eye ones and the two ice giants). */
-enum class Planet { Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune }
+enum class Planet {
+    /** The planets, from the Sun outwards. */
+    Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune,
+}
 
 /** Planet positions from JPL's Keplerian elements and their rates (Standish, table 1, 1800–2050). */
 object Planets {

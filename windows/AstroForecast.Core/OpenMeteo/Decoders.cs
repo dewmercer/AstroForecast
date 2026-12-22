@@ -15,7 +15,15 @@ namespace AstroForecast.Core.OpenMeteo;
 // Ports of OpenMeteoDecoder.swift, AirQualityDecoder and GeocodingDecoder.
 
 /// <summary>Why an Open-Meteo request failed.</summary>
-public enum OpenMeteoFailure { Http, Decoding, OfflineNoCache }
+public enum OpenMeteoFailure
+{
+    /// <summary>The server answered with an error status.</summary>
+    Http,
+    /// <summary>The response couldn't be read.</summary>
+    Decoding,
+    /// <summary>The fetch failed and nothing was cached.</summary>
+    OfflineNoCache,
+}
 
 /// <summary>An Open-Meteo failure: an HTTP error, a response that couldn't be decoded, or offline with nothing cached.</summary>
 public sealed class OpenMeteoException : Exception
@@ -78,10 +86,17 @@ public static class OpenMeteoDecoder
             foreach (var column in root.GetProperty("hourly").EnumerateObject())
                 columns[column.Name] = column.Value.EnumerateArray().Select(Json.NullableDouble).ToArray();
 
+            /// <summary>The column names a variable may have, the chosen model's first.</summary>
+            /// <param name="name">The variable.</param>
+            /// <returns>The names, in the order to try them.</returns>
             string[] Names(string name) => model == WeatherModel.BestMatch
                 ? [$"{name}_best_match", name]
                 : [$"{name}_{model.Id()}", $"{name}_best_match", name];
 
+            /// <summary>A variable's value in one hour, from the first column that has it.</summary>
+            /// <param name="name">The variable.</param>
+            /// <param name="index">The hour's index, 0 or more.</param>
+            /// <returns>The value, or null when no column has one.</returns>
             double? Value(string name, int index)
             {
                 foreach (var candidate in Names(name))

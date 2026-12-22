@@ -68,13 +68,26 @@ class SkyTest {
      * @return The angle, degrees.
      */
     private fun separation(a: Equatorial, b: Equatorial): Double {
+        /**
+         * Degrees to radians.
+         *
+         * @param d The angle, degrees.
+         * @return The angle, radians.
+         */
         fun r(d: Double) = d * Math.PI / 180
         val c = sin(r(a.declination)) * sin(r(b.declination)) +
             cos(r(a.declination)) * cos(r(b.declination)) * cos(r(a.rightAscension - b.rightAscension))
         return acos(c.coerceIn(-1.0, 1.0)) * 180 / Math.PI
     }
 
-    /** JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree. */
+    /**
+     * JPL Horizons, 2026-12-10 00:00 (0) and 2031-06-15 12:00 UT (1): within a tenth of a degree.
+     *
+     * @param planet The planet.
+     * @param whenIndex Which of the two times (0 or 1).
+     * @param ra The right ascension from Horizons, degrees (0 to 360).
+     * @param dec The declination from Horizons, degrees (-90 to 90).
+     */
     @ParameterizedTest
     @CsvSource(
         "Mercury,0,243.71985,-20.76104", "Mercury,1,92.62034,25.05328",

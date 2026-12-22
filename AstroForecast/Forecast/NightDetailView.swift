@@ -448,6 +448,9 @@ enum HourSummary {
     ///   - locale: The display locale; the app's by default.
     /// - Returns: The sentence.
     static func text(_ hour: HourForecast, timeZone: TimeZone, locale: Locale = DisplayClock.shared.locale) -> String {
+        /// A catalog string in the sentence's locale.
+        /// - Parameter resource: The string.
+        /// - Returns: Its text.
         func word(_ resource: LocalizedStringResource) -> String {
             var resource = resource
             resource.locale = locale

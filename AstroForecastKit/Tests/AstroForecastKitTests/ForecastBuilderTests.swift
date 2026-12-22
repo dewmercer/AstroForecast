@@ -101,6 +101,12 @@ struct ForecastBuilderTests {
     @Test func limitingFactorComesFromTheClearestHours() throws {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let seeing = SeeingEstimate(rating: .bad, arcseconds: 3...4, jetStreamSpeed: nil, maxShear: nil)
+        /// A Bad hour with this cloud and limiting factor.
+        /// - Parameters:
+        ///   - offset: Hours after the first hour.
+        ///   - cloud: Total cloud, percent (0 to 100).
+        ///   - factor: What limits its scores.
+        /// - Returns: The hour.
         func hour(_ offset: Double, cloud: Double, _ factor: LimitingFactor) -> HourForecast {
             let weather = WeatherHour(time: t0.addingTimeInterval(offset * 3600), temperature: 5, dewPoint: 0,
                                       relativeHumidity: 50, windSpeed10m: 1, windGusts10m: 2, visibility: nil,
@@ -125,6 +131,12 @@ struct ForecastBuilderTests {
                                   windSpeed10m: 1, windGusts10m: 2, visibility: nil, cloudCover: 0,
                                   cloudCoverLow: 0, cloudCoverMid: 0, cloudCoverHigh: 0, levels: [:])
         let seeing = SeeingEstimate(rating: .good, arcseconds: 1...2, jetStreamSpeed: nil, maxShear: nil)
+        /// An hour with this rating and limiting factor.
+        /// - Parameters:
+        ///   - offset: Hours after the first hour.
+        ///   - rating: Both of its ratings.
+        ///   - factor: What limits its scores.
+        /// - Returns: The hour.
         func hour(_ offset: Double, _ rating: Rating, _ factor: LimitingFactor) -> HourForecast {
             let score = Score(rating: rating, limitingFactor: factor)
             return HourForecast(time: t0.addingTimeInterval(offset * 3600), weather: weather, seeing: seeing,
@@ -246,6 +258,9 @@ struct ForecastBuilderTests {
     /// The night's reason carries the winning kind's most severe value in the best window, so a Poor
     /// night never reads "Cloud 25%".
     @Test func nightReasonShowsTheMostSevereValue() {
+        /// The reason of a night whose hours have these factors.
+        /// - Parameter factors: Each hour's limiting factor, earliest first.
+        /// - Returns: The night's limiting factor.
         func reason(_ factors: [LimitingFactor]) -> LimitingFactor {
             ForecastBuilder.nightScore(factors.enumerated().map { reasonHour(Double($0), $1) }, \.deepSky).limitingFactor
         }
@@ -374,6 +389,9 @@ struct ForecastBuilderTests {
         let first = try #require(ForecastBuilder.build(plain, coordinate: london, now: now).first)
         #expect(first.confidence == .normal && first.seeingConfidence == .normal && first.cloudSpread == nil)
 
+        /// The clear bundle with the same model spread in every hour.
+        /// - Parameter value: The spread, percentage points of cloud (0 to 100).
+        /// - Returns: The bundle.
         func withSpread(_ value: Double) -> ForecastBundle {
             ForecastBundle(weather: plain.weather, aerosol: plain.aerosol, fetchedAt: plain.fetchedAt,
                            cloudSpread: Dictionary(uniqueKeysWithValues: plain.weather.hours.map { ($0.time, value) }))

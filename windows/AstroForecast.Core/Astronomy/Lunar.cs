@@ -73,8 +73,14 @@ public static partial class Lunar
         var a3 = 313.45 + 481266.484 * t;
         var e = 1 - 0.002516 * t - 0.0000074 * t2;
 
+        /// <summary>A term's angle: its multiples of D, M, M′ and F, summed.</summary>
+        /// <param name="term">The series term.</param>
+        /// <returns>The angle, radians.</returns>
         double Argument(PeriodicTerm term) => AstroMath.Radians(
             term.D * elongation + term.M * sunAnomaly + term.Mp * moonAnomaly + term.F * latitudeArgument);
+        /// <summary>The Earth-orbit eccentricity factor E (or E²) for terms with M (or 2M).</summary>
+        /// <param name="term">The series term.</param>
+        /// <returns>The factor; 1 for a term without M.</returns>
         double EccentricityFactor(PeriodicTerm term) => Math.Abs(term.M) switch
         {
             1 => e,
@@ -93,6 +99,9 @@ public static partial class Lunar
         foreach (var term in LatitudeTerms)
             sumB += term.Coefficient * EccentricityFactor(term) * Math.Sin(Argument(term));
 
+        /// <summary>The sine of an angle in degrees.</summary>
+        /// <param name="degrees">The angle, degrees.</param>
+        /// <returns>The sine, -1 to 1.</returns>
         static double SinDeg(double degrees) => Math.Sin(AstroMath.Radians(degrees));
         sumL += 3958 * SinDeg(a1) + 1962 * SinDeg(meanLongitude - latitudeArgument) + 318 * SinDeg(a2);
         sumB += -2235 * SinDeg(meanLongitude) + 382 * SinDeg(a3)

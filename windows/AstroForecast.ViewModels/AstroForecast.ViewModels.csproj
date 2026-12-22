@@ -1,5 +1,14 @@
+<!--
+  windows/AstroForecast.ViewModels/AstroForecast.ViewModels.csproj
+
+  Purpose:
+    Screen state, formatting and storage for the Windows app. No Windows APIs, so it builds and tests on the
+    Mac.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Screen state, formatting and storage for the Windows app. No Windows APIs, so it builds and tests on the Mac. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>AstroForecast.ViewModels</RootNamespace>

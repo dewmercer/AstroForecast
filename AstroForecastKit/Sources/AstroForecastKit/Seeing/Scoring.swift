@@ -59,7 +59,7 @@ public struct Score: Sendable, Equatable {
 public struct ScoringOptions: Sendable, Equatable {
     /// Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.
     public var ignoreMoon: Bool
-    /// The place's Bortle class, which caps deep sky (see `Scoring.lightPollutionCap`); nil when unknown.
+    /// The place's Bortle class, 1 to 9, which caps deep sky (see `Scoring.lightPollutionCap`); nil when unknown.
     public var bortle: Int?
     /// Which hours rate the night: observation windows, twilight and the run length.
     public var night: NightRatingOptions

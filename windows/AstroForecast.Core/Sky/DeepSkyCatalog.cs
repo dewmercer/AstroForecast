@@ -13,7 +13,21 @@ namespace AstroForecast.Core.Sky;
 // Port of Sky/DeepSkyCatalog.swift (generated from it: keep the two lists the same).
 
 /// <summary>The kinds of deep-sky object in the catalogue.</summary>
-public enum DeepSkyType { Galaxy, GlobularCluster, OpenCluster, Nebula, PlanetaryNebula, SupernovaRemnant }
+public enum DeepSkyType
+{
+    /// <summary>A galaxy.</summary>
+    Galaxy,
+    /// <summary>A globular star cluster.</summary>
+    GlobularCluster,
+    /// <summary>An open star cluster.</summary>
+    OpenCluster,
+    /// <summary>A diffuse nebula.</summary>
+    Nebula,
+    /// <summary>A planetary nebula.</summary>
+    PlanetaryNebula,
+    /// <summary>A supernova remnant.</summary>
+    SupernovaRemnant,
+}
 
 /// <summary>
 /// A deep-sky object at its J2000 position (precession since 2000 doesn't matter for "is it well up tonight").

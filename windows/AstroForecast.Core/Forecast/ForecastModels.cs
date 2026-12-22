@@ -46,7 +46,13 @@ public sealed record HourForecast(
 /// <summary>
 /// How much to trust a forecast: normal, or low (the models disagree, or the data is far out or incomplete).
 /// </summary>
-public enum Confidence { Normal, Low }
+public enum Confidence
+{
+    /// <summary>The usual trust.</summary>
+    Normal,
+    /// <summary>The models disagree, or the data is far out or incomplete.</summary>
+    Low,
+}
 
 /// <summary>One of a night's two scores: its rating, the window it comes from, and what limited it.</summary>
 /// <param name="Rating">The night's rating.</param>

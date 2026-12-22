@@ -136,6 +136,14 @@ object NotificationDecider {
      * @return The better qualifying score as a decision, or null.
      */
     private fun candidate(night: NightForecast, rule: NotificationRule, nightKey: String, confidentOnly: Boolean = false): NotificationDecision? {
+        /**
+         * One score as a decision, if it qualifies.
+         *
+         * @param kind Which score it is.
+         * @param score The score.
+         * @param confidence How much the score can be trusted.
+         * @return The decision, or null when the score doesn't qualify.
+         */
         fun candidate(kind: ScoreKind, score: NightScore, confidence: Confidence): NotificationDecision? {
             val window = score.window
             return if (score.rating >= rule.threshold && !(confidentOnly && confidence == Confidence.Low) &&

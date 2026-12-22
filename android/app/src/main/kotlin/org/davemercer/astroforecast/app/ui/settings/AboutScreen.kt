@@ -47,6 +47,11 @@ private const val SOURCE = "https://github.com/dewmercer/AstroForecast"
 fun AboutScreen(onBack: () -> Unit) {
     val text = LocalText.current
     val context = LocalContext.current
+    /**
+     * Opens a web page in the browser.
+     *
+     * @param url The page's address.
+     */
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
     Scaffold(
@@ -85,6 +90,8 @@ fun AboutScreen(onBack: () -> Unit) {
                 "lightpollutionmap.info",
             ) { open("https://www.lightpollutionmap.info/") }
             ListItem(headlineContent = { Text(text["Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms."]) })
+            ListItem(headlineContent = { Text(text["Planet positions computed from approximate orbital elements by NASA’s Jet Propulsion Laboratory (JPL)."]) })
+            ListItem(headlineContent = { Text(text["Meteor shower dates and rates based on the International Meteor Organization (IMO) calendar."]) })
 
             SectionHeader(text["Open-source libraries"])
             Credits.libraries.forEach { credit ->

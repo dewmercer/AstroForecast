@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and below: back up the places, settings and observing log, but not the forecast cache. Saved places can
-     include home, so they go to Google's cloud only when the backup is end-to-end encrypted with the phone's screen
-     lock (clientSideEncryption); a phone without one doesn't back them up. -->
+<!--
+  android/app/src/main/res/xml/backup_rules.xml
+
+  Purpose:
+    What Android 11 and below back up: the places, settings and observing log, but not the forecast cache.
+    Saved places can include home, so they go to Google's cloud only when the backup is end-to-end encrypted
+    with the phone's screen lock (clientSideEncryption); a phone without one doesn't back them up.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <full-backup-content>
     <include domain="file" path="store/" requireFlags="clientSideEncryption" />
 </full-backup-content>

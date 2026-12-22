@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  AstroForecast/Info-macOS.plist
+
+  Purpose:
+    The Mac app's Info.plist, kept by hand. The iOS one is generated from project.yml;
+    scripts/check-mac-infoplist.py checks that the keys the two share stay the same.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>

@@ -82,7 +82,16 @@ struct ForecastDecodingTests {
     /// and an hour the chosen model lacks entirely is still built from best match.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.
     @Test func chosenModelValuesWinAndBestMatchFillsGaps() throws {
+        /// One variable's JSON columns for the two models.
+        /// - Parameters:
+        ///   - name: The variable.
+        ///   - gfs: The GFS values; nil is null.
+        ///   - best: The best-match values; nil is null.
+        /// - Returns: The two JSON members.
         func column(_ name: String, _ gfs: [Double?], _ best: [Double?]) -> String {
+            /// Values as the inside of a JSON array.
+            /// - Parameter values: The values; nil is null.
+            /// - Returns: The comma-separated text.
             func list(_ values: [Double?]) -> String { values.map { $0.map { "\($0)" } ?? "null" }.joined(separator: ",") }
             return "\"\(name)_gfs_seamless\":[\(list(gfs))],\"\(name)_best_match\":[\(list(best))]"
         }

@@ -1,3 +1,13 @@
+<!--
+  windows/Directory.Build.props
+
+  Purpose:
+    Build settings shared by every Windows project: the C# language version, nullable checks and warnings as
+    errors.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <Project>
   <PropertyGroup>
     <LangVersion>latest</LangVersion>

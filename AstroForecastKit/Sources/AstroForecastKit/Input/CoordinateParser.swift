@@ -68,9 +68,21 @@ public enum CoordinateParser {
     // MARK: - Tokens
 
     /// A unit mark: °, ′ or ″.
-    private enum Mark { case degree, minute, second }
+    private enum Mark {
+        /// Degrees, °.
+        case degree
+        /// Minutes, ′.
+        case minute
+        /// Seconds, ″.
+        case second
+    }
     /// Which coordinate a hemisphere letter names.
-    private enum Axis { case latitude, longitude }
+    private enum Axis {
+        /// North or south.
+        case latitude
+        /// East or west.
+        case longitude
+    }
 
     /// One lexical piece of the input.
     private enum Token {
@@ -141,14 +153,16 @@ public enum CoordinateParser {
         var components: [Component] = []
         var current = Component()
 
+        /// Ends the current component, keeping it if it holds anything, and starts the next.
         func flush() {
             if !current.parts.isEmpty || current.prefix != nil || current.suffix != nil {
                 components.append(current)
             }
             current = Component()
         }
-        // A component is closed once it ended in a hemisphere letter, a plain number,
-        // or a seconds mark; a new degree number then starts the next component.
+        /// Whether the current component is closed: it ended in a hemisphere letter, a plain number,
+        /// or a seconds mark. A new degree number then starts the next component.
+        /// - Returns: True when it is closed.
         func isClosed() -> Bool {
             if current.suffix != nil { return true }
             guard let last = current.parts.last else { return false }

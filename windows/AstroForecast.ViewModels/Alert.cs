@@ -383,6 +383,10 @@ public static class EveningTaskXml
     public static string Build(int hour, int minute, string executable, string user, LocalDate today)
     {
         System.Xml.Linq.XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
+        /// <summary>An element in the Task Scheduler namespace.</summary>
+        /// <param name="name">Its name.</param>
+        /// <param name="content">Its content: text, attributes and child elements.</param>
+        /// <returns>The element.</returns>
         System.Xml.Linq.XElement E(string name, params object[] content) => new(ns + name, content);
         var start = today.At(new LocalTime(hour, minute)).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
         var task = E("Task", new System.Xml.Linq.XAttribute("version", "1.2"),

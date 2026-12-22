@@ -70,9 +70,21 @@ object CoordinateParser {
     }
 
     /** A unit mark: °, ′ or ″. */
-    private enum class Mark { Degree, Minute, Second }
+    private enum class Mark {
+        /** Degrees, °. */
+        Degree,
+        /** Minutes, ′. */
+        Minute,
+        /** Seconds, ″. */
+        Second,
+    }
     /** Which coordinate a hemisphere letter names. */
-    private enum class Axis { Latitude, Longitude }
+    private enum class Axis {
+        /** North or south. */
+        Latitude,
+        /** East or west. */
+        Longitude,
+    }
 
     /** One lexical piece of the input. */
     private sealed class Token {
@@ -191,11 +203,16 @@ object CoordinateParser {
     private fun split(tokens: List<Token>): List<Component>? {
         val components = mutableListOf<Component>()
         var current = Component()
+        /** Ends the current component, keeping it if it holds anything, and starts the next. */
         fun flush() {
             if (!current.isEmpty) components.add(current)
             current = Component()
         }
-        // Closed once it ended in a hemisphere letter, a plain number, or a seconds mark.
+        /**
+         * Whether the current component is closed: it ended in a hemisphere letter, a plain number, or a seconds mark.
+         *
+         * @return True when it is closed.
+         */
         fun isClosed(): Boolean {
             if (current.suffix != null) return true
             if (current.parts.isEmpty()) return false

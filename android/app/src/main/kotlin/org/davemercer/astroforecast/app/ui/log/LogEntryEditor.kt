@@ -65,6 +65,7 @@ fun LogEntryEditor(model: AppViewModel, entry: LogEntry, onDone: () -> Unit) {
     val formats = remember { Formats(text, model.display, model.graph.store.settings.value.clock) }
     val zone = ZoneId.systemDefault()
 
+    /** Saves the draft, stamped with the time now, and closes the editor. */
     fun save() {
         model.log.save(draft.copy(placeName = draft.placeName.trim(), modified = System.currentTimeMillis() / 1000.0))
         onDone()

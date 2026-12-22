@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  android/app/src/main/res/values/themes.xml
+
+  Purpose:
+    The activity theme behind Compose, and its launch background colour.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <resources>
     <!-- The window behind Compose: dark navy so launch doesn't flash white. -->
     <style name="Theme.AstroForecast" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/launch_background</item>
     </style>
+    <!-- The launch background: the app icon's darkest navy. -->
     <color name="launch_background">#070b24</color>
 </resources>

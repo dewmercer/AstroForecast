@@ -111,6 +111,7 @@ object WidgetData {
      * @param appWidgetId The widget's id.
      * @param count How many nights.
      * @return What the widget shows.
+     * @throws CancellationException When the caller is cancelled.
      */
     suspend fun load(context: Context, appWidgetId: Int, count: Int): WidgetContent {
         val graph = AppGraph.of(context)

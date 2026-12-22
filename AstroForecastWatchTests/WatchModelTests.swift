@@ -158,6 +158,10 @@ struct WatchModelTests {
         let snapshot = WatchSample.snapshot
         let coordinate = WatchSample.london.coordinate
 
+        /// The watch's content when the fetch fails.
+        /// - Parameter hours: The cached forecast's age in hours, or nil for no cache.
+        /// - Returns: The content.
+        /// - Throws: An error when the cache can't be written.
         func content(cachedHoursAgo hours: Double?) async throws -> WatchContent {
             let cache = ForecastCache(directory: try temporaryDirectory())
             if let hours {

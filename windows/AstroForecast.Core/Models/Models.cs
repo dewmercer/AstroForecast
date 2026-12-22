@@ -55,6 +55,9 @@ public readonly record struct Coordinate
     /// <returns>The distance in kilometres, 0 or more.</returns>
     public double DistanceKilometres(Coordinate other)
     {
+        /// <summary>Degrees to radians.</summary>
+        /// <param name="degrees">The angle, degrees.</param>
+        /// <returns>The angle, radians.</returns>
         static double Radians(double degrees) => degrees * Math.PI / 180;
         var lat1 = Radians(Latitude);
         var lat2 = Radians(other.Latitude);

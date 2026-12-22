@@ -49,6 +49,7 @@ class LightPollutionTest {
          *
          * @param url The URL.
          * @return The body's bytes.
+         * @throws Throwable The failure this fetcher was made with, when there is one.
          */
         override suspend fun get(url: String): ByteArray {
             calls.add(url)
@@ -57,7 +58,9 @@ class LightPollutionTest {
         }
     }
 
+    /** Central London, to two decimal places. */
     private val london = Coordinate.create(51.51, -0.13)!!
+    /** Kielder, in Northumberland: a dark-sky place. */
     private val kielder = Coordinate.create(55.23, -2.58)!!
 
     /**
@@ -152,7 +155,9 @@ class LightPollutionTest {
         for (error in errors) assertFalse("secret" in (error.message ?: ""))
     }
 
+    /** Ten kilometres due north of [here]. */
     private val tenKmNorth = Coordinate.create(51.5072 + 10.0 / 111.19, -0.1276)!!
+    /** Central London, where the test place is. */
     private val here = Coordinate.create(51.5072, -0.1276)!!
 
     /**

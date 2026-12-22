@@ -41,26 +41,55 @@ import java.util.UUID
  *
  * @property key The Apple apps' unit key: "kmh", "mph", "ms" or "kn".
  */
-enum class SpeedUnit(internal val key: String) { KilometersPerHour("kmh"), MilesPerHour("mph"), MetersPerSecond("ms"), Knots("kn") }
+enum class SpeedUnit(internal val key: String) {
+    /** km/h. */
+    KilometersPerHour("kmh"),
+    /** mph. */
+    MilesPerHour("mph"),
+    /** m/s. */
+    MetersPerSecond("ms"),
+    /** Knots. */
+    Knots("kn"),
+}
 
 /**
  * Temperature units.
  *
  * @property key The Apple apps' unit key: "C" or "F".
  */
-enum class TemperatureUnit(internal val key: String) { Celsius("C"), Fahrenheit("F") }
+enum class TemperatureUnit(internal val key: String) {
+    /** °C. */
+    Celsius("C"),
+    /** °F. */
+    Fahrenheit("F"),
+}
 
 /** How coordinates are shown: 51.51°, -0.13° or 51°30′27″N, 0°07′40″W. */
 @Serializable
-enum class CoordinateFormat { @SerialName("decimal") Decimal, @SerialName("degreesMinutesSeconds") DegreesMinutesSeconds }
+enum class CoordinateFormat {
+    /** Decimal degrees: 51.51°, -0.13°. */
+    @SerialName("decimal") Decimal,
+    /** Degrees, minutes and seconds: 51°30′27″N, 0°07′40″W. */
+    @SerialName("degreesMinutesSeconds") DegreesMinutesSeconds,
+}
 
 /** Which zone times are shown in. Nights are always computed in the place's zone. */
 @Serializable
-enum class TimeDisplay { @SerialName("local") Local, @SerialName("utc") Utc }
+enum class TimeDisplay {
+    /** The place's own time zone. */
+    @SerialName("local") Local,
+    /** UTC. */
+    @SerialName("utc") Utc,
+}
 
 /** A 12- or 24-hour clock for times. Null in the settings follows the phone's setting. */
 @Serializable
-enum class ClockFormat { @SerialName("twelveHour") TwelveHour, @SerialName("twentyFourHour") TwentyFourHour }
+enum class ClockFormat {
+    /** A 12-hour clock. */
+    @SerialName("twelveHour") TwelveHour,
+    /** A 24-hour clock. */
+    @SerialName("twentyFourHour") TwentyFourHour,
+}
 
 /**
  * The user's display and alert choices (the Mac `AppSettings`). Null units follow the region ("Automatic").
@@ -394,7 +423,13 @@ class AppStore(private val directory: File) {
     }
 }
 
-/** Units as the Apple apps' `UnitKeys` ("C", "F", "kmh", "ms", "mph", "kn"). An unknown key reads as Automatic. */
+/**
+ * Units as the Apple apps' `UnitKeys` ("C", "F", "kmh", "ms", "mph", "kn"). An unknown key reads as Automatic.
+ *
+ * @param name The serial name.
+ * @property keys Each key's unit.
+ * @property keyOf A unit's key.
+ */
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 internal abstract class UnitKeySerializer<T : Any>(name: String, private val keys: Map<String, T>, private val keyOf: (T) -> String) : KSerializer<T?> {
     /** A string. */

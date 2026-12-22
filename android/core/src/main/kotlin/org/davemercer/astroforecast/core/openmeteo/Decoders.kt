@@ -33,7 +33,15 @@ import java.time.ZoneId
  */
 class OpenMeteoException(val failure: Failure, val statusCode: Int? = null, message: String? = null, cause: Throwable? = null) :
     Exception(message ?: (statusCode?.let { "$failure $it" } ?: failure.name), cause) {
-    enum class Failure { Http, Decoding, OfflineNoCache }
+    /** Why an Open-Meteo request failed. */
+    enum class Failure {
+        /** The server answered with an error status. */
+        Http,
+        /** The response couldn't be read. */
+        Decoding,
+        /** The fetch failed and nothing was cached. */
+        OfflineNoCache,
+    }
 
     companion object {
         /**
@@ -80,6 +88,7 @@ object OpenMeteoDecoder {
      * @param model The model requested; best match by default.
      * @return The forecast. Hours missing a time, temperature, dew point or cloud cover are left out, and a
      *     pressure level is kept only when all of its variables are present.
+     * @throws OpenMeteoException When the response names an unknown time zone.
      */
     internal fun forecast(root: JsonObject, model: WeatherModel): WeatherForecast {
         val zoneId = root.getValue("timezone").jsonPrimitive.content
@@ -90,10 +99,23 @@ object OpenMeteoDecoder {
         }
         val columns = root.getValue("hourly").jsonObject.mapValues { (_, v) -> v.jsonArray.map(JsonRead::nullableDouble) }
 
+        /**
+         * The column names a variable may have, the chosen model's first.
+         *
+         * @param name The variable.
+         * @return The names, in the order to try them.
+         */
         fun names(name: String) =
             if (model == WeatherModel.BestMatch) listOf("${name}_best_match", name)
             else listOf("${name}_${model.id}", "${name}_best_match", name)
 
+        /**
+         * A variable's value in one hour, from the first column that has it.
+         *
+         * @param name The variable.
+         * @param index The hour's index, 0 or more.
+         * @return The value, or null when no column has one.
+         */
         fun value(name: String, index: Int): Double? {
             for (candidate in names(name)) {
                 val array = columns[candidate] ?: continue
@@ -277,6 +299,7 @@ internal object JsonRead {
      * @param data The response body.
      * @param read Reads the parsed document's root.
      * @return What [read] returns.
+     * @throws OpenMeteoException When the body isn't the JSON expected, or [read] throws one.
      */
     fun <T> parse(data: ByteArray, read: (JsonElement) -> T): T {
         try {

@@ -17,8 +17,8 @@ struct ComplicationIntent: WidgetConfigurationIntent {
     /// The configuration's title.
     static let title = LocalizedStringResource("Tonight", comment: "Widget title: tonight's observing conditions")
 
-    @Parameter(title: LocalizedStringResource("Place", comment: "Widget setting: which place it shows"))
     /// The place chosen, or nil before one is.
+    @Parameter(title: LocalizedStringResource("Place", comment: "Widget setting: which place it shows"))
     var place: ComplicationPlaceEntity?
 
     /// A configuration with no place chosen (follows the app).

@@ -131,6 +131,10 @@ internal sealed class LogEntryDialog : ContentDialog
         var date = new DatePicker { Header = s["Date"], Date = local };
         var time = new TimePicker { SelectedTime = local.TimeOfDay, MinuteIncrement = 1 };
         var place = new TextBox { Header = s["Place"], Text = entry.PlaceName };
+        /// <summary>A rating picker.</summary>
+        /// <param name="header">Its label.</param>
+        /// <param name="value">The rating selected, or null for none.</param>
+        /// <returns>The picker.</returns>
         ComboBox RatingBox(string header, Rating? value)
         {
             var box = new ComboBox { Header = header, MinWidth = 200 };

@@ -346,6 +346,12 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
          * @return True when it was scored.
          */
         private fun isScored(hour: HourForecast, night: NightForecast): Boolean {
+            /**
+             * Whether the hour is in a score's best window, on a night better than Bad.
+             *
+             * @param score One of the night's scores.
+             * @return True when it is.
+             */
             fun inWindow(score: org.davemercer.astroforecast.core.forecast.NightScore) =
                 score.rating > Rating.Bad && score.window?.let { hour.time >= it.start && hour.time < it.end } == true
             return inWindow(night.planetary) || inWindow(night.deepSky)
@@ -363,13 +369,39 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
          */
         private fun column(hour: HourForecast, night: NightForecast, zone: ZoneId, p: NightPresenter): GridColumn {
             val f = p.formats
+            /**
+             * Whether the hour is in a score's best window, on a night better than Bad.
+             *
+             * @param score One of the night's scores.
+             * @return True when it is.
+             */
             fun inWindow(score: NightScore): Boolean {
                 val w = score.window ?: return false
                 return score.rating > Rating.Bad && hour.time >= w.start && hour.time < w.end
             }
+            /**
+             * A cell with a rating.
+             *
+             * @param rating The rating.
+             * @param highlighted True inside the best window; false by default.
+             * @param tooltip Its tooltip, or null.
+             * @return The cell.
+             */
             fun ratingCell(rating: Rating, highlighted: Boolean = false, tooltip: String? = null) =
                 GridCell(rating.value.toString(), rating.value, highlighted, tooltip = tooltip)
+            /**
+             * A cell with a cloud percentage, shaded by how cloudy it is.
+             *
+             * @param percent The cloud cover, percent (0 to 100).
+             * @return The cell.
+             */
             fun cloudCell(percent: Double) = GridCell(f.percent(percent / 100), shade = 0.32 * percent.coerceIn(0.0, 100.0) / 100)
+            /**
+             * A cell with a number, or a dash without one.
+             *
+             * @param text The formatted number, or null.
+             * @return The cell.
+             */
             fun number(text: String?) = if (text == null) GridCell("–", isPlaceholder = true) else GridCell(text)
 
             val w = hour.weather
@@ -414,7 +446,18 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
 }
 
 /** What a "What's up" line is about, which picks its icon. */
-enum class SkyLineKind { Eclipse, Planet, Shower, DeepSky, Nothing }
+enum class SkyLineKind {
+    /** A lunar eclipse. */
+    Eclipse,
+    /** A planet. */
+    Planet,
+    /** A meteor shower. */
+    Shower,
+    /** A deep-sky object. */
+    DeepSky,
+    /** Nothing is up. */
+    Nothing,
+}
 
 /**
  * A line of the "What's up" section.

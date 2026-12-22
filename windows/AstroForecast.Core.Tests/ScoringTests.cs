@@ -93,6 +93,7 @@ public class SeeingModelTests
     /// <returns>The rating.</returns>
     private static Rating Rating(WeatherHour h) => SeeingModel.Estimate(h, null).Rating;
 
+    /// <summary>Test: Calm, stable air is Excellent.</summary>
     [Fact] public void CalmStableIsExcellent() => Assert.Equal(Models.Rating.Excellent, Rating(Hours.Fixture(10, gusts: 2)));
 
     /// <summary>Test: Jet onset25 puts excellent good boundary at32 5.</summary>
@@ -103,12 +104,15 @@ public class SeeingModelTests
         Assert.Equal(Models.Rating.Good, Rating(Hours.Fixture(33)));
     }
 
+    /// <summary>Test: A strong jet stream is Poor or worse.</summary>
     [Fact] public void StrongJetIsPoorOrWorse() => Assert.True(Rating(Hours.Fixture(55)) <= Models.Rating.Poor);
 
     /// <summary>Test: Jet shear and gusts are monotonic.</summary>
     [Fact]
     public void JetShearAndGustsAreMonotonic()
     {
+        /// <summary>Checks that the seeing never improves from one hour to the next.</summary>
+        /// <param name="hours">The hours, from the mildest to the harshest.</param>
         void Monotonic(IEnumerable<WeatherHour> hours)
         {
             var last = Models.Rating.Excellent;
@@ -202,8 +206,11 @@ public class TransparencyAndDewTests
     private static WeatherHour Hour(double rh, double highCloud = 0, double? visibility = null) =>
         Hours.Fixture(10).WithHumidity(rh) with { CloudCoverHigh = highCloud, Visibility = visibility };
 
+    /// <summary>Test: Dry, clear air is Excellent.</summary>
     [Fact] public void DryClearIsExcellent() => Assert.Equal(Rating.Excellent, TransparencyModel.Rating(Hour(20), 0.05));
+    /// <summary>Test: Humid, hazy air is Poor or worse.</summary>
     [Fact] public void HumidHazyIsPoor() => Assert.True(TransparencyModel.Rating(Hour(85), 0.4) <= Rating.Poor);
+    /// <summary>Test: A missing aerosol depth costs nothing.</summary>
     [Fact] public void MissingAodIgnored() => Assert.Equal(Rating.Excellent, TransparencyModel.Rating(Hour(20), null));
 
     /// <summary>Test: No pressure levels means no humidity penalty.</summary>
@@ -216,7 +223,9 @@ public class TransparencyAndDewTests
     /// <returns>The hour.</returns>
     private static WeatherHour DewHour(double wind) => Hours.Fixture(10, temperature: 10) with { DewPoint = 8.5, WindSpeed10m = wind };
 
+    /// <summary>Test: A small dew-point spread in calm air risks dew.</summary>
     [Fact] public void DewRiskWhenSpreadSmallAndCalm() => Assert.True(DewModel.IsRisk(DewHour(1)));
+    /// <summary>Test: Wind keeps dew away.</summary>
     [Fact] public void NoDewRiskWhenWindy() => Assert.False(DewModel.IsRisk(DewHour(5)));
 }
 
@@ -247,7 +256,9 @@ public class BestWindowTests
         Assert.Equal([3, 6], Span(r.Interval));
     }
 
+    /// <summary>Test: The longest run of the best rating wins.</summary>
     [Fact] public void LongestRunWins() => Assert.Equal([3, 6], Span(BestWindow.Find(Of(4, 4, 2, 4, 4, 4))!.Value.Interval));
+    /// <summary>Test: The earliest of equally long runs wins.</summary>
     [Fact] public void EarliestOnTie() => Assert.Equal([0, 2], Span(BestWindow.Find(Of(4, 4, 2, 4, 4))!.Value.Interval));
 
     /// <summary>Test: Single hour fallback.</summary>
@@ -264,6 +275,7 @@ public class BestWindowTests
     public void GapsBreakRuns() =>
         Assert.Equal([0, 1], Span(BestWindow.Find([(T0, Rating.Good), (T0 + 7200, Rating.Good)])!.Value.Interval));
 
+    /// <summary>Test: No hours give no window.</summary>
     [Fact] public void EmptyIsNull() => Assert.Null(BestWindow.Find([]));
 }
 
@@ -336,6 +348,9 @@ public class ScoringTests
     [Fact]
     public void PlanetaryNamesLargestSeeingPenalty()
     {
+        /// <summary>The planetary limiting factor under fair seeing.</summary>
+        /// <param name="largest">The largest seeing penalty, or null.</param>
+        /// <returns>The factor.</returns>
         L Factor(SeeingTerm? largest) =>
             Scoring.Planetary(0, -30, Seeing(Rating.Fair, 36, largest, 12), Rating.Excellent).LimitingFactor;
         Assert.Equal(L.JetStream(36), Factor(SeeingTerm.JetStream));
@@ -370,6 +385,10 @@ public class ScoringTests
     [Fact]
     public void PlanetaryCappedInCivilTwilight()
     {
+        /// <summary>The planetary score under excellent seeing and transparency.</summary>
+        /// <param name="sun">The Sun's altitude, degrees.</param>
+        /// <param name="cloud">Total cloud, percent (0 to 100); 0 by default.</param>
+        /// <returns>The score.</returns>
         Score P(double sun, double cloud = 0) => Scoring.Planetary(cloud, sun, Seeing(Rating.Excellent), Rating.Excellent);
         Assert.Equal(new Score(Rating.Bad, L.Twilight), P(-3));
         Assert.Equal(new Score(Rating.Bad, L.Twilight), P(2));

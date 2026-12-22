@@ -13,7 +13,15 @@ namespace AstroForecast.Core.Widget;
 // Port of Widget/WidgetPlace.swift: "same as app" place resolution, reused by the Windows app.
 
 /// <summary>Which place a widget follows: the app's, the current location, or a saved place.</summary>
-public enum WidgetPlaceKind { SameAsApp, CurrentLocation, Saved }
+public enum WidgetPlaceKind
+{
+    /// <summary>The place selected in the app.</summary>
+    SameAsApp,
+    /// <summary>The current location.</summary>
+    CurrentLocation,
+    /// <summary>One saved place.</summary>
+    Saved,
+}
 
 /// <summary>Which place a glance surface shows. <c>Id</c> is only meaningful for <c>Saved</c>.</summary>
 /// <param name="Kind">Which kind of choice.</param>

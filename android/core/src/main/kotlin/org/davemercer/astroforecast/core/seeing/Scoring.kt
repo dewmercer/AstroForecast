@@ -14,7 +14,32 @@ import org.davemercer.astroforecast.core.models.roundAwayFromZero
 // Port of Seeing/Scoring.swift via Scoring.cs.
 
 /** What limited a score. */
-enum class FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, NoObservingWindow, None }
+enum class FactorKind {
+    /** Cloud cover. */
+    Cloud,
+    /** Unsteady air in general. */
+    Seeing,
+    /** A strong jet stream. */
+    JetStream,
+    /** Gusty surface wind. */
+    Gusts,
+    /** Air cooling fast. */
+    Cooling,
+    /** Moist or murky air. */
+    Transparency,
+    /** Smoke, dust or haze. */
+    Haze,
+    /** The Sun not far enough below the horizon. */
+    Twilight,
+    /** Moonlight. */
+    Moon,
+    /** A bright sky at the place. */
+    LightPollution,
+    /** No hour in the observation windows chosen. */
+    NoObservingWindow,
+    /** Nothing. */
+    None,
+}
 
 /**
  * Why a score is what it is. [value] is the cloud %, jet or gust m/s, AOD (to 0.1), Moon % or Bortle class; 0

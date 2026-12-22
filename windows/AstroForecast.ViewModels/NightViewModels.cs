@@ -324,6 +324,9 @@ public sealed class NightDetailViewModel
     /// <returns>True when it was scored.</returns>
     private static bool IsScored(HourForecast hour, NightForecast night)
     {
+        /// <summary>Whether the hour is in a score's best window, on a night better than Bad.</summary>
+        /// <param name="score">One of the night's scores.</param>
+        /// <returns>True when it is.</returns>
         bool In(NightScore score) => score.Rating > Rating.Bad && score.Window is { } w && hour.Time >= w.Start && hour.Time < w.End;
         return In(night.Planetary) || In(night.DeepSky);
     }
@@ -339,11 +342,25 @@ public sealed class NightDetailViewModel
     private static GridColumn Column(HourForecast hour, NightForecast night, DateTimeZone zone, NightPresenter p)
     {
         var f = p.Formats;
+        /// <summary>Whether the hour is in a score's best window, on a night better than Bad.</summary>
+        /// <param name="score">One of the night's scores.</param>
+        /// <returns>True when it is.</returns>
         bool InWindow(NightScore score) =>
             score.Rating > Rating.Bad && score.Window is { } w && hour.Time >= w.Start && hour.Time < w.End;
+        /// <summary>A cell with a rating.</summary>
+        /// <param name="rating">The rating.</param>
+        /// <param name="highlighted">True inside the best window; false by default.</param>
+        /// <param name="tooltip">Its tooltip, or null.</param>
+        /// <returns>The cell.</returns>
         GridCell RatingCell(Rating rating, bool highlighted = false, string? tooltip = null) =>
             new(((int)rating).ToString(p.Text.Culture), (int)rating, highlighted, Tooltip: tooltip);
+        /// <summary>A cell with a cloud percentage, shaded by how cloudy it is.</summary>
+        /// <param name="percent">The cloud cover, percent (0 to 100).</param>
+        /// <returns>The cell.</returns>
         GridCell CloudCell(double percent) => new(f.Percent(percent / 100), Shade: 0.32 * Math.Clamp(percent, 0, 100) / 100);
+        /// <summary>A cell with a number, or a dash without one.</summary>
+        /// <param name="text">The formatted number, or null.</param>
+        /// <returns>The cell.</returns>
         GridCell Number(string? text) => text is null ? new GridCell("–", IsPlaceholder: true) : new GridCell(text);
 
         var w = hour.Weather;

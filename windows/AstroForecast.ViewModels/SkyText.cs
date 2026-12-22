@@ -15,7 +15,19 @@ namespace AstroForecast.ViewModels;
 // Port of the Apple app's SkyText.swift.
 
 /// <summary>What a "What's up" line is about, which picks its icon.</summary>
-public enum SkyLineKind { Eclipse, Planet, Shower, DeepSky, Nothing }
+public enum SkyLineKind
+{
+    /// <summary>A lunar eclipse.</summary>
+    Eclipse,
+    /// <summary>A planet.</summary>
+    Planet,
+    /// <summary>A meteor shower.</summary>
+    Shower,
+    /// <summary>A deep-sky object.</summary>
+    DeepSky,
+    /// <summary>Nothing is up.</summary>
+    Nothing,
+}
 
 /// <summary>A line of the "What's up" section.</summary>
 /// <param name="Kind">What the line is about.</param>

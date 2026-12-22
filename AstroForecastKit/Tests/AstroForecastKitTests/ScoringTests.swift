@@ -65,6 +65,9 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 
 /// The seeing reason names the term with the largest penalty, not just any strong jet.
 @Test func planetaryNamesLargestSeeingPenalty() {
+    /// The planetary limiting factor under fair seeing.
+    /// - Parameter largest: The largest seeing penalty, or nil.
+    /// - Returns: The factor.
     func factor(_ largest: SeeingTerm?) -> LimitingFactor {
         Scoring.planetary(cloud: 0, sunAltitude: -30, seeing: seeing(.fair, jet: 36, largest: largest, gusts: 12),
                           transparency: .excellent).limitingFactor
@@ -117,6 +120,11 @@ private let night = Scoring.darkness(sunAltitude: -30, moonAltitude: -10, moonIl
 
 /// Test: Planetary capped in civil twilight.
 @Test func planetaryCappedInCivilTwilight() {
+    /// The planetary score under excellent seeing and transparency.
+    /// - Parameters:
+    ///   - sun: The Sun's altitude, degrees.
+    ///   - cloud: Total cloud, percent (0 to 100); 0 by default.
+    /// - Returns: The score.
     func planetary(sun: Double, cloud: Double = 0) -> Score {
         Scoring.planetary(cloud: cloud, sunAltitude: sun, seeing: seeing(.excellent), transparency: .excellent)
     }

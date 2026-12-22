@@ -1,3 +1,12 @@
+<!--
+  design/icon/icon-macos.svg
+
+  Purpose:
+    The Mac app icon: icon.svg on Apple's macOS icon template. The comment below describes the artwork.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- AstroForecast macOS app icon: icon.svg on Apple's macOS (Big Sur and later) template.
        macOS applies no mask, so the icon draws its own shape: an 824x824 rounded rectangle

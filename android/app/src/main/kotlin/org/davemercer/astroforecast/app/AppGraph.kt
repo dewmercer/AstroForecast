@@ -43,9 +43,9 @@ class AppGraph(context: Context) {
     val cache = ForecastCache(File(app.cacheDir, "forecast"))
     /** The Open-Meteo client. */
     val client = OpenMeteoClient(UrlConnectionFetcher(), cache)
-    /** The text lookup, from the generated string resources. */
     /** Looks up Bortle classes on lightpollutionmap.info; with no key in the build it quietly does nothing. */
     val autoBortle = AutoBortle(store) { LightPollutionClient(BuildConfig.LIGHT_POLLUTION_API_KEY, UrlConnectionFetcher()).bortle(it) }
+    /** The text lookup, from the generated string resources. */
     val strings: Strings = ResourceStrings({ app.resources }, app.packageName)
     /** Schedules the evening check. */
     val scheduler = WorkAlertScheduler(app)

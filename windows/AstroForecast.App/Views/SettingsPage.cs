@@ -159,6 +159,7 @@ internal sealed class SettingsPage : BackPage
     {
         var section = new StackPanel();
         var windows = new StackPanel();
+        /// <summary>Rebuilds the list of observation windows from the settings.</summary>
         void BuildWindows()
         {
             windows.Children.Clear();
@@ -258,6 +259,7 @@ internal sealed class SettingsPage : BackPage
 
         // A failed change to the Task Scheduler task, shown until a later change succeeds.
         var failure = new InfoBar { IsClosable = false, Severity = InfoBarSeverity.Error };
+        /// <summary>Shows the last scheduling error, or hides the bar when there is none.</summary>
         void ShowFailure()
         {
             failure.Message = alert.SchedulingError ?? "";
@@ -278,6 +280,7 @@ internal sealed class SettingsPage : BackPage
         // Saved places can change while Settings is open (Manage places…): the place list is rebuilt when they do.
         var placeCard = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var shown = new List<(string Label, Guid? Value)>();
+        /// <summary>Rebuilds the place choice from the saved places.</summary>
         void BuildPlaces()
         {
             shown = alert.PlaceOptions.Select(o => (o.Label, o.Value)).ToList();
@@ -289,6 +292,9 @@ internal sealed class SettingsPage : BackPage
             Cards.Choice(alert.KindOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.ScoreKind, v => alert.ScoreKind = v)));
         details.Children.Add(Cards.Card("", s["At least"], null,
             Cards.Choice(alert.ThresholdOptions.Select(o => (o.Label, o.Value!.Value)).ToList(), alert.Threshold, v => alert.Threshold = v)));
+        /// <summary>The time picker's clock identifier.</summary>
+        /// <param name="settings">The settings, for the clock format.</param>
+        /// <returns>"12HourClock" or "24HourClock".</returns>
         static string ClockId(SettingsViewModel settings) => settings.Uses12HourClock ? "12HourClock" : "24HourClock";
         var time = new TimePicker { SelectedTime = alert.Time, MinuteIncrement = 1, ClockIdentifier = ClockId(settings) };
         time.SelectedTimeChanged += (_, e) =>
@@ -348,6 +354,8 @@ internal sealed class AboutPage : BackPage
         sources.Children.Add(Linked(s["Light pollution: sky brightness from the World Atlas of Artificial Night Sky Brightness (Falchi et al., 2016), via lightpollutionmap.info."],
             "https://www.lightpollutionmap.info/"));
         sources.Children.Add(Plain(s["Sun and Moon positions computed with algorithms from Jean Meeus, Astronomical Algorithms."]));
+        sources.Children.Add(Plain(s["Planet positions computed from approximate orbital elements by NASA’s Jet Propulsion Laboratory (JPL)."]));
+        sources.Children.Add(Plain(s["Meteor shower dates and rates based on the International Meteor Organization (IMO) calendar."]));
         Body.Children.Add(Cards.Frame(sources));
 
         Body.Children.Add(Cards.Section(s["Version"]));

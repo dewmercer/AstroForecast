@@ -294,7 +294,13 @@ public sealed class Formats(Text text, DisplayContext display, ClockFormat? cloc
 /// <summary>
 /// Which of a night's two scores is shown. (The Kit's <c>ScoreKind</c> also has <c>.either</c>, for notifications.)
 /// </summary>
-public enum NightScoreKind { Planetary, DeepSky }
+public enum NightScoreKind
+{
+    /// <summary>The planetary score.</summary>
+    Planetary,
+    /// <summary>The deep-sky score.</summary>
+    DeepSky,
+}
 
 /// <summary>The words behind scores and nights: rating labels, reasons, the darkness and Moon lines.</summary>
 /// <param name="text">The text lookup.</param>

@@ -120,6 +120,12 @@ struct BackgroundRefreshTests {
     @Test func earliestBeginIsAnHourBeforeNextTarget() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        /// A London time in December 2026.
+        /// - Parameters:
+        ///   - day: The day of the month (1 to 31).
+        ///   - hour: The hour (0 to 23).
+        ///   - minute: The minute (0 to 59); 0 by default.
+        /// - Returns: The date.
         func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
             calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
         }
@@ -247,6 +253,9 @@ struct BackgroundRefreshTests {
         let model = makeModel(h, center: center)
         h.places.add(h.london)
         let now = h.clock.now
+        /// An enabled rule due some minutes from now.
+        /// - Parameter minutes: Minutes from now; negative for the past.
+        /// - Returns: The rule and its time of day.
         func rule(after minutes: Double) -> (NotificationRule, DateComponents) {
             let target = Calendar.current.dateComponents([.hour, .minute], from: now.addingTimeInterval(minutes * 60))
             let rule = NotificationRule(

@@ -23,7 +23,14 @@ import java.util.UUID
 // Port of Places.cs.
 
 /** The outcome of reading the phone's location. */
-enum class LocationStatus { Found, Denied, Unavailable }
+enum class LocationStatus {
+    /** A position was found. */
+    Found,
+    /** Location access is denied. */
+    Denied,
+    /** No position: location is off or gave no fix. */
+    Unavailable,
+}
 
 /**
  * One location reading. Latitude and longitude are meaningful only when [status] is Found.
@@ -132,6 +139,8 @@ class PlacesViewModel(
     /**
      * Reads the location: a fix replaces the current location, rounded; denied access removes it; a failed reading
      * keeps the last one.
+     *
+     * @throws CancellationException When the caller is cancelled.
      */
     suspend fun refreshLocation() {
         val fix = try {
@@ -279,7 +288,11 @@ class AddPlaceViewModel(
     /** True when the last search failed (offline or a bad response). */
     val searchFailed: StateFlow<Boolean> = _searchFailed.asStateFlow()
 
-    /** Re-reads the query: coordinates at once, otherwise a search after the debounce. */
+    /**
+     * Re-reads the query: coordinates at once, otherwise a search after the debounce.
+     *
+     * @throws CancellationException When the caller is cancelled.
+     */
     suspend fun update() {
         val current = query.trim()
         _searchFailed.value = false
@@ -339,7 +352,7 @@ class AddPlaceViewModel(
     }
 
     companion object {
-        /** The shortest query searched for. */
+        /** The shortest query searched for, in characters. */
         private const val MINIMUM_QUERY_LENGTH = 2
         /** The characters typed coordinates may contain. */
         private const val ALLOWED = "0123456789.,;:+-−°'\"′″NSEWnsew"

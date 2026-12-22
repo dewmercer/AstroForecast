@@ -206,9 +206,9 @@ final class AppModel {
     /// 16:00) still alerts tonight. The stale-alert guard and the sent-key dedupe apply as in the
     /// background. Each call cancels the previous call's check and waits for it to end, so only the
     /// latest rule can schedule an alert. Returns the new check, for tests to await.
-    @discardableResult
     /// - Parameter now: The current time; now by default.
     /// - Returns: The check.
+    @discardableResult
     func alertRuleChanged(now: Date = .now) -> Task<Void, Never> {
         BackgroundRefresh.scheduleNext(rule: settings.notificationRule, now: now)
         let previous = alertCheckTask
@@ -232,9 +232,9 @@ final class AppModel {
     /// Call after the user changes how hours are scored (ignoring the Moon). Rebuilds the forecast on
     /// screen from the loaded data, without a fetch, then re-runs tonight's check as a rule edit does,
     /// since tonight's deep-sky score may have changed. Returns the check, for tests to await.
-    @discardableResult
     /// - Parameter now: The current time; now by default.
     /// - Returns: The check.
+    @discardableResult
     func scoringOptionsChanged(now: Date = .now) -> Task<Void, Never> {
         forecast.scoringOptions = settings.scoringOptions
         return alertRuleChanged(now: now)
@@ -250,9 +250,9 @@ final class AppModel {
     /// Call after the user picks a weather model: fetches the place on screen from it (each model has its own
     /// cache) and, on iPhone and iPad, re-runs tonight's check, whose scores may have changed. Returns the work,
     /// for tests to await.
-    @discardableResult
     /// - Parameter now: The current time; now by default.
     /// - Returns: The reload (and check).
+    @discardableResult
     func weatherModelChanged(now: Date = .now) -> Task<Void, Never> {
         forecast.weatherModel = settings.weatherModel
         let forecast = self.forecast

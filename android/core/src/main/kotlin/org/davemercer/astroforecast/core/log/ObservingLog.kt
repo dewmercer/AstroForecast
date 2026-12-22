@@ -117,7 +117,12 @@ object ObservingLog {
 }
 
 /** Which forecast score a logged session is compared with. */
-enum class AccuracyKind { Planetary, DeepSky }
+enum class AccuracyKind {
+    /** The planetary score. */
+    Planetary,
+    /** The deep-sky score. */
+    DeepSky,
+}
 
 /**
  * How the forecast compared with what the observer saw, over the logged nights that have both: the planetary

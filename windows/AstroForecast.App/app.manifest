@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  windows/AstroForecast.App/app.manifest
+
+  Purpose:
+    The Windows app's manifest: the Windows versions it supports and its display scaling (DPI) awareness.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
   <assemblyIdentity version="1.0.0.0" name="AstroForecast.app"/>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">

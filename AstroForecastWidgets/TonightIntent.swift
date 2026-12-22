@@ -16,15 +16,15 @@ struct TonightIntent: WidgetConfigurationIntent {
     /// The configuration's title.
     static let title = LocalizedStringResource("Tonight", comment: "Widget title: tonight's observing conditions")
 
-    @Parameter(title: LocalizedStringResource("Place", comment: "Widget setting: which place it shows"))
     /// The place chosen, or nil before one is.
+    @Parameter(title: LocalizedStringResource("Place", comment: "Widget setting: which place it shows"))
     var place: PlaceEntity?
 
+    /// The score the circular widget shows.
     @Parameter(
         title: LocalizedStringResource("Score", comment: "Widget setting: which score it shows"),
         default: .both
     )
-    /// The score the circular widget shows.
     var score: ScoreChoice
 
     #if os(macOS)

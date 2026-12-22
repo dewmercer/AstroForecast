@@ -110,6 +110,9 @@ public static class NightCalendar
     /// <returns>The window.</returns>
     private static NightWindow Night(double start, double end, DateTimeZone timeZone, Coordinate coordinate)
     {
+        /// <summary>The Sun's altitude at the place.</summary>
+        /// <param name="time">The time, Unix seconds.</param>
+        /// <returns>The altitude, degrees (-90 to 90).</returns>
         double Altitude(double time) => Solar.Altitude(time, coordinate);
         var samples = new List<(double Time, double Altitude)>();
         for (var time = start; time < end; time += SampleStep) samples.Add((time, Altitude(time)));
@@ -150,6 +153,9 @@ public static class NightCalendar
         var first = samples.FindIndex(s => s.Altitude < threshold);
         var last = samples.FindLastIndex(s => s.Altitude < threshold);
         if (first < 0 || last < 0) return null;
+        /// <summary>Whether the Sun is below the threshold.</summary>
+        /// <param name="time">The time, Unix seconds.</param>
+        /// <returns>True when it is.</returns>
         bool IsDark(double time) => altitude(time) < threshold;
 
         var darkStart = first == 0 ? samples[0].Time : Crossing(samples[first - 1].Time, samples[first].Time, IsDark);

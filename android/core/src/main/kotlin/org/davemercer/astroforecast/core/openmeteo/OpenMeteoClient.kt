@@ -76,9 +76,9 @@ class OpenMeteoClient(
     private val now: () -> Double = { System.currentTimeMillis() / 1000.0 },
 ) {
     companion object {
-        /** Cache younger than this is served without fetching. */
+        /** Cache younger than this, in seconds, is served without fetching. */
         const val FRESHNESS = 3600.0
-        /** Cache younger than this is served even when a manual refresh is requested. */
+        /** Cache younger than this, in seconds, is served even when a manual refresh is requested. */
         const val MANUAL_REFRESH = 600.0
         /** How many places one combined request asks for at most. */
         const val PREFETCH_BATCH = 10
@@ -137,6 +137,7 @@ class OpenMeteoClient(
      *
      * @param coordinates The places (sent on the 0.05° forecast grid).
      * @param model The weather model.
+     * @throws CancellationException When the caller is cancelled.
      */
     suspend fun prefetch(coordinates: List<Coordinate>, model: WeatherModel = WeatherModel.BestMatch) {
         val seen = HashSet<Coordinate>()
@@ -188,6 +189,7 @@ class OpenMeteoClient(
      * @param task The request.
      * @param decode Decodes its body.
      * @return The decoded values, or an empty map.
+     * @throws CancellationException When the caller is cancelled.
      */
     private suspend fun <T> optional(task: Deferred<ByteArray>, decode: (ByteArray) -> Map<Double, T>): Map<Double, T> = try {
         decode(task.await())
@@ -230,6 +232,7 @@ class OpenMeteoClient(
      * @param url The combined request's URL.
      * @param count The number of places requested.
      * @return One single-place response body per place, or null on any failure.
+     * @throws CancellationException When the caller is cancelled.
      */
     private suspend fun parts(url: String, count: Int): List<ByteArray>? = try {
         val root = JsonRead.parse(fetcher.get(url)) { it }

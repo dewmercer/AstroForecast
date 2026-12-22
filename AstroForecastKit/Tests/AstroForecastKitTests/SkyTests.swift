@@ -51,8 +51,8 @@ struct PlanetTests {
     ]
 
     /// Within a tenth of a degree of JPL: finer than rise times and altitudes to the degree need.
-    @Test(arguments: horizons.indices)
     /// - Parameter index: The index of the JPL reference position.
+    @Test(arguments: horizons.indices)
     func positionsMatchJPL(_ index: Int) {
         let (planet, date, ra, dec) = Self.horizons[index]
         let position = Planets.equatorial(planet, julianDay: AstroMath.julianDay(date))

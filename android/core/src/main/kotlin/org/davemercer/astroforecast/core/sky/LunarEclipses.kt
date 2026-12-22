@@ -23,7 +23,12 @@ import kotlin.math.sqrt
 // Port of Sky/LunarEclipses.swift via LunarEclipses.cs. Times are Unix seconds.
 
 /** Whether the Moon passes partly or wholly into Earth's umbra. */
-enum class EclipseKind { Partial, Total }
+enum class EclipseKind {
+    /** The Moon passes partly into the umbra. */
+    Partial,
+    /** The Moon passes wholly into the umbra. */
+    Total,
+}
 
 /**
  * One umbral lunar eclipse and its contact times.
@@ -86,6 +91,12 @@ object LunarEclipses {
         val moon = Lunar.position(jd)
         val sun = Solar.position(jd)
         val shadow = Equatorial(AstroMath.normalized(sun.first.rightAscension + 180), -sun.first.declination)
+        /**
+         * Degrees to radians.
+         *
+         * @param d The angle, degrees.
+         * @return The angle, radians.
+         */
         fun r(d: Double) = AstroMath.radians(d)
         val cosine = sin(r(moon.first.declination)) * sin(r(shadow.declination)) +
             cos(r(moon.first.declination)) * cos(r(shadow.declination)) * cos(r(moon.first.rightAscension - shadow.rightAscension))

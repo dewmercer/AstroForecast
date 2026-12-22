@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and up: back up and transfer the places, settings and observing log, but not the forecast cache. Saved
-     places can include home, so the cloud backup runs only when it is end-to-end encrypted with the phone's screen lock
-     (disableIfNoEncryptionCapabilities). A direct transfer to a new phone always includes them. -->
+<!--
+  android/app/src/main/res/xml/data_extraction_rules.xml
+
+  Purpose:
+    What Android 12 and up back up and transfer: the places, settings and observing log, but not the forecast
+    cache. Saved places can include home, so the cloud backup runs only when it is end-to-end encrypted with
+    the phone's screen lock (disableIfNoEncryptionCapabilities). A direct transfer to a new phone always
+    includes them.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="file" path="store/" />

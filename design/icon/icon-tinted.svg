@@ -1,3 +1,13 @@
+<!--
+  design/icon/icon-tinted.svg
+
+  Purpose:
+    The app icon's tinted variant, in grayscale for the system to colour. The comment below describes the
+    artwork.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- AstroForecast app icon, TINTED variant (grayscale on transparent; iOS maps luminance to the tint): "seeing". Left half: the star as turbulent air shows it
        (smeared, twinkling, cyan-violet). Right half: the same star in steady air (crisp). -->

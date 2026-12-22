@@ -60,9 +60,9 @@ public sealed class HttpClientFetcher : IHttpFetcher
 /// <param name="now">The current time (replaceable in tests).</param>
 public sealed class OpenMeteoClient(IHttpFetcher fetcher, ForecastCache cache, Func<double>? now = null)
 {
-    /// <summary>Cache younger than this is served without fetching.</summary>
+    /// <summary>Cache younger than this, in seconds, is served without fetching.</summary>
     public const double FreshnessInterval = 3600;
-    /// <summary>Cache younger than this is served even when a manual refresh is requested.</summary>
+    /// <summary>Cache younger than this, in seconds, is served even when a manual refresh is requested.</summary>
     public const double ManualRefreshInterval = 600;
 
     /// <summary>The current time (replaceable in tests).</summary>

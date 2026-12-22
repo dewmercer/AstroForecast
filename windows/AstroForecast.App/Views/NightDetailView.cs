@@ -24,7 +24,7 @@ namespace AstroForecast.App.Views;
 /// </summary>
 public sealed class NightDetailView : UserControl
 {
-    /// <summary>The row labels' width.</summary>
+    /// <summary>The row labels' width, in effective pixels.</summary>
     private const double LabelWidth = 104;
     /// <summary>The standard hour column width.</summary>
     private const double ColumnWidth = 44;
@@ -32,7 +32,7 @@ public sealed class NightDetailView : UserControl
     /// The widest a stretched column gets, so a short night doesn't spread a few columns across the view.
     /// </summary>
     private const double MaxStretchedColumnWidth = 64;
-    /// <summary>Each row's height.</summary>
+    /// <summary>Each row's height, in effective pixels.</summary>
     private const double RowHeight = 30;
 
     /// <summary>Backs <c>Model</c>.</summary>

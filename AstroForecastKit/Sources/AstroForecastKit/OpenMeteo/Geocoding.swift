@@ -96,9 +96,9 @@ public enum GeocodingDecoder {
         let admin1: String?
         /// Its country, or nil.
         let country: String?
-        /// Its latitude, or nil.
+        /// Its latitude, degrees (-90 to 90), or nil.
         let latitude: Double?
-        /// Its longitude, or nil.
+        /// Its longitude, degrees (-180 to 180), or nil.
         let longitude: Double?
     }
 }

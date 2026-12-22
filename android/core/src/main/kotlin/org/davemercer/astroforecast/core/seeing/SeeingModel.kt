@@ -22,7 +22,16 @@ import kotlin.math.sqrt
 // Ports of Seeing/{SeeingModel,TransparencyModel,DewModel}.swift via SeeingModel.cs. See docs/seeing-algorithm.md.
 
 /** A term of the seeing penalty. */
-enum class SeeingTerm { JetStream, Shear, Gusts, Cooling }
+enum class SeeingTerm {
+    /** The jet-stream speed. */
+    JetStream,
+    /** Wind shear between altitude layers. */
+    Shear,
+    /** Surface gusts. */
+    Gusts,
+    /** How fast the air cools. */
+    Cooling,
+}
 
 /**
  * Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it.

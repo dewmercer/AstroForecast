@@ -69,6 +69,11 @@ public class RequestTests
     [Fact]
     public void ChosenModelValuesWinAndBestMatchFillsGaps()
     {
+        /// <summary>One variable's JSON columns for the two models.</summary>
+        /// <param name="name">The variable.</param>
+        /// <param name="gfs">The GFS values, comma separated.</param>
+        /// <param name="best">The best-match values, comma separated.</param>
+        /// <returns>The two JSON members.</returns>
         static string Column(string name, string gfs, string best) => $"\"{name}_gfs_seamless\":[{gfs}],\"{name}_best_match\":[{best}]";
         var json = "{\"timezone\":\"Europe/London\",\"hourly\":{\"time\":[1800000000,1800003600],"
             + string.Join(",",

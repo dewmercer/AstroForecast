@@ -66,9 +66,9 @@ public struct SkyTonight: Sendable, Equatable {
     /// The brightest catalogue objects well up while it is dark, in the order they are highest.
     public var deepSky: [DeepSkyVisibility] = []
 
-    /// Lower than this, a planet is lost in murk and buildings.
+    /// Lower than this altitude in degrees, a planet is lost in murk and buildings.
     public static let minimumAltitude = 10.0
-    /// Faint, extended objects need more height: below this the sky's glow and murk drown them.
+    /// Faint, extended objects need more height: below this altitude in degrees the sky's glow and murk drown them.
     public static let deepSkyMinimumAltitude = 30.0
     /// How many deep-sky objects a night lists at most: the brightest.
     public static let deepSkyLimit = 10

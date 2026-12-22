@@ -11,7 +11,9 @@ import Foundation
 
 /// The pressure levels requested from Open-Meteo, from near the ground (1000 hPa) to the jet stream (200 hPa).
 public enum PressureLevel: Int, CaseIterable, Sendable, Codable, CodingKeyRepresentable {
+    /// The lower levels: 1000 hPa is near the ground, 700 hPa about 3 km up.
     case hPa1000 = 1000, hPa925 = 925, hPa850 = 850, hPa700 = 700
+    /// The upper levels: 500 hPa is about 5.5 km up, 200 hPa about 12 km, near the jet stream.
     case hPa500 = 500, hPa300 = 300, hPa250 = 250, hPa200 = 200
 }
 

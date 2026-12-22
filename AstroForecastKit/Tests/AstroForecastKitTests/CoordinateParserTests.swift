@@ -47,8 +47,8 @@ private let rejected: [String] = [
 
 /// Test: Parses accepted forms.
 /// - Throws: Any error from the code under test or its fixtures, which fails the test.
-@Test(arguments: accepted)
 /// - Parameter c: The case.
+@Test(arguments: accepted)
 func parsesAcceptedForms(_ c: ParseCase) throws {
     let result = try #require(CoordinateParser.parse(c.input))
     #expect(abs(result.latitude - c.lat) < 1e-4)
@@ -56,8 +56,8 @@ func parsesAcceptedForms(_ c: ParseCase) throws {
 }
 
 /// Test: Rejects invalid input.
-@Test(arguments: rejected)
 /// - Parameter text: The input.
+@Test(arguments: rejected)
 func rejectsInvalidInput(_ text: String) {
     #expect(CoordinateParser.parse(text) == nil)
 }

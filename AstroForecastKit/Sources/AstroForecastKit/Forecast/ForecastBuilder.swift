@@ -49,14 +49,14 @@ public enum ForecastBuilder {
     /// containing `now` is skipped once it is past its midnight with no dark hour left, so from
     /// sunrise to noon the first night is the coming evening rather than the one just ended.
     /// (The midnight check keeps a night with no dark hours, under the midnight sun, in the afternoon.)
-    private static func upcomingNights(
-        now: Date, count: Int, timeZone: TimeZone, coordinate: Coordinate
     /// - Parameters:
     ///   - now: The current time.
     ///   - count: How many nights.
     ///   - timeZone: The place's time zone.
     ///   - coordinate: The place.
     /// - Returns: The night windows, earliest first.
+    private static func upcomingNights(
+        now: Date, count: Int, timeZone: TimeZone, coordinate: Coordinate
     ) -> [NightWindow] {
         let windows = NightCalendar.nights(containing: now, count: count + 1, timeZone: timeZone, coordinate: coordinate)
         guard let first = windows.first else { return [] }
@@ -158,6 +158,8 @@ public enum ForecastBuilder {
     ) -> NightScore {
         guard !hours.isEmpty else { return NightScore(rating: .bad, window: nil, limitingFactor: .none) }
         /// One window's best rating and span, or nil when it has none.
+        /// - Parameter hours: The window's hours, earliest first.
+        /// - Returns: The best rating and its span, or nil.
         func best(_ hours: [HourForecast]) -> (rating: Rating, interval: DateInterval)? {
             let series = hours.map { (time: $0.time, rating: $0[keyPath: score].rating) }
             return options.consecutiveHours <= 1
@@ -211,6 +213,7 @@ public enum ForecastBuilder {
     }
 }
 
+/// How severe a limiting factor is, for picking the night's reason.
 private extension LimitingFactor {
     /// How bad the factor's value is, for comparing hours of the same kind; 0 for kinds without one.
     var severity: Double {

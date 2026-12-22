@@ -14,7 +14,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AstroForecast.ViewModels;
 
 /// <summary>The outcome of reading the PC's location.</summary>
-public enum LocationStatus { Found, Denied, Unavailable }
+public enum LocationStatus
+{
+    /// <summary>A position was found.</summary>
+    Found,
+    /// <summary>Location access is denied.</summary>
+    Denied,
+    /// <summary>No position: location is off or gave no fix.</summary>
+    Unavailable,
+}
 
 /// <summary>
 /// One location reading. Latitude and longitude are meaningful only when <c>Status</c> is <c>Found</c>.
@@ -221,7 +229,7 @@ public sealed class PlacesViewModel : ObservableObject
 /// <summary>Add a place by name search (Open-Meteo geocoding, debounced) or typed coordinates.</summary>
 public sealed class AddPlaceViewModel : ObservableObject
 {
-    /// <summary>The shortest text searched.</summary>
+    /// <summary>The shortest text searched, in characters.</summary>
     private const int MinimumQueryLength = 2;
     /// <summary>Searches by name.</summary>
     private readonly OpenMeteoClient _client;

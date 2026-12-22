@@ -59,9 +59,9 @@ public sealed record NightRatingOptions
     public const int MinimumConsecutiveHours = 1;
     /// <summary>The most consecutive hours a night's score can be rated over.</summary>
     public const int MaximumConsecutiveHours = 8;
-    /// <summary>Deep sky is in twilight while the Sun is at or above this altitude (astronomical twilight).</summary>
+    /// <summary>Deep sky is in twilight while the Sun is at or above this altitude, in degrees (astronomical twilight).</summary>
     public const double DeepSkyTwilightAltitude = -18;
-    /// <summary>Planets are in twilight while the Sun is at or above this altitude (civil twilight).</summary>
+    /// <summary>Planets are in twilight while the Sun is at or above this altitude, in degrees (civil twilight).</summary>
     public const double PlanetaryTwilightAltitude = -6;
 
     /// <summary>The spans of the night to rate, at most <c>maximumWindows</c>; empty rates the whole night.</summary>

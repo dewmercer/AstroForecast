@@ -93,3 +93,46 @@ Signing is automatic with team 439DFSB44F (`CODE_SIGN_STYLE` and `DEVELOPMENT_TE
 - Engine parity: scoring changes in the Kit must be ported to `windows/AstroForecast.Core` (C#) and `android/core` (Kotlin) in the same commit; regenerate parity fixtures with `swift run --package-path AstroForecastKit ParityExport export windows/Parity` (see `windows/Parity/README.md`).
 - Seeing algorithm, coefficients and spot checks: `docs/seeing-algorithm.md`.
 - Design spec: `docs/superpowers/specs/2026-12-09-astroforecast-design.md`. v1 plan: `docs/superpowers/plans/2026-12-09-astroforecast-v1.md`.
+
+# Global instructions for Claude
+
+* All files shall be commented in the languages standard comment style.
+
+* All files, where appropriate, should start with the files path relative to the repo root.  For example: 
+```
+// windows/AstroForecast.Core/Sky/Planets.cs
+```
+
+* All files, where appropriate, should then contain a Purpose comment stating the purpose of the files contained in the file.  For example: 
+```
+// Purpose:
+//   Planet positions and when each planet is up during a night.
+```
+
+* All files, where appropriate, should contain a license identifier in SPDX format as well as a copyright notice.  Sor example: 
+```
+// Copyright (c) 2026 David Mercer
+// SPDX-License-Identifier: MIT
+```
+
+* All static variables, constants, defines, etc. shall be commented and, where appropriate, should have their valid ranges specified.  For example: 
+```
+// Specifies the debug level of the foo action. Valid range is 0 to 17
+#define DEBUG_LEVEL=3
+
+// File local state
+static State localState = {};
+```
+
+* All methods and functions shall be documented with their purpose as well as their arguments and return values including valid ranges where appropriate. Exceptions thrown shall also be documented including the conditions underwhich they are thrown. For example, in c# this would look something like this:
+```
+/// Converts theFoo to a string
+/// <param name="theFoo">The foo to convert.  Must be in the range 3 to 7.</param>
+/// <returns>The value of <paramRef name="theFoo"> as a string.</returns>
+/// <exception cref="ArgumentOutOfRangeException">When theFoo is less than 3 or greater than 7.</exception>
+public string FooToString(Foo theFoo){//do something interesting};
+```
+
+* Exclude markdown files from the previously mentioned rules.
+
+* When an application includes data pulled from a third party data source appropriate attribution shall be made in the app.

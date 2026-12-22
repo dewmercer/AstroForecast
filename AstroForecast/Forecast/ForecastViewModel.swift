@@ -68,7 +68,7 @@ final class ForecastViewModel {
     @ObservationIgnored private var loadedPlaceID: UUID?
     /// The forecast and coordinate those nights were built from.
     @ObservationIgnored private var loadedSource: (bundle: ForecastBundle, coordinate: Coordinate)?
-    /// The Bortle class those nights were scored with.
+    /// The Bortle class (1 to 9, or nil) those nights were scored with.
     @ObservationIgnored private var loadedBortle: Int?
     /// Whether a load also warms the other places' caches (off in tests that count requests).
     @ObservationIgnored private let prefetchesOtherPlaces: Bool

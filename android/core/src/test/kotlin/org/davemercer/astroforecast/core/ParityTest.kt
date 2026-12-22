@@ -63,9 +63,25 @@ class ParityTest {
         val nights = ForecastBuilder.build(ForecastBundle(weather, aerosol, now), place.coordinate, now, options = ScoringOptions(c.ignoreMoon, c.bortle))
 
         val mismatches = mutableListOf<String>()
+        /**
+         * Records a mismatch unless the values are equal.
+         *
+         * @param where The night or hour compared.
+         * @param field The field compared.
+         * @param swift The Swift engine's value.
+         * @param kotlin The Kotlin engine's value.
+         */
         fun check(where: String, field: String, swift: Any?, kotlin: Any?) {
             if (swift != kotlin) mismatches.add("${c.id} $where $field: Swift $swift, Kotlin $kotlin")
         }
+        /**
+         * Records a mismatch unless the values agree within the tolerance or are both null.
+         *
+         * @param where The night or hour compared.
+         * @param field The field compared.
+         * @param swift The Swift engine's value.
+         * @param kotlin The Kotlin engine's value.
+         */
         fun near(where: String, field: String, swift: Double?, kotlin: Double?) {
             val same = if (swift == null) kotlin == null else kotlin != null && abs(swift - kotlin) <= TOLERANCE
             if (!same) mismatches.add("${c.id} $where $field: Swift $swift, Kotlin $kotlin")

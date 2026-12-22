@@ -47,7 +47,6 @@ struct NotificationScheduler {
     /// Skips (returning false) when the window would be over by delivery, e.g. a run at 00:30 about
     /// a night whose window has ended before the 16:00 alert. The body's times are in `displayTimeZone`.
     /// The night key is the request id, so a repeat replaces it.
-    @discardableResult
     /// - Parameters:
     ///   - decision: The alert decided on.
     ///   - isBestNight: True for the week's best-night alert, false for tonight's.
@@ -58,6 +57,7 @@ struct NotificationScheduler {
     ///   - center: The notification center.
     /// - Returns: True when scheduled, false when skipped.
     /// - Throws: The notification center's error when it can't be scheduled.
+    @discardableResult
     func scheduleIfNeeded(
         decision: NotificationDecision, isBestNight: Bool = false, placeName: String, rule: NotificationRule, now: Date,
         displayTimeZone: TimeZone, center: NotificationCenterProtocol

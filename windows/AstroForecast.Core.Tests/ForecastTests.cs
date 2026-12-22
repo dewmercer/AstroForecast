@@ -162,6 +162,11 @@ public class ForecastBuilderTests
     [Fact]
     public void LimitingFactorComesFromTheClearestHours()
     {
+        /// <summary>A Bad hour with this cloud and limiting factor.</summary>
+        /// <param name="offset">Hours after the first hour.</param>
+        /// <param name="cloud">Total cloud, percent (0 to 100).</param>
+        /// <param name="factor">What limits its scores.</param>
+        /// <returns>The hour.</returns>
         static HourForecast Hour(int offset, double cloud, L factor)
         {
             var h = Builders.Hour(Builders.T0 + offset * 3600.0, Rating.Bad, factor);
@@ -184,6 +189,9 @@ public class ForecastBuilderTests
         var (plain, now) = ClearBundle();
         var first = ForecastBuilder.Build(plain, London, now)[0];
         Assert.True(first.Confidence == Confidence.Normal && first.SeeingConfidence == Confidence.Normal && first.CloudSpread is null);
+        /// <summary>The clear bundle with the same model spread in every hour.</summary>
+        /// <param name="value">The spread, percentage points of cloud (0 to 100).</param>
+        /// <returns>The bundle.</returns>
         ForecastBundle WithSpread(double value) => plain with { CloudSpread = plain.Weather.Hours.ToDictionary(h => h.Time, _ => value) };
         var split = ForecastBuilder.Build(WithSpread(55), London, now)[0];
         Assert.True(split.Confidence == Confidence.Low && split.SeeingConfidence == Confidence.Low);

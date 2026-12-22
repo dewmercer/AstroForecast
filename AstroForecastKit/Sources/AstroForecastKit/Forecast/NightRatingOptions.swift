@@ -63,9 +63,9 @@ public struct NightRatingOptions: Codable, Sendable, Equatable {
     public static let maximumWindows = 2
     /// The run lengths the user can choose.
     public static let consecutiveHoursRange = 1...8
-    /// Deep sky is in twilight while the Sun is at or above this altitude (astronomical twilight).
+    /// Deep sky is in twilight while the Sun is at or above this altitude, in degrees (astronomical twilight).
     public static let deepSkyTwilightAltitude = -18.0
-    /// Planets are in twilight while the Sun is at or above this altitude (civil twilight).
+    /// Planets are in twilight while the Sun is at or above this altitude, in degrees (civil twilight).
     public static let planetaryTwilightAltitude = -6.0
 
     /// The spans of the night to rate, at most `maximumWindows`; empty rates the whole night.

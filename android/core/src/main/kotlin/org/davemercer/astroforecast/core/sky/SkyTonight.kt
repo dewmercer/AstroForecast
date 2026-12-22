@@ -55,9 +55,9 @@ data class SkyTonight(
     val deepSky: List<DeepSkyVisibility> = emptyList(),
 ) {
     companion object {
-        /** Lower than this, a planet is lost in murk and buildings. */
+        /** Lower than this altitude in degrees, a planet is lost in murk and buildings. */
         const val MINIMUM_ALTITUDE = 10.0
-        /** Faint, extended objects need more height. */
+        /** The lowest altitude, in degrees, for faint, extended objects, which need more height. */
         const val DEEP_SKY_MINIMUM_ALTITUDE = 30.0
         /** How many deep-sky objects a night lists at most: the brightest. */
         const val DEEP_SKY_LIMIT = 10

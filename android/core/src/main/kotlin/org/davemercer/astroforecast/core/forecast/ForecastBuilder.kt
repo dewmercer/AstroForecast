@@ -166,6 +166,12 @@ object ForecastBuilder {
         score: (HourForecast) -> Score,
     ): NightScore {
         if (hours.isEmpty()) return NightScore(Rating.Bad, null, LimitingFactor.NONE)
+        /**
+         * One window's best rating and span.
+         *
+         * @param rated The window's hours, earliest first.
+         * @return The rating and span, or null when it has none.
+         */
         fun bestOf(rated: List<HourForecast>): Pair<Rating, Interval>? {
             val series = rated.map { it.time to score(it).rating }
             return if (options.consecutiveHours <= 1) BestWindow.find(series) else BestWindow.bestAverage(series, options.consecutiveHours)

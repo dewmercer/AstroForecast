@@ -15,7 +15,15 @@ namespace AstroForecast.Core.Notifications;
 // Port of Notifications/NotificationDecider.swift.
 
 /// <summary>Which score an alert watches.</summary>
-public enum ScoreKind { Planetary, DeepSky, Either }
+public enum ScoreKind
+{
+    /// <summary>The planetary score.</summary>
+    Planetary,
+    /// <summary>The deep-sky score.</summary>
+    DeepSky,
+    /// <summary>Whichever of the two is better.</summary>
+    Either,
+}
 
 /// <summary>
 /// The evening alert's settings. A null <c>PlaceId</c> means the current location. <c>BestNightOfWeek</c> also
@@ -117,6 +125,11 @@ public static class NotificationDecider
     private static NotificationDecision? Candidate(NightForecast night, NotificationRule rule, string nightKey,
         bool confidentOnly = false)
     {
+        /// <summary>One score as a decision, if it qualifies.</summary>
+        /// <param name="kind">Which score it is.</param>
+        /// <param name="score">The score.</param>
+        /// <param name="confidence">How much the score can be trusted.</param>
+        /// <returns>The decision, or null when the score doesn't qualify.</returns>
         NotificationDecision? Candidate(ScoreKind kind, NightScore score, Confidence confidence) =>
             score.Rating >= rule.Threshold && !(confidentOnly && confidence == Confidence.Low)
             && score.Window is { } window && window.Duration >= MinimumWindowDuration

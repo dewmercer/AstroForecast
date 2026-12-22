@@ -12,7 +12,23 @@ namespace AstroForecast.Core.OpenMeteo;
 /// Port of OpenMeteo/WeatherModel.swift: the Open-Meteo model a forecast comes from. Any model but best match is
 /// fetched alongside best match, which fills the variables or hours it lacks.
 /// </summary>
-public enum WeatherModel { BestMatch, Ecmwf, Gfs, Icon, Ukmo, MeteoFrance, Gem }
+public enum WeatherModel
+{
+    /// <summary>Open-Meteo's best match for the place.</summary>
+    BestMatch,
+    /// <summary>ECMWF IFS at 0.25°.</summary>
+    Ecmwf,
+    /// <summary>NOAA GFS (seamless).</summary>
+    Gfs,
+    /// <summary>DWD ICON (seamless).</summary>
+    Icon,
+    /// <summary>The UK Met Office's model (seamless).</summary>
+    Ukmo,
+    /// <summary>Météo-France's model (seamless).</summary>
+    MeteoFrance,
+    /// <summary>Environment Canada's GEM (seamless).</summary>
+    Gem,
+}
 
 /// <summary>The weather models' identifiers.</summary>
 public static class WeatherModels

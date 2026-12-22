@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The shared night picture: cacheDir/share/night.png. -->
+<!--
+  android/app/src/main/res/xml/file_paths.xml
+
+  Purpose:
+    The files the app may share through its FileProvider: the shared night picture, cacheDir/share/night.png.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <paths>
     <cache-path name="share" path="share/" />
 </paths>

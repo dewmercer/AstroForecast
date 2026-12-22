@@ -20,7 +20,7 @@ namespace AstroForecast.App.Views;
 /// </summary>
 internal static class ScoreLineView
 {
-    /// <summary>The score name column's width.</summary>
+    /// <summary>The score name column's width, in effective pixels.</summary>
     public const double NameWidth = 96;
 
     /// <summary>Builds a score's line.</summary>

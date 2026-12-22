@@ -32,14 +32,14 @@ public struct TonightSummary: Sendable, Equatable {
     public let isStale: Bool
 
     /// Picks tonight with the app's rule (`NightForecast.defaultNight`); `nil` when no night has dark hours.
+    /// - Parameters:
+    ///   - place: The place.
+    ///   - nights: Its nights, earliest first.
+    ///   - fetchedAt: When the forecast was fetched.
+    ///   - fetchFailed: True when the latest fetch failed and this is cached data.
+    ///   - now: The current time.
+    /// - Returns: The summary, or nil.
     public static func make(place: Place, nights: [NightForecast], fetchedAt: Date,
-                            /// - Parameters:
-                            ///   - place: The place.
-                            ///   - nights: Its nights, earliest first.
-                            ///   - fetchedAt: When the forecast was fetched.
-                            ///   - fetchFailed: True when the latest fetch failed and this is cached data.
-                            ///   - now: The current time.
-                            /// - Returns: The summary, or nil.
                             fetchFailed: Bool, now: Date) -> TonightSummary? {
         guard let night = NightForecast.defaultNight(selected: nil, in: nights) else { return nil }
         let following = nights.drop { $0.id != night.id }.dropFirst()

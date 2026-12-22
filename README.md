@@ -225,6 +225,8 @@ Issues and pull requests are welcome, especially:
 - Light pollution: sky brightness from [lightpollutionmap.info](https://www.lightpollutionmap.info), using the World Atlas of Artificial Night Sky Brightness (Falchi et al. 2016, [doi:10.5880/GFZ.1.4.2016.001](https://doi.org/10.5880/GFZ.1.4.2016.001)).
 - Place search: Open-Meteo Geocoding API, based on [GeoNames](https://www.geonames.org/) data (CC BY 4.0).
 - Sun and Moon positions: algorithms from Jean Meeus, *Astronomical Algorithms*.
+- Planet positions: approximate orbital elements by NASA’s Jet Propulsion Laboratory ([JPL](https://ssd.jpl.nasa.gov/planets/approx_pos.html)).
+- Meteor shower dates and rates: based on the [International Meteor Organization](https://www.imo.net/) (IMO) calendar.
 
 The Android app is built with these open-source libraries, all under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Its About screen lists them too.
 

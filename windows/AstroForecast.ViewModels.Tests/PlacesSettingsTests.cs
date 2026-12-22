@@ -231,6 +231,9 @@ public class PlacesSettingsTests
     [Fact]
     public void Settings_AutomaticUnitsFollowRegion()
     {
+        /// <summary>A display context for a culture, at UTC.</summary>
+        /// <param name="culture">The culture's name, e.g. "en-US".</param>
+        /// <returns>The context.</returns>
         DisplayContext Region(string culture) => new(CultureInfo.GetCultureInfo(culture), _ => Offset.Zero);
         var h = new Harness();
 

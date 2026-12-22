@@ -136,6 +136,9 @@ public static class ForecastBuilder
     {
         if (hours.Count == 0) return new NightScore(Rating.Bad, null, LimitingFactor.None);
         options ??= new NightRatingOptions();
+        /// <summary>One window's best rating and span.</summary>
+        /// <param name="rated">The window's hours, earliest first.</param>
+        /// <returns>The rating and span, or null when it has none.</returns>
         (Rating Rating, Interval Interval)? Best(IReadOnlyList<HourForecast> rated)
         {
             var series = rated.Select(h => (h.Time, score(h).Rating)).ToList();

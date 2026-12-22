@@ -41,7 +41,12 @@ struct NightRow: View {
 /// Compact: "Planetary ●●●●○ Turbulent air". Full adds the rating label and, below, the reason and best window.
 struct ScoreLine: View {
     /// One line with a short reason, or the rating, reason and best window.
-    enum Style { case compact, full }
+    enum Style {
+        /// One line with a short reason.
+        case compact
+        /// The rating, reason and best window.
+        case full
+    }
 
     /// Which score.
     let kind: NightScoreKind
@@ -57,7 +62,7 @@ struct ScoreLine: View {
     /// The display settings.
     @Environment(AppSettings.self) private var settings
 
-    /// The gap between the name, dots and text.
+    /// The gap between the name, dots and text, in points.
     private let spacing = 10.0
 
     /// The view's content.

@@ -165,6 +165,11 @@ public enum NotificationDecider {
     private static func candidate(_ night: NightForecast, rule: NotificationRule, nightKey: String,
                                   confidentOnly: Bool = false) -> NotificationDecision? {
         /// One score as a decision, if it qualifies.
+        /// - Parameters:
+        ///   - kind: Which score it is.
+        ///   - score: The score.
+        ///   - confidence: How much the score can be trusted.
+        /// - Returns: The decision, or nil when the score doesn't qualify.
         func candidate(_ kind: ScoreKind, _ score: NightScore, _ confidence: Confidence) -> NotificationDecision? {
             guard score.rating >= rule.threshold, !(confidentOnly && confidence == .low),
                   let window = score.window, window.duration >= minimumWindowDuration else { return nil }

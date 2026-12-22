@@ -13,7 +13,13 @@ namespace AstroForecast.Core.Log;
 // Port of Log/LogAccuracy.swift.
 
 /// <summary>Which forecast score a logged session is compared with.</summary>
-public enum AccuracyKind { Planetary, DeepSky }
+public enum AccuracyKind
+{
+    /// <summary>The planetary score.</summary>
+    Planetary,
+    /// <summary>The deep-sky score.</summary>
+    DeepSky,
+}
 
 /// <summary>
 /// How the forecast compared with what the observer saw, over the logged nights that have both: the planetary score

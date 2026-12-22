@@ -17,19 +17,53 @@ using AstroForecast.Core.Notifications;
 namespace AstroForecast.ViewModels;
 
 /// <summary>Wind and jet-stream speed units.</summary>
-public enum SpeedUnit { KilometersPerHour, MilesPerHour, MetersPerSecond, Knots }
+public enum SpeedUnit
+{
+    /// <summary>km/h.</summary>
+    KilometersPerHour,
+    /// <summary>mph.</summary>
+    MilesPerHour,
+    /// <summary>m/s.</summary>
+    MetersPerSecond,
+    /// <summary>Knots.</summary>
+    Knots,
+}
 
 /// <summary>Temperature units.</summary>
-public enum TemperatureUnit { Celsius, Fahrenheit }
+public enum TemperatureUnit
+{
+    /// <summary>°C.</summary>
+    Celsius,
+    /// <summary>°F.</summary>
+    Fahrenheit,
+}
 
 /// <summary>How coordinates are shown: 51.51°, -0.13° or 51°30′27″N, 0°07′40″W.</summary>
-public enum CoordinateFormat { Decimal, DegreesMinutesSeconds }
+public enum CoordinateFormat
+{
+    /// <summary>Decimal degrees: 51.51°, -0.13°.</summary>
+    Decimal,
+    /// <summary>Degrees, minutes and seconds: 51°30′27″N, 0°07′40″W.</summary>
+    DegreesMinutesSeconds,
+}
 
 /// <summary>Which zone times are shown in. Nights are always computed in the place's zone.</summary>
-public enum TimeDisplay { Local, Utc }
+public enum TimeDisplay
+{
+    /// <summary>The place's own time zone.</summary>
+    Local,
+    /// <summary>UTC.</summary>
+    Utc,
+}
 
 /// <summary>A 12- or 24-hour clock for times. Null in the settings follows Windows.</summary>
-public enum ClockFormat { TwelveHour, TwentyFourHour }
+public enum ClockFormat
+{
+    /// <summary>A 12-hour clock.</summary>
+    TwelveHour,
+    /// <summary>A 24-hour clock.</summary>
+    TwentyFourHour,
+}
 
 /// <summary>
 /// The user's display and alert choices (the Mac <c>AppSettings</c>). Null units follow the region ("Automatic").

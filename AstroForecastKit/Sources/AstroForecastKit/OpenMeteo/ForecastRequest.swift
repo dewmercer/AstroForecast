@@ -57,6 +57,7 @@ public enum ForecastRequest {
     }
 }
 
+/// Coordinates as Open-Meteo query items.
 extension Coordinate {
     /// `latitude` and `longitude` query items on the forecast grid (0.05°, about 5 km), so a precise location
     /// never leaves the device.
@@ -74,6 +75,7 @@ extension Coordinate {
     }
 }
 
+/// Numbers as Open-Meteo query text.
 extension Double {
     /// POSIX `%.2f`: no locale separators or scientific notation.
     var openMeteoText: String { String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), self) }

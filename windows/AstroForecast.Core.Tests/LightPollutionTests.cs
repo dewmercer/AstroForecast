@@ -38,6 +38,7 @@ public class LightPollutionTests
         /// <param name="url">The URL.</param>
         /// <param name="cancellationToken">Ignored.</param>
         /// <returns>The body's bytes.</returns>
+        /// <exception cref="Exception">The failure this fetcher was made with, when there is one.</exception>
         public Task<byte[]> GetAsync(string url, CancellationToken cancellationToken)
         {
             Calls.Add(url);
@@ -103,6 +104,7 @@ public class LightPollutionTests
     }
 
     /// <summary>Test: A missing key throws without requesting.</summary>
+    /// <param name="key">The missing key: null or empty.</param>
     [Theory]
     [InlineData(null)]
     [InlineData("")]

@@ -13,7 +13,13 @@ namespace AstroForecast.Core.Astronomy;
 // Port of Astronomy/MoonRiseSet.swift.
 
 /// <summary>Whether the Moon rises or sets.</summary>
-public enum MoonEventKind { Rise, Set }
+public enum MoonEventKind
+{
+    /// <summary>The Moon rises.</summary>
+    Rise,
+    /// <summary>The Moon sets.</summary>
+    Set,
+}
 
 /// <summary>The Moon rising above or setting below the horizon.</summary>
 /// <param name="Kind">Rise or set.</param>
@@ -96,6 +102,9 @@ public static partial class Lunar
     /// <returns>The Moon over the window.</returns>
     public static MoonNight RiseAndSet(Interval interval, Coordinate coordinate)
     {
+        /// <summary>Whether the Moon is above the horizon.</summary>
+        /// <param name="time">The time, Unix seconds.</param>
+        /// <returns>True when it is up.</returns>
         bool IsUp(double time) => Altitude(time, coordinate) > HorizonAltitude;
         var times = new List<double>();
         for (var time = interval.Start; time < interval.End; time += RiseSetSampleStep) times.Add(time);

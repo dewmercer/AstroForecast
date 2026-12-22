@@ -14,7 +14,33 @@ namespace AstroForecast.Core.Seeing;
 // Port of Seeing/Scoring.swift.
 
 /// <summary>What limited a score.</summary>
-public enum FactorKind { Cloud, Seeing, JetStream, Gusts, Cooling, Transparency, Haze, Twilight, Moon, LightPollution, NoObservingWindow, None }
+public enum FactorKind
+{
+    /// <summary>Cloud cover.</summary>
+    Cloud,
+    /// <summary>Unsteady air in general.</summary>
+    Seeing,
+    /// <summary>A strong jet stream.</summary>
+    JetStream,
+    /// <summary>Gusty surface wind.</summary>
+    Gusts,
+    /// <summary>Air cooling fast.</summary>
+    Cooling,
+    /// <summary>Moist or murky air.</summary>
+    Transparency,
+    /// <summary>Smoke, dust or haze.</summary>
+    Haze,
+    /// <summary>The Sun not far enough below the horizon.</summary>
+    Twilight,
+    /// <summary>Moonlight.</summary>
+    Moon,
+    /// <summary>A bright sky at the place.</summary>
+    LightPollution,
+    /// <summary>No hour in the observation windows chosen.</summary>
+    NoObservingWindow,
+    /// <summary>Nothing.</summary>
+    None,
+}
 
 /// <summary>
 /// Why a score is what it is. <c>Value</c> is the cloud %, jet or gust m/s, AOD (to 0.1), Moon % or Bortle class; 0 for
@@ -94,7 +120,7 @@ public readonly record struct Score(Rating Rating, LimitingFactor LimitingFactor
 /// <summary>Choices that change how hours are scored.</summary>
 /// Choices that change how hours are scored.
 /// <param name="IgnoreMoon">Rate deep-sky darkness by the Sun alone, e.g. for narrowband imaging. Planetary is unaffected.</param>
-/// <param name="Bortle">The place's Bortle class, which caps deep sky (see <see cref="Scoring.LightPollutionCap"/>); null when unknown.</param>
+/// <param name="Bortle">The place's Bortle class, 1 to 9, which caps deep sky (see <see cref="Scoring.LightPollutionCap"/>); null when unknown.</param>
 /// <param name="Night">Which hours rate the night: observation windows, twilight and the run length; null is the default.</param>
 public sealed record ScoringOptions(bool IgnoreMoon = false, int? Bortle = null, Forecast.NightRatingOptions? Night = null);
 

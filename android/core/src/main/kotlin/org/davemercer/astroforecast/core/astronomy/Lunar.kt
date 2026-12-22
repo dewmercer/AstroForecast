@@ -89,9 +89,21 @@ object Lunar {
         val a3 = 313.45 + 481266.484 * t
         val e = 1 - 0.002516 * t - 0.0000074 * t2
 
+        /**
+         * A term's angle: its multiples of D, M, M′ and F, summed.
+         *
+         * @param term The series term.
+         * @return The angle, radians.
+         */
         fun argument(term: PeriodicTerm): Double = AstroMath.radians(
             term.d * elongation + term.m * sunAnomaly + term.mp * moonAnomaly + term.f * latitudeArgument,
         )
+        /**
+         * The Earth-orbit eccentricity factor E (or E²) for terms with M (or 2M).
+         *
+         * @param term The series term.
+         * @return The factor; 1 for a term without M.
+         */
         fun eccentricityFactor(term: PeriodicTerm): Double = when (abs(term.m)) {
             1.0 -> e
             2.0 -> e * e
@@ -109,6 +121,12 @@ object Lunar {
         }
         for (term in LATITUDE_TERMS) sumB += term.coefficient * eccentricityFactor(term) * sin(argument(term))
 
+        /**
+         * The sine of an angle in degrees.
+         *
+         * @param degrees The angle, degrees.
+         * @return The sine, -1 to 1.
+         */
         fun sinDeg(degrees: Double): Double = sin(AstroMath.radians(degrees))
         sumL += 3958 * sinDeg(a1) + 1962 * sinDeg(meanLongitude - latitudeArgument) + 318 * sinDeg(a2)
         sumB += -2235 * sinDeg(meanLongitude) + 382 * sinDeg(a3) +

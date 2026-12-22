@@ -22,7 +22,14 @@ import org.davemercer.astroforecast.core.openmeteo.OpenMeteoException
 class LightPollutionException(val failure: Failure, val statusCode: Int? = null) :
     Exception(statusCode?.let { "$failure $it" } ?: failure.name) {
     /** The kinds of failure: no key, a non-2xx status, or a body that wasn't a number. */
-    enum class Failure { MissingKey, Http, Decoding }
+    enum class Failure {
+        /** The build has no API key. */
+        MissingKey,
+        /** The server answered with a non-2xx status. */
+        Http,
+        /** The body wasn't a number. */
+        Decoding,
+    }
 }
 
 /**

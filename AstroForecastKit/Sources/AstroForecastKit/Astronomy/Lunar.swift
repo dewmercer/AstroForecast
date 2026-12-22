@@ -82,6 +82,8 @@ public enum Lunar {
         let e = 1 - 0.002516 * t - 0.0000074 * t2
 
         /// A term's angle: its multiples of D, M, M′ and F, summed, in degrees.
+        /// - Parameter term: The series term.
+        /// - Returns: The angle, radians.
         func argument(_ term: PeriodicTerm) -> Double {
             AstroMath.radians(
                 term.d * elongation + term.m * sunAnomaly
@@ -89,6 +91,8 @@ public enum Lunar {
             )
         }
         /// The Earth-orbit eccentricity factor E (or E²) for terms with M (or 2M).
+        /// - Parameter term: The series term.
+        /// - Returns: The factor; 1 for a term without M.
         func eccentricityFactor(_ term: PeriodicTerm) -> Double {
             switch abs(term.m) {
             case 1: e

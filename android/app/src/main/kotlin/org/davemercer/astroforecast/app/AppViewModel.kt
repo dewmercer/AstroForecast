@@ -207,4 +207,21 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
 }
 
 /** The app's screens, as a back stack. */
-enum class Screen { Nights, Night, Places, AddPlace, Settings, About, Log, LogEditor }
+enum class Screen {
+    /** The list of nights. */
+    Nights,
+    /** One night's details. */
+    Night,
+    /** The places list. */
+    Places,
+    /** Adding a place. */
+    AddPlace,
+    /** The settings. */
+    Settings,
+    /** About the app. */
+    About,
+    /** The observing log. */
+    Log,
+    /** Editing one log entry. */
+    LogEditor,
+}

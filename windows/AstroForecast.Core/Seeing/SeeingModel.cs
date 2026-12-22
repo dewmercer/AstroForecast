@@ -14,7 +14,17 @@ namespace AstroForecast.Core.Seeing;
 // Ports of Seeing/{SeeingModel,TransparencyModel,DewModel}.swift. See docs/seeing-algorithm.md.
 
 /// <summary>A term of the seeing penalty.</summary>
-public enum SeeingTerm { JetStream, Shear, Gusts, Cooling }
+public enum SeeingTerm
+{
+    /// <summary>The jet-stream speed.</summary>
+    JetStream,
+    /// <summary>Wind shear between altitude layers.</summary>
+    Shear,
+    /// <summary>Surface gusts.</summary>
+    Gusts,
+    /// <summary>How fast the air cools.</summary>
+    Cooling,
+}
 
 /// <summary>Seeing for one hour: rating, expected disc in arcseconds, and the inputs that explain it.</summary>
 /// <param name="Rating">The seeing rating.</param>

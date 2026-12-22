@@ -28,8 +28,8 @@ private struct ZoneFetcher: HTTPFetching {
     }
 }
 
-@MainActor
 /// A location source with access denied.
+@MainActor
 private final class StubLocation: LocationProviding {
     /// Location access: denied.
     var authorization: CLAuthorizationStatus = .denied

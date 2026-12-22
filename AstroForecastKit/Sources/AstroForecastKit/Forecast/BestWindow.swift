@@ -39,12 +39,12 @@ public enum BestWindow {
     /// The run of exactly `length` consecutive hours with the highest mean rating (the earliest on a tie),
     /// rated by that mean rounded half up. Hours must be one hour apart to be consecutive. Nil when no run
     /// is that long. Input must be in chronological order.
-    public static func bestAverage(
-        _ hours: [(time: Date, rating: Rating)], length: Int
     /// - Parameters:
     ///   - hours: Each hour's start and rating, earliest first.
     ///   - length: The run length in hours (1 or more).
     /// - Returns: The best run's rounded mean rating and span, or nil when no run is long enough or `length` < 1.
+    public static func bestAverage(
+        _ hours: [(time: Date, rating: Rating)], length: Int
     ) -> (rating: Rating, interval: DateInterval)? {
         guard length >= 1 else { return nil }
         var best: (total: Int, start: Int)?
@@ -61,13 +61,13 @@ public enum BestWindow {
         return (Rating(clamping: Double(best.total) / Double(length)), interval(of: run))
     }
 
-    private static func runs(
-        _ hours: [(time: Date, rating: Rating)], atLeast threshold: Rating
     /// Splits the hours into runs of consecutive hours rated at least `threshold`.
     /// - Parameters:
     ///   - hours: Each hour's start and rating, earliest first.
     ///   - threshold: The lowest rating a run may contain.
     /// - Returns: The runs, earliest first.
+    private static func runs(
+        _ hours: [(time: Date, rating: Rating)], atLeast threshold: Rating
     ) -> [ArraySlice<(time: Date, rating: Rating)>] {
         var result: [ArraySlice<(time: Date, rating: Rating)>] = []
         var startIndex: Int?

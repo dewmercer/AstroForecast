@@ -48,9 +48,9 @@ public struct URLSessionFetcher: HTTPFetching {
 
 /// Fetches and caches forecasts and searches for places. An actor, so concurrent requests are serialized.
 public actor OpenMeteoClient {
-    /// Cache younger than this is served without fetching.
+    /// Cache younger than this, in seconds, is served without fetching.
     static let freshnessInterval: TimeInterval = 3600
-    /// Cache younger than this is served even when a manual refresh is requested.
+    /// Cache younger than this, in seconds, is served even when a manual refresh is requested.
     static let manualRefreshInterval: TimeInterval = 600
 
     /// How URLs are fetched.

@@ -37,9 +37,9 @@ public sealed record DeepSkyVisibility(DeepSkyObject Object, double HighestAltit
 public sealed record SkyTonight(IReadOnlyList<PlanetVisibility> Planets, IReadOnlyList<ActiveShower> Showers, LunarEclipse? LunarEclipse,
     IReadOnlyList<DeepSkyVisibility>? DeepSkyObjects = null)
 {
-    /// <summary>Lower than this, a planet is lost in murk and buildings.</summary>
+    /// <summary>Lower than this altitude in degrees, a planet is lost in murk and buildings.</summary>
     public const double MinimumAltitude = 10;
-    /// <summary>Faint, extended objects need more height.</summary>
+    /// <summary>The lowest altitude, in degrees, for faint, extended objects, which need more height.</summary>
     public const double DeepSkyMinimumAltitude = 30;
     /// <summary>How many deep-sky objects a night lists at most: the brightest.</summary>
     public const int DeepSkyLimit = 10;

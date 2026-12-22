@@ -152,6 +152,12 @@ object NightCalendar {
      * @return The window.
      */
     private fun night(start: Double, end: Double, timeZone: ZoneId, coordinate: Coordinate): NightWindow {
+        /**
+         * The Sun's altitude at the place.
+         *
+         * @param time The time, Unix seconds.
+         * @return The altitude, degrees (-90 to 90).
+         */
         fun altitude(time: Double) = Solar.altitude(time, coordinate)
         val samples = mutableListOf<Pair<Double, Double>>()
         var t = start

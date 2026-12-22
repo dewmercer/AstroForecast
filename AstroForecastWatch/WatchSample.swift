@@ -50,8 +50,8 @@ enum WatchSample {
     }
 
     /// The model, serving the sample at the sample's time.
-    @MainActor
     /// - Returns: The model.
+    @MainActor
     static func model() -> WatchForecastModel {
         let bundle = bundle()
         return WatchForecastModel(

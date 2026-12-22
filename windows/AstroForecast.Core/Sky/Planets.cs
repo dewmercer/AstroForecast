@@ -14,7 +14,11 @@ namespace AstroForecast.Core.Sky;
 // Port of Sky/Planets.swift.
 
 /// <summary>The planets the app looks for (the naked-eye ones and the two ice giants).</summary>
-public enum Planet { Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune }
+public enum Planet
+{
+    /// <summary>The planets, from the Sun outwards.</summary>
+    Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune,
+}
 
 /// <summary>Planet positions from JPL's Keplerian elements and their rates (Standish, table 1, 1800–2050).</summary>
 public static class Planets

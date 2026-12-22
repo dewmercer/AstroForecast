@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The widgets: they read places and settings from the App Group's UserDefaults. No tracking and no data collected (Apple's definition): see PRIVACY.md. -->
+<!--
+  AstroForecastWidgets/PrivacyInfo.xcprivacy
+
+  Purpose:
+    The privacy manifest of the widgets: they read places and settings from the App Group's UserDefaults. No
+    tracking and no data collected (Apple's definition): see PRIVACY.md.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

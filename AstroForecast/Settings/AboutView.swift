@@ -90,6 +90,16 @@ struct AboutView: View {
                     comment: "About: astronomy attribution"
                 )
                 .font(.subheadline)
+                Text(
+                    "Planet positions computed from approximate orbital elements by NASA’s Jet Propulsion Laboratory (JPL).",
+                    comment: "About: planet data attribution"
+                )
+                .font(.subheadline)
+                Text(
+                    "Meteor shower dates and rates based on the International Meteor Organization (IMO) calendar.",
+                    comment: "About: meteor shower data attribution"
+                )
+                .font(.subheadline)
             } header: {
                 Text("Data sources", comment: "About section: data sources and attribution")
             }

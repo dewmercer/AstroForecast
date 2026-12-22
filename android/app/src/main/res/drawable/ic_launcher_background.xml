@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- icon.svg's background: a navy radial gradient. -->
+<!--
+  android/app/src/main/res/drawable/ic_launcher_background.xml
+
+  Purpose:
+    The launcher icon's background, matching icon.svg's: a navy radial gradient.
+
+  Copyright (c) 2026 David Mercer
+  SPDX-License-Identifier: MIT
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient android:type="radial" android:gradientRadius="80dp" android:centerX="0.5" android:centerY="0.5"
         android:startColor="#1c2470" android:centerColor="#111847" android:endColor="#070b24" />

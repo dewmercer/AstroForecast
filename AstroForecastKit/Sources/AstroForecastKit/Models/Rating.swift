@@ -11,6 +11,7 @@ import Foundation
 
 /// A rating from 1 (bad) to 5 (excellent), ordered so that better ratings compare greater.
 public enum Rating: Int, Codable, Comparable, CaseIterable, Sendable {
+    /// The ratings, worst to best: bad (1, not worth setting up), poor, fair, good and excellent (5).
     case bad = 1, poor, fair, good, excellent
 
     /// Rounds half up and clamps to 1...5. Non-finite input yields `.bad`.

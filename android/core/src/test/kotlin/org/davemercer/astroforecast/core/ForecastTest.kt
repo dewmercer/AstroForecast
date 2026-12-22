@@ -263,6 +263,12 @@ class ForecastBuilderTest {
         val (plain, now) = clearBundle()
         val first = ForecastBuilder.build(plain, london, now)[0]
         assertTrue(first.confidence == Confidence.Normal && first.seeingConfidence == Confidence.Normal && first.cloudSpread == null)
+        /**
+         * The clear bundle with the same model spread in every hour.
+         *
+         * @param value The spread, percentage points of cloud (0 to 100).
+         * @return The bundle.
+         */
         fun withSpread(value: Double) = plain.copy(cloudSpread = plain.weather.hours.associate { it.time to value })
         val split = ForecastBuilder.build(withSpread(55.0), london, now)[0]
         assertTrue(split.confidence == Confidence.Low && split.seeingConfidence == Confidence.Low)
@@ -318,6 +324,14 @@ class ForecastBuilderTest {
     /** Test: A Bad night whose clearest hour is held back by something other than cloud names that factor. */
     @Test
     fun limitingFactorComesFromTheClearestHours() {
+        /**
+         * A Bad hour with this cloud and limiting factor.
+         *
+         * @param offset Hours after the first hour.
+         * @param cloud Total cloud, percent (0 to 100).
+         * @param factor What limits its scores.
+         * @return The hour.
+         */
         fun hour(offset: Int, cloud: Double, factor: L): HourForecast {
             val h = Builders.hour(Builders.T0 + offset * 3600.0, Rating.Bad, factor)
             return h.copy(weather = h.weather.copy(cloudCover = cloud))

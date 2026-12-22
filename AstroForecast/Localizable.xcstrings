@@ -4125,6 +4125,41 @@
         }
       }
     },
+    "Meteor shower dates and rates based on the International Meteor Organization (IMO) calendar." : {
+      "comment" : "About: meteor shower data attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten und Raten der Meteorströme nach dem Kalender der International Meteor Organization (IMO)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechas y tasas de las lluvias de meteoros basadas en el calendario de la International Meteor Organization (IMO)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates et taux des pluies de météores d’après le calendrier de l’International Meteor Organization (IMO)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data en aantallen van meteorenzwermen gebaseerd op de kalender van de International Meteor Organization (IMO)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datas e taxas das chuvas de meteoros baseadas no calendário da International Meteor Organization (IMO)."
+          }
+        }
+      }
+    },
     "Mid cloud" : {
       "comment" : "Row: mid-level cloud cover",
       "localizations" : {
@@ -5811,6 +5846,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locais"
+          }
+        }
+      }
+    },
+    "Planet positions computed from approximate orbital elements by NASA’s Jet Propulsion Laboratory (JPL)." : {
+      "comment" : "About: planet data attribution",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planetenpositionen werden aus genäherten Bahnelementen des Jet Propulsion Laboratory (JPL) der NASA berechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posiciones de los planetas calculadas a partir de elementos orbitales aproximados del Jet Propulsion Laboratory (JPL) de la NASA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positions des planètes calculées à partir d’éléments orbitaux approchés du Jet Propulsion Laboratory (JPL) de la NASA."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planeetposities berekend uit benaderde baanelementen van het Jet Propulsion Laboratory (JPL) van NASA."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posições dos planetas calculadas a partir de elementos orbitais aproximados do Jet Propulsion Laboratory (JPL) da NASA."
           }
         }
       }

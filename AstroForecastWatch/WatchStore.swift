@@ -94,10 +94,10 @@ final class WatchSessionReceiver: NSObject, WCSessionDelegate, @unchecked Sendab
     private let session: (any WatchReceivingSession)?
 
     /// Uses `session` as given, without making itself its delegate or activating it.
-    @MainActor
     /// - Parameters:
     ///   - store: The store.
     ///   - session: The session, or nil.
+    @MainActor
     init(store: WatchStore, session: (any WatchReceivingSession)?) {
         self.store = store
         self.session = session
@@ -105,8 +105,8 @@ final class WatchSessionReceiver: NSObject, WCSessionDelegate, @unchecked Sendab
     }
 
     /// The default `WCSession`, if supported, with this receiver as its delegate.
-    @MainActor
     /// - Parameter store: The store.
+    @MainActor
     convenience init(store: WatchStore) {
         let session = WCSession.isSupported() ? WCSession.default : nil
         self.init(store: store, session: session)

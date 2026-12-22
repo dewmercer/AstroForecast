@@ -159,9 +159,9 @@ data class NightRatingOptions(
         const val MINIMUM_CONSECUTIVE_HOURS = 1
         /** The most consecutive hours a night can be scored by. */
         const val MAXIMUM_CONSECUTIVE_HOURS = 8
-        /** Deep sky is in twilight while the Sun is at or above this altitude (astronomical twilight). */
+        /** Deep sky is in twilight while the Sun is at or above this altitude, in degrees (astronomical twilight). */
         const val DEEP_SKY_TWILIGHT_ALTITUDE = -18.0
-        /** Planets are in twilight while the Sun is at or above this altitude (civil twilight). */
+        /** Planets are in twilight while the Sun is at or above this altitude, in degrees (civil twilight). */
         const val PLANETARY_TWILIGHT_ALTITUDE = -6.0
 
         /**

@@ -57,10 +57,20 @@ public class ParityTests
             options: new ScoringOptions(c.IgnoreMoon, c.Bortle));
 
         var mismatches = new List<string>();
+        /// <summary>Records a mismatch unless the values are equal.</summary>
+        /// <param name="where">The night or hour compared.</param>
+        /// <param name="field">The field compared.</param>
+        /// <param name="swift">The Swift engine's value.</param>
+        /// <param name="csharp">The C# engine's value.</param>
         void Check(string where, string field, object? swift, object? csharp)
         {
             if (!Equals(swift, csharp)) mismatches.Add($"{c.Id} {where} {field}: Swift {Show(swift)}, C# {Show(csharp)}");
         }
+        /// <summary>Records a mismatch unless the values agree within the tolerance or are both null.</summary>
+        /// <param name="where">The night or hour compared.</param>
+        /// <param name="field">The field compared.</param>
+        /// <param name="swift">The Swift engine's value.</param>
+        /// <param name="csharp">The C# engine's value.</param>
         void Near(string where, string field, double? swift, double? csharp)
         {
             var same = swift is null ? csharp is null : csharp is not null && Math.Abs(swift.Value - csharp.Value) <= Tolerance;

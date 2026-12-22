@@ -93,6 +93,14 @@ class RequestTest {
     /** The chosen model's values win, its nulls come from best match (as OpenMeteoDecoder.swift). */
     @Test
     fun chosenModelValuesWinAndBestMatchFillsGaps() {
+        /**
+         * One variable's JSON columns for the two models.
+         *
+         * @param name The variable.
+         * @param gfs The GFS values, comma separated.
+         * @param best The best-match values, comma separated.
+         * @return The two JSON members.
+         */
         fun column(name: String, gfs: String, best: String) = "\"${name}_gfs_seamless\":[$gfs],\"${name}_best_match\":[$best]"
         val json = "{\"timezone\":\"Europe/London\",\"hourly\":{\"time\":[1800000000,1800003600]," +
             listOf(

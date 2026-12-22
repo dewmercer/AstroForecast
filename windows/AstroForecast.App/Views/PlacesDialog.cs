@@ -171,6 +171,7 @@ internal sealed class PlacesDialog : ContentDialog
         var flyout = new Flyout();
         var box = new TextBox { Text = row.Name, Header = _s["Rename place"], PlaceholderText = _s["Name"], MinWidth = 260 };
         var save = new Button { Content = _s["Rename"], Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+        /// <summary>Renames the place and closes the flyout.</summary>
         void Commit()
         {
             _places.Rename(row.Id, box.Text);

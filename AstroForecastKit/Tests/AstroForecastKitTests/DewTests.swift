@@ -22,4 +22,5 @@ private func hour(wind: Double) -> WeatherHour {
 
 /// Test: Dew risk when spread small and calm.
 @Test func dewRiskWhenSpreadSmallAndCalm() { #expect(DewModel.isRisk(hour(wind: 1))) }
+/// Test: No dew risk when windy.
 @Test func noDewRiskWhenWindy() { #expect(!DewModel.isRisk(hour(wind: 5))) }

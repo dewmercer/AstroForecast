@@ -68,7 +68,10 @@ public struct HourForecast: Sendable, Equatable, Identifiable {
 
 /// How much to trust a forecast: normal, or low (the models disagree, or the data is far out or incomplete).
 public enum Confidence: Sendable {
-    case normal, low
+    /// The usual trust.
+    case normal
+    /// The models disagree, or the data is far out or incomplete.
+    case low
 }
 
 /// One of a night's two scores: its rating, the window it comes from, and what limited it.
@@ -145,6 +148,7 @@ public struct NightForecast: Sendable, Equatable, Identifiable {
     }
 }
 
+/// Picking the night to show by default.
 extension NightForecast {
     /// The selected night if it is listed and has dark hours, else tonight, or the first night with
     /// dark hours when tonight has none. `nil` when no night has dark hours.

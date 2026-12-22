@@ -263,8 +263,8 @@ private final class Flag: @unchecked Sendable {
     func set() { lock.withLock { value = true } }
 }
 
-@MainActor
 /// A location source with access denied.
+@MainActor
 private final class DeniedLocation: LocationProviding {
     /// Location access: denied.
     var authorization: CLAuthorizationStatus { .denied }

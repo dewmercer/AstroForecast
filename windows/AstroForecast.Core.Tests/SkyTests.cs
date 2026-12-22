@@ -40,6 +40,9 @@ public class SkyTests
     /// <returns>The separation, degrees.</returns>
     private static double Separation(Equatorial a, Equatorial b)
     {
+        /// <summary>Degrees to radians.</summary>
+        /// <param name="d">The angle, degrees.</param>
+        /// <returns>The angle, radians.</returns>
         static double R(double d) => d * Math.PI / 180;
         var cosine = Math.Sin(R(a.Declination)) * Math.Sin(R(b.Declination))
             + Math.Cos(R(a.Declination)) * Math.Cos(R(b.Declination)) * Math.Cos(R(a.RightAscension - b.RightAscension));

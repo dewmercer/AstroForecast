@@ -15,7 +15,12 @@ import kotlin.math.cos
 // Port of Astronomy/MoonRiseSet.swift via MoonRiseSet.cs.
 
 /** Whether the Moon rises or sets. */
-enum class MoonEventKind { Rise, Set }
+enum class MoonEventKind {
+    /** The Moon rises. */
+    Rise,
+    /** The Moon sets. */
+    Set,
+}
 
 /**
  * The Moon rising above or setting below the horizon.
@@ -93,6 +98,12 @@ object MoonRiseSet {
      * @return The Moon over the window.
      */
     fun riseAndSet(interval: Interval, coordinate: Coordinate): MoonNight {
+        /**
+         * Whether the Moon is above the horizon.
+         *
+         * @param time The time, Unix seconds.
+         * @return True when it is up.
+         */
         fun isUp(time: Double) = Lunar.altitude(time, coordinate) > HORIZON_ALTITUDE
         val times = mutableListOf<Double>()
         var t = interval.start

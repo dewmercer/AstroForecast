@@ -1,16 +1,5 @@
 # Astro Forecast
 
-> **Forthcoming: version 1.2.1.** This version is not released yet. The lists below are kept up to date until it ships, then move into the release notes.
->
-> **Added in 1.2.1**
->
-> - Automatic Bortle class: new places, and your current location as it moves, get their light-pollution class from lightpollutionmap.info (iPhone, iPad, Mac, Windows and Android). A new setting, on by default, turns it off.
-> - Simpler first launch: allow location and the app goes straight to your forecast. Refuse it and the app explains that you add places yourself, starting you off with Rome, Italy.
->
-> **Fixed in 1.2.1**
->
-> - A night's reason now comes from its best, clearest hours, so a clear hour held back by seeing no longer reads "Cloud 100%" because the rest of the night was cloudy.
-
 **Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
 **New to the app, or need help?** Read [Using Astro Forecast](USING.md): what the scores mean, how to manage places, what every setting does, and troubleshooting.

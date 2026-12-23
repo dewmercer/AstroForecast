@@ -1046,6 +1046,41 @@
         }
       }
     },
+    "Add your own places" : {
+      "comment" : "Title of the screen shown when location access was refused",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eigene Orte hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade tus propios lugares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoutez vos propres lieux"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voeg je eigen locaties toe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicione seus próprios locais"
+          }
+        }
+      }
+    },
     "Air quality: contains modified Copernicus Atmosphere Monitoring Service information, via the Open-Meteo Air Quality API." : {
       "comment" : "About: air quality attribution",
       "localizations" : {
@@ -1888,6 +1923,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Horas consecutivas"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "comment" : "Button: close the screen shown when location access was refused",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortfahren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ga door"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar"
           }
         }
       }
@@ -6375,6 +6445,41 @@
         }
       }
     },
+    "Rome, Italy" : {
+      "comment" : "Name of the place added when location access was refused",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rom, Italien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Roma, Italia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rome, Italie"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rome, Italië"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Roma, Itália"
+          }
+        }
+      }
+    },
     "S" : {
       "comment" : "Compass letter for south latitude",
       "shouldTranslate" : false
@@ -7546,6 +7651,41 @@
         }
       }
     },
+    "To get you started, Rome, Italy will be added to your places." : {
+      "comment" : "On the screen shown when location access was refused and there are no places",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für den Anfang wird Rom, Italien zu deinen Orten hinzugefügt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para empezar, se añadirá Roma, Italia a tus lugares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour commencer, Rome, Italie sera ajoutée à vos lieux."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Om te beginnen wordt Rome, Italië aan je locaties toegevoegd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para começar, Roma, Itália será adicionada aos seus locais."
+          }
+        }
+      }
+    },
     "Tonight" : {
       "comment" : "Widget title: tonight's observing conditions",
       "localizations" : {
@@ -8532,6 +8672,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Janela %lld"
+          }
+        }
+      }
+    },
+    "You didn’t allow location access, so you need to add the places you want forecasts for yourself. Use the place menu at the top of the screen." : {
+      "comment" : "Explanation on the screen shown when location access was refused",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast den Standortzugriff nicht erlaubt. Orte, für die du Vorhersagen möchtest, musst du daher selbst hinzufügen. Verwende dazu das Ortsmenü oben auf dem Bildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No has permitido el acceso a la ubicación, así que tienes que añadir tú mismo los lugares para los que quieras previsiones. Usa el menú de lugares en la parte superior de la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vous n’avez pas autorisé l’accès à la localisation : vous devez donc ajouter vous-même les lieux dont vous voulez les prévisions. Utilisez le menu des lieux en haut de l’écran."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je hebt geen toegang tot je locatie gegeven, dus je moet de locaties waarvoor je voorspellingen wilt zelf toevoegen. Gebruik het locatiemenu boven aan het scherm."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você não permitiu o acesso à localização, então precisa adicionar por conta própria os locais para os quais quer previsões. Use o menu de locais na parte superior da tela."
           }
         }
       }

@@ -75,6 +75,45 @@ public class PlacesSettingsTests
         Assert.Null(places.LocationMessage);
     }
 
+    /// <summary>Test: Refused location without places asks for the notice, and Continue adds Rome.</summary>
+    [Fact]
+    public async Task RefusedLocationWithoutPlaces_AddsRomeOnContinue()
+    {
+        var h = new Harness(withPlace: false);
+        var places = Places(h, new LocationFix(LocationStatus.Denied));
+        Assert.True(places.IsSettlingLocation);
+        Assert.False(places.NeedsLocationNotice);
+
+        await places.RefreshLocationAsync();
+        Assert.False(places.IsSettlingLocation);
+        Assert.True(places.NeedsLocationNotice);
+        Assert.Empty(h.Store.Saved);
+
+        places.ContinueWithoutLocation();
+        Assert.False(places.NeedsLocationNotice);
+        Assert.Equal("Rome, Italy", h.Store.SelectedPlace?.Name);
+        Assert.Equal(Coordinate.Create(41.89, 12.51), h.Store.SelectedPlace?.Coordinate);
+        places.ContinueWithoutLocation();
+        Assert.Single(h.Store.Saved);
+    }
+
+    /// <summary>Test: The notice isn't needed with places saved, or when location is allowed.</summary>
+    /// <param name="status">The location reading's outcome.</param>
+    /// <param name="withPlace">Whether London is saved.</param>
+    [Theory]
+    [InlineData(LocationStatus.Denied, true)]
+    [InlineData(LocationStatus.Found, false)]
+    [InlineData(LocationStatus.Unavailable, false)]
+    public async Task LocationNotice_NotNeeded(LocationStatus status, bool withPlace)
+    {
+        var h = new Harness(withPlace);
+        var places = Places(h, new LocationFix(status, 51.51, -0.13));
+        await places.RefreshLocationAsync();
+        Assert.False(places.IsSettlingLocation);
+        Assert.False(places.NeedsLocationNotice);
+        Assert.DoesNotContain(h.Store.Saved, p => p.Name == "Rome, Italy");
+    }
+
     /// <summary>Test: Location is rounded before use.</summary>
     [Fact]
     public async Task LocationIsRoundedBeforeUse()

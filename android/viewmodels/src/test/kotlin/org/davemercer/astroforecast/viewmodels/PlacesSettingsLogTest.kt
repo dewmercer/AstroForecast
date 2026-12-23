@@ -87,6 +87,58 @@ class PlacesSettingsTest {
         assertNull(places.locationMessage.value)
     }
 
+    /** Test: Refused location without places shows the notice, and Continue adds Rome. */
+    @Test
+    fun refusedLocationWithoutPlacesAddsRomeOnContinue() {
+        val h = Harness(withPlace = false)
+        val places = places(h, LocationFix(LocationStatus.Denied))
+        assertTrue(places.isSettlingLocation.value)
+        assertFalse(places.showsLocationNotice.value)
+
+        runBlocking { places.refreshLocation() }
+        assertFalse(places.isSettlingLocation.value)
+        assertTrue(places.showsLocationNotice.value)
+        assertTrue(h.store.saved.isEmpty())
+
+        val rome = places.continueWithoutLocation()
+        assertFalse(places.showsLocationNotice.value)
+        assertEquals("Rome, Italy", rome?.name)
+        assertEquals(rome?.id, h.store.selectedPlace?.id)
+        assertEquals(Coordinate.create(41.89, 12.51), h.store.selectedPlace?.coordinate)
+
+        // The next launch goes straight in.
+        places.locationRefused()
+        assertFalse(places.showsLocationNotice.value)
+    }
+
+    /** Test: Refusing the prompt with places saved still explains, and adds nothing. */
+    @Test
+    fun refusedLocationWithPlacesAddsNothing() {
+        val h = Harness()
+        val places = places(h, LocationFix(LocationStatus.Denied))
+        places.locationRefused()
+        assertFalse(places.showsLocationNotice.value)
+        places.locationRefused(justAnswered = true)
+        assertTrue(places.showsLocationNotice.value)
+        assertNull(places.continueWithoutLocation())
+        assertFalse(places.showsLocationNotice.value)
+        assertEquals(listOf("London"), h.store.saved.map { it.name })
+    }
+
+    /** Test: Allowed location never shows the notice, and takes it down when allowed later. */
+    @Test
+    fun allowedLocationShowsNoNotice() {
+        for (status in listOf(LocationStatus.Found, LocationStatus.Unavailable)) {
+            val h = Harness(withPlace = false)
+            val places = places(h, LocationFix(status, 51.51, -0.13))
+            places.locationRefused(justAnswered = true)
+            runBlocking { places.refreshLocation() }
+            assertFalse(places.showsLocationNotice.value)
+            assertFalse(places.isSettlingLocation.value)
+            assertTrue(h.store.saved.isEmpty())
+        }
+    }
+
     /** Test: Location Is Rounded Before Use. */
     @Test
     fun locationIsRoundedBeforeUse() {

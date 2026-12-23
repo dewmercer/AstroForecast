@@ -50,7 +50,9 @@ struct ForecastView: View {
         navigation
             .preferredColorScheme(.dark)
             // The bindings clear the flags however a sheet is dismissed (Cancel, Done, Escape, a place added).
-            .sheet(isPresented: $model.isAddingPlace) { AddPlaceView(model: model) }
+            .sheet(isPresented: $model.isAddingPlace, onDismiss: { model.checkLocationAccess() }) {
+                AddPlaceView(model: model)
+            }
             .sheet(isPresented: $model.isShowingPlaces, onDismiss: model.placesSheetDismissed) {
                 PlacesView(model: model)
             }
@@ -64,8 +66,20 @@ struct ForecastView: View {
                 }
                 .environment(model.settings)
             }
+            #if os(iOS)
+            .fullScreenCover(isPresented: showsLocationNotice) { locationNotice }
+            #else
+            .sheet(isPresented: showsLocationNotice) { locationNotice }
+            #endif
             .task {
-                if location.authorization == .notDetermined { location.requestWhenInUse() }
+                if location.authorization == .notDetermined {
+                    location.requestWhenInUse()
+                } else {
+                    model.checkLocationAccess()
+                }
+            }
+            .onChange(of: location.authorization) { old, _ in
+                model.checkLocationAccess(justAnswered: old == .notDetermined)
             }
             .onAppear { forecast.pushesNights = !usesSplitView }
             .onChange(of: usesSplitView) { _, split in forecast.pushesNights = !split }
@@ -76,6 +90,16 @@ struct ForecastView: View {
             .onChange(of: location.isAuthorized) { _, isAuthorized in
                 if isAuthorized { Task { await model.refresh() } }
             }
+    }
+
+    /// Whether the refused-location screen is up. Read-only: only its Continue button closes it.
+    private var showsLocationNotice: Binding<Bool> {
+        Binding(get: { model.isShowingLocationNotice }, set: { _ in })
+    }
+
+    /// The refused-location screen.
+    private var locationNotice: some View {
+        LocationNoticeView(addsDefaultPlace: !model.hasPlaces) { model.continueWithoutLocation() }
     }
 
     /// The split view or the navigation stack, by width.
@@ -267,7 +291,10 @@ struct ForecastView: View {
     @ViewBuilder private var content: some View {
         switch forecast.state {
         case .loading:
-            ProgressView { Text("Loading forecast…", comment: "Shown while the forecast loads") }
+            loadingView
+        // No place yet, but one is on its way: don't ask for one. The same once it is there and about to load.
+        case .noPlace where model.isSettlingLocation || model.hasPlaces:
+            loadingView
         case .noPlace:
             noPlaceView
         case .failed(let error):
@@ -290,6 +317,11 @@ struct ForecastView: View {
         case let .loaded(nights, fetchedAt, isStale):
             nightList(nights, fetchedAt: fetchedAt, isStale: isStale)
         }
+    }
+
+    /// Shown while the forecast loads.
+    private var loadingView: some View {
+        ProgressView { Text("Loading forecast…", comment: "Shown while the forecast loads") }
     }
 
     /// The list of nights: tonight's card first, then the later nights, and the data's age.

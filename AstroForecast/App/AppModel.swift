@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: MIT
 
 import AstroForecastKit
+import CoreLocation
 import Foundation
 import Observation
 import OSLog
@@ -300,9 +301,69 @@ final class AppModel {
 
     /// Call when the places sheet has gone, by any route.
     func placesSheetDismissed() {
-        guard addsPlaceAfterPlaces else { return }
+        guard addsPlaceAfterPlaces else {
+            // The last place may have been deleted.
+            checkLocationAccess()
+            return
+        }
         addsPlaceAfterPlaces = false
         isAddingPlace = true
+    }
+
+    // MARK: Location access
+
+    /// Whether the screen explaining that location access was refused is up.
+    private(set) var isShowingLocationNotice = false
+    /// Set once an allowed location request has ended without a fix.
+    private var hasFailedToLocate = false
+
+    /// Whether there is any place to forecast: the current location or a saved one.
+    var hasPlaces: Bool { places.current != nil || !places.saved.isEmpty }
+
+    /// Whether the user, or a restriction on the device, refuses location access.
+    private var isLocationRefused: Bool {
+        location.authorization == .denied || location.authorization == .restricted
+    }
+
+    /// True while having no place is only temporary: the permission prompt is up, the first fix is on its way, or
+    /// the refused-location screen is about to add one. The forecast screen then shows progress, not "Add a place".
+    var isSettlingLocation: Bool {
+        location.authorization == .notDetermined || isShowingLocationNotice || (location.isAuthorized && !hasFailedToLocate)
+    }
+
+    /// Call on launch, when the location permission changes and when a places sheet closes. With location refused,
+    /// shows the explanation if there are no places, or if the user has just refused and hasn't read it before.
+    /// With location allowed, takes it down again.
+    /// - Parameter justAnswered: True when the permission prompt was just answered; false by default.
+    func checkLocationAccess(justAnswered: Bool = false) {
+        guard isLocationRefused else {
+            isShowingLocationNotice = false
+            return
+        }
+        if !hasPlaces || (justAnswered && !settings.hasSeenLocationNotice) {
+            isShowingLocationNotice = true
+        }
+    }
+
+    /// The refused-location screen's Continue button: closes it and, when there are no places, adds Rome.
+    /// - Returns: The refresh that loads Rome's forecast, for tests to await, or nil when nothing was added.
+    @discardableResult
+    func continueWithoutLocation() -> Task<Void, Never>? {
+        isShowingLocationNotice = false
+        settings.hasSeenLocationNotice = true
+        guard isLocationRefused, !hasPlaces else { return nil }
+        places.add(Self.defaultPlace())
+        return Task { await refresh() }
+    }
+
+    /// The place added when location is refused and there are no places: Rome (GeoNames' coordinates, rounded to about
+    /// 1 km), named in the app's language.
+    /// - Returns: The place, with a new id.
+    private static func defaultPlace() -> Place {
+        Place(
+            name: String(localized: "Rome, Italy", comment: "Name of the place added when location access was refused"),
+            coordinate: Coordinate(latitude: 41.89, longitude: 12.51)!
+        )
     }
 
     /// The manual refresh: View > Refresh (⌘R) and the refresh button on the Mac and iPad, pull to
@@ -339,6 +400,7 @@ final class AppModel {
     /// One refresh: locates (when allowed), updates the current location and its name, and reloads the forecast.
     private func refreshOnce() async {
         guard location.isAuthorized, let coordinate = await location.currentCoordinate() else {
+            if location.isAuthorized { hasFailedToLocate = true }
             // Saved places still get their Bortle class (those saved before the setting existed, say).
             async let bortle: Void = lookUpBortleClasses()
             await forecast.load()

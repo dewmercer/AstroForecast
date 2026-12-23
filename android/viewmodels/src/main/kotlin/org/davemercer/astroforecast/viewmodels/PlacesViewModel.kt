@@ -104,6 +104,21 @@ class PlacesViewModel(
     /** Why there is no current location, when location access is off. */
     val locationMessage: StateFlow<String?> = _locationMessage.asStateFlow()
 
+    /** Backs `showsLocationNotice`. */
+    private val _showsLocationNotice = MutableStateFlow(false)
+
+    /** Whether to show the screen explaining that, with location refused, places have to be added by hand. */
+    val showsLocationNotice: StateFlow<Boolean> = _showsLocationNotice.asStateFlow()
+
+    /** Backs `isSettlingLocation`. */
+    private val _isSettlingLocation = MutableStateFlow(true)
+
+    /**
+     * True from launch until the location is read or known to be refused. Having no place is only temporary then, so
+     * the nights screen shows progress rather than "Add a place".
+     */
+    val isSettlingLocation: StateFlow<Boolean> = _isSettlingLocation.asStateFlow()
+
     /** The current location first, then the saved places in order. Re-read after [AppStore.changes]. */
     val rows: List<PlaceRowViewModel>
         get() {
@@ -150,6 +165,8 @@ class PlacesViewModel(
         } catch (e: Exception) {
             LocationFix(LocationStatus.Unavailable)
         }
+        _isSettlingLocation.value = false
+        if (fix.status != LocationStatus.Denied) _showsLocationNotice.value = false
         val coordinate = Coordinate.create(fix.latitude, fix.longitude)?.rounded(2)
         when {
             fix.status == LocationStatus.Found && coordinate != null -> {
@@ -159,9 +176,33 @@ class PlacesViewModel(
             fix.status == LocationStatus.Denied -> {
                 if (store.current != null) store.clearCurrentLocation()
                 _locationMessage.value = strings["Location access is off. You can turn it on in Settings."]
+                locationRefused()
             }
             else -> _locationMessage.value = null
         }
+    }
+
+    /**
+     * Call when location access is known to be refused: shows the explanation if there are no places, or if the user
+     * has just refused.
+     *
+     * @param justAnswered True when the permission prompt was just answered.
+     */
+    fun locationRefused(justAnswered: Boolean = false) {
+        if (justAnswered || store.allPlaces.isEmpty()) _showsLocationNotice.value = true
+        _isSettlingLocation.value = false
+    }
+
+    /**
+     * The explanation's Continue button: closes it and, when there are no places, adds Rome, named in the app's
+     * language.
+     *
+     * @return The place added, or null when there were places already.
+     */
+    fun continueWithoutLocation(): Place? {
+        _showsLocationNotice.value = false
+        if (store.allPlaces.isNotEmpty()) return null
+        return Place(UUID.randomUUID(), strings["Rome, Italy"], DEFAULT_COORDINATE).also(store::addPlace)
     }
 
     /**
@@ -226,6 +267,9 @@ class PlacesViewModel(
     }
 
     companion object {
+        /** Rome, the place added without location access or places: GeoNames' coordinates, rounded to about 1 km. */
+        private val DEFAULT_COORDINATE = Coordinate.create(41.89, 12.51)!!
+
         /**
          * The Apple app's catalog keys for the classes.
          *

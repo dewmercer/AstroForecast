@@ -18,7 +18,8 @@ Uninstall any copy you ran from the zip first: it isn't installed, so just delet
       same icon.
 - [ ] **Settings › Apps › Installed apps** lists Astro Forecast with its version (e.g. 1.0.42).
 - [ ] **First run and location.** On first start, Windows may ask whether Astro Forecast can use your location.
-      Allow: the current location appears. (Deny instead on a second account: the app asks you to add a place.)
+      Allow: the current location appears, and nothing asks you for a place. (Deny instead on a second account: "Add
+      your own places" explains that places are added by hand; only **Continue** closes it, and Rome, Italy is added.)
 - [ ] Settings → **About Astro Forecast** shows the same version, with its build number.
 
 ## Uninstall

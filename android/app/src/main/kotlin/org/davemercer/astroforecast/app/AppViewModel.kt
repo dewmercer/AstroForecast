@@ -154,6 +154,11 @@ class AppViewModel(val graph: AppGraph, val display: DisplayContext, val locatio
         viewModelScope.launch { graph.autoBortle.update(id) }
     }
 
+    /** The refused-location screen's Continue: closes it, adding Rome (and looking up its Bortle class) without places. */
+    fun continueWithoutLocation() {
+        places.continueWithoutLocation()?.let { placeAdded(it.id) }
+    }
+
     /** Backs `screens`. */
     private val stack = MutableStateFlow<List<Screen>>(listOf(Screen.Nights))
 

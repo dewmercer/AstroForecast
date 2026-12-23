@@ -23,6 +23,8 @@ private final class FakeLocation: LocationProviding {
     var isAuthorized: Bool { authorization == .authorizedAlways }
     /// The fix returned: London.
     var coordinate = Coordinate(latitude: 51.5074, longitude: -0.1278)!
+    /// Whether requests end without a fix.
+    var failsFixes = false
     /// nil simulates a failed reverse geocode.
     var resolvedName: String? = "London"
 
@@ -51,7 +53,7 @@ private final class FakeLocation: LocationProviding {
     func currentCoordinate() async -> Coordinate? {
         fixCount += 1
         if holdsFixes { await withCheckedContinuation { heldFixes.append($0) } }
-        return coordinate
+        return failsFixes ? nil : coordinate
     }
 
     /// Records the coordinate and, while holding, waits for release.
@@ -268,6 +270,98 @@ struct AppModelTests {
         location.releaseFixes()
         await first.value
         #expect(location.fixCount == 2)
+    }
+
+    // MARK: Location access
+
+    /// Allowing location never shows the refused-location screen or "Add a place": progress until the first fix.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func allowingLocationGoesStraightToTheForecast() async throws {
+        let (model, location, h) = try makeModel()
+        location.authorization = .notDetermined
+        #expect(model.isSettlingLocation)
+        await model.refresh()
+        #expect(h.viewModel.state == .noPlace)
+        #expect(model.isSettlingLocation)
+
+        location.authorization = .authorizedAlways
+        model.checkLocationAccess(justAnswered: true)
+        #expect(!model.isShowingLocationNotice)
+        #expect(model.isSettlingLocation)
+        await model.refresh()
+        #expect(h.places.saved.isEmpty)
+        #expect(h.viewModel.selectedPlace?.isCurrentLocation == true)
+    }
+
+    /// Location is allowed but there is no fix: "Add a place" shows after all, rather than progress for ever.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func allowedLocationWithoutAFixStopsSettling() async throws {
+        let (model, location, h) = try makeModel()
+        location.failsFixes = true
+        await model.refresh()
+        #expect(!model.isSettlingLocation)
+        #expect(!model.isShowingLocationNotice)
+        #expect(h.places.saved.isEmpty)
+    }
+
+    /// Refusing location with no places shows the explanation; Continue closes it, adds Rome and loads its forecast.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func refusingLocationWithoutPlacesAddsRomeOnContinue() async throws {
+        let (model, location, h) = try makeModel()
+        location.authorization = .denied
+        model.checkLocationAccess(justAnswered: true)
+        #expect(model.isShowingLocationNotice)
+        #expect(h.places.saved.isEmpty)
+
+        let load = try #require(model.continueWithoutLocation())
+        #expect(!model.isShowingLocationNotice)
+        #expect(h.places.saved.map(\.coordinate) == [Coordinate(latitude: 41.89, longitude: 12.51)!])
+        await load.value
+        #expect(h.viewModel.selectedPlace?.id == h.places.saved.first?.id)
+        guard case .loaded = h.viewModel.state else {
+            Issue.record("Expected loaded, got \(h.viewModel.state)")
+            return
+        }
+
+        // The next launch goes straight in.
+        model.checkLocationAccess()
+        #expect(!model.isShowingLocationNotice)
+    }
+
+    /// Refusing location with places saved explains once and adds nothing.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func refusingLocationWithPlacesAddsNothing() throws {
+        let (model, location, h) = try makeModel()
+        h.places.add(h.paris)
+        location.authorization = .denied
+        model.checkLocationAccess()
+        #expect(!model.isShowingLocationNotice)  // refused before this launch: nothing new to say
+
+        model.checkLocationAccess(justAnswered: true)
+        #expect(model.isShowingLocationNotice)
+        #expect(model.continueWithoutLocation() == nil)
+        #expect(h.places.saved.map(\.id) == [h.paris.id])
+
+        model.checkLocationAccess(justAnswered: true)
+        #expect(!model.isShowingLocationNotice)
+    }
+
+    /// Deleting the last place with location refused brings the explanation back once the places list closes.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func deletingTheLastPlaceWithoutLocationExplainsAgain() throws {
+        let (model, location, h) = try makeModel()
+        h.places.add(h.paris)
+        location.authorization = .denied
+        model.isShowingPlaces = true
+        model.deletePlace(id: h.paris.id)
+        model.isShowingPlaces = false
+        model.placesSheetDismissed()
+        #expect(model.isShowingLocationNotice)
+
+        // Turning location on in system settings takes it down.
+        location.authorization = .authorizedAlways
+        model.checkLocationAccess()
+        #expect(!model.isShowingLocationNotice)
     }
 
     /// Test: Deleting the alert place falls back to current location.

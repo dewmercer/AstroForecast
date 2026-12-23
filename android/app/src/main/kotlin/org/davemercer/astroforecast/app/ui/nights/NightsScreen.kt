@@ -99,6 +99,7 @@ fun NightsScreen(
     val lightNotice by model.graph.autoBortle.failureNotice.collectAsStateWithLifecycle()
     val dimmed by nights.isDimmed.collectAsStateWithLifecycle()
     val error by nights.errorMessage.collectAsStateWithLifecycle()
+    val locating by model.places.isSettlingLocation.collectAsStateWithLifecycle()
     val version by model.graph.store.changes.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -113,7 +114,8 @@ fun NightsScreen(
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            when (state) {
+            // No place yet, but the permission prompt is up or the first fix is on its way: don't ask for one.
+            when (if (state == NightsState.NoPlace && locating) NightsState.Loading else state) {
                 NightsState.Loading -> Centered {
                     CircularProgressIndicator()
                     Text(text["Loading forecast…"], style = MaterialTheme.typography.bodyMedium)

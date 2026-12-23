@@ -84,6 +84,12 @@ final class AppSettings {
         }
     }
 
+    /// Whether the user has read (pressed Continue on) the screen explaining that location access was refused.
+    /// Not a choice on the Settings screen, so `resetToDefaults()` keeps it.
+    var hasSeenLocationNotice: Bool {
+        didSet { defaults.set(hasSeenLocationNotice, forKey: Key.hasSeenLocationNotice) }
+    }
+
     /// Nights already notified, oldest first; only the latest `sentKeyLimit` are kept.
     @ObservationIgnored private var sentKeys: [String] {
         didSet { defaults.set(sentKeys, forKey: Key.sentNightKeys) }
@@ -132,6 +138,7 @@ final class AppSettings {
         notificationRule = defaults.data(forKey: Key.notificationRule)
             .flatMap { try? JSONDecoder().decode(NotificationRule.self, from: $0) } ?? NotificationRule()
         sentKeys = defaults.stringArray(forKey: Key.sentNightKeys) ?? []
+        hasSeenLocationNotice = defaults.bool(forKey: Key.hasSeenLocationNotice)
         selectedPlaceID = defaults.string(forKey: Key.selectedPlaceID).flatMap(UUID.init(uuidString:))
     }
 

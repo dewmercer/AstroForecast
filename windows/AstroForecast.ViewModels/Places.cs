@@ -84,6 +84,14 @@ public sealed class PlacesViewModel : ObservableObject
     private IReadOnlyList<PlaceRowViewModel> _rows = [];
     /// <summary>Backs <c>LocationMessage</c>.</summary>
     private string? _locationMessage;
+    /// <summary>Backs <c>IsSettlingLocation</c>.</summary>
+    private bool _isSettlingLocation = true;
+    /// <summary>Whether the last reading found location access refused.</summary>
+    private bool _isLocationRefused;
+    /// <summary>
+    /// Rome, the place added without location access or places: GeoNames' coordinates, rounded to about 1 km.
+    /// </summary>
+    private static readonly Coordinate DefaultCoordinate = Coordinate.Create(41.89, 12.51)!.Value;
 
     /// <summary>Creates the view model and lists the places.</summary>
     /// <param name="store">The app's saved state.</param>
@@ -107,6 +115,23 @@ public sealed class PlacesViewModel : ObservableObject
     public string? LocationMessage { get => _locationMessage; private set => SetProperty(ref _locationMessage, value); }
 
     /// <summary>
+    /// True from launch until the first location reading ends. Having no place is only temporary then, so the window
+    /// shows progress rather than "Add a place".
+    /// </summary>
+    public bool IsSettlingLocation { get => _isSettlingLocation; private set => SetProperty(ref _isSettlingLocation, value); }
+
+    /// <summary>
+    /// Whether to explain that places have to be added by hand: location access is refused and there are no places.
+    /// </summary>
+    public bool NeedsLocationNotice => _isLocationRefused && _store.AllPlaces.Count == 0;
+
+    /// <summary>The explanation's Continue button: when there are no places, adds Rome, named in the app's language.</summary>
+    public void ContinueWithoutLocation()
+    {
+        if (_store.AllPlaces.Count == 0) _store.AddPlace(new Place(Guid.NewGuid(), _strings["Rome, Italy"], DefaultCoordinate));
+    }
+
+    /// <summary>
     /// Reads the location: a fix replaces the current location, rounded; denied access removes it; a failed reading
     /// keeps the last one.
     /// </summary>
@@ -122,6 +147,7 @@ public sealed class PlacesViewModel : ObservableObject
         {
             fix = new LocationFix(LocationStatus.Unavailable);
         }
+        _isLocationRefused = fix.Status == LocationStatus.Denied;
         switch (fix.Status)
         {
             case LocationStatus.Found when LocationRounding.Round(fix.Latitude, fix.Longitude) is { } coordinate:
@@ -136,6 +162,7 @@ public sealed class PlacesViewModel : ObservableObject
                 LocationMessage = null;
                 break;
         }
+        IsSettlingLocation = false;
     }
 
     /// <summary>Renames a saved place.</summary>

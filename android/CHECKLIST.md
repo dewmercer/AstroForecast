@@ -13,9 +13,10 @@ and anything odd. Use your real location or London; never post screenshots that 
 
 ## First run
 
-- [ ] The app asks for location once. **Allow**: "Current location" appears with seven nights.
-- [ ] Reinstall and **Don't allow**: "No places yet" with **Add a place** and **Open app settings**; the app isn't
-      asked again on the next launch.
+- [ ] The app asks for location once. **Allow**: a progress ring, then "Current location" with seven nights. No
+      screen asks for a place.
+- [ ] Reinstall and **Don't allow**: "Add your own places" explains that places are added by hand. **Continue** adds
+      Rome, Italy and shows its seven nights. The next launch neither asks nor explains again.
 - [ ] Add a place by searching (e.g. "Paris") and by coordinates; both show seven nights.
 
 ## Forecast

@@ -104,7 +104,7 @@ used for **App Functionality**, **not linked** to the user, **not used for track
 ### Review notes
 
 > Astro Forecast needs no account. On first launch it asks for location (When In Use) to forecast where you are;
-> declining is fine, and a place can be added by searching (try "London"). The evening alert (Settings › Evening alert)
+> declining is fine: the app explains that places are added by hand and starts with Rome, and a place can be added by searching (try "London"). The evening alert (Settings › Evening alert)
 > sends a local notification at a chosen time when tonight's score is good enough; it uses Background App Refresh.
 > Forecast data comes from the Open-Meteo API. A place's light pollution class is looked up on lightpollutionmap.info
 > (Settings › Set Bortle class automatically, on by default).

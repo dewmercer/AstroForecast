@@ -30,6 +30,9 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +46,7 @@ import org.davemercer.astroforecast.app.ui.night.NightDetailScreen
 import org.davemercer.astroforecast.app.ui.nights.NightsActions
 import org.davemercer.astroforecast.app.ui.nights.NightsScreen
 import org.davemercer.astroforecast.app.ui.places.AddPlaceScreen
+import org.davemercer.astroforecast.app.ui.places.LocationNoticeScreen
 import org.davemercer.astroforecast.app.ui.places.PlacesScreen
 import org.davemercer.astroforecast.app.ui.log.LogEntryEditor
 import org.davemercer.astroforecast.app.ui.log.LogScreen
@@ -63,19 +67,31 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
     val screens by model.screens.collectAsStateWithLifecycle()
     val detail by model.nights.detail.collectAsStateWithLifecycle()
     val selected by model.nights.selectedNight.collectAsStateWithLifecycle()
+    val locationNotice by model.places.showsLocationNotice.collectAsStateWithLifecycle()
     val top = screens.last()
 
     BackHandler(enabled = screens.size > 1) { model.pop() }
 
     // Location: ask once, on first launch. Read it whenever the app comes to the front and it's allowed, so allowing
     // it in the system's settings (or travelling while the app stays in memory) takes effect on return. Refused, the
-    // app works with saved places.
-    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.refreshLocation() }
-    LaunchedEffect(Unit) {
+    // app explains that places have to be added by hand, and works with saved places.
+    // Whether the system's permission prompt is up; kept across rotation, which leaves the prompt open.
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
+        if (!granted) model.places.locationRefused(justAnswered = true)
+        model.refreshLocation()
+    }
+    // On launch, and on every return to the nights: the last place may have been deleted.
+    LaunchedEffect(top) {
+        if (asking || model.location.hasPermission()) return@LaunchedEffect
         val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
-        if (!model.location.hasPermission() && !prefs.getBoolean("askedLocation", false)) {
+        if (!prefs.getBoolean("askedLocation", false)) {
             prefs.edit().putBoolean("askedLocation", true).apply()
+            asking = true
             askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        } else if (top == Screen.Nights) {
+            model.places.locationRefused()
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -96,6 +112,10 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
             val wide = maxWidth >= 840.dp
             val listWidth = maxWidth * 0.4f
             when {
+                locationNotice -> LocationNoticeScreen(
+                    addsDefaultPlace = model.graph.store.allPlaces.isEmpty(),
+                    onContinue = model::continueWithoutLocation,
+                )
                 top == Screen.Nights || (wide && top == Screen.Night) -> if (wide) {
                     Row(Modifier.fillMaxSize()) {
                         Box(Modifier.width(listWidth).fillMaxHeight()) {

@@ -121,7 +121,7 @@ public sealed partial class MainWindow : Window
         _nights.PropertyChanged += OnNightsChanged;
         _places.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(PlacesViewModel.LocationMessage)) UpdateState();
+            if (e.PropertyName is nameof(PlacesViewModel.LocationMessage) or nameof(PlacesViewModel.IsSettlingLocation)) UpdateState();
         };
         MessageSecondary.Content = strings["Open Settings"];
         LightPollutionBar.Message = strings["The sky brightness for this place couldn’t be downloaded, so the deep-sky score isn’t adjusted for light pollution."];
@@ -139,6 +139,7 @@ public sealed partial class MainWindow : Window
             var startup = LoadAsync(false);
             await _places.RefreshLocationAsync();  // A new fix reloads through OnStoreChanged.
             await startup;
+            await ShowLocationNoticeAsync();
         };
     }
 
@@ -240,6 +241,8 @@ public sealed partial class MainWindow : Window
     private void UpdateState()
     {
         var state = _nights.State;
+        // No place yet, but the location is being read or the notice is about to add one: don't ask for one.
+        if (state == NightsState.NoPlace && (_places.IsSettlingLocation || _places.NeedsLocationNotice)) state = NightsState.Loading;
         var listed = state is NightsState.Forecast or NightsState.NoDarkHours;
         ListPane.Visibility = DetailPane.Visibility = listed ? Visibility.Visible : Visibility.Collapsed;
         DetailScroller.Visibility = state == NightsState.Forecast ? Visibility.Visible : Visibility.Collapsed;
@@ -372,7 +375,11 @@ public sealed partial class MainWindow : Window
     /// <summary>Opens the observing log.</summary>
     /// <param name="sender">The control that raised the event.</param>
     /// <param name="e">The event's data.</param>
-    private async void OnLog(object sender, RoutedEventArgs e) => await ShowLogAsync();
+    private async void OnLog(object sender, RoutedEventArgs e)
+    {
+        await ShowLogAsync();
+        await ShowLocationNoticeAsync();
+    }
 
     /// <summary>The log; a new entry starts from the night on screen.</summary>
     private async Task ShowLogAsync()
@@ -502,6 +509,26 @@ public sealed partial class MainWindow : Window
             _dialogOpen = false;
         }
         if (add) await AddPlaceAsync();
+        else await ShowLocationNoticeAsync();
+    }
+
+    /// <summary>
+    /// With location access refused and no places, explains that places have to be added by hand, then adds Rome. Runs at
+    /// launch and after every other dialog, since only one can be open at a time.
+    /// </summary>
+    private async Task ShowLocationNoticeAsync()
+    {
+        if (_dialogOpen || !_places.NeedsLocationNotice) return;
+        _dialogOpen = true;
+        try
+        {
+            await new LocationNoticeDialog(_strings, Root.XamlRoot).ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+        _places.ContinueWithoutLocation();  // Loads through OnStoreChanged.
     }
 
     /// <summary>The add-place dialog; a place added while Settings is open closes Settings to show it.</summary>
@@ -518,5 +545,6 @@ public sealed partial class MainWindow : Window
             _dialogOpen = false;
         }
         if (PageHost.Visibility == Visibility.Visible && _store.SelectedPlace?.Id != _shownPlace?.Id) HidePage();
+        await ShowLocationNoticeAsync();
     }
 }

@@ -36,11 +36,13 @@ enum SettingsKey {
     static let selectedPlaceID = "selectedPlaceID"
     /// The automatic Bortle class setting's key.
     static let autoBortle = "autoBortle"
+    /// The key of whether the refused-location screen has been read.
+    static let hasSeenLocationNotice = "hasSeenLocationNotice"
 
     /// Every key.
     static let all = [
         temperatureUnit, speedUnit, coordinateFormat, timeDisplay, clock, weatherModel, ignoreMoonForDeepSky, nightRating,
-        notificationRule, sentNightKeys, selectedPlaceID, autoBortle,
+        notificationRule, sentNightKeys, selectedPlaceID, autoBortle, hasSeenLocationNotice,
     ]
 }
 

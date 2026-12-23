@@ -32,7 +32,7 @@
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- Keep only English .NET satellite resources; the app's own languages come from Strings/*.resw. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>1.1.0</Version>
+    <Version>1.2.1</Version>
     <!-- The name Windows shows (Task Manager, notifications); the exe stays AstroForecast.exe. -->
     <Product>Astro Forecast</Product>
     <AssemblyTitle>Astro Forecast</AssemblyTitle>

@@ -2,7 +2,7 @@
 
 Astro Forecast answers one question for people with a telescope, binoculars or a camera: **is it worth setting up tonight?**
 
-This is the user guide and support page for the iPhone, iPad, Mac and Apple Watch app. The Windows and Android apps work the same way, with a few [differences](#windows-and-android).
+This is the user guide and support page for the iPhone, iPad, Mac and Apple Watch app.
 
 **Need help?** Check [Troubleshooting](#troubleshooting), then [open an issue on GitHub](https://github.com/dewmercer/AstroForecast/issues) to report a problem, ask a question or suggest a feature. Issues are public, so leave out anything private, such as your exact location.
 
@@ -16,7 +16,6 @@ This is the user guide and support page for the iPhone, iPad, Mac and Apple Watc
 - [Settings](#settings)
 - [Widgets and Apple Watch](#widgets-and-apple-watch)
 - [Observing log and sharing](#observing-log-and-sharing)
-- [Windows and Android](#windows-and-android)
 - [Troubleshooting](#troubleshooting)
 - [Privacy and data sources](#privacy-and-data-sources)
 
@@ -286,17 +285,6 @@ The **book button** opens your observing log. Tap **+** to record the date, plac
 The log syncs through iCloud between your iPhone, iPad and Mac. Places and settings don't sync between them.
 
 The **share button** sends a picture of a night's forecast with a text summary. On iPhone, the button on the main screen shares tonight. Open another night to share that one.
-
-## Windows and Android
-
-The forecasts, scores and settings work the same way. The main differences:
-
-- **Managing places.** On Windows, each place has buttons to rename it, set light pollution, move it up or down, and delete it. On Android, the same actions are in each place's menu.
-- **Evening alert.** Both have one. On Windows, the PC must be on and you must be signed in.
-- **Widgets.** Android has Home Screen widgets. Windows has none.
-- **Observing log.** It stays on the device, without iCloud.
-
-See the [README](README.md) for how to get and install them.
 
 ## Troubleshooting
 

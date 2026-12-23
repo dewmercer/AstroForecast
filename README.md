@@ -12,6 +12,8 @@
 
 **Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
+**New to the app, or need help?** Read [Using Astro Forecast](USING.md): what the scores mean, how to manage places, what every setting does, and troubleshooting.
+
 ## Features
 
 - **Seven-night forecast.** Confidence drops after the third night, and the app marks those nights as low confidence.

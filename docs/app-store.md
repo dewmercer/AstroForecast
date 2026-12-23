@@ -60,7 +60,7 @@ The watch app is submitted with the iOS app.
 - **Promotional text**: Is it worth setting up tonight? Planetary and deep-sky scores for the next seven nights.
 - **Keywords** (100 characters): `astronomy,seeing,telescope,stargazing,clear sky,cloud,moon,deep sky,planets,astrophotography`
 - **Category**: Weather (secondary: Education). The Mac's category also comes from `LSApplicationCategoryType`.
-- **Support URL**: https://github.com/dewmercer/AstroForecast/issues
+- **Support URL**: https://github.com/dewmercer/AstroForecast/blob/main/USING.md
 - **Privacy policy URL**: https://github.com/dewmercer/AstroForecast/blob/main/PRIVACY.md
 - **Copyright**: 2026 Dave Mercer
 - **Price**: Free. **Age rating**: answer None to every question (4+).

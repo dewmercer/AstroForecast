@@ -13,6 +13,8 @@
 
 **Is it worth setting up tonight?** Astro Forecast is an iPhone, iPad, Apple Watch, Android, Mac and Windows app, with widgets and watch complications (and Windows and Android versions), for home astronomers. It forecasts observing conditions for the next seven nights, wherever you are or for places you save.
 
+**New to the app, or need help?** Read [Using Astro Forecast](USING.md): what the scores mean, how to manage places, what every setting does, and troubleshooting.
+
 ## Features
 
 - **Seven-night forecast.** Confidence drops after the third night, and the app marks those nights as low confidence.
@@ -60,8 +62,6 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 ## Windows
 
 There is also a Windows app, for friends without an Apple device. It runs on Windows 10 (version 1809) and Windows 11, on 64-bit Intel and AMD PCs, and has the same forecast, nights list, hourly detail, places, settings, six languages and optional evening alert. It has no widgets.
-
-<img src="docs/images/windows-window.png" width="760" alt="The Windows app: the nights list beside a night's hourly detail">
 
 **Getting it.** The installer isn't published anywhere: ask the person who shared Astro Forecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds Astro Forecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
 

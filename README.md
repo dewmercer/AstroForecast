@@ -62,8 +62,6 @@ Each score names its limiting factor, such as "Cloud 80%", "Turbulent air", "Smo
 
 There is also a Windows app, for friends without an Apple device. It runs on Windows 10 (version 1809) and Windows 11, on 64-bit Intel and AMD PCs, and has the same forecast, nights list, hourly detail, places, settings, six languages and optional evening alert. It has no widgets.
 
-<img src="docs/images/windows-window.png" width="760" alt="The Windows app: the nights list beside a night's hourly detail">
-
 **Getting it.** The installer isn't published anywhere: ask the person who shared Astro Forecast with you for `AstroForecast-Setup-<version>-x64.exe`. It installs for you alone, with no admin rights, and adds Astro Forecast to the Start menu. Uninstall it from Settings › Apps; it asks whether to keep your places and settings.
 
 **"Windows protected your PC".** Until the installer is code-signed, SmartScreen warns about it the first time. Choose **More info**, then **Run anyway**.

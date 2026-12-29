@@ -54,6 +54,30 @@ struct NightCalendarTests {
         #expect(nights[0].darkInterval != nil)
     }
 
+    /// A night is "this morning" from midnight at the place until it ends at noon.
+    @Test func morningRunsFromLocalMidnightToNoon() {
+        let tz = zone("America/New_York")
+        let night = NightCalendar.nights(
+            containing: localDate(2026, 12, 29, 20, in: tz), count: 1, timeZone: tz, coordinate: newYork
+        )[0]
+        let midnight = localDate(2026, 12, 30, 0, in: tz)
+        #expect(night.midnight == midnight)
+        #expect(!night.isMorning(at: midnight.addingTimeInterval(-1)))
+        #expect(night.isMorning(at: midnight))
+        #expect(night.isMorning(at: night.end.addingTimeInterval(-1)))
+        #expect(!night.isMorning(at: night.end))
+    }
+
+    /// Where the clocks go forward at midnight, the morning starts at the day's first moment, 01:00.
+    @Test func midnightSkippedByTheClocksIsTheDaysFirstMoment() {
+        let tz = zone("America/Santiago")
+        let night = NightCalendar.nights(
+            containing: localDate(2026, 9, 5, 20, in: tz), count: 1, timeZone: tz,
+            coordinate: Coordinate(latitude: -33.45, longitude: -70.67)!
+        )[0]
+        #expect(night.midnight == localDate(2026, 9, 6, 1, in: tz))
+    }
+
     /// Test: Tromso midnight sun.
     @Test func tromsoMidnightSun() {
         let tz = zone("Europe/Oslo")

@@ -234,6 +234,15 @@ public sealed class NightsViewModel : ObservableObject
         Present(_selectedNight?.Id);
     }
 
+    /// <summary>
+    /// Rebuilds the nights on screen when the first one's title is out of date: at midnight "Tonight" becomes "This
+    /// Morning", and at noon the next night takes over. The window calls it often; it does nothing the rest of the time.
+    /// </summary>
+    public void UpdateForTime()
+    {
+        if (Nights.FirstOrDefault() is { } first && first.IsMorning != first.Night.Window.IsMorning(_now())) Rebuild();
+    }
+
     /// <summary>Builds the nights and detail from the loaded forecast, keeping a selection where it can.</summary>
     /// <param name="selectedId">The night to keep selected, or null for the default.</param>
     private void Present(double? selectedId)

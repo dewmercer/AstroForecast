@@ -31,6 +31,10 @@ public sealed partial class MainWindow : Window
 {
     /// <summary>The picker item that opens Manage places.</summary>
     private const string ManageTag = "manage";
+    /// <summary>How often the first night's title is checked against the clock: 15 seconds.</summary>
+    private static readonly TimeSpan ClockInterval = TimeSpan.FromSeconds(15);
+    /// <summary>Checks the first night's title while the window is open, so it changes to "This Morning" at midnight.</summary>
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _clock;
     /// <summary>The nights and the selected night's detail.</summary>
     private readonly NightsViewModel _nights;
     /// <summary>The places and the location.</summary>
@@ -131,6 +135,11 @@ public sealed partial class MainWindow : Window
             if (e.PropertyName == nameof(AutoBortle.FailureNotice))
                 DispatcherQueue.TryEnqueue(() => LightPollutionBar.IsOpen = _autoBortle.FailureNotice);
         };
+        _clock = DispatcherQueue.CreateTimer();
+        _clock.Interval = ClockInterval;
+        _clock.Tick += (_, _) => _nights.UpdateForTime();
+        _clock.Start();
+        Closed += (_, _) => _clock.Stop();
         _store.Changed += (_, _) => DispatcherQueue.TryEnqueue(OnStoreChanged);
         Root.Loaded += async (_, _) =>
         {

@@ -34,7 +34,7 @@ struct TonightWidgetView: View {
             #if os(iOS)
             case .accessoryRectangular: TonightRectangularView(entry: entry, summary: summary)
             case .accessoryCircular: TonightCircularView(entry: entry, summary: summary)
-            case .accessoryInline: TonightInlineView(summary: summary)
+            case .accessoryInline: TonightInlineView(entry: entry, summary: summary)
             #endif
             default: TonightSmallView(entry: entry, summary: summary)
             }
@@ -77,7 +77,7 @@ struct TonightSmallView: View {
     /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TonightHeading(summary: summary)
+            TonightHeading(label: entry.label(for: summary), summary: summary)
             Spacer(minLength: 0)
             WidgetScoreRow(kind: .planetary, score: summary.night.planetary, isStale: summary.isStale)
             WidgetScoreRow(kind: .deepSky, score: summary.night.deepSky, isStale: summary.isStale)
@@ -118,8 +118,10 @@ struct TonightMediumView: View {
     }
 }
 
-/// The place's name over "Tonight".
+/// The place's name over "Tonight" or "This Morning".
 private struct TonightHeading: View {
+    /// What the night is called.
+    let label: NightLabel
     /// Tonight's summary.
     let summary: TonightSummary
 
@@ -129,7 +131,7 @@ private struct TonightHeading: View {
             Text(verbatim: summary.placeName)
                 .font(.headline)
                 .lineLimit(1)
-            WidgetText.tonight
+            label.heading
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -204,7 +206,7 @@ private struct NextNightCell: View {
     /// The view's content.
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(verbatim: Formatters.nightTitle(night.window, isTonight: false))
+            Text(verbatim: Formatters.nightTitle(night.window, label: .date))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -256,7 +258,7 @@ struct TonightRectangularView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 // Stale: "Can’t update" takes the heading's place, as there is no room beside it in every language.
-                (summary.isStale ? WidgetText.cantUpdate : WidgetText.tonight)
+                (summary.isStale ? WidgetText.cantUpdate : entry.label(for: summary).heading)
                     .font(.headline)
                 if !summary.isStale, let window = chosen.score.window, chosen.score.rating > .bad {
                     // The glyph says whose best window it is.
@@ -315,25 +317,36 @@ struct TonightCircularView: View {
         }
         .gaugeStyle(.accessoryCircular)
         .opacity(summary.isStale ? 0.4 : 1)
-        .accessibilityLabel(WidgetText.tonight + Text(verbatim: ", ") + Text(chosen.kind.name))
+        .accessibilityLabel(entry.label(for: summary).heading + Text(verbatim: ", ") + Text(chosen.kind.name))
         .accessibilityValue(summary.isStale ? WidgetText.cantUpdate : Text(rating.label))
     }
 }
 
-/// "Tonight: Good / Poor": planetary, then deep sky.
+/// "Tonight: Good / Poor" ("This Morning: …" from midnight): planetary, then deep sky.
 struct TonightInlineView: View {
+    /// The timeline entry shown.
+    let entry: TonightEntry
     /// Tonight's summary.
     let summary: TonightSummary
 
     /// The view's content.
     var body: some View {
+        let isMorning = entry.label(for: summary) == .thisMorning
         if summary.isStale {
             let status = String(localized: "Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")
-            Text("Tonight: \(status)", comment: "Lock Screen widget: tonight's status when there is no current forecast, e.g. 'Tonight: Can’t update'")
+            if isMorning {
+                Text("This Morning: \(status)", comment: "Lock Screen widget after midnight: the status when there is no current forecast, e.g. 'This Morning: Can’t update'")
+            } else {
+                Text("Tonight: \(status)", comment: "Lock Screen widget: tonight's status when there is no current forecast, e.g. 'Tonight: Can’t update'")
+            }
         } else {
             let planetary = String(localized: summary.night.planetary.rating.label)
             let deepSky = String(localized: summary.night.deepSky.rating.label)
-            Text("Tonight: \(planetary) / \(deepSky)", comment: "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'")
+            if isMorning {
+                Text("This Morning: \(planetary) / \(deepSky)", comment: "Lock Screen widget after midnight: planetary / deep-sky ratings, e.g. 'This Morning: Good / Poor'")
+            } else {
+                Text("Tonight: \(planetary) / \(deepSky)", comment: "Lock Screen widget: tonight's planetary / deep-sky ratings, e.g. 'Tonight: Good / Poor'")
+            }
         }
     }
 }
@@ -360,7 +373,7 @@ private struct TonightMessageView: View {
             message
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                WidgetText.tonight.font(.headline)
+                NightLabel.tonight.heading.font(.headline)
                 message.font(.caption).lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -381,11 +394,6 @@ private struct TonightMessageView: View {
 
 /// Text the widget views share.
 private enum WidgetText {
-    /// "Tonight".
-    static var tonight: Text {
-        Text("Tonight", comment: "Widget title: tonight's observing conditions")
-    }
-
     /// "Can't update", shown once the forecast is stale.
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")

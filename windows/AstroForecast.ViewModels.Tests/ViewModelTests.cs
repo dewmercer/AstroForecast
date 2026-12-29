@@ -120,6 +120,42 @@ public class NightsViewModelTests
         Assert.Equal(0, h.Fetcher.Calls);
     }
 
+    /// <summary>
+    /// An open window's first night turns from "Tonight" to "This Morning", with the morning's date, at midnight at the
+    /// place; the nights after it keep their dates and the chosen night stays chosen.
+    /// </summary>
+    [Fact]
+    public async Task NightsViewModel_SaysThisMorningFromMidnight()
+    {
+        var h = new Harness();
+        await h.Nights.LoadAsync();
+        var window = h.Nights.Nights[0].Night.Window;
+        var evening = window.EveningDate.ToString("ddd d MMM", CultureInfo.GetCultureInfo("en-GB"));
+        var morning = window.EveningDate.PlusDays(1).ToString("ddd d MMM", CultureInfo.GetCultureInfo("en-GB"));
+        h.Nights.SelectedNight = h.Nights.Nights[2];
+        var second = h.Nights.Nights[1].Title;
+
+        h.Now = window.Midnight - 1;
+        var before = h.Nights.Nights;
+        h.Nights.UpdateForTime();
+        Assert.Same(before, h.Nights.Nights);
+        Assert.Equal("Tonight · " + evening, h.Nights.Nights[0].Title);
+
+        h.Now = window.Midnight;
+        h.Nights.UpdateForTime();
+        Assert.Equal("This Morning · " + morning, h.Nights.Nights[0].Title);
+        Assert.Equal(second, h.Nights.Nights[1].Title);
+        Assert.Equal(h.Nights.Nights[2].Id, h.Nights.SelectedNight!.Id);
+
+        h.Nights.SelectedNight = h.Nights.Nights[0];
+        Assert.Equal("This Morning · " + morning, h.Nights.Detail!.Title);
+        Assert.StartsWith("This Morning · " + morning + " · London", h.Nights.Detail.ShareText);
+
+        var after = h.Nights.Nights;
+        h.Nights.UpdateForTime();
+        Assert.Same(after, h.Nights.Nights);
+    }
+
     /// <summary>Test: Nights view model marks stale after six hours.</summary>
     [Fact]
     public async Task NightsViewModel_MarksStaleAfterSixHours()

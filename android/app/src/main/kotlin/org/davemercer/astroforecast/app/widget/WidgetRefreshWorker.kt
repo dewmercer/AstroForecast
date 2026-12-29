@@ -19,9 +19,10 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
+import kotlin.math.ceil
 
 /**
- * Redraws both widgets: every 2 hours while there's a widget, and soon after the app changes places, settings or
+ * Redraws both widgets: every 2 hours while there's a widget, at midnight at a widget's place, and soon after the app changes places, settings or
  * its forecast.
  *
  * @param context The worker's context.
@@ -43,6 +44,8 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
         private const val PERIODIC = "widget-periodic"
         /** The one-off refresh's unique name. */
         private const val NOW = "widget-refresh"
+        /** The midnight refresh's unique name, before the widget's id. */
+        private const val MIDNIGHT = "widget-midnight-"
 
         /**
          * Redraws the widgets now (after the app's places, settings or forecast change).
@@ -53,6 +56,22 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             WorkManager.getInstance(context).enqueueUniqueWork(
                 NOW, ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInitialDelay(2, TimeUnit.SECONDS).build(),
+            )
+        }
+
+        /**
+         * Redraws the widgets after a delay, replacing the one already set for the same widget. Needs no network: a
+         * saved forecast will do. Android may run it a few minutes late while the phone is idle.
+         *
+         * @param context Any context.
+         * @param appWidgetId The widget asking.
+         * @param seconds The delay, seconds; more than 0.
+         */
+        fun refreshAt(context: Context, appWidgetId: Int, seconds: Double) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                MIDNIGHT + appWidgetId, ExistingWorkPolicy.REPLACE,
+                // Rounded up, so it never runs just before midnight.
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInitialDelay(ceil(seconds).toLong(), TimeUnit.SECONDS).build(),
             )
         }
 

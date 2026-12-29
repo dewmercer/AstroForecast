@@ -19,8 +19,9 @@ struct NightHoursView: View {
     /// Whether the forecast is stale.
     /// Whether the forecast is stale (dims the dots).
     let isStale: Bool
-    /// Tonight's hours are titled "Tonight"; another night's by its date (the title has no room for both).
-    let isTonight: Bool
+    /// Tonight's hours are titled "Tonight" or "This Morning"; another night's by its date (the title has no
+    /// room for both).
+    let label: NightLabel
 
     /// The view's content.
     var body: some View {
@@ -52,7 +53,7 @@ struct NightHoursView: View {
                 .opacity(isStale ? 0.4 : 1)
             }
         }
-        .navigationTitle(isTonight ? WatchText.tonight : Text(verbatim: Formatters.nightTitle(night.window, isTonight: false)))
+        .navigationTitle(label == .date ? Text(verbatim: Formatters.nightTitle(night.window, label: .date)) : label.heading)
     }
 
     /// A score's glyph and dots for an hour.

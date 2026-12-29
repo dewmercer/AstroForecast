@@ -21,7 +21,7 @@ struct NightsListView: View {
                 ForEach(forecast.nextNights) { night in
                     NavigationLink(value: night.id) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: Formatters.nightTitle(night.window, isTonight: false))
+                            Text(verbatim: Formatters.nightTitle(night.window, label: .date))
                                 .font(.footnote.weight(.semibold))
                                 .lineLimit(1)
                             KindDots(kind: .planetary, rating: night.planetary.rating)

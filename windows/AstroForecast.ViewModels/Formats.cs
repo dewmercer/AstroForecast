@@ -108,14 +108,20 @@ public sealed class Formats(Text text, DisplayContext display, ClockFormat? cloc
             ? text.T("Best window %@ (1 h only)", Range(window, zone))
             : text.T("Best window %@", Range(window, zone));
 
-    /// <summary>The evening date, e.g. "Tue 9 Dec", prefixed "Tonight · " for the first night.</summary>
+    /// <summary>
+    /// The evening date, e.g. "Tue 9 Dec", prefixed "Tonight · " for the first night. From midnight the first night is
+    /// "This Morning" with the morning's own date, e.g. "This Morning · Wed 10 Dec".
+    /// </summary>
     /// <param name="window">The night.</param>
     /// <param name="isTonight">Whether it is tonight.</param>
+    /// <param name="now">The current time, Unix seconds.</param>
     /// <returns>The title.</returns>
-    public string NightTitle(NightWindow window, bool isTonight)
+    public string NightTitle(NightWindow window, bool isTonight, double now)
     {
         var monthFirst = Culture.DateTimeFormat.MonthDayPattern.TrimStart().StartsWith('M');
-        var date = Local(window.Start, window.TimeZone, monthFirst ? "ddd MMM d" : "ddd d MMM");
+        var isMorning = isTonight && window.IsMorning(now);
+        var date = Local(isMorning ? window.End : window.Start, window.TimeZone, monthFirst ? "ddd MMM d" : "ddd d MMM");
+        if (isMorning) return text.T("This Morning · %@", date);
         return isTonight ? text.T("Tonight · %@", date) : date;
     }
 
@@ -133,7 +139,7 @@ public sealed class Formats(Text text, DisplayContext display, ClockFormat? cloc
     /// <param name="zone">The zone times are shown in.</param>
     /// <returns>The date and time.</returns>
     public string DateTime(double time, DateTimeZone zone) =>
-        NightTitle(new NightWindow(default, time, time, zone, Darkness.None, null, []), false) + " " + Time(time, zone);
+        NightTitle(new NightWindow(default, time, time, zone, Darkness.None, null, []), false, time) + " " + Time(time, zone);
 
     /// <summary>A speed given in m/s, in another unit.</summary>
     /// <param name="metersPerSecond">The speed, m/s.</param>
@@ -354,11 +360,13 @@ public sealed class ScoreText(Text text, Formats formats)
     /// <param name="window">The night.</param>
     /// <param name="isTonight">Whether it is tonight.</param>
     /// <param name="zone">The zone times are shown in.</param>
+    /// <param name="now">The current time, Unix seconds.</param>
     /// <returns>The text.</returns>
-    public string Darkness(NightWindow window, bool isTonight, DateTimeZone zone)
+    public string Darkness(NightWindow window, bool isTonight, DateTimeZone zone, double now)
     {
         if (window.DarkInterval is not { } interval || window.Darkness == Core.Astronomy.Darkness.None)
-            return isTonight ? text["No darkness tonight"] : text["No darkness"];
+            // After midnight the plain wording: "tonight" would read as the coming evening.
+            return isTonight && !window.IsMorning(now) ? text["No darkness tonight"] : text["No darkness"];
         var times = formats.Range(interval, zone);
         return window.Darkness == Core.Astronomy.Darkness.Astronomical
             ? text.T("Dark %@", times)

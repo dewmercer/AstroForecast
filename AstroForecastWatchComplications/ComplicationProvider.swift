@@ -20,6 +20,13 @@ struct ComplicationEntry: TimelineEntry {
     /// The display settings.
     let display: WatchDisplay
 
+    /// "Tonight", or "This Morning" once the entry's time is past midnight at the place.
+    /// - Parameter summary: Tonight's summary.
+    /// - Returns: The label.
+    func label(for summary: TonightSummary) -> NightLabel {
+        .current(summary.night.window, at: date)
+    }
+
     /// The zone the times are shown in, as in the app.
     /// - Parameter summary: Tonight's summary.
     /// - Returns: The zone to show times in.

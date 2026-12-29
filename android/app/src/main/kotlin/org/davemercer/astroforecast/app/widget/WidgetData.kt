@@ -24,7 +24,7 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * One night on a widget: its day, both ratings (1–5, or null without dark hours) and the link that opens it.
  *
- * @property day The night's day, e.g. "Tonight" or "Fri 11".
+ * @property day The night's day, e.g. "Tonight", "This Morning" (from midnight) or "Fri 11".
  * @property planetary The planetary rating, 1–5, or null.
  * @property planetaryLabel The planetary rating's label, e.g. "Good".
  * @property deepSky The deep-sky rating, 1–5, or null.
@@ -134,10 +134,17 @@ object WidgetData {
         } catch (e: Exception) {
             return WidgetContent(place.name, planetaryName, deepSkyName, emptyList(), text["Couldn’t load the forecast"])
         }
+        // Redrawn at midnight at the place, when "Tonight" becomes "This Morning".
+        val midnight = nights.firstOrNull()?.window?.midnight
+        if (midnight != null && midnight > now) WidgetRefreshWorker.refreshAt(context, appWidgetId, midnight - now)
         val shown = nights.take(count).mapIndexed { i, night ->
             val hasHours = night.hours.isNotEmpty()
             WidgetNight(
-                day = if (i == 0) text["Tonight"] else formats.day(night.window.eveningDate),
+                day = when {
+                    i > 0 -> formats.day(night.window.eveningDate)
+                    night.window.isMorning(now) -> text["This Morning"]
+                    else -> text["Tonight"]
+                },
                 planetary = if (hasHours) night.planetary.rating.value else null,
                 planetaryLabel = if (hasHours) scores.ratingLabel(night.planetary.rating) else "–",
                 deepSky = if (hasHours) night.deepSky.rating.value else null,

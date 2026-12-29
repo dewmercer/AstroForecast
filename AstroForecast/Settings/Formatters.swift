@@ -97,19 +97,29 @@ enum Formatters {
         return (calendar.date(from: noon) ?? .now).formatted(style)
     }
 
-    /// The night's evening date, e.g. "Tue 9 Dec", prefixed with "Tonight" for the first night.
+    /// The night's evening date, e.g. "Tue 9 Dec", prefixed with "Tonight" for the first night. From midnight the
+    /// first night is "This Morning" with the morning's own date, e.g. "This Morning · Wed 10 Dec".
     /// - Parameters:
     ///   - window: The night.
-    ///   - isTonight: Whether it is tonight.
+    ///   - label: What the night is called.
     ///   - locale: The display locale; the current one by default.
     /// - Returns: The title.
-    static func nightTitle(_ window: NightWindow, isTonight: Bool, locale: Locale = .current) -> String {
+    static func nightTitle(_ window: NightWindow, label: NightLabel, locale: Locale = .current) -> String {
         var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated)
         style.timeZone = window.timeZone
-        // `start` is local noon on the evening date, so it always falls on that date.
-        let date = window.start.formatted(style)
-        guard isTonight else { return date }
-        return String(localized: "Tonight · \(date)", locale: locale, comment: "Title of tonight's card")
+        // `start` and `end` are local noon on the evening's date and the morning's, so they always fall on those dates.
+        let date = (label == .thisMorning ? window.end : window.start).formatted(style)
+        switch label {
+        case .date:
+            return date
+        case .tonight:
+            return String(localized: "Tonight · \(date)", locale: locale, comment: "Title of tonight's card")
+        case .thisMorning:
+            return String(
+                localized: "This Morning · \(date)", locale: locale,
+                comment: "Title of tonight's card after midnight; the argument is the morning's date"
+            )
+        }
     }
 
     /// A speed given in m/s, converted to `unit` and rounded to a whole number, e.g. "36 km/h".

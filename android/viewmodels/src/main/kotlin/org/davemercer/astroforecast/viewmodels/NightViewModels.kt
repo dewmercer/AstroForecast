@@ -107,10 +107,12 @@ class NightCardViewModel(val night: NightForecast, val isTonight: Boolean, p: Ni
     val id: Double get() = night.id
     /** Whether the night has dark hours. */
     val hasHours: Boolean get() = night.hours.isNotEmpty()
-    /** "Tonight · Tue 9 Dec" or the date. */
-    val title: String = p.formats.nightTitle(night.window, isTonight)
+    /** Whether it is tonight and past midnight, so its title says "This Morning". */
+    val isMorning: Boolean = isTonight && night.window.isMorning(p.now)
+    /** "Tonight · Tue 9 Dec", "This Morning · Wed 10 Dec" or the date. */
+    val title: String = p.formats.nightTitle(night.window, isTonight, p.now)
     /** How dark the night gets. */
-    val darknessLine: String = p.scores.darkness(night.window, isTonight, p.zone(night))
+    val darknessLine: String = p.scores.darkness(night.window, isTonight, p.zone(night), p.now)
     /** Tonight's Moon line, or null. */
     val moonLine: String? = if (isTonight) p.scores.moonTonight(night.moon, night.window.darkInterval, p.zone(night)) else null
     /** The planetary score. */
@@ -223,10 +225,10 @@ class NightDetailViewModel(val night: NightForecast, isTonight: Boolean, p: Nigh
 
     /** The night as text, for sharing. */
     val shareText: String? = place?.let { ForecastShareText.text(night, isTonight, it.name, p) }
-    /** "Tonight · Tue 9 Dec" or the date. */
-    val title: String = p.formats.nightTitle(night.window, isTonight)
+    /** "Tonight · Tue 9 Dec", "This Morning · Wed 10 Dec" or the date. */
+    val title: String = p.formats.nightTitle(night.window, isTonight, p.now)
     /** How dark the night gets. */
-    val darknessLine: String = p.scores.darkness(night.window, isTonight, zone)
+    val darknessLine: String = p.scores.darkness(night.window, isTonight, zone, p.now)
     /** The night's Moon line. */
     val moonLine: String = p.scores.moonDetail(night.moon, zone)
     /** The planetary score. */
@@ -599,7 +601,7 @@ object ForecastShareText {
      * @return The lines, joined by newlines.
      */
     fun text(night: NightForecast, isTonight: Boolean, placeName: String, p: NightPresenter): String {
-        val lines = mutableListOf(p.formats.nightTitle(night.window, isTonight) + " · " + placeName)
+        val lines = mutableListOf(p.formats.nightTitle(night.window, isTonight, p.now) + " · " + placeName)
         if (night.hours.isEmpty()) {
             lines.add(p.text["No dark hours left to forecast"])
         } else {

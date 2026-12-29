@@ -30,6 +30,23 @@ struct FormattersTests {
         #expect(!Formatters.compactInterval(window, in: .gmt, locale: ClockFormat.twentyFourHour.locale(us)).contains("PM"))
     }
 
+    /// The current night is "Tonight" with the evening's date until midnight at the place, then "This Morning" with
+    /// the morning's; a later night is its date alone.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func nightTitleTurnsToThisMorningAtMidnight() throws {
+        let zone = try #require(TimeZone(identifier: "America/New_York"))
+        let coordinate = try #require(Coordinate(latitude: 40.71, longitude: -74.01))
+        let evening = Date(timeIntervalSince1970: 1_766_538_000)  // Tue 23 Dec 2025, 20:00 in New York
+        let window = try #require(
+            NightCalendar.nights(containing: evening, count: 1, timeZone: zone, coordinate: coordinate).first
+        )
+        let title = { (now: Date) in Formatters.nightTitle(window, label: .current(window, at: now), locale: self.gb) }
+        #expect(title(evening) == "Tonight · Tue 23 Dec")
+        #expect(title(window.midnight.addingTimeInterval(-1)) == "Tonight · Tue 23 Dec")
+        #expect(title(window.midnight) == "This Morning · Wed 24 Dec")
+        #expect(Formatters.nightTitle(window, label: .date, locale: gb) == "Tue 23 Dec")
+    }
+
     /// No choice follows the device; a choice changes the locale times are formatted with.
     @Test func displayClockFollowsItsFormat() {
         let clock = DisplayClock(base: gb)

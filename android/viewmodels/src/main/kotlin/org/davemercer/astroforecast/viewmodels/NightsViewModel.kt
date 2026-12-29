@@ -236,6 +236,15 @@ class NightsViewModel(
     }
 
     /**
+     * Rebuilds the nights on screen when the first one's title is out of date: at midnight "Tonight" becomes "This
+     * Morning", and at noon the next night takes over. The screen calls it often; it does nothing the rest of the time.
+     */
+    fun updateForTime() {
+        val first = _nights.value.firstOrNull() ?: return
+        if (first.isMorning != first.night.window.isMorning(now())) rebuild()
+    }
+
+    /**
      * Fetches the other places' forecasts in the background, so switching to one needs no network.
      *
      * @param place The place just loaded.

@@ -32,7 +32,7 @@ struct ForecastShareTests {
         let night = tonight()
         let zone = night.window.timeZone
         let text = ForecastShare.text(
-            night: night, isTonight: true, placeName: "London", timeZone: zone, speedUnit: .milesPerHour, locale: gb
+            night: night, label: .tonight, placeName: "London", timeZone: zone, speedUnit: .milesPerHour, locale: gb
         )
         let lines = text.components(separatedBy: "\n")
         #expect(lines.first == "Tonight · Wed 23 Dec · London")
@@ -51,7 +51,7 @@ struct ForecastShareTests {
             MoonlitLondon.bundle(fetchedAt: MoonlitLondon.afternoon), coordinate: london, now: MoonlitLondon.afternoon
         )[1]
         let text = ForecastShare.text(
-            night: night, isTonight: false, placeName: "London", timeZone: night.window.timeZone,
+            night: night, label: .date, placeName: "London", timeZone: night.window.timeZone,
             speedUnit: .milesPerHour, locale: gb
         )
         #expect(text.hasPrefix("Thu 24 Dec · London\n"))
@@ -62,7 +62,7 @@ struct ForecastShareTests {
     @Test func cardRendersToAnImage() throws {
         let storage = TestStorage()
         let settings = AppSettings(defaults: storage.defaults, notificationCenter: FakeNotificationCenter())
-        let data = try #require(ForecastShare.png(night: tonight(), isTonight: true, placeName: "London", settings: settings))
+        let data = try #require(ForecastShare.png(night: tonight(), label: .tonight, placeName: "London", settings: settings))
         let size = try #require(ForecastShare.pixelSize(ofPNG: data))
         #expect(size.width == ForecastShare.cardWidth * ForecastShare.scale)
         #expect(size.height > size.width / 3)

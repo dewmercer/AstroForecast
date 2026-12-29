@@ -169,6 +169,7 @@ targets:
     sources:
       - path: AstroForecastWatch
       - path: AstroForecast/Shared/DisplaySettings.swift
+      - path: AstroForecast/Shared/NightLabel.swift
       - path: AstroForecast/Shared/TonightEntryContent.swift
       - path: AstroForecast/Forecast/LimitingFactorText.swift
       - path: AstroForecast/Forecast/MoonText.swift
@@ -224,6 +225,7 @@ targets:
       - path: AstroForecastWatch/WatchGroup.swift
       - path: AstroForecastWatch/WatchSnapshotContent.swift
       - path: AstroForecast/Shared/DisplaySettings.swift
+      - path: AstroForecast/Shared/NightLabel.swift
       - path: AstroForecast/Shared/TonightEntryContent.swift
       - path: AstroForecast/Forecast/LimitingFactorText.swift
       - path: AstroForecast/Forecast/RatingDisplay.swift

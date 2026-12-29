@@ -135,7 +135,7 @@ public static class ForecastShareText
     /// <returns>The lines, joined by newlines.</returns>
     public static string Text(Core.Forecast.NightForecast night, bool isTonight, string placeName, NightPresenter p)
     {
-        var lines = new List<string> { p.Formats.NightTitle(night.Window, isTonight) + " · " + placeName };
+        var lines = new List<string> { p.Formats.NightTitle(night.Window, isTonight, p.Now) + " · " + placeName };
         if (night.Hours.Count == 0)
         {
             lines.Add(p.Text["No dark hours left to forecast"]);

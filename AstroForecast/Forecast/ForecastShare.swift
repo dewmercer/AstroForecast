@@ -24,17 +24,17 @@ enum ForecastShare {
     /// reason when there is no window worth suggesting), then "Astro Forecast · Weather data by Open-Meteo.com".
     /// - Parameters:
     ///   - night: The night.
-    ///   - isTonight: Whether it is tonight.
+    ///   - label: What the night is called.
     ///   - placeName: The place's name.
     ///   - timeZone: The zone times are shown in.
     ///   - speedUnit: The wind-speed unit.
     ///   - locale: The display locale; the app's by default.
     /// - Returns: The summary.
     static func text(
-        night: NightForecast, isTonight: Bool, placeName: String, timeZone: TimeZone, speedUnit: UnitSpeed,
+        night: NightForecast, label: NightLabel, placeName: String, timeZone: TimeZone, speedUnit: UnitSpeed,
         locale: Locale = DisplayClock.shared.locale
     ) -> String {
-        var lines = ["\(Formatters.nightTitle(night.window, isTonight: isTonight, locale: locale)) · \(placeName)"]
+        var lines = ["\(Formatters.nightTitle(night.window, label: label, locale: locale)) · \(placeName)"]
         if night.hours.isEmpty {
             lines.append(String(localized: "No dark hours left to forecast", locale: locale, comment: "A night with no forecast hours"))
         } else {
@@ -67,13 +67,13 @@ enum ForecastShare {
     /// The night's card as a PNG, `cardWidth` points wide at `scale`. Nil if rendering fails.
     /// - Parameters:
     ///   - night: The night.
-    ///   - isTonight: Whether it is tonight.
+    ///   - label: What the night is called.
     ///   - placeName: The place's name.
     ///   - settings: The display settings.
     /// - Returns: The PNG data, or nil.
-    @MainActor static func png(night: NightForecast, isTonight: Bool, placeName: String, settings: AppSettings) -> Data? {
+    @MainActor static func png(night: NightForecast, label: NightLabel, placeName: String, settings: AppSettings) -> Data? {
         let renderer = ImageRenderer(
-            content: ShareCard(night: night, isTonight: isTonight, placeName: placeName)
+            content: ShareCard(night: night, label: label, placeName: placeName)
                 .environment(settings)
                 .environment(\.colorScheme, .dark)
                 .frame(width: cardWidth)
@@ -105,8 +105,8 @@ enum ForecastShare {
 struct SharedNight: Transferable {
     /// The night shared.
     let night: NightForecast
-    /// Whether it is tonight.
-    let isTonight: Bool
+    /// What the night is called.
+    let label: NightLabel
     /// The place's name.
     let placeName: String
     /// The display settings.
@@ -116,16 +116,16 @@ struct SharedNight: Transferable {
 
     /// - Parameters:
     ///   - night: The night.
-    ///   - isTonight: Whether it is tonight.
+    ///   - label: What the night is called.
     ///   - placeName: The place's name.
     ///   - settings: The display settings.
-    @MainActor init(night: NightForecast, isTonight: Bool, placeName: String, settings: AppSettings) {
+    @MainActor init(night: NightForecast, label: NightLabel, placeName: String, settings: AppSettings) {
         self.night = night
-        self.isTonight = isTonight
+        self.label = label
         self.placeName = placeName
         self.settings = settings
         summary = ForecastShare.text(
-            night: night, isTonight: isTonight, placeName: placeName,
+            night: night, label: label, placeName: placeName,
             timeZone: settings.displayTimeZone(for: night.window.timeZone), speedUnit: settings.resolvedSpeedUnit
         )
     }
@@ -141,7 +141,7 @@ struct SharedNight: Transferable {
 
     /// - Returns: The card as a PNG, or nil.
     @MainActor private func png() -> Data? {
-        ForecastShare.png(night: night, isTonight: isTonight, placeName: placeName, settings: settings)
+        ForecastShare.png(night: night, label: label, placeName: placeName, settings: settings)
     }
 }
 
@@ -149,8 +149,8 @@ struct SharedNight: Transferable {
 struct ShareNightButton: View {
     /// The night shared.
     let night: NightForecast
-    /// Whether it is tonight.
-    let isTonight: Bool
+    /// What the night is called.
+    let label: NightLabel
     /// The place's name.
     let placeName: String
     /// The display settings.
@@ -158,11 +158,11 @@ struct ShareNightButton: View {
 
     /// The view's content.
     var body: some View {
-        let item = SharedNight(night: night, isTonight: isTonight, placeName: placeName, settings: settings)
+        let item = SharedNight(night: night, label: label, placeName: placeName, settings: settings)
         ShareLink(
             item: item,
             preview: SharePreview(
-                Text(verbatim: "\(Formatters.nightTitle(night.window, isTonight: isTonight)) · \(placeName)"),
+                Text(verbatim: "\(Formatters.nightTitle(night.window, label: label)) · \(placeName)"),
                 image: Image(systemName: "moon.stars")
             )
         )
@@ -174,8 +174,8 @@ struct ShareNightButton: View {
 private struct ShareCard: View {
     /// The night shown.
     let night: NightForecast
-    /// Whether it is tonight.
-    let isTonight: Bool
+    /// What the night is called.
+    let label: NightLabel
     /// The place's name.
     let placeName: String
 
@@ -188,7 +188,7 @@ private struct ShareCard: View {
                 Image(systemName: "mappin.and.ellipse")
             }
             .font(.headline)
-            NightCard(night: night, isTonight: isTonight)
+            NightCard(night: night, label: label)
             HStack {
                 Text(verbatim: "Astro Forecast").fontWeight(.semibold)
                 Spacer()

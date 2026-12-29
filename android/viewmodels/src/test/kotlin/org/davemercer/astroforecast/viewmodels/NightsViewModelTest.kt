@@ -227,6 +227,38 @@ class NightsViewModelTest {
         assertEquals(later.id, h.nights.selectedNight.value!!.id)
     }
 
+    /**
+     * An open screen's first night turns from "Tonight" to "This Morning", with the morning's date, at midnight at the
+     * place; the nights after it keep their dates and the chosen night stays chosen.
+     */
+    @Test
+    fun saysThisMorningFromMidnight() {
+        val h = Harness()
+        h.load()
+        val window = h.nights.nights.value[0].night.window
+        val day = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)
+        val evening = window.eveningDate.format(day)
+        val morning = window.eveningDate.plusDays(1).format(day)
+        val second = h.nights.nights.value[1].title
+        val chosen = h.nights.nights.value[2].id
+        h.nights.selectNight(chosen)
+
+        h.now = window.midnight - 1
+        h.nights.updateForTime()
+        assertEquals("Tonight · $evening", h.nights.nights.value[0].title)
+
+        h.now = window.midnight
+        h.nights.updateForTime()
+        assertEquals("This Morning · $morning", h.nights.nights.value[0].title)
+        assertEquals(second, h.nights.nights.value[1].title)
+        assertEquals(chosen, h.nights.selectedNight.value!!.id)
+
+        h.nights.selectNight(h.nights.nights.value[0].id)
+        val detail = h.nights.detail.value!!
+        assertEquals("This Morning · $morning", detail.title)
+        assertTrue(detail.shareText!!.startsWith("This Morning · $morning · London"))
+    }
+
     /** Test: Opens ANight From ALink. */
     @Test
     fun opensANightFromALink() {

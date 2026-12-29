@@ -55,6 +55,21 @@ public struct NightWindow: Sendable, Equatable {
         self.darkInterval = darkInterval
         self.darkHours = darkHours
     }
+
+    /// The midnight inside the night: the start of the following day, in `timeZone`. Where the clocks go
+    /// forward at midnight, the first moment of that day.
+    public var midnight: Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.startOfDay(for: end)
+    }
+
+    /// Whether the night has reached its morning, so it reads "This Morning" rather than "Tonight".
+    /// - Parameter now: The current time.
+    /// - Returns: True from `midnight` until the night ends at noon.
+    public func isMorning(at now: Date) -> Bool {
+        midnight <= now && now < end
+    }
 }
 
 /// Builds night windows for a place.

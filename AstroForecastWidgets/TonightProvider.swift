@@ -29,6 +29,13 @@ struct TonightEntry: TimelineEntry {
     /// The locale times are formatted with, on the app's clock.
     var locale: Locale { ClockFormat.locale(clock) }
 
+    /// "Tonight", or "This Morning" once the entry's time is past midnight at the place.
+    /// - Parameter summary: Tonight's summary.
+    /// - Returns: The label.
+    func label(for summary: TonightSummary) -> NightLabel {
+        .current(summary.night.window, at: date)
+    }
+
     /// The zone the times are shown in, as in the app.
     /// - Parameter summary: Tonight's summary.
     /// - Returns: The zone to show times in.
@@ -38,9 +45,9 @@ struct TonightEntry: TimelineEntry {
 }
 
 /// Builds Tonight timelines: an entry now, reloaded at the `WidgetSchedule` points (hourly through the
-/// night, every 3 hours by day, up to the next local noon). "Tonight" moves on at dawn, once the night's
-/// last dark hour is over. Each reload goes through the shared forecast cache, which refetches only once
-/// it is an hour old.
+/// night, every 3 hours by day, up to the next local noon). "Tonight" turns to "This Morning" at midnight, and
+/// moves on at dawn, once the night's last dark hour is over. Each reload goes through the shared forecast
+/// cache, which refetches only once it is an hour old.
 struct TonightProvider: AppIntentTimelineProvider {
     /// Without a forecast, try again in an hour.
     private static let retryInterval: TimeInterval = 3600

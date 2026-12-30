@@ -40,8 +40,8 @@ struct ComplicationFamilyView: View {
             switch family {
             case .accessoryRectangular: ComplicationRectangularView(entry: entry, summary: summary)
             case .accessoryInline: ComplicationInlineView(summary: summary)
-            case .accessoryCorner: ComplicationCornerView(summary: summary)
-            default: ComplicationCircularView(summary: summary)
+            case .accessoryCorner: ComplicationCornerView(entry: entry, summary: summary)
+            default: ComplicationCircularView(entry: entry, summary: summary)
             }
         case .setUp, .chooseAPlace:
             ComplicationMessageView(
@@ -72,7 +72,7 @@ struct ComplicationRectangularView: View {
         let better = summary.night.betterScore
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                (summary.isStale ? ComplicationText.cantUpdate : ComplicationText.tonight)
+                (summary.isStale ? ComplicationText.cantUpdate : entry.label(for: summary).heading)
                     .font(.headline)
                     .widgetAccentable()
                 if !summary.isStale, let window = better.score.window, better.score.rating > .bad {
@@ -112,6 +112,8 @@ struct ComplicationRectangularView: View {
 
 /// A 1–5 gauge for the better of the two scores, its glyph saying which.
 struct ComplicationCircularView: View {
+    /// The timeline entry shown.
+    let entry: ComplicationEntry
     /// Tonight's summary.
     let summary: TonightSummary
 
@@ -128,13 +130,15 @@ struct ComplicationCircularView: View {
         .tint(rating.color)
         .opacity(summary.isStale ? 0.4 : 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ComplicationText.tonight + Text(verbatim: ", ") + Text(better.kind.name))
+        .accessibilityLabel(entry.label(for: summary).heading + Text(verbatim: ", ") + Text(better.kind.name))
         .accessibilityValue(summary.isStale ? ComplicationText.cantUpdate : Text(rating.label))
     }
 }
 
 /// The better score's glyph in the corner, with its 1–5 gauge curving along the bezel.
 struct ComplicationCornerView: View {
+    /// The timeline entry shown.
+    let entry: ComplicationEntry
     /// Tonight's summary.
     let summary: TonightSummary
 
@@ -159,7 +163,7 @@ struct ComplicationCornerView: View {
             }
             .opacity(summary.isStale ? 0.4 : 1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ComplicationText.tonight + Text(verbatim: ", ") + Text(better.kind.name))
+            .accessibilityLabel(entry.label(for: summary).heading + Text(verbatim: ", ") + Text(better.kind.name))
             .accessibilityValue(summary.isStale ? ComplicationText.cantUpdate : Text(rating.label))
     }
 }
@@ -230,7 +234,7 @@ private struct ComplicationMessageView: View {
             message
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                ComplicationText.tonight.font(.headline).widgetAccentable()
+                NightLabel.tonight.heading.font(.headline).widgetAccentable()
                 message.font(.caption).lineLimit(2).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -245,11 +249,6 @@ private struct ComplicationMessageView: View {
 
 /// Text the complication views share.
 private enum ComplicationText {
-    /// "Tonight".
-    static var tonight: Text {
-        Text("Tonight", comment: "Widget title: tonight's observing conditions")
-    }
-
     /// "Can't update".
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")

@@ -108,7 +108,8 @@ enum TonightEntryContent: Equatable, Sendable {
     }
 
     /// The timeline's entries: `content` now and, for a fresh summary, later entries so a deferred reload
-    /// never leaves old data looking current. At dawn the next night becomes tonight (or, with none, the
+    /// never leaves old data looking current. At midnight the same night is drawn again, as "This Morning"
+    /// (`NightLabel`, from the entry's date). At dawn the next night becomes tonight (or, with none, the
     /// ended night stays, shown as stale), and once the forecast is `staleAfter` old it is shown as stale.
     /// - Parameters:
     ///   - content: The content now.
@@ -123,6 +124,10 @@ enum TonightEntryContent: Equatable, Sendable {
         // At most three nights, so this ends after a few steps.
         while let last = entries.last?.date {
             let dawn = shown.night.hours.last.map { $0.time.addingTimeInterval(3600) } ?? shown.night.window.end
+            let midnight = shown.night.window.midnight
+            if midnight > last, midnight < min(dawn, staleAt) {
+                entries.append((date: midnight, content: .summary(shown)))
+            }
             if staleAt <= dawn {
                 if staleAt > last { entries.append((date: staleAt, content: .summary(shown.markedStale()))) }
                 break

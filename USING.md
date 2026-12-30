@@ -42,7 +42,7 @@ There are two scores because the two kinds of observing need different skies. A 
 
 ### The list of nights
 
-Tonight is at the top, with the next nights below. Each score shows:
+Tonight is at the top, with the next nights below. At midnight at the place, its title changes to **This Morning**. Each score shows:
 
 - **Its rating**, as coloured dots. Tonight's card also spells it out.
 - **What is holding it back**, such as "Cloud 80%", "Jet stream 121 mph" or "Moon 78%". When nothing is, it says "Clear and steady" or "Clear and dark".

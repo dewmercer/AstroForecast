@@ -16,8 +16,8 @@ import SwiftUI
 struct NightDetailView: View {
     /// The night shown.
     let night: NightForecast
-    /// Whether it is tonight.
-    let isTonight: Bool
+    /// What the night is called.
+    let label: NightLabel
     /// The place, for what's up in its sky; nil leaves that section out.
     var coordinate: Coordinate?
 
@@ -57,7 +57,7 @@ struct NightDetailView: View {
             }
             .padding()
         }
-        .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight)))
+        .navigationTitle(Text(verbatim: Formatters.nightTitle(night.window, label: label)))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -68,7 +68,7 @@ struct NightDetailView: View {
     /// Both scores in full, the Moon line and the time-zone note.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
+            Text(verbatim: DarknessText.text(night.window, label: label, timeZone: timeZone))
                 .foregroundStyle(.secondary)
             Text(verbatim: MoonText.detail(night.moon, timeZone: timeZone))
                 .foregroundStyle(.secondary)

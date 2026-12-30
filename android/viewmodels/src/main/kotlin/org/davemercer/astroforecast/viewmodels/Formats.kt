@@ -126,15 +126,22 @@ class Formats(private val text: Text, private val display: DisplayContext, priva
     private val dayPattern get() = if (monthFirst) "EEE MMM d" else "EEE d MMM"
 
     /**
-     * The evening date, e.g. "Tue 9 Dec", prefixed "Tonight · " for the first night.
+     * The evening date, e.g. "Tue 9 Dec", prefixed "Tonight · " for the first night. From midnight the first night is
+     * "This Morning" with the morning's own date, e.g. "This Morning · Wed 10 Dec".
      *
      * @param window The night.
      * @param isTonight Whether it is tonight.
+     * @param now The current time, Unix seconds.
      * @return The title.
      */
-    fun nightTitle(window: NightWindow, isTonight: Boolean): String {
-        val date = local(window.start, window.timeZone, dayPattern)
-        return if (isTonight) text.t("Tonight · %@", date) else date
+    fun nightTitle(window: NightWindow, isTonight: Boolean, now: Double): String {
+        val isMorning = isTonight && window.isMorning(now)
+        val date = local(if (isMorning) window.end else window.start, window.timeZone, dayPattern)
+        return when {
+            isMorning -> text.t("This Morning · %@", date)
+            isTonight -> text.t("Tonight · %@", date)
+            else -> date
+        }
     }
 
     /**
@@ -453,11 +460,15 @@ class ScoreText(private val text: Text, private val formats: Formats) {
      * @param window The night.
      * @param isTonight Whether it is tonight.
      * @param zone The zone times are shown in.
+     * @param now The current time, Unix seconds.
      * @return The text.
      */
-    fun darkness(window: NightWindow, isTonight: Boolean, zone: ZoneId): String {
+    fun darkness(window: NightWindow, isTonight: Boolean, zone: ZoneId, now: Double): String {
         val interval = window.darkInterval
-        if (interval == null || window.darkness == Darkness.None) return if (isTonight) text["No darkness tonight"] else text["No darkness"]
+        if (interval == null || window.darkness == Darkness.None) {
+            // After midnight the plain wording: "tonight" would read as the coming evening.
+            return if (isTonight && !window.isMorning(now)) text["No darkness tonight"] else text["No darkness"]
+        }
         val times = formats.range(interval, zone)
         return if (window.darkness == Darkness.Astronomical) text.t("Dark %@", times) else text.t("No full darkness · nautical twilight %@", times)
     }

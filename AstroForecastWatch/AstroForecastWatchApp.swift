@@ -77,6 +77,8 @@ struct WatchRootView: View {
     let model: WatchForecastModel
     /// Whether the app is active.
     @Environment(\.scenePhase) private var scenePhase
+    /// When the night labels were last brought up to date; set at midnight, so an open screen turns to "This Morning".
+    @State private var clock = Date.now
 
     /// The view's content.
     var body: some View {
@@ -85,7 +87,7 @@ struct WatchRootView: View {
             switch model.content {
             case let .forecast(forecast):
                 TabView {
-                    TonightView(forecast: forecast, display: display)
+                    TonightView(forecast: forecast, display: display, label: label(for: forecast))
                     if !forecast.nextNights.isEmpty {
                         NightsListView(forecast: forecast)
                     }
@@ -96,7 +98,7 @@ struct WatchRootView: View {
                     if let night = forecast.night(id) {
                         NightHoursView(
                             night: night, display: display, isStale: forecast.summary.isStale,
-                            isTonight: night.id == forecast.summary.night.id
+                            label: night.id == forecast.summary.night.id ? label(for: forecast) : .date
                         )
                     }
                 }
@@ -115,6 +117,7 @@ struct WatchRootView: View {
                 WatchMessageView(text: Text("No dark hours tonight", comment: "Widget: the forecast loaded, but the sky never gets dark (e.g. the midnight sun)"))
             }
         }
+        .updatesAtMidnight($clock, of: currentWindow)
         .task(id: store.snapshot) {
             await model.refresh(snapshot: store.snapshot)
         }
@@ -122,6 +125,18 @@ struct WatchRootView: View {
             guard phase == .active else { return }
             Task { await model.refresh(snapshot: store.snapshot) }
         }
+    }
+
+    /// The current night's window, or nil without a forecast.
+    private var currentWindow: NightWindow? {
+        guard case let .forecast(forecast) = model.content else { return nil }
+        return forecast.summary.night.window
+    }
+
+    /// - Parameter forecast: The forecast shown.
+    /// - Returns: "Tonight" or "This Morning", for its current night.
+    private func label(for forecast: WatchForecast) -> NightLabel {
+        .current(forecast.summary.night.window, at: max(clock, .now))
     }
 }
 
@@ -147,11 +162,6 @@ private struct WatchMessageView: View {
 
 /// Text shared by the watch's screens. The keys and comments are the widget's.
 enum WatchText {
-    /// "Tonight".
-    static var tonight: Text {
-        Text("Tonight", comment: "Widget title: tonight's observing conditions")
-    }
-
     /// "Can't update".
     static var cantUpdate: Text {
         Text("Can’t update", comment: "Widget: the forecast could not be fetched and the one shown is old (or there is none)")

@@ -39,7 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import org.davemercer.astroforecast.app.AppViewModel
 import org.davemercer.astroforecast.app.Screen
 import org.davemercer.astroforecast.app.ui.night.NightDetailScreen
@@ -53,6 +56,9 @@ import org.davemercer.astroforecast.app.ui.log.LogScreen
 import org.davemercer.astroforecast.app.ui.settings.AboutScreen
 import org.davemercer.astroforecast.app.ui.settings.AlertSection
 import org.davemercer.astroforecast.app.ui.settings.SettingsScreen
+
+/** How often the first night's title is checked against the clock, milliseconds: 15 seconds. */
+private const val CLOCK_INTERVAL_MS = 15_000L
 
 /**
  * The app's layout. On a phone, one screen at a time with system back. At 840 dp and wider (tablets, unfolded
@@ -96,6 +102,17 @@ fun AppScaffold(model: AppViewModel, onFinish: () -> Unit) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (model.location.hasPermission()) model.refreshLocation()
+    }
+
+    // While the app is in front (and at once on return), so "Tonight" changes to "This Morning" at midnight.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, model) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                model.nights.updateForTime()
+                delay(CLOCK_INTERVAL_MS)
+            }
+        }
     }
 
     val actions = NightsActions(

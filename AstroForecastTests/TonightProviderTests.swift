@@ -186,6 +186,19 @@ struct TonightProviderTests {
         #expect(entries.map(\.content) == [.summary(fresh), .summary(fresh.markedStale())])
     }
 
+    /// A fresh forecast still current at midnight is drawn again then, so the widget turns to "This Morning" on time.
+    /// - Throws: Any error from the code under test or its fixtures, which fails the test.
+    @Test func timelineRedrawsAtMidnight() async throws {
+        let afternoon = MoonlitLondon.afternoon
+        let midnight = try await summary(fetchedAt: afternoon, now: afternoon).night.window.midnight
+        let now = midnight.addingTimeInterval(-2 * 3600)
+        let fresh = try await summary(fetchedAt: now, now: now)
+        let entries = TonightEntryContent.timelineEntries(for: .summary(fresh), now: now)
+        #expect(entries.map(\.date) == [now, midnight, now.addingTimeInterval(6 * 3600)])
+        #expect(entries.map(\.content) == [.summary(fresh), .summary(fresh), .summary(fresh.markedStale())])
+        #expect(entries.map { NightLabel.current(fresh.night.window, at: $0.date) } == [.tonight, .thisMorning, .thisMorning])
+    }
+
     /// When the night ends before the forecast would turn stale, the next night becomes tonight at dawn,
     /// then turns stale once the forecast is six hours old.
     /// - Throws: Any error from the code under test or its fixtures, which fails the test.

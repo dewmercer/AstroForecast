@@ -19,7 +19,7 @@ struct NightRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: Formatters.nightTitle(night.window, isTonight: false))
+                Text(verbatim: Formatters.nightTitle(night.window, label: .date))
                     .font(.headline)
                 Spacer()
                 if night.isLowConfidence {

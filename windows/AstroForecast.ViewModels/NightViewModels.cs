@@ -80,9 +80,10 @@ public sealed class NightCardViewModel
     {
         Night = night;
         IsTonight = isTonight;
+        IsMorning = isTonight && night.Window.IsMorning(p.Now);
         var zone = p.Zone(night);
-        Title = p.Formats.NightTitle(night.Window, isTonight);
-        DarknessLine = p.Scores.Darkness(night.Window, isTonight, zone);
+        Title = p.Formats.NightTitle(night.Window, isTonight, p.Now);
+        DarknessLine = p.Scores.Darkness(night.Window, isTonight, zone, p.Now);
         MoonLine = isTonight ? p.Scores.MoonTonight(night.Moon, night.Window.DarkInterval, zone) : null;
         Planetary = p.Line(night, NightScoreKind.Planetary);
         DeepSky = p.Line(night, NightScoreKind.DeepSky);
@@ -99,9 +100,11 @@ public sealed class NightCardViewModel
     public double Id => Night.Id;
     /// <summary>Whether it is tonight.</summary>
     public bool IsTonight { get; }
+    /// <summary>Whether it is tonight and past midnight, so its title says "This Morning".</summary>
+    public bool IsMorning { get; }
     /// <summary>Whether the night has dark hours.</summary>
     public bool HasHours => Night.Hours.Count > 0;
-    /// <summary>"Tonight · Tue 9 Dec" or the date.</summary>
+    /// <summary>"Tonight · Tue 9 Dec", "This Morning · Wed 10 Dec" or the date.</summary>
     public string Title { get; }
     /// <summary>How dark the night gets.</summary>
     public string DarknessLine { get; }
@@ -192,8 +195,8 @@ public sealed class NightDetailViewModel
             ShareText = ForecastShareText.Text(night, isTonight, place.Name, p);
         }
         var zone = p.Zone(night);
-        Title = p.Formats.NightTitle(night.Window, isTonight);
-        DarknessLine = p.Scores.Darkness(night.Window, isTonight, zone);
+        Title = p.Formats.NightTitle(night.Window, isTonight, p.Now);
+        DarknessLine = p.Scores.Darkness(night.Window, isTonight, zone, p.Now);
         MoonLine = p.Scores.MoonDetail(night.Moon, zone);
         Planetary = p.Line(night, NightScoreKind.Planetary);
         DeepSky = p.Line(night, NightScoreKind.DeepSky);
@@ -241,7 +244,7 @@ public sealed class NightDetailViewModel
     public IReadOnlyList<SkyLine> Sky { get; } = [];
     /// <summary>The night as text, for the clipboard.</summary>
     public string? ShareText { get; }
-    /// <summary>"Tonight · Tue 9 Dec" or the date.</summary>
+    /// <summary>"Tonight · Tue 9 Dec", "This Morning · Wed 10 Dec" or the date.</summary>
     public string Title { get; }
     /// <summary>How dark the night gets.</summary>
     public string DarknessLine { get; }

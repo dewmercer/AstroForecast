@@ -10,13 +10,15 @@
 import AstroForecastKit
 import SwiftUI
 
-/// The place and "Tonight", each score's dots, rating, best window and reason, and how fresh the forecast
-/// is. Tapping the scores shows tonight's hours. A stale forecast is dimmed and marked "Can’t update".
+/// The place and "Tonight" (or "This Morning"), each score's dots, rating, best window and reason, and how fresh
+/// the forecast is. Tapping the scores shows tonight's hours. A stale forecast is dimmed and marked "Can’t update".
 struct TonightView: View {
     /// The watch's forecast.
     let forecast: WatchForecast
     /// The display settings.
     let display: WatchDisplay
+    /// What the night is called.
+    let label: NightLabel
 
     /// The view's content.
     var body: some View {
@@ -30,7 +32,7 @@ struct TonightView: View {
                     Text(verbatim: summary.placeName)
                         .font(.headline)
                         .lineLimit(1)
-                    WatchText.tonight
+                    label.heading
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

@@ -22,6 +22,8 @@ struct ForecastView: View {
     /// Whether the settings sheet is up.
     @State private var showingSettings = false
     #endif
+    /// When the night labels were last brought up to date; set at midnight, so an open screen turns to "This Morning".
+    @State private var clock = Date.now
     /// Whether the observing log is up.
     @State private var showingLog = false
     /// Opens a URL.
@@ -49,6 +51,7 @@ struct ForecastView: View {
         @Bindable var model = model
         navigation
             .preferredColorScheme(.dark)
+            .updatesAtMidnight($clock, of: currentNight?.window)
             // The bindings clear the flags however a sheet is dismissed (Cancel, Done, Escape, a place added).
             .sheet(isPresented: $model.isAddingPlace, onDismiss: { model.checkLocationAccess() }) {
                 AddPlaceView(model: model)
@@ -92,6 +95,22 @@ struct ForecastView: View {
             }
     }
 
+    /// The first night listed, or nil before a forecast loads.
+    private var currentNight: NightForecast? {
+        guard case let .loaded(nights, _, _) = forecast.state else { return nil }
+        return nights.first
+    }
+
+    /// What a listed night is called: "Tonight" or "This Morning" for the first, its date for the others.
+    /// - Parameters:
+    ///   - night: The night.
+    ///   - nights: The nights listed.
+    /// - Returns: The label.
+    private func label(for night: NightForecast, in nights: [NightForecast]) -> NightLabel {
+        guard night.id == nights.first?.id else { return .date }
+        return .current(night.window, at: max(clock, .now))
+    }
+
     /// Whether the refused-location screen is up. Read-only: only its Continue button closes it.
     private var showsLocationNotice: Binding<Bool> {
         Binding(get: { model.isShowingLocationNotice }, set: { _ in })
@@ -122,13 +141,13 @@ struct ForecastView: View {
                 nights
                     .navigationDestination(for: NightForecast.ID.self) { id in
                         if case let .loaded(nights, _, _) = forecast.state, let night = nights.first(where: { $0.id == id }) {
-                            NightDetailView(night: night, isTonight: night.id == nights.first?.id, coordinate: forecast.selectedPlace?.coordinate)
+                            NightDetailView(night: night, label: label(for: night, in: nights), coordinate: forecast.selectedPlace?.coordinate)
                                 #if os(iOS)
                                 .toolbar {
                                     if let place = forecast.selectedPlace {
                                         ToolbarItem(placement: .topBarTrailing) {
                                             ShareNightButton(
-                                                night: night, isTonight: night.id == nights.first?.id, placeName: place.name
+                                                night: night, label: label(for: night, in: nights), placeName: place.name
                                             )
                                         }
                                     }
@@ -220,7 +239,7 @@ struct ForecastView: View {
     @ViewBuilder private var shareButton: some View {
         if case let .loaded(nights, _, _) = forecast.state, let place = forecast.selectedPlace,
            let night = usesSplitView ? forecast.shownNight : nights.first {
-            ShareNightButton(night: night, isTonight: night.id == nights.first?.id, placeName: place.name)
+            ShareNightButton(night: night, label: label(for: night, in: nights), placeName: place.name)
         }
     }
 
@@ -245,7 +264,7 @@ struct ForecastView: View {
     @ViewBuilder private var selectedNightDetail: some View {
         if case let .loaded(nights, _, _) = forecast.state {
             if let night = forecast.shownNight {
-                NightDetailView(night: night, isTonight: night.id == nights.first?.id, coordinate: forecast.selectedPlace?.coordinate)
+                NightDetailView(night: night, label: label(for: night, in: nights), coordinate: forecast.selectedPlace?.coordinate)
                     .id(night.id)  // a fresh grid, popover state included, for each night
             } else {
                 NoHoursCaption()
@@ -272,11 +291,10 @@ struct ForecastView: View {
     /// A night in the list: a selectable row in the sidebar, or a link that pushes its detail.
     /// - Parameters:
     ///   - night: The night.
-    ///   - isTonight: Whether it is tonight.
     ///   - label: The row's content.
     /// - Returns: The row or link.
     @ViewBuilder private func nightLink(
-        _ night: NightForecast, isTonight: Bool, @ViewBuilder label: () -> some View
+        _ night: NightForecast, @ViewBuilder label: () -> some View
     ) -> some View {
         if usesSplitView {
             label().tag(night.id)
@@ -372,8 +390,8 @@ struct ForecastView: View {
             }
             if let tonight = nights.first {
                 Section {
-                    nightLink(tonight, isTonight: true) {
-                        NightCard(night: tonight).hoverHighlight()
+                    nightLink(tonight) {
+                        NightCard(night: tonight, label: label(for: tonight, in: nights)).hoverHighlight()
                     }
                     .disabled(tonight.hours.isEmpty)
                 } footer: {
@@ -383,7 +401,7 @@ struct ForecastView: View {
             if nights.count > 1 {
                 Section {
                     ForEach(nights.dropFirst()) { night in
-                        nightLink(night, isTonight: false) {
+                        nightLink(night) {
                             NightRow(night: night).hoverHighlight()
                         }
                         .disabled(night.hours.isEmpty)
@@ -558,8 +576,8 @@ struct ForecastView: View {
 struct NightCard: View {
     /// The night shown.
     let night: NightForecast
-    /// Whether it is tonight; true by default.
-    var isTonight = true
+    /// What the night is called.
+    let label: NightLabel
     /// The display settings.
     @Environment(AppSettings.self) private var settings
 
@@ -570,13 +588,13 @@ struct NightCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: Formatters.nightTitle(night.window, isTonight: isTonight))
+                Text(verbatim: Formatters.nightTitle(night.window, label: label))
                     .font(.title3.weight(.bold))
                 Spacer()
                 if night.isLowConfidence { LowConfidenceCaption() }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: DarknessText.text(night.window, isTonight: isTonight, timeZone: timeZone))
+                Text(verbatim: DarknessText.text(night.window, label: label, timeZone: timeZone))
                 if let moon = MoonText.tonight(night.moon, dark: night.window.darkInterval, timeZone: timeZone) {
                     Text(verbatim: moon)
                 }
@@ -600,12 +618,13 @@ struct NightCard: View {
 enum DarknessText {
     /// - Parameters:
     ///   - window: The night.
-    ///   - isTonight: Whether it is tonight.
+    ///   - label: What the night is called.
     ///   - timeZone: The zone times are shown in.
     /// - Returns: The text.
-    static func text(_ window: NightWindow, isTonight: Bool, timeZone: TimeZone) -> String {
+    static func text(_ window: NightWindow, label: NightLabel, timeZone: TimeZone) -> String {
         guard let interval = window.darkInterval, window.darkness != .none else {
-            return isTonight
+            // After midnight the plain wording: "tonight" would read as the coming evening.
+            return label == .tonight
                 ? String(localized: "No darkness tonight", comment: "Tonight the sky never gets darker than civil twilight")
                 : String(localized: "No darkness", comment: "On this night the sky never gets darker than civil twilight")
         }

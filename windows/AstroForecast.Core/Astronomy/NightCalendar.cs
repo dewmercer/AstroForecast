@@ -45,6 +45,17 @@ public sealed record NightWindow(
     Interval? DarkInterval,
     IReadOnlyList<double> DarkHours)
 {
+    /// <summary>
+    /// The midnight inside the night, Unix seconds: the start of the following day, in <c>TimeZone</c>. Where the
+    /// clocks go forward at midnight, the first moment of that day.
+    /// </summary>
+    public double Midnight => TimeZone.AtStartOfDay(EveningDate.PlusDays(1)).ToInstant().ToUnixTimeSeconds();
+
+    /// <summary>Whether the night has reached its morning, so it reads "This Morning" rather than "Tonight".</summary>
+    /// <param name="now">The current time, Unix seconds.</param>
+    /// <returns>True from <c>Midnight</c> until the night ends at noon.</returns>
+    public bool IsMorning(double now) => Midnight <= now && now < End;
+
     /// <inheritdoc/>
     public bool Equals(NightWindow? other) =>
         other is not null && EveningDate == other.EveningDate && Start == other.Start && End == other.End

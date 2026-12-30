@@ -53,7 +53,21 @@ data class NightWindow(
     val darkness: Darkness,
     val darkInterval: Interval?,
     val darkHours: List<Double>,
-)
+) {
+    /**
+     * The midnight inside the night, Unix seconds: the start of the following day, in [timeZone]. Where the clocks go
+     * forward at midnight, the first moment of that day.
+     */
+    val midnight: Double get() = eveningDate.plusDays(1).atStartOfDay(timeZone).toEpochSecond().toDouble()
+
+    /**
+     * Whether the night has reached its morning, so it reads "This Morning" rather than "Tonight".
+     *
+     * @param now The current time, Unix seconds.
+     * @return True from [midnight] until the night ends at noon.
+     */
+    fun isMorning(now: Double): Boolean = midnight <= now && now < end
+}
 
 /** Unix seconds ⇄ java.time, to the microsecond (as NodaTime ticks were in C#, finer than any value the Kit produces). */
 object UnixTime {

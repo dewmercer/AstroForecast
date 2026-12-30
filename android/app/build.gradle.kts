@@ -49,9 +49,9 @@ android {
         applicationId = "org.davemercer.astroforecast.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
+        versionCode = 5
         // Matches MARKETING_VERSION in project.yml.
-        versionName = "1.2.1"
+        versionName = "1.2.2"
         buildConfigField("String", "LIGHT_POLLUTION_API_KEY", "\"$lightPollutionKey\"")
     }
 
